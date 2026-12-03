@@ -1,0 +1,178 @@
+import Foundation
+import CryptoKit
+import CSQLite
+
+public enum CatalogError: Error, LocalizedError {
+    case invalid(String)
+    public var errorDescription: String? {
+        switch self { case .invalid(let message): return message }
+    }
+}
+
+public struct RenderStar: Sendable {
+    public let position: SIMD3<Double>
+    public let distance: Float
+    public let magnitude: Float?
+    public let rgba: UInt32
+    public let flags: UInt32
+    public let index: UInt32
+
+    public var reliableDistance: Bool { flags & 1 != 0 }
+    public var labelable: Bool { flags & 2 != 0 }
+    public var commonName: Bool { flags & 4 != 0 }
+    public var isSun: Bool { flags & 8 != 0 }
+}
+
+public struct StarMetadata: Sendable {
+    public let index: Int
+    public let id: String
+    public let name: String
+    public let fields: [String: String]
+    public let aliases: [String]
+}
+
+private struct Manifest: Decodable {
+    struct FileInfo: Decodable { let bytes: Int; let sha256: String }
+    let schemaVersion: Int
+    let totalStars: Int
+    let recordBytes: Int
+    let coordinateSystem: String
+    let positionUnit: String
+    let files: [String: FileInfo]
+}
+
+/// Immutable render data and serialized, read-only SQLite access.
+public final class Catalog {
+    public let stars: [RenderStar]
+    private let database: OpaquePointer
+    private let lock = NSLock()
+
+    public init(directory: URL) throws {
+        let manifest = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: directory.appendingPathComponent("manifest.json")))
+        guard manifest.schemaVersion == 1, manifest.recordBytes == 48,
+              manifest.totalStars > 0, manifest.totalStars <= Int(UInt32.max),
+              manifest.coordinateSystem == "equatorial-cartesian", manifest.positionUnit == "light_year" else {
+            throw CatalogError.invalid("Unsupported catalog format")
+        }
+        var binary = Data()
+        for name in ["stars.bin", "metadata.sqlite"] {
+            guard let expected = manifest.files[name] else { throw CatalogError.invalid("Missing manifest entry: \(name)") }
+            let data = try Data(contentsOf: directory.appendingPathComponent(name), options: .mappedIfSafe)
+            let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+            guard data.count == expected.bytes, digest == expected.sha256 else {
+                throw CatalogError.invalid("Catalog checksum mismatch: \(name)")
+            }
+            if name == "stars.bin" { binary = data }
+        }
+        guard binary.count == 24 + manifest.totalStars * 48,
+              Array(binary.prefix(8)) == Array("GALAXY01".utf8) else {
+            throw CatalogError.invalid("Invalid binary header or length")
+        }
+        stars = try binary.withUnsafeBytes { bytes in
+            func u32(_ offset: Int) -> UInt32 { UInt32(littleEndian: bytes.loadUnaligned(fromByteOffset: offset, as: UInt32.self)) }
+            func u64(_ offset: Int) -> UInt64 { UInt64(littleEndian: bytes.loadUnaligned(fromByteOffset: offset, as: UInt64.self)) }
+            guard u32(8) == 1, u32(12) == 48, u64(16) == UInt64(manifest.totalStars) else {
+                throw CatalogError.invalid("Inconsistent binary header")
+            }
+            var result: [RenderStar] = []
+            result.reserveCapacity(manifest.totalStars)
+            for index in 0..<manifest.totalStars {
+                let offset = 24 + index * 48
+                let position = SIMD3(Double(bitPattern: u64(offset)), Double(bitPattern: u64(offset + 8)), Double(bitPattern: u64(offset + 16)))
+                let distance = Float(bitPattern: u32(offset + 24))
+                let magnitude = Float(bitPattern: u32(offset + 28))
+                let rgba = u32(offset + 32), flags = u32(offset + 36)
+                guard position.x.isFinite, position.y.isFinite, position.z.isFinite,
+                      distance.isFinite, distance >= 0, magnitude.isFinite || magnitude.isNaN,
+                      u32(offset + 40) == UInt32(index), u32(offset + 44) == 0, flags & ~15 == 0 else {
+                    throw CatalogError.invalid("Invalid render record: \(index)")
+                }
+                result.append(RenderStar(position: position, distance: distance,
+                                         magnitude: magnitude.isNaN ? nil : magnitude,
+                                         rgba: rgba, flags: flags, index: UInt32(index)))
+            }
+            return result
+        }
+        var handle: OpaquePointer?
+        let status = sqlite3_open_v2(directory.appendingPathComponent("metadata.sqlite").path,
+                                    &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil)
+        guard status == SQLITE_OK, let handle else {
+            if let handle { sqlite3_close(handle) }
+            throw CatalogError.invalid("Cannot open metadata database")
+        }
+        database = handle
+        // All stored properties are initialized; deinit owns the handle even on failure.
+        let check = try query("PRAGMA quick_check")
+        let version = try query("PRAGMA user_version")
+        let count = try query("SELECT COUNT(*) AS count, MIN(render_index) AS first, MAX(render_index) AS last FROM stars")
+        guard check.first?["quick_check"] == "ok", version.first?["user_version"] == "1",
+              count.first?["count"] == String(stars.count), count.first?["first"] == "0",
+              count.first?["last"] == String(stars.count - 1) else {
+            throw CatalogError.invalid("Metadata schema or record count mismatch")
+        }
+    }
+
+    deinit { sqlite3_close(database) }
+
+    public func metadata(at index: Int) throws -> StarMetadata? {
+        guard stars.indices.contains(index) else { return nil }
+        guard let fields = try query("SELECT * FROM stars WHERE render_index = ?", arguments: [String(index)]).first,
+              let id = fields["id"] else { return nil }
+        let aliases = try query("SELECT alias FROM aliases WHERE render_index = ? ORDER BY priority, alias", arguments: [String(index)]).compactMap { $0["alias"] }
+        let names = [fields["common_name"], fields["constellation_name"]].compactMap { $0 }.filter { !$0.isEmpty }
+        let name = Array(NSOrderedSet(array: names)).compactMap { $0 as? String }.joined(separator: " / ")
+        return StarMetadata(index: index, id: id, name: name.isEmpty ? fields["catalog_name"] ?? id : name, fields: fields, aliases: aliases)
+    }
+
+    public func search(_ text: String, limit: Int = 20) throws -> [StarMetadata] {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, limit > 0 else { return [] }
+        // Bound parameters keep catalog IDs and user-entered SQL metacharacters harmless.
+        let escaped = text.replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "%", with: "\\%").replacingOccurrences(of: "_", with: "\\_")
+        let matches = try query("""
+            SELECT s.render_index FROM stars s
+            WHERE common_name LIKE ? ESCAPE '\\' OR constellation_name LIKE ? ESCAPE '\\'
+              OR catalog_name LIKE ? ESCAPE '\\' OR source_id = ? OR 'Gaia DR3 ' || source_id = ? COLLATE NOCASE
+              OR EXISTS (SELECT 1 FROM aliases a WHERE a.render_index = s.render_index AND a.alias LIKE ? ESCAPE '\\')
+            ORDER BY CASE WHEN common_name = ? COLLATE NOCASE OR constellation_name = ? COLLATE NOCASE THEN 0
+                          WHEN catalog_name = ? COLLATE NOCASE OR source_id = ? THEN 1 ELSE 2 END,
+                     distance_ly, render_index LIMIT ?
+            """, arguments: ["%" + escaped + "%", "%" + escaped + "%", "%" + escaped + "%", text, text, "%" + escaped + "%",
+                              text, text, text, text, String(min(limit, 100))])
+        return try matches.compactMap { row in
+            guard let raw = row["render_index"], let index = Int(raw) else { return nil }
+            return try metadata(at: index)
+        }
+    }
+
+    private func query(_ sql: String, arguments: [String] = []) throws -> [[String: String]] {
+        lock.lock()
+        defer { lock.unlock() }
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK, let statement else {
+            throw CatalogError.invalid("Metadata query failed: \(String(cString: sqlite3_errmsg(database)))")
+        }
+        defer { sqlite3_finalize(statement) }
+        let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+        for (index, value) in arguments.enumerated() {
+            guard sqlite3_bind_text(statement, Int32(index + 1), value, -1, transient) == SQLITE_OK else {
+                throw CatalogError.invalid("Cannot bind metadata query")
+            }
+        }
+        var rows: [[String: String]] = []
+        var status = sqlite3_step(statement)
+        while status == SQLITE_ROW {
+            var row: [String: String] = [:]
+            for column in 0..<sqlite3_column_count(statement) {
+                if let value = sqlite3_column_text(statement, column) {
+                    row[String(cString: sqlite3_column_name(statement, column))] = String(cString: value)
+                }
+            }
+            rows.append(row)
+            status = sqlite3_step(statement)
+        }
+        guard status == SQLITE_DONE else { throw CatalogError.invalid("Cannot read metadata result") }
+        return rows
+    }
+}

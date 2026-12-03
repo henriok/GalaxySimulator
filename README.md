@@ -1,4 +1,33 @@
-# Gaia 3D-stjarnkarta
+# Galaxy Simulator
+
+## Native Mac migration
+
+The native application targets macOS 27 and Apple silicon. Its name is Galaxy Simulator and its bundle identifier is `se.wannheden.galaxysimulator`. Developer ID signing and notarization are planned for distribution; no signing identity has been configured yet.
+
+The first migration stage is a standalone Swift package in `mac/` that reads a local catalog without a web server. The Metal view and Xcode app target are not implemented yet. The existing web application remains a reference during migration.
+
+Build and validate the catalog from the existing local database:
+
+```bash
+python3 scripts/export_mac_catalog.py
+python3 -m unittest discover -s scripts -p 'test_export_mac_catalog.py'
+swift test --package-path mac
+swift run --package-path mac -c release catalog-check mac/Catalog
+```
+
+If `data/stars.sqlite` is absent, generate it with the data pipeline below first. Python is only needed to prepare the catalog, not to read it in the native application. Tests currently expect the reference catalog of 118,375 stars.
+
+### Native catalog format, version 1
+
+`mac/Catalog/` is generated and ignored by Git. Copy the complete directory as one catalog; do not mix files from different exports.
+
+- `manifest.json`: schema version, record count, coordinate system, units, byte lengths and SHA-256 checksums.
+- `stars.bin`: little-endian, 24-byte header followed by 48-byte records. Header: eight ASCII bytes `GALAXY01`, UInt32 version, UInt32 record size, UInt64 count. Record: three Float64 equatorial Cartesian coordinates in light years; Float32 distance and magnitude; UInt32 RGBA color, flags, render index and reserved zero. A missing magnitude is encoded as NaN. Flags identify reliable distance, a labelable name, a common name and the Sun. Color bytes are R, G, B, A. Coordinates remain in source orientation; a future renderer must apply the web mapping `(x, z, -y)` explicitly.
+- `metadata.sqlite`: read-only details and aliases keyed by render index, with SQLite schema version 1. Gaia identifiers remain strings, never floating-point numbers. Raw source JSON is excluded. Alias indexes support lookup by star and by name; substring matching still requires scans.
+
+The reader checks checksums, binary headers, all records, SQLite integrity and metadata index coverage before exposing the catalog. SQLite operations are serialized; the catalog is deliberately not declared Sendable. A future app should create and access it on a background actor, returning Sendable value snapshots to the UI.
+
+## Existing web application
 
 En isolerad webbapp for en roterbar och zoombar 3D-karta over narbelagna stjarnor fran ESA Gaia DR3.
 

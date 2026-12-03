@@ -12,6 +12,9 @@ web/data/
 
 # Mac app build output
 mac/build/
+mac/.build/
+mac/Catalog/
+builds/
 mac/DerivedData/
 *.xcuserstate
 xcuserdata/
