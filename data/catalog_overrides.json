@@ -1,0 +1,4 @@
+{
+  "description": "Optional external-catalog enrichments keyed by Gaia DR3 source_id. Values here override Gaia-derived estimates when a trusted catalogue match is known.",
+  "stars": []
+}

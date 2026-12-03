@@ -1,0 +1,61 @@
+# Projektdagbok: Gaia 3D-stjärnkarta
+
+Senast uppdaterad: 2026-05-30
+
+## Syfte
+
+Bygga en 3D-stjärnkarta i webben som kan roteras, zoomas, filtreras och sökas. Projektdata och databas ska ligga i `Galaxy simulator/`; nginx får bara statiska webbassets under `/opt/homebrew/var/www/gaia-starmap/`.
+
+## Nuvarande läge
+
+- Webbapp: statisk Three.js-app i `web/`.
+- Lokal databas: `data/stars.sqlite`.
+- Deployment: `scripts/deploy_nginx.sh`.
+- Dataexport: `web/data/manifest.json`, chunkar i `web/data/chunks/`, samt fallback `web/data/stars.json`.
+- Nuvarande datamängd: 100 000 närmaste Gaia DR3-källor plus alla Gaia-källor med `phot_g_mean_mag <= 7` och positiv parallax, plus Solen och 13 SIMBAD-supplement.
+- Senaste export hade 118 375 stjärnor i 24 chunks.
+
+## Viktiga beslut
+
+- Gaia DR3 är primärkälla för positioner, parallax och fotometri.
+- SIMBAD används för namn, alias, spektralklass och kuraterade supplement.
+- Solen är en lokal specialpost, inte en Gaia-källa.
+- Trivialnamn prioriteras i etiketter, men om stjärnbildsnamn också finns visas båda, t.ex. `Ran / Epsilon Eridani`.
+- Etiketter ska bara visas för trivialnamn eller stjärnbildsnamn, aldrig falla tillbaka till Gaia-id/katalognamn.
+- Hover får visa katalog- och aliasdata mer utförligt.
+- Frontend ska skala genom chunks och Web Worker-filtrering. Nästa större skalningssteg bör vara binärt format/typed arrays.
+
+## Saker vi lärde oss
+
+- `Epsilon Eridani` har IAU-trivialnamnet `Ran`.
+- `Alfa Centauri C` visas som `Proxima Centauri / Alfa Centauri C`.
+- `Alfa Centauri A/B`, `Sirius A`, `Procyon`, `Vega`, `Altair`, `Arcturus` m.fl. behövde SIMBAD-supplement eftersom Gaia-standardurvalet kan missa ljusstarka/täta objekt.
+- SIMBAD-alias som `* alf Cen C` normaliseras till läsbara stjärnbildsnamn som `Alfa Centauri C`.
+- Flamsteed-alias som `*  61 Cyg A` behöver också normaliseras; det är implementerat.
+
+## Datakvalitet och varningar
+
+- Avstånd räknas just nu naivt som `1000 / parallax_mas`.
+- Det fungerar hyggligt för närliggande stjärnor med bra parallax, men blir dåligt för avlägsna ljusstarka stjärnor, superjättar och variabler.
+- Exempel: `W Cephei` (`V* W Cep`, Gaia DR3 `2008330491486269440`) fick ca 118 538 ljusår med Gaia-parallax `0.0275 mas`, men Wikipedia anger `2427 pc`, alltså ca 7 916 ljusår.
+- Slutsats: inför parallaxkvalitet och/eller externa distans-override för kända problemobjekt.
+
+## Nästa bra åtgärder
+
+1. Lägg till kolumner för `distance_source`, `distance_quality` och gärna `parallax_error_mas` om Gaia-queryn utökas.
+2. Lägg in distans-override för W Cephei: `2427 pc` / ca `7916 ly`, med källa noterad.
+3. Visa en varning i hover när distansen kommer från osäker parallax.
+4. Överväg att filtrera bort eller tona ned objekt med mycket osäker parallax i global vy.
+5. Byt JSON-chunks mot binära typed arrays innan datamängden går mot miljontals stjärnor.
+6. Behåll metadata separat från renderdata: renderdata för GPU/worker, metadata för hover/sök.
+
+## Viktiga filer
+
+- `scripts/fetch_gaia_dr3.py`: hämtar Gaia-data och bygger SQLite-rader.
+- `scripts/enrich_catalogs.py`: SIMBAD-berikning och stjärnbildsberäkning.
+- `scripts/add_simbad_supplements.py`: kuraterade SIMBAD-stjärnor som saknas i Gaia-urvalet.
+- `scripts/export_web_data.py`: exporterar manifest, chunks, fallback-JSON och rapport.
+- `web/main.js`: Three.js UI, sök, filter, etiketter och worker-integration.
+- `web/filterWorker.js`: filtrerar synliga stjärnor i worker.
+- `web/data/report.json`: sammanfattar exporten.
+- `data/simbad_supplements_report.json`: rapport för supplementstjärnor.

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gaia 3D-stjärnkarta</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div id="scene"></div>
+      <section class="panel">
+        <h1>Gaia DR3 3D-stjärnkarta</h1>
+        <p id="summary">Laddar lokal stjärnkatalog...</p>
+        <div class="search-box">
+          <input id="searchInput" type="search" list="searchSuggestions" placeholder="Sök namn, HIP, HD, GJ eller Gaia..." autocomplete="off" />
+          <button id="searchButton" type="button">Gå till</button>
+          <datalist id="searchSuggestions"></datalist>
+        </div>
+        <div class="control">
+          <label for="magRange"><span>Max magnitud från jorden</span><strong id="magValue"></strong></label>
+          <input id="magRange" type="range" min="-2" max="20" step="0.1" value="20" />
+        </div>
+        <div class="control">
+          <label for="distanceRange"><span>Max avstånd</span><strong id="distanceValue"></strong></label>
+          <input id="distanceRange" type="range" min="0" max="100" step="1" value="100" />
+        </div>
+        <div class="stats">
+          <span id="visibleCount">0 synliga</span>
+          <span id="modeHint">Färg = spektralklass</span>
+        </div>
+        <div id="dataStats" class="data-stats">Laddar statistik...</div>
+        <div class="button-row">
+          <button id="earthVisibility" type="button">Jordsynlighet</button>
+          <button id="nameLabels" type="button">Visa trivialnamn</button>
+          <button id="labelFilter" type="button">Alla namn</button>
+          <button id="distanceQuality" class="active" type="button">Visa även osäkra avstånd</button>
+        </div>
+      </section>
+      <div id="hoverCard" class="hover-card"></div>
+      <div id="labelLayer" class="label-layer"></div>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

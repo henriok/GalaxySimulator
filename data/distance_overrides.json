@@ -1,0 +1,14 @@
+{
+  "description": "External distance overrides for known cases where direct Gaia parallax inversion is misleading.",
+  "stars": [
+    {
+      "source_id": "2008330491486269440",
+      "name": "W Cephei",
+      "distance_pc": 2427,
+      "distance_ly": 7916.0,
+      "source": "external_distance_override_wikipedia_user_observed",
+      "quality": "external_override",
+      "note": "Wikipedia lists W Cephei at 2427 pc. Direct Gaia DR3 parallax inversion gives an implausible ~118538 ly."
+    }
+  ]
+}

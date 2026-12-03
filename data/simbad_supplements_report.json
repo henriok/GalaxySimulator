@@ -1,0 +1,142 @@
+{
+  "generated_at": "2026-05-30T11:13:52.541306+00:00",
+  "upserted": 13,
+  "skipped": 1,
+  "objects": [
+    {
+      "id": "simbad-2708379",
+      "main_id": "* alf Aql",
+      "common_name": "Altair",
+      "constellation_name": "Alfa Aquilae",
+      "distance_ly": 16.730257896896642,
+      "apparent_magnitude": 0.76,
+      "spectral_class": "A7Vn",
+      "status": "upserted"
+    },
+    {
+      "id": "simbad-284536",
+      "main_id": "* alf Aur",
+      "common_name": "Capella",
+      "constellation_name": "Alfa Aurigae",
+      "distance_ly": 42.80267423884515,
+      "apparent_magnitude": 0.08,
+      "spectral_class": "G3III:",
+      "status": "upserted"
+    },
+    {
+      "id": "simbad-2252964",
+      "main_id": "* alf Boo",
+      "common_name": "Arcturus",
+      "constellation_name": "Alfa Bootis",
+      "distance_ly": 36.716917449060006,
+      "apparent_magnitude": -0.05,
+      "spectral_class": "K1.5IIIFe-0.5",
+      "status": "upserted"
+    },
+    {
+      "id": "simbad-3396054",
+      "main_id": "* alf Cen A",
+      "common_name": "Rigel Kentaurus",
+      "constellation_name": "Alfa Centauri A",
+      "distance_ly": 4.3949277434916185,
+      "apparent_magnitude": 0.01,
+      "spectral_class": "G2V",
+      "status": "upserted"
+    },
+    {
+      "id": "simbad-3396297",
+      "main_id": "* alf Cen B",
+      "common_name": "Toliman",
+      "constellation_name": "Alfa Centauri B",
+      "distance_ly": 4.3949277434916185,
+      "apparent_magnitude": 1.33,
+      "spectral_class": "K1V",
+      "status": "upserted"
+    },
+    {
+      "id": "simbad-8399845",
+      "main_id": "* alf CMa",
+      "common_name": "Sirius",
+      "constellation_name": "Alfa Canis Majoris A",
+      "distance_ly": 8.60094347986604,
+      "apparent_magnitude": -1.46,
+      "spectral_class": "A0mA1Va",
+      "status": "upserted"
+    },
+    {
+      "id": "simbad-988145",
+      "main_id": "* alf CMi",
+      "common_name": "Procyon",
+      "constellation_name": "Alfa Canis Minoris A",
+      "distance_ly": 11.461778805875738,
+      "apparent_magnitude": 0.37,
+      "spectral_class": "F5IV-V+DQZ",
+      "status": "upserted"
+    },
+    {
+      "oid": "988144",
+      "main_id": "* alf CMi B",
+      "status": "skipped_incomplete"
+    },
+    {
+      "id": "simbad-983633",
+      "main_id": "* alf Gem",
+      "common_name": "Castor",
+      "constellation_name": "Alfa Geminorum",
+      "distance_ly": 50.86655921709295,
+      "apparent_magnitude": 1.58,
+      "spectral_class": "A1V+A2Vm",
+      "status": "upserted"
+    },
+    {
+      "id": "simbad-2900336",
+      "main_id": "* alf Lyr",
+      "common_name": "Vega",
+      "constellation_name": "Alfa Lyrae",
+      "distance_ly": 25.04464237886816,
+      "apparent_magnitude": 0.03,
+      "spectral_class": "A0V",
+      "status": "upserted"
+    },
+    {
+      "id": "simbad-1235748",
+      "main_id": "* alf PsA",
+      "common_name": "Fomalhaut",
+      "constellation_name": "Alfa Piscis Austrini",
+      "distance_ly": 25.12567427008705,
+      "apparent_magnitude": 1.16,
+      "spectral_class": "A4V",
+      "status": "upserted"
+    },
+    {
+      "id": "simbad-1003999",
+      "main_id": "* bet Gem",
+      "common_name": "Pollux",
+      "constellation_name": "Beta Geminorum",
+      "distance_ly": 33.7845843898902,
+      "apparent_magnitude": 1.14,
+      "spectral_class": "K0IIIb",
+      "status": "upserted"
+    },
+    {
+      "id": "simbad-1863953",
+      "main_id": "* bet Leo",
+      "common_name": "Denebola",
+      "constellation_name": "Beta Leonis",
+      "distance_ly": 35.87684277857222,
+      "apparent_magnitude": 2.13,
+      "spectral_class": "A3Va",
+      "status": "upserted"
+    },
+    {
+      "id": "simbad-122759",
+      "main_id": "HD 239960",
+      "common_name": null,
+      "constellation_name": null,
+      "distance_ly": 13.049386960870608,
+      "apparent_magnitude": null,
+      "spectral_class": "M3",
+      "status": "upserted"
+    }
+  ]
+}
