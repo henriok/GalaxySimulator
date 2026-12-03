@@ -59,7 +59,10 @@ final class StarRenderer: NSObject, MTKViewDelegate {
             throw CatalogError.invalid("Metal-biblioteket kunde inte laddas.")
         }
         self.model = model; self.queue = queue
-        let library = try device.makeLibrary(source: ShaderSource.source, options: nil)
+        // Stars.metal is compiled by Xcode into the app's default.metallib.
+        guard let library = device.makeDefaultLibrary() else {
+            throw CatalogError.invalid("Metal-biblioteket saknas i appen.")
+        }
         let descriptor = MTLRenderPipelineDescriptor()
         descriptor.vertexFunction = library.makeFunction(name: "starVertex")
         descriptor.fragmentFunction = library.makeFunction(name: "starFragment")

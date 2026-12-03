@@ -2,11 +2,15 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_ROOT="$ROOT/builds"
-mkdir -p "$BUILD_ROOT/SmokeTests" "$BUILD_ROOT/ModuleCache"
+SMOKE="$BUILD_ROOT/SmokeTests"
+mkdir -p "$SMOKE" "$BUILD_ROOT/ModuleCache"
 swift test --package-path "$ROOT/mac" --scratch-path "$BUILD_ROOT/SwiftPackage"
+# Compile the app's shader source ahead of time, exactly as Xcode does for the app.
+xcrun metal -c -target air64-apple-macos27.0 "$ROOT/mac/App/Stars.metal" -o "$SMOKE/Stars.air"
+xcrun metallib "$SMOKE/Stars.air" -o "$SMOKE/Stars.metallib"
 xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     -module-cache-path "$BUILD_ROOT/ModuleCache" \
     "$ROOT/mac/Sources/GalaxyCatalog/Catalog.swift" \
-    "$ROOT/mac/App/SceneMath.swift" "$ROOT/mac/App/ShaderSource.swift" \
-    "$ROOT/mac/SmokeTests/main.swift" -o "$BUILD_ROOT/SmokeTests/metal-smoke"
-"$BUILD_ROOT/SmokeTests/metal-smoke" "$ROOT"
+    "$ROOT/mac/App/SceneMath.swift" \
+    "$ROOT/mac/SmokeTests/main.swift" -o "$SMOKE/metal-smoke"
+"$SMOKE/metal-smoke" "$ROOT" "$SMOKE/Stars.metallib"

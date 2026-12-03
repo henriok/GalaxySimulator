@@ -14,7 +14,7 @@ bash scripts/test_mac.sh
 CONFIGURATION=Release bash scripts/build_mac.sh
 ```
 
-App output: `builds/DerivedData/Build/Products/Debug/Galaxy Simulator.app` (or `Release/`). These builds use ad-hoc development signing only; they are not notarized distribution artifacts. No installation into `/Applications` is performed. The optional Xcode Metal compiler is not installed on the development Mac, so the bundled Metal shader source is compiled by the GPU driver at app launch, offline.
+App output: `builds/DerivedData/Build/Products/Debug/Galaxy Simulator.app` (or `Release/`). These builds use ad-hoc development signing only; they are not notarized distribution artifacts. No installation into `/Applications` is performed. Shaders live in `mac/App/Stars.metal` and are compiled at build time into the app's `default.metallib`. This requires Xcode's Metal Toolchain component (`xcodebuild -downloadComponent MetalToolchain`).
 
 Controls: drag to orbit, Shift-drag/right-drag to pan, scroll/pinch to zoom, click to inspect. Command-0 resets the camera, Command-L toggles names, Command-I toggles the inspector. The renderer uses high/low float position pairs relative to the double-precision camera target. Labels are capped at 120 and updated at 20 Hz. Rendering is currently SDR with additive blending; HDR/postprocessing and hover cards are not implemented yet.
 

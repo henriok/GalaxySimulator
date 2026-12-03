@@ -36,7 +36,8 @@ do {
         guard let device = MTLCreateSystemDefaultDevice() else { throw CatalogError.invalid("Metal unavailable") }
         return device
     }()
-    let library = try device.makeLibrary(source: ShaderSource.source, options: nil)
+    // Load the same precompiled shader library the app uses.
+    let library = try device.makeLibrary(URL: URL(fileURLWithPath: CommandLine.arguments[2]))
     let descriptor = MTLRenderPipelineDescriptor()
     descriptor.vertexFunction = library.makeFunction(name: "starVertex")
     descriptor.fragmentFunction = library.makeFunction(name: "starFragment")
