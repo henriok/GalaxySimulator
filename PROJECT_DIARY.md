@@ -1,6 +1,18 @@
 # Projektdagbok: Gaia 3D-stjärnkarta
 
-Senast uppdaterad: 2026-05-30
+Senast uppdaterad: 2026-12-03
+
+## Native Mac migration
+
+- Target: macOS 27, Apple silicon, Galaxy Simulator, `se.wannheden.galaxysimulator`.
+- Repository: https://github.com/henriok/GalaxySimulator (existing web source retained as migration reference).
+- Native catalog export and validated Swift reader implemented; 118,375 stars, 5.7 MB render data and 105 MB metadata. Generated catalogs are not committed.
+- Xcode app implements a SwiftUI window, Metal rendering, orbit/pan/zoom, filters, search/fly-to, click inspection and collision-limited labels.
+- All app builds use project-local `builds/DerivedData`; command-line test builds use `builds/SmokeTests` and `builds/SwiftPackage`. Never build in `/tmp`.
+- Debug and Release builds pass. Metal offscreen smoke test passes on Apple M1; visual window verification is blocked by Screen Recording permission.
+- No web server or runtime Python dependency. Developer ID signing/notarization deferred; only ad-hoc development signing configured.
+- Remaining: visual interaction verification, hover information, HDR/glow refinement, larger-catalog performance and distribution preparation.
+
 
 ## Syfte
 

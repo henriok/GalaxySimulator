@@ -1,6 +1,10 @@
 import Foundation
 import CryptoKit
+#if canImport(CSQLite)
 import CSQLite
+#else
+import SQLite3
+#endif
 
 public enum CatalogError: Error, LocalizedError {
     case invalid(String)

@@ -1,0 +1,124 @@
+import SwiftUI
+import MetalKit
+import simd
+
+private struct GPUStar { var high: SIMD4<Float>; var low: SIMD4<Float>; var info: SIMD4<UInt32> }
+private struct Uniforms {
+    var matrix: simd_float4x4
+    var originHigh: SIMD4<Float>
+    var originLow: SIMD4<Float>
+    var viewport: SIMD4<Float>
+    var filters: SIMD4<Float>
+    var options: SIMD4<UInt32>
+}
+
+@MainActor
+final class StarMetalView: MTKView {
+    var model: AppModel?
+    private var dragged = false
+    override var acceptsFirstResponder: Bool { true }
+    override func mouseDown(with event: NSEvent) { dragged = false; window?.makeFirstResponder(self); model?.stopFlight() }
+    override func mouseDragged(with event: NSEvent) {
+        dragged = true
+        model?.stopFlight()
+        if event.modifierFlags.contains(.shift) { model?.camera.pan(dx: event.deltaX, dy: event.deltaY) }
+        else { model?.camera.orbit(dx: event.deltaX, dy: event.deltaY) }
+    }
+    override func rightMouseDragged(with event: NSEvent) { model?.camera.pan(dx: event.deltaX, dy: event.deltaY) }
+    override func scrollWheel(with event: NSEvent) {
+        model?.stopFlight()
+        model?.camera.zoom(event.scrollingDeltaY * (event.hasPreciseScrollingDeltas ? 0.008 : 0.08))
+    }
+    override func magnify(with event: NSEvent) { model?.stopFlight(); model?.camera.zoom(-event.magnification * 2) }
+    override func mouseUp(with event: NSEvent) {
+        guard !dragged, let model else { return }
+        let point = convert(event.locationInWindow, from: nil)
+        let target = CGPoint(x: point.x, y: bounds.height - point.y)
+        var best: (Int, Double)?
+        for star in model.stars where model.filter.includes(star) {
+            guard let screen = model.camera.project(scenePosition(star), size: bounds.size) else { continue }
+            let distance = hypot(screen.x - target.x, screen.y - target.y)
+            if distance < 9 && distance < (best?.1 ?? 9) { best = (Int(star.index), distance) }
+        }
+        if let best { model.pick(best.0) }
+    }
+}
+
+@MainActor
+final class StarRenderer: NSObject, MTKViewDelegate {
+    private let model: AppModel
+    private let queue: MTLCommandQueue
+    private let pipeline: MTLRenderPipelineState
+    private var buffer: MTLBuffer?
+    private var starCount = 0
+    private var frames = 0
+    private var lastTime = Date()
+
+    init(view: StarMetalView, model: AppModel) throws {
+        guard let device = view.device, let queue = device.makeCommandQueue() else {
+            throw CatalogError.invalid("Metal-biblioteket kunde inte laddas.")
+        }
+        self.model = model; self.queue = queue
+        let library = try device.makeLibrary(source: ShaderSource.source, options: nil)
+        let descriptor = MTLRenderPipelineDescriptor()
+        descriptor.vertexFunction = library.makeFunction(name: "starVertex")
+        descriptor.fragmentFunction = library.makeFunction(name: "starFragment")
+        descriptor.colorAttachments[0].pixelFormat = view.colorPixelFormat
+        descriptor.colorAttachments[0].isBlendingEnabled = true
+        descriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
+        descriptor.colorAttachments[0].destinationRGBBlendFactor = .one
+        descriptor.colorAttachments[0].sourceAlphaBlendFactor = .one
+        descriptor.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
+        pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
+        super.init()
+        model.gpuName = device.name
+    }
+    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+    func draw(in view: MTKView) {
+        guard !model.stars.isEmpty else { return }
+        if starCount != model.stars.count {
+            let gpu = model.stars.map { star -> GPUStar in
+                let position = scenePosition(star), high = SIMD3<Float>(position)
+                let low = SIMD3<Float>(position - SIMD3<Double>(high))
+                return GPUStar(high: SIMD4(high, star.magnitude ?? .infinity), low: SIMD4(low, star.distance),
+                               info: SIMD4(star.index, star.flags, star.rgba, 0))
+            }
+            buffer = gpu.withUnsafeBytes { view.device?.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
+            starCount = gpu.count
+        }
+        guard let buffer, let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
+              let command = queue.makeCommandBuffer(), let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }
+        let origin = model.camera.target, high = SIMD3<Float>(origin), low = SIMD3<Float>(origin - SIMD3<Double>(high))
+        var uniforms = Uniforms(matrix: model.camera.matrix(aspect: Float(view.drawableSize.width / max(view.drawableSize.height, 1))),
+                                originHigh: SIMD4(high, 0), originLow: SIMD4(low, 0),
+                                viewport: SIMD4(Float(view.drawableSize.width), Float(view.drawableSize.height), Float(view.drawableSize.width / max(view.bounds.width, 1)), 0),
+                                filters: SIMD4(model.filter.maxDistance, model.filter.maxMagnitude, 0, 0),
+                                options: SIMD4(model.filter.reliableOnly ? 1 : 0, UInt32(model.filter.names), model.filter.earthBrightness ? 1 : 0,
+                                               model.selected.map { UInt32($0.index) } ?? UInt32.max))
+        encoder.setRenderPipelineState(pipeline)
+        encoder.setVertexBuffer(buffer, offset: 0, index: 0)
+        encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
+        encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: starCount)
+        encoder.endEncoding()
+        command.present(drawable); command.commit()
+        frames += 1
+        let elapsed = Date().timeIntervalSince(lastTime)
+        if elapsed >= 1 { model.fps = Double(frames) / elapsed; frames = 0; lastTime = Date() }
+    }
+}
+
+struct MetalScene: NSViewRepresentable {
+    let model: AppModel
+    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeNSView(context: Context) -> StarMetalView {
+        let view = StarMetalView(frame: .zero, device: MTLCreateSystemDefaultDevice())
+        view.model = model; view.colorPixelFormat = .bgra8Unorm_srgb
+        view.clearColor = MTLClearColor(red: 0.003, green: 0.005, blue: 0.012, alpha: 1)
+        view.preferredFramesPerSecond = 60
+        do { let renderer = try StarRenderer(view: view, model: model); context.coordinator.renderer = renderer; view.delegate = renderer }
+        catch { model.error = error.localizedDescription }
+        return view
+    }
+    func updateNSView(_ view: StarMetalView, context: Context) {}
+    @MainActor final class Coordinator { var renderer: StarRenderer? }
+}

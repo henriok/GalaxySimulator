@@ -4,15 +4,29 @@
 
 The native application targets macOS 27 and Apple silicon. Its name is Galaxy Simulator and its bundle identifier is `se.wannheden.galaxysimulator`. Developer ID signing and notarization are planned for distribution; no signing identity has been configured yet.
 
-The first migration stage is a standalone Swift package in `mac/` that reads a local catalog without a web server. The Metal view and Xcode app target are not implemented yet. The existing web application remains a reference during migration.
+The native app is an Xcode project at `mac/GalaxySimulator.xcodeproj`, with a SwiftUI window and an instanced Metal star renderer. It includes orbit/pan/zoom, animated flights to search results, click selection, star details, magnitude/distance/name/quality filters, Earth-magnitude brightness and collision-limited labels. Catalog loading and SQLite search run on a background actor. The existing web application remains a reference during migration.
+
+Build and test locally (all build products and caches stay under the project's `builds/`):
+
+```bash
+bash scripts/build_mac.sh
+bash scripts/test_mac.sh
+CONFIGURATION=Release bash scripts/build_mac.sh
+```
+
+App output: `builds/DerivedData/Build/Products/Debug/Galaxy Simulator.app` (or `Release/`). These builds use ad-hoc development signing only; they are not notarized distribution artifacts. No installation into `/Applications` is performed. The optional Xcode Metal compiler is not installed on the development Mac, so the bundled Metal shader source is compiled by the GPU driver at app launch, offline.
+
+Controls: drag to orbit, Shift-drag/right-drag to pan, scroll/pinch to zoom, click to inspect. Command-0 resets the camera, Command-L toggles names, Command-I toggles the inspector. The renderer uses high/low float position pairs relative to the double-precision camera target. Labels are capped at 120 and updated at 20 Hz. Rendering is currently SDR with additive blending; HDR/postprocessing and hover cards are not implemented yet.
+
+The GPU smoke test renders the real catalog offscreen and verifies nonempty pixels, total exclusion by a magnitude filter, shader compilation, buffer alignment, camera projection and zoom bounds. It does not replace visual UI verification. On this Mac, screenshot verification is blocked by Screen Recording permission.
 
 Build and validate the catalog from the existing local database:
 
 ```bash
 python3 scripts/export_mac_catalog.py
 python3 -m unittest discover -s scripts -p 'test_export_mac_catalog.py'
-swift test --package-path mac
-swift run --package-path mac -c release catalog-check mac/Catalog
+swift test --package-path mac --scratch-path builds/SwiftPackage
+swift run --package-path mac --scratch-path builds/SwiftPackage -c release catalog-check mac/Catalog
 ```
 
 If `data/stars.sqlite` is absent, generate it with the data pipeline below first. Python is only needed to prepare the catalog, not to read it in the native application. Tests currently expect the reference catalog of 118,375 stars.
