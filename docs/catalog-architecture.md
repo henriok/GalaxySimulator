@@ -46,9 +46,33 @@ Priority order, first applicable wins:
 6. No distance → not rendered.
 
 Each object stores `distance_pc`, `distance_lo_pc`, `distance_hi_pc`,
-`distance_method` and `distance_quality` (`high`/`medium`/`low`). The DR4
-`tentative_parallax_bias` is stored but **not applied** until the DR4 documentation
-states its sign convention and validity range (open question 1).
+`distance_method` and `distance_quality` (`high`/`medium`/`low`).
+
+**Parallax bias (applied from 2026-12-06).** Sources: DR4 datamodel
+(`gaia_source.tentative_parallax_bias`: "to be subtracted from parallax to get
+the corrected parallax"), ESA COSMOS "Gaia DR4 parallax bias correction"
+("corrected parallax = parallax - tentative_parallax_bias (note the minus
+sign!)", Lindegren et al. 2026, recipe A48_CY31, code
+github.com/esa/gaia-dr4-parallax-bias-correction), and the DR4 known-issues
+page. Rules:
+
+- `parallax_used = parallax - tentative_parallax_bias` for `gaia_source`, NSS
+  and resolved-pair parallaxes; the bias is taken from the source's
+  `gaia_source` row (bias is typically −0.03 … −0.07 mas, so distances shrink
+  slightly). Raw parallax, bias and used parallax are stored separately
+  (`parallax_raw_mas`, `parallax_bias_mas`, `parallax_used_mas`) with
+  `bias_correction` = `lindegren2026_subtracted`.
+- `nearest_stars_dynamics.parallax` is documented as "Bias-corrected
+  parallax" (verified: ≈ `gaia_source.parallax − bias`), so it is **not**
+  corrected again (`already_in_nearest_stars_dynamics`).
+- No bias available (sources only in NSS/pair lookups without a `gaia_source`
+  row) → raw parallax, `none_bias_missing`.
+- Documented restrictions: the only known issue concerns QSO/galaxy subsets
+  (systematically negative corrected parallaxes); not relevant at ≤100 pc. The
+  recipe clamps magnitude (knots G 11–21) and colour to its calibrated range
+  rather than excluding sources; the bias is labelled "tentative" and its formal
+  error excludes modelling errors. No solution type is excluded by the docs.
+- GCNS posteriors are DR3/EDR3-based and are left unchanged.
 
 ## 4. Quality gates for `gaia_source` rows
 
@@ -140,9 +164,47 @@ objects.
 
 ## 7. Open questions
 
-1. Sign convention and applicability of `tentative_parallax_bias`.
-2. Whether to render both components of NSS resolved pairs separately
-   (`nss_resolved_pair.source_id_secondary`).
+1. ~~Bias sign/applicability~~ — decided 2026-12-06, see section 3.
+2. ~~Resolved pairs~~ — decided 2026-12-06: both components rendered
+   separately, linked in `pairs`, see section 10.
 3. How to identify `bright_source_astrometry` rows with WGSN stars without
    positional snapping (candidate: SIMBAD lookup by DR4 designation once
    SIMBAD ingests DR4).
+
+## 10. ≤100 pc staging build (2026-12-06)
+
+Fetch: `scripts/fetch_dr4_stage.py` → `builds/DR4Stage100/<dataset>/` with a
+manifest (rows, sha256, query) per `source_id` partition; failed or timed-out
+partitions are split recursively; reruns skip finished partitions. Datasets:
+`gaia` (`parallax ≥ 9.9`, `unreliable_astrometry = false`), `nss_acc`,
+`nss_orb`, `nss_mult`, `pairs` (`nss_resolved_pair`), `gcns`; plus id lookups
+(`gaia_by_id` for NSS/pair ids missing from `gaia`, `neighbourhood` for GCNS
+DR3 ids without the same DR4 id). No server-side joins.
+
+Build: `scripts/build_catalog_v2_stage.py` → `builds/CatalogV2/stage100/`.
+Astrometry per source: `nearest_stars_dynamics` → NSS table named by
+`astrometry_origin` → reliable `gaia_source` → other NSS (orbit before
+acceleration) → `nss_resolved_pair` component astrometry (S/N ≥ 10 only;
+secondary = primary + `ra_diff`/`dec_diff` in plain degrees, verified against
+`gaia_source`). Resolved pairs are never merged: each component is its own
+object and the pair is a row in `pairs(primary_id, secondary_id, …)`.
+A GCNS DR3 source that maps to an already-claimed DR4 source is dropped from
+the crossmatch rather than merged. Names reuse section 9 and consume approved
+decisions through `name_links.json`.
+
+Result (2026-12-06, all partitions complete): **325,551 objects**.
+Distance methods: 288,428 `dr4_parallax`, 23,258 `dr4_nss_parallax`, 7,423
+`dr4_pair_parallax`, 359 `dr4_nearest_dynamics`, 6,042 `dr4_parallax_low_snr`,
+15 `gcns_posterior`, 5 NSS low S/N, 21 literature. Quality 271,519 high /
+47,964 medium / 6,047 low. Bias: 318,747 corrected, 359 already corrected
+(dynamics), 6,424 without bias (6,046 SEAPipe `gaia_source_environment`,
+flagged medium; 372 pair-only secondaries; 5 NSS multiple-orbit sources).
+Rejected: 52,041 pair-only components with S/N < 10, 6,729 without usable
+distance, 7,099 beyond 100 pc after correction (e.g. Tonatiuh at 100.06 pc).
+Crossmatch GCNS→DR4: 292,151 same id, 38,161 unique neighbour, 1,000
+unresolved, 10 dropped as duplicate DR4 targets. Pairs: 53,379, of which
+20,816 have both components rendered. Duplicates: 0 DR4 ids, 0 WGSN names;
+4 near-coincident (< 120 mas, < 1 % distance) pairs reported, not removed.
+Names: 338 named objects (21 literature); 228 DR4-linked names lie beyond
+100 pc. File: 265 MB SQLite (≈815 B/object incl. indexes and identifiers);
+the current Mac binary format (~48 B/star) would give ≈16 MB.

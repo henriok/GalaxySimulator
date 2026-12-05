@@ -75,6 +75,18 @@ def choose_distance(source_id, astrometry, dynamics, gcns):
     return None
 
 
+def corrected_parallax(parallax, bias, origin):
+    """DR4 parallax bias correction (Lindegren et al. 2026; ESA DR4 'Parallax bias
+    correction' page): corrected = parallax - tentative_parallax_bias.
+    nearest_stars_dynamics parallaxes are already bias-corrected and must not be
+    passed here. Returns (parallax, bias_applied_mas)."""
+    if parallax is None:
+        return None, None
+    if origin == "nearest_stars_dynamics" or bias is None:
+        return parallax, None
+    return parallax - bias, bias
+
+
 def cartesian(ra_deg, dec_deg, distance_ly):
     ra, dec = math.radians(ra_deg), math.radians(dec_deg)
     return (distance_ly * math.cos(dec) * math.cos(ra),
@@ -95,7 +107,10 @@ def attach_names(db, links, supplements):
             row = supplements[str(link["simbad_oid"])]
             object_id = "lit-" + str(link["simbad_oid"])
             x, y, z = cartesian(row["ra_deg"], row["dec_deg"], row["distance_ly"])
-            db.execute("INSERT INTO objects VALUES (" + ",".join("?" * 19) + ") ON CONFLICT(object_id) DO NOTHING",
+            db.execute("INSERT INTO objects (object_id, gaia_dr4_id, ra_deg, dec_deg, epoch, distance_pc, "
+                       "distance_lo_pc, distance_hi_pc, distance_ly, x_ly, y_ly, z_ly, distance_method, "
+                       "distance_quality, phot_g_mean_mag, bp_rp, teff_k, astrometry_origin, ruwe) VALUES ("
+                       + ",".join("?" * 19) + ") ON CONFLICT(object_id) DO NOTHING",
                        (object_id, None, row["ra_deg"], row["dec_deg"], 2000.0, row["distance_pc"], None, None,
                         row["distance_ly"], x, y, z, "literature_simbad_parallax", "medium",
                         row["apparent_magnitude"], None, None, "reviewed_supplement", None))
@@ -155,7 +170,9 @@ def build(probe: Path, out: Path, max_pc: float = 10.0, name_links: Path | None 
             stats["rejected_unreliable"] += 1
             continue
         if num(row.get("parallax")) is not None:
-            astrometry = (num(row["parallax"]), num(row["parallax_error"]), "dr4_parallax")
+            plx, _ = corrected_parallax(num(row["parallax"]), num(row.get("tentative_parallax_bias")),
+                                        row.get("astrometry_origin"))
+            astrometry = (plx, num(row["parallax_error"]), "dr4_parallax")
             ra, dec = num(row["ra"]), num(row["dec"])
         elif nss_row:
             astrometry = (num(nss_row["parallax"]), num(nss_row["parallax_error"]), "dr4_nss_parallax")
