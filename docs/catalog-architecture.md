@@ -97,8 +97,46 @@ GCNS crossmatch 299 same id + 11 unique neighbour, 0 unresolved; 6 rejected as
 unreliable without a dynamics solution. Spot checks: Proxima 4.246 ly,
 Sirius B 8.568 ly. Missing: Sirius A, α Cen A/B, Procyon etc. are absent from
 DR4 `gaia_source` (too bright) and stay curated literature objects (rule 5).
-Coverage caveat: 5 dense Galactic-plane `source_id` partitions timed out
-twice; the probe catalog is therefore not yet complete.
+Coverage: all `source_id` partitions completed on 2026-12-06 after recursive
+splitting (last dense partition yielded SCR J0740-4257, already present).
+With names (section 9) the probe has 362 objects incl. 7 literature objects.
+
+## 9. Name identity rule (adopted 2026-12-06)
+
+Evidence: `builds/NamesProbe/report.md` (668 WGSN names; SIMBAD lacks every
+name adopted after 2025-11-13; names exist as both `NAME x` and `NAME-IAU x`).
+
+1. **Name authority** = exopla modern IAU table (WGSN), versioned by sha256.
+   Rochester `IAU-CSN.txt` (frozen 2022) only for component/HD hints.
+2. **Identity key** = HIP/HR (+ WGSN component). All keys must resolve to one
+   SIMBAD object (or an explicit system/component pair). Never match by position.
+3. **Gaia DR3 id** comes from SIMBAD via the designation; `NAME`/`NAME-IAU` is
+   only a cross-check. A system-level object whose DR3 ids sit on components →
+   take the WGSN component, otherwise review.
+4. **DR4** only via same `source_id` or exactly one `probable_match`; otherwise
+   review. Too-bright stars keep Hipparcos/reviewed supplement astrometry
+   (`lit-<simbad_oid>` objects).
+5. Name missing in SIMBAD but keys agree → link with status
+   `name_not_in_simbad` (recheck on every refresh).
+6. Disagreements (Anunitu, Zibbatu, the 28 component ambiguities, Siwarha,
+   component-only Gaia ids, DR4 without probable match) → review queue
+   `data/named_star_identity_review_queue.json`. No link without
+   `status: approved` and a `decision {simbad_oid, gaia_dr3?, gaia_dr4?}`.
+7. **Refresh** = diff per NEC+ id using a fingerprint of the WGSN fields; only
+   new/changed entries re-run; a changed existing link becomes `review_required`
+   (`wgsn_entry_changed`), and a stored decision is kept only while the
+   fingerprint and reason are unchanged.
+
+Implementation: `scripts/link_star_names.py` → `builds/CatalogV2/names/name_links.json`;
+`build_catalog_v2_probe.py` attaches names via DR4 id or SIMBAD oid.
+
+Result (2026-12-06): 424 `linked`, 75 `linked_no_gaia`, 122
+`name_not_in_simbad`, 47 `review_required` (28 component ambiguity, 8
+component-only Gaia id, 4 DR4 without row/probable match, 2 WGSN table errors,
+2 keys disagree, 2 name on related object, 1 no SIMBAD object). 10 pc probe:
+20 named objects, e.g. Proxima Centauri (DR4), Barnard's Star (DR4 via
+neighbour), Ran, Sirius/Procyon/Altair/Rigil Kentaurus/Toliman as literature
+objects.
 
 ## 7. Open questions
 

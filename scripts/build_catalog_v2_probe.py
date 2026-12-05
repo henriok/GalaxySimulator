@@ -82,7 +82,47 @@ def cartesian(ra_deg, dec_deg, distance_ly):
             distance_ly * math.sin(dec))
 
 
-def build(probe: Path, out: Path, max_pc: float = 10.0) -> dict:
+def attach_names(db, links, supplements):
+    """Attach WGSN names via linked Gaia DR4 ids, or via SIMBAD oid for
+    too-bright stars kept as reviewed supplements (rule 4). Never by position."""
+    present = {row[0]: row[1] for row in db.execute("SELECT gaia_dr4_id, object_id FROM objects")}
+    named, literature = [], []
+    for link in links:
+        if link["status"] not in ("linked", "linked_reviewed", "linked_no_gaia", "name_not_in_simbad"):
+            continue
+        object_id = present.get(link["gaia_dr4"]) if link["gaia_dr4"] else None
+        if object_id is None and not link["gaia_dr4"] and str(link["simbad_oid"]) in supplements:
+            row = supplements[str(link["simbad_oid"])]
+            object_id = "lit-" + str(link["simbad_oid"])
+            x, y, z = cartesian(row["ra_deg"], row["dec_deg"], row["distance_ly"])
+            db.execute("INSERT INTO objects VALUES (" + ",".join("?" * 19) + ") ON CONFLICT(object_id) DO NOTHING",
+                       (object_id, None, row["ra_deg"], row["dec_deg"], 2000.0, row["distance_pc"], None, None,
+                        row["distance_ly"], x, y, z, "literature_simbad_parallax", "medium",
+                        row["apparent_magnitude"], None, None, "reviewed_supplement", None))
+            literature.append(link["name"])
+        if object_id:
+            db.execute("INSERT OR IGNORE INTO identifiers VALUES (?,?,?,?)",
+                       (object_id, "wgsn_name", link["name"], "wgsn:" + link["status"]))
+            if link["hip"]:
+                db.execute("INSERT OR IGNORE INTO identifiers VALUES (?,?,?,?)",
+                           (object_id, "hip", "HIP " + link["hip"], "wgsn"))
+            named.append(link["name"])
+    return sorted(named), sorted(literature)
+
+
+def read_supplements(database: Path, max_pc: float) -> dict:
+    """Read-only: reviewed SIMBAD supplements keyed by SIMBAD oid."""
+    if not database.exists():
+        return {}
+    with sqlite3.connect(f"{database.resolve().as_uri()}?mode=ro", uri=True) as db:
+        db.row_factory = sqlite3.Row
+        rows = db.execute("SELECT id, ra_deg, dec_deg, distance_pc, distance_ly, apparent_magnitude FROM stars "
+                          "WHERE id LIKE 'simbad-%' AND distance_pc <= ?", (max_pc,)).fetchall()
+    return {row["id"].removeprefix("simbad-"): dict(row) for row in rows}
+
+
+def build(probe: Path, out: Path, max_pc: float = 10.0, name_links: Path | None = None,
+          supplements_db: Path | None = None) -> dict:
     gaia = {}
     for path in sorted(probe.glob("rel10_*.csv")) + [probe / "gcns10_dr4.csv"]:
         for row in csv.DictReader(path.open()):
@@ -166,7 +206,7 @@ def build(probe: Path, out: Path, max_pc: float = 10.0) -> dict:
     target.unlink(missing_ok=True)
     with sqlite3.connect(target) as db:
         db.executescript("""
-          CREATE TABLE objects (object_id TEXT PRIMARY KEY, gaia_dr4_id TEXT CHECK(typeof(gaia_dr4_id)='text'),
+          CREATE TABLE objects (object_id TEXT PRIMARY KEY, gaia_dr4_id TEXT CHECK(gaia_dr4_id IS NULL OR typeof(gaia_dr4_id)='text'),
             ra_deg REAL NOT NULL, dec_deg REAL NOT NULL, epoch REAL NOT NULL,
             distance_pc REAL NOT NULL, distance_lo_pc REAL, distance_hi_pc REAL, distance_ly REAL NOT NULL,
             x_ly REAL NOT NULL, y_ly REAL NOT NULL, z_ly REAL NOT NULL,
@@ -179,7 +219,16 @@ def build(probe: Path, out: Path, max_pc: float = 10.0) -> dict:
         db.executemany("INSERT INTO objects VALUES (" + ",".join("?" * 19) + ")", objects)
         db.executemany("INSERT OR IGNORE INTO identifiers VALUES (?,?,?,?)", identifiers)
         db.executemany("INSERT INTO crossmatch VALUES (?,?,?)", crossmatch)
-    report = {"objects": len(objects), "max_pc": max_pc, **dict(sorted(stats.items()))}
+        if name_links and name_links.exists():
+            links = json.loads(name_links.read_text())["links"]
+            supplements = read_supplements(supplements_db, max_pc) if supplements_db else {}
+            named, literature = attach_names(db, links, supplements)
+            stats["named_objects"] = len(named)
+            stats["named_list"] = named
+            stats["named_literature_objects"] = literature
+    with sqlite3.connect(target) as db:
+        total = db.execute("SELECT COUNT(*) FROM objects").fetchone()[0]
+    report = {"objects": total, "max_pc": max_pc, **dict(sorted(stats.items()))}
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     return report
 
@@ -188,8 +237,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--probe", type=Path, default=PROBE)
     parser.add_argument("--output", type=Path, default=OUT)
+    parser.add_argument("--name-links", type=Path, default=ROOT / "builds/CatalogV2/names/name_links.json")
+    parser.add_argument("--supplements", type=Path, default=ROOT / "data/stars.sqlite")
     args = parser.parse_args()
-    print(json.dumps(build(args.probe, args.output), indent=2))
+    print(json.dumps(build(args.probe, args.output, name_links=args.name_links,
+                           supplements_db=args.supplements), indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

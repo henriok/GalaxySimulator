@@ -63,6 +63,25 @@ class RuleTests(unittest.TestCase):
             self.assertEqual(method, "dr4_nearest_dynamics")
             self.assertIn("HIP 70890", aliases)
 
+    def test_names_attach_by_id_never_by_position(self):
+        with sqlite3.connect(":memory:") as db:
+            db.execute("CREATE TABLE objects (object_id TEXT PRIMARY KEY, gaia_dr4_id TEXT, ra_deg REAL, dec_deg REAL, "
+                       "epoch REAL, distance_pc REAL, distance_lo_pc REAL, distance_hi_pc REAL, distance_ly REAL, "
+                       "x_ly REAL, y_ly REAL, z_ly REAL, distance_method TEXT, distance_quality TEXT, "
+                       "phot_g_mean_mag REAL, bp_rp REAL, teff_k REAL, astrometry_origin TEXT, ruwe REAL)")
+            db.execute("CREATE TABLE identifiers (object_id TEXT, scheme TEXT, value TEXT, source TEXT, "
+                       "PRIMARY KEY (object_id, scheme, value))")
+            db.execute("INSERT INTO objects (object_id, gaia_dr4_id) VALUES ('gaia-dr4-7', '7')")
+            links = [{"name": "Gaian", "status": "linked", "gaia_dr4": "7", "simbad_oid": 1, "hip": None},
+                     {"name": "Bright", "status": "linked_no_gaia", "gaia_dr4": None, "simbad_oid": 2, "hip": "5"},
+                     {"name": "Pending", "status": "review_required", "gaia_dr4": "7", "simbad_oid": 3, "hip": None},
+                     {"name": "Elsewhere", "status": "linked", "gaia_dr4": "8", "simbad_oid": 4, "hip": None}]
+            supplement = {"2": {"ra_deg": 10.0, "dec_deg": 5.0, "distance_pc": 2.6, "distance_ly": 8.6,
+                                "apparent_magnitude": -1.4}}
+            named, literature = probe.attach_names(db, links, supplement)
+            self.assertEqual((named, literature), (["Bright", "Gaian"], ["Bright"]))
+            self.assertEqual(db.execute("SELECT object_id FROM identifiers WHERE value='Bright'").fetchone()[0], "lit-2")
+
 
 if __name__ == "__main__":
     unittest.main()
