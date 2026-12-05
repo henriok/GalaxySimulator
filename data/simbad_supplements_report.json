@@ -1,7 +1,8 @@
 {
-  "generated_at": "2026-05-30T11:13:52.541306+00:00",
-  "upserted": 13,
-  "skipped": 1,
+  "generated_at": "2026-12-05T12:57:27.613135+00:00",
+  "upserted": 18,
+  "matched_existing": 0,
+  "skipped": 2,
   "objects": [
     {
       "id": "simbad-2708379",
@@ -137,6 +138,101 @@
       "apparent_magnitude": null,
       "spectral_class": "M3",
       "status": "upserted"
+    },
+    {
+      "id": "simbad-92338",
+      "main_id": "* alf Cyg",
+      "common_name": "Deneb",
+      "constellation_name": "Alfa Cygni",
+      "distance_ly": 1411.9323709956711,
+      "apparent_magnitude": 1.25,
+      "spectral_class": "A2Ia",
+      "status": "upserted"
+    },
+    {
+      "oid": "2401703",
+      "main_id": "* alf Sco",
+      "matched_ids": [
+        "* alf Sco"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "status": "upserted",
+      "id": "simbad-2401703",
+      "common_name": "Antares",
+      "constellation_name": "Alfa Scorpii",
+      "distance_ly": 553.7459723259764,
+      "apparent_magnitude": 0.91,
+      "spectral_class": "M1.5Iab+B2Vn"
+    },
+    {
+      "oid": "2997002",
+      "main_id": "* alf Car",
+      "matched_ids": [
+        "* alf Car"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "status": "upserted",
+      "id": "simbad-2997002",
+      "common_name": "Canopus",
+      "constellation_name": "Alfa Carinae",
+      "distance_ly": 309.15296464454974,
+      "apparent_magnitude": -0.74,
+      "spectral_class": "A9II"
+    },
+    {
+      "oid": "317713",
+      "main_id": "* alf UMi",
+      "matched_ids": [
+        "* alf UMi"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "status": "upserted",
+      "id": "simbad-317713",
+      "common_name": "Polaris",
+      "constellation_name": "Alfa Ursae Minoris",
+      "distance_ly": 432.5681401856764,
+      "apparent_magnitude": 2.02,
+      "spectral_class": "F8Ib"
+    },
+    {
+      "oid": "771345",
+      "main_id": "* bet Ori",
+      "matched_ids": [
+        "* bet Ori"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "status": "skipped_positional_candidate",
+      "positional_candidates": [
+        {
+          "id": "gaia-dr3-3206991473643150464",
+          "angular_separation_arcsec": 9.529483027246915
+        }
+      ]
+    },
+    {
+      "oid": "843879",
+      "main_id": "* alf Ori",
+      "matched_ids": [
+        "* alf Ori"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "status": "upserted",
+      "id": "simbad-843879",
+      "common_name": "Betelgeuse",
+      "constellation_name": "Alfa Orionis",
+      "distance_ly": 497.94866824427487,
+      "apparent_magnitude": 0.42,
+      "spectral_class": "M1-M2Ia-Iab"
     }
   ]
 }

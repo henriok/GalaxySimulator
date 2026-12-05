@@ -1,0 +1,681 @@
+{
+  "generated_at": "2026-12-05T17:43:19.733044+00:00",
+  "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+  "upserted": 30,
+  "matched_existing": 0,
+  "skipped": 0,
+  "objects": [
+    {
+      "oid": "1003999",
+      "main_id": "* bet Gem",
+      "matched_ids": [
+        "HIP 37826"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-1003999"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 37826",
+      "reference_name": "Pollux",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-1003999",
+      "common_name": "Pollux",
+      "constellation_name": "Beta Geminorum",
+      "distance_ly": 33.7845843898902,
+      "apparent_magnitude": 1.14,
+      "spectral_class": "K0IIIb"
+    },
+    {
+      "oid": "11684864",
+      "main_id": "* alf Eri",
+      "matched_ids": [
+        "HIP 7588"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 7588",
+      "reference_name": "Achernar",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-11684864",
+      "common_name": "Achernar",
+      "constellation_name": "Alfa Eridani",
+      "distance_ly": 139.44265827276615,
+      "apparent_magnitude": 0.46,
+      "spectral_class": "B6Vpe"
+    },
+    {
+      "oid": "1235748",
+      "main_id": "* alf PsA",
+      "matched_ids": [
+        "HIP 113368"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-1235748"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 113368",
+      "reference_name": "Fomalhaut",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-1235748",
+      "common_name": "Fomalhaut",
+      "constellation_name": "Alfa Piscis Austrini",
+      "distance_ly": 25.12567427008705,
+      "apparent_magnitude": 1.16,
+      "spectral_class": "A4V"
+    },
+    {
+      "oid": "1689590",
+      "main_id": "* alf Leo",
+      "matched_ids": [
+        "HIP 49669"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 49669",
+      "reference_name": "Regulus",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-1689590",
+      "common_name": "Regulus",
+      "constellation_name": "Alfa Leonis",
+      "distance_ly": 79.29890048626307,
+      "apparent_magnitude": 1.4,
+      "spectral_class": "B8IVn"
+    },
+    {
+      "oid": "2140887",
+      "main_id": "* alf Vir",
+      "matched_ids": [
+        "HIP 65474"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 65474",
+      "reference_name": "Spica",
+      "reference_separation_arcsec": 0.003073585126505738,
+      "status": "upserted",
+      "id": "simbad-2140887",
+      "common_name": "Spica",
+      "constellation_name": "Alfa Virginis",
+      "distance_ly": 249.73688950995407,
+      "apparent_magnitude": 0.97,
+      "spectral_class": "B1V"
+    },
+    {
+      "oid": "2252964",
+      "main_id": "* alf Boo",
+      "matched_ids": [
+        "HIP 69673"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-2252964"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 69673",
+      "reference_name": "Arcturus",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-2252964",
+      "common_name": "Arcturus",
+      "constellation_name": "Alfa Bootis",
+      "distance_ly": 36.716917449060006,
+      "apparent_magnitude": -0.05,
+      "spectral_class": "K1.5IIIFe-0.5"
+    },
+    {
+      "oid": "2347504",
+      "main_id": "* lam Sco",
+      "matched_ids": [
+        "HIP 85927"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 85927",
+      "reference_name": "Shaula",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-2347504",
+      "common_name": "Shaula",
+      "constellation_name": "Lambda Scorpii",
+      "distance_ly": 571.2020625218914,
+      "apparent_magnitude": 1.63,
+      "spectral_class": "B2IV+DA7.9"
+    },
+    {
+      "oid": "2401703",
+      "main_id": "* alf Sco",
+      "matched_ids": [
+        "HIP 80763"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-2401703"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 80763",
+      "reference_name": "Antares",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-2401703",
+      "common_name": "Antares",
+      "constellation_name": "Alfa Scorpii",
+      "distance_ly": 553.7459723259764,
+      "apparent_magnitude": 0.91,
+      "spectral_class": "M1.5Iab+B2Vn"
+    },
+    {
+      "oid": "2708379",
+      "main_id": "* alf Aql",
+      "matched_ids": [
+        "HIP 97649"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-2708379"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 97649",
+      "reference_name": "Altair",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-2708379",
+      "common_name": "Altair",
+      "constellation_name": "Alfa Aquilae",
+      "distance_ly": 16.730257896896642,
+      "apparent_magnitude": 0.76,
+      "spectral_class": "A7Vn"
+    },
+    {
+      "oid": "284536",
+      "main_id": "* alf Aur",
+      "matched_ids": [
+        "HIP 24608"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-284536"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 24608",
+      "reference_name": "Capella",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-284536",
+      "common_name": "Capella",
+      "constellation_name": "Alfa Aurigae",
+      "distance_ly": 42.80267423884515,
+      "apparent_magnitude": 0.08,
+      "spectral_class": "G3III:"
+    },
+    {
+      "oid": "2900336",
+      "main_id": "* alf Lyr",
+      "matched_ids": [
+        "HIP 91262"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-2900336"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 91262",
+      "reference_name": "Vega",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-2900336",
+      "common_name": "Vega",
+      "constellation_name": "Alfa Lyrae",
+      "distance_ly": 25.04464237886816,
+      "apparent_magnitude": 0.03,
+      "spectral_class": "A0V"
+    },
+    {
+      "oid": "2997002",
+      "main_id": "* alf Car",
+      "matched_ids": [
+        "HIP 30438"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-2997002"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 30438",
+      "reference_name": "Canopus",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-2997002",
+      "common_name": "Canopus",
+      "constellation_name": "Alfa Carinae",
+      "distance_ly": 309.15296464454974,
+      "apparent_magnitude": -0.74,
+      "spectral_class": "A9II"
+    },
+    {
+      "oid": "3192543",
+      "main_id": "* bet Car",
+      "matched_ids": [
+        "HIP 45238"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 45238",
+      "reference_name": "Miaplacidus",
+      "reference_separation_arcsec": 0.003073585126505738,
+      "status": "upserted",
+      "id": "simbad-3192543",
+      "common_name": "Miaplacidus",
+      "constellation_name": "Beta Carinae",
+      "distance_ly": 113.17015187369881,
+      "apparent_magnitude": 1.69,
+      "spectral_class": "A1III-"
+    },
+    {
+      "oid": "3296515",
+      "main_id": "* gam Cru",
+      "matched_ids": [
+        "HIP 61084"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 61084",
+      "reference_name": "Gacrux",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-3296515",
+      "common_name": "Gacrux",
+      "constellation_name": "Gamma Crucis",
+      "distance_ly": 88.55725704588652,
+      "apparent_magnitude": 1.64,
+      "spectral_class": "M3.5III"
+    },
+    {
+      "oid": "3297899",
+      "main_id": "* alf Cru",
+      "matched_ids": [
+        "HIP 60718"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 60718",
+      "reference_name": "Acrux",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-3297899",
+      "common_name": "Acrux",
+      "constellation_name": "Alfa Crucis",
+      "distance_ly": 321.9707578479763,
+      "apparent_magnitude": null,
+      "spectral_class": "B0.5IV+B1V"
+    },
+    {
+      "oid": "3312681",
+      "main_id": "* bet Cru",
+      "matched_ids": [
+        "HIP 62434"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 62434",
+      "reference_name": "Mimosa",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-3312681",
+      "common_name": "Mimosa",
+      "constellation_name": "Beta Crucis",
+      "distance_ly": 278.52807660119555,
+      "apparent_magnitude": 1.25,
+      "spectral_class": "B1IV"
+    },
+    {
+      "oid": "3360143",
+      "main_id": "* bet Cen",
+      "matched_ids": [
+        "HIP 68702"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 68702",
+      "reference_name": "Hadar",
+      "reference_separation_arcsec": 0.003073585126505738,
+      "status": "upserted",
+      "id": "simbad-3360143",
+      "common_name": "Hadar",
+      "constellation_name": "Beta Centauri",
+      "distance_ly": 392.0148770432692,
+      "apparent_magnitude": 0.58,
+      "spectral_class": "B1III"
+    },
+    {
+      "oid": "3396054",
+      "main_id": "* alf Cen A",
+      "matched_ids": [
+        "HIP 71683"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-3396054"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 71683",
+      "reference_name": "Rigil Kentaurus",
+      "reference_separation_arcsec": 0.08172500443330262,
+      "status": "upserted",
+      "id": "simbad-3396054",
+      "common_name": "Rigil Kentaurus",
+      "constellation_name": "Alfa Centauri A",
+      "distance_ly": 4.3949277434916185,
+      "apparent_magnitude": 0.01,
+      "spectral_class": "G2V"
+    },
+    {
+      "oid": "3396297",
+      "main_id": "* alf Cen B",
+      "matched_ids": [
+        "HIP 71681"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-3396297"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 71681",
+      "reference_name": "Toliman",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-3396297",
+      "common_name": "Toliman",
+      "constellation_name": "Alfa Centauri B",
+      "distance_ly": 4.3949277434916185,
+      "apparent_magnitude": 1.33,
+      "spectral_class": "K1V"
+    },
+    {
+      "oid": "719377",
+      "main_id": "* alf Tau",
+      "matched_ids": [
+        "HIP 21421"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 21421",
+      "reference_name": "Aldebaran",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-719377",
+      "common_name": "Aldebaran",
+      "constellation_name": "Alfa Tauri",
+      "distance_ly": 66.64413111973846,
+      "apparent_magnitude": 0.86,
+      "spectral_class": "K5+III"
+    },
+    {
+      "oid": "771345",
+      "main_id": "* bet Ori",
+      "matched_ids": [
+        "HIP 24436"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 24436",
+      "reference_name": "Rigel",
+      "reference_separation_arcsec": 0.0,
+      "reviewed_distinct_components": [
+        {
+          "id": "gaia-dr3-3206991473643150464",
+          "angular_separation_arcsec": 9.529483027246915,
+          "sources": [
+            "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=HIP%2024436",
+            "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Gaia%20DR3%203206991473643150464",
+            "https://exopla.net/star-names/modern-iau-star-names/"
+          ],
+          "decision": "distinct_components"
+        }
+      ],
+      "status": "upserted",
+      "id": "simbad-771345",
+      "common_name": "Rigel",
+      "constellation_name": "Beta Orionis",
+      "distance_ly": 862.8475600529101,
+      "apparent_magnitude": 0.13,
+      "spectral_class": "B8Ia"
+    },
+    {
+      "oid": "784400",
+      "main_id": "* gam Ori",
+      "matched_ids": [
+        "HIP 25336"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 25336",
+      "reference_name": "Bellatrix",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-784400",
+      "common_name": "Bellatrix",
+      "constellation_name": "Gamma Orionis",
+      "distance_ly": 252.44301679566567,
+      "apparent_magnitude": 1.64,
+      "spectral_class": "B2III"
+    },
+    {
+      "oid": "794302",
+      "main_id": "* bet Tau",
+      "matched_ids": [
+        "HIP 25428"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 25428",
+      "reference_name": "Elnath",
+      "reference_separation_arcsec": 0.003073585126505738,
+      "status": "upserted",
+      "id": "simbad-794302",
+      "common_name": "Elnath",
+      "constellation_name": "Beta Tauri",
+      "distance_ly": 133.89013862889985,
+      "apparent_magnitude": 1.65,
+      "spectral_class": "B7III"
+    },
+    {
+      "oid": "799866",
+      "main_id": "* eps Ori",
+      "matched_ids": [
+        "HIP 26311"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 26311",
+      "reference_name": "Alnilam",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-799866",
+      "common_name": "Alnilam",
+      "constellation_name": "Epsilon Orionis",
+      "distance_ly": 1976.7053193939396,
+      "apparent_magnitude": 1.69,
+      "spectral_class": "B0Ia"
+    },
+    {
+      "oid": "8399845",
+      "main_id": "* alf CMa",
+      "matched_ids": [
+        "HIP 32349"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-8399845"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 32349",
+      "reference_name": "Sirius",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-8399845",
+      "common_name": "Sirius",
+      "constellation_name": "Alfa Canis Majoris A",
+      "distance_ly": 8.60094347986604,
+      "apparent_magnitude": -1.46,
+      "spectral_class": "A0mA1Va"
+    },
+    {
+      "oid": "843879",
+      "main_id": "* alf Ori",
+      "matched_ids": [
+        "HIP 27989"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-843879"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 27989",
+      "reference_name": "Betelgeuse",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-843879",
+      "common_name": "Betelgeuse",
+      "constellation_name": "Alfa Orionis",
+      "distance_ly": 497.94866824427487,
+      "apparent_magnitude": 0.42,
+      "spectral_class": "M1-M2Ia-Iab"
+    },
+    {
+      "oid": "92338",
+      "main_id": "* alf Cyg",
+      "matched_ids": [
+        "HIP 102098"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-92338"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 102098",
+      "reference_name": "Deneb",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-92338",
+      "common_name": "Deneb",
+      "constellation_name": "Alfa Cygni",
+      "distance_ly": 1411.9323709956711,
+      "apparent_magnitude": 1.25,
+      "spectral_class": "A2Ia"
+    },
+    {
+      "oid": "948520",
+      "main_id": "* eps CMa",
+      "matched_ids": [
+        "HIP 33579"
+      ],
+      "identity_status": "new_supplement",
+      "existing_star_ids": [],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 33579",
+      "reference_name": "Adhara",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-948520",
+      "common_name": "Adhara",
+      "constellation_name": "Epsilon Canis Majoris",
+      "distance_ly": 405.16320211180124,
+      "apparent_magnitude": 1.5,
+      "spectral_class": "B1.5II"
+    },
+    {
+      "oid": "983633",
+      "main_id": "* alf Gem",
+      "matched_ids": [
+        "HIP 36850"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-983633"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 36850",
+      "reference_name": "Castor",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-983633",
+      "common_name": "Castor",
+      "constellation_name": "Alfa Geminorum",
+      "distance_ly": 50.86655921709295,
+      "apparent_magnitude": 1.58,
+      "spectral_class": "A1V+A2Vm"
+    },
+    {
+      "oid": "988145",
+      "main_id": "* alf CMi",
+      "matched_ids": [
+        "HIP 37279"
+      ],
+      "identity_status": "existing_supplement",
+      "existing_star_ids": [
+        "simbad-988145"
+      ],
+      "gaia_aliases": [],
+      "reference_source": "https://exopla.net/star-names/modern-iau-star-names/",
+      "reference_identity": "HIP 37279",
+      "reference_name": "Procyon",
+      "reference_separation_arcsec": 0.0,
+      "status": "upserted",
+      "id": "simbad-988145",
+      "common_name": "Procyon",
+      "constellation_name": "Alfa Canis Minoris A",
+      "distance_ly": 11.461778805875738,
+      "apparent_magnitude": 0.37,
+      "spectral_class": "F5IV-V+DQZ"
+    }
+  ]
+}

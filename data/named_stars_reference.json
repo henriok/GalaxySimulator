@@ -1,0 +1,308 @@
+{
+  "source": "https://exopla.net/star-names/modern-iau-star-names/",
+  "retrieved_at": "2026-12-05T17:40:12.230892+00:00",
+  "source_sha256": "85738c8d34dbbcea5ef460c90413861330fa5e2bbfc3c3e5c6adb5d0c2435a35",
+  "selection": "30 brightest entries with HIP identities in the WGSN table; not a complete name catalog",
+  "stars": [
+    {
+      "name": "Sirius",
+      "identifier": "HIP 32349",
+      "designation": "HR 2491",
+      "bayer": "α CMa",
+      "ra_deg": 101.2871553,
+      "dec_deg": -16.71611586,
+      "magnitude": -1.46,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Canopus",
+      "identifier": "HIP 30438",
+      "designation": "HR 2326",
+      "bayer": "α Car",
+      "ra_deg": 95.98795783,
+      "dec_deg": -52.69566138,
+      "magnitude": -0.74,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Rigil Kentaurus",
+      "identifier": "HIP 71683",
+      "designation": "HR 5459",
+      "bayer": "α Cen",
+      "ra_deg": 219.9020583,
+      "dec_deg": -60.83397,
+      "magnitude": -0.1,
+      "adopted": "2016/11/06"
+    },
+    {
+      "name": "Arcturus",
+      "identifier": "HIP 69673",
+      "designation": "HR 5340",
+      "bayer": "α Boo",
+      "ra_deg": 213.9153003,
+      "dec_deg": 19.18240916,
+      "magnitude": -0.05,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Vega",
+      "identifier": "HIP 91262",
+      "designation": "HR 7001",
+      "bayer": "α Lyr",
+      "ra_deg": 279.2347348,
+      "dec_deg": 38.78368896,
+      "magnitude": 0.03,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Capella",
+      "identifier": "HIP 24608",
+      "designation": "HR 1708",
+      "bayer": "α Aur",
+      "ra_deg": 79.17232794,
+      "dec_deg": 45.99799147,
+      "magnitude": 0.08,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Rigel",
+      "identifier": "HIP 24436",
+      "designation": "HR 1713",
+      "bayer": "β Ori",
+      "ra_deg": 78.63446707,
+      "dec_deg": -8.20163836,
+      "magnitude": 0.13,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Procyon",
+      "identifier": "HIP 37279",
+      "designation": "HR 2943",
+      "bayer": "α CMi",
+      "ra_deg": 114.8254979,
+      "dec_deg": 5.22498756,
+      "magnitude": 0.37,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Betelgeuse",
+      "identifier": "HIP 27989",
+      "designation": "HR 2061",
+      "bayer": "α Ori",
+      "ra_deg": 88.79293899,
+      "dec_deg": 7.407064,
+      "magnitude": 0.42,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Achernar",
+      "identifier": "HIP 7588",
+      "designation": "HR 472",
+      "bayer": "α Eri",
+      "ra_deg": 24.42852283,
+      "dec_deg": -57.23675281,
+      "magnitude": 0.46,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Hadar",
+      "identifier": "HIP 68702",
+      "designation": "HR 5267",
+      "bayer": "β Cen",
+      "ra_deg": 210.9558556,
+      "dec_deg": -60.37303516,
+      "magnitude": 0.58,
+      "adopted": "2016/08/21"
+    },
+    {
+      "name": "Acrux",
+      "identifier": "HIP 60718",
+      "designation": "* alf Cru",
+      "bayer": "α Cru",
+      "ra_deg": 186.649563,
+      "dec_deg": -63.0990929,
+      "magnitude": 0.76,
+      "adopted": "2016/07/20"
+    },
+    {
+      "name": "Altair",
+      "identifier": "HIP 97649",
+      "designation": "HR 7557",
+      "bayer": "α Aql",
+      "ra_deg": 297.6958273,
+      "dec_deg": 8.8683212,
+      "magnitude": 0.76,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Aldebaran",
+      "identifier": "HIP 21421",
+      "designation": "HR 1457",
+      "bayer": "α Tau",
+      "ra_deg": 68.98016279,
+      "dec_deg": 16.50930235,
+      "magnitude": 0.86,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Antares",
+      "identifier": "HIP 80763",
+      "designation": "HR 6134",
+      "bayer": "α Sco",
+      "ra_deg": 247.3519154,
+      "dec_deg": -26.43200261,
+      "magnitude": 0.91,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Spica",
+      "identifier": "HIP 65474",
+      "designation": "HR 5056",
+      "bayer": "α Vir",
+      "ra_deg": 201.2982474,
+      "dec_deg": -11.16131949,
+      "magnitude": 0.97,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Pollux",
+      "identifier": "HIP 37826",
+      "designation": "HR 2990",
+      "bayer": "β Gem",
+      "ra_deg": 116.3289578,
+      "dec_deg": 28.02619889,
+      "magnitude": 1.14,
+      "adopted": "2015/12/15"
+    },
+    {
+      "name": "Fomalhaut",
+      "identifier": "HIP 113368",
+      "designation": "HR 8728",
+      "bayer": "α PsA",
+      "ra_deg": 344.4126927,
+      "dec_deg": -29.62223703,
+      "magnitude": 1.16,
+      "adopted": "2015/12/15"
+    },
+    {
+      "name": "Deneb",
+      "identifier": "HIP 102098",
+      "designation": "HR 7924",
+      "bayer": "α Cyg",
+      "ra_deg": 310.3579798,
+      "dec_deg": 45.28033881,
+      "magnitude": 1.25,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Mimosa",
+      "identifier": "HIP 62434",
+      "designation": "HR 4853",
+      "bayer": "β Cru",
+      "ra_deg": 191.9302866,
+      "dec_deg": -59.688772,
+      "magnitude": 1.25,
+      "adopted": "2016/07/20"
+    },
+    {
+      "name": "Toliman",
+      "identifier": "HIP 71681",
+      "designation": "HR 5460",
+      "bayer": "α Cen",
+      "ra_deg": 219.8960963,
+      "dec_deg": -60.83752757,
+      "magnitude": 1.33,
+      "adopted": "2018/08/10"
+    },
+    {
+      "name": "Regulus",
+      "identifier": "HIP 49669",
+      "designation": "HR 3982",
+      "bayer": "α Leo",
+      "ra_deg": 152.0929624,
+      "dec_deg": 11.96720878,
+      "magnitude": 1.4,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Adhara",
+      "identifier": "HIP 33579",
+      "designation": "HR 2618",
+      "bayer": "ε CMa",
+      "ra_deg": 104.6564532,
+      "dec_deg": -28.97208616,
+      "magnitude": 1.5,
+      "adopted": "2016/08/21"
+    },
+    {
+      "name": "Castor",
+      "identifier": "HIP 36850",
+      "designation": "HR 2891",
+      "bayer": "α Gem",
+      "ra_deg": 113.6494716,
+      "dec_deg": 31.88828222,
+      "magnitude": 1.58,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Shaula",
+      "identifier": "HIP 85927",
+      "designation": "HR 6527",
+      "bayer": "λ Sco",
+      "ra_deg": 263.4021672,
+      "dec_deg": -37.10382355,
+      "magnitude": 1.63,
+      "adopted": "2016/07/20"
+    },
+    {
+      "name": "Bellatrix",
+      "identifier": "HIP 25336",
+      "designation": "HR 1790",
+      "bayer": "γ Ori",
+      "ra_deg": 81.28276356,
+      "dec_deg": 6.34970326,
+      "magnitude": 1.64,
+      "adopted": "2016/06/30"
+    },
+    {
+      "name": "Gacrux",
+      "identifier": "HIP 61084",
+      "designation": "HR 4763",
+      "bayer": "γ Cru",
+      "ra_deg": 187.7914984,
+      "dec_deg": -57.11321346,
+      "magnitude": 1.64,
+      "adopted": "2016/07/20"
+    },
+    {
+      "name": "Elnath",
+      "identifier": "HIP 25428",
+      "designation": "HR 1791",
+      "bayer": "β Tau",
+      "ra_deg": 81.57297133,
+      "dec_deg": 28.60745172,
+      "magnitude": 1.65,
+      "adopted": "2016/07/20"
+    },
+    {
+      "name": "Alnilam",
+      "identifier": "HIP 26311",
+      "designation": "HR 1903",
+      "bayer": "ε Ori",
+      "ra_deg": 84.05338894,
+      "dec_deg": -1.20191914,
+      "magnitude": 1.69,
+      "adopted": "2016/07/20"
+    },
+    {
+      "name": "Miaplacidus",
+      "identifier": "HIP 45238",
+      "designation": "HR 3685",
+      "bayer": "β Car",
+      "ra_deg": 138.2999061,
+      "dec_deg": -69.7172076,
+      "magnitude": 1.69,
+      "adopted": "2016/07/20"
+    }
+  ]
+}

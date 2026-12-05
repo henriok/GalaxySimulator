@@ -16,15 +16,44 @@ private struct Uniforms {
 final class StarMetalView: MTKView {
     var model: AppModel?
     private var dragged = false
+    private var hoverTracking: NSTrackingArea?
+    private var lastHoverCheck = Date.distantPast
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let hoverTracking { removeTrackingArea(hoverTracking) }
+        let area = NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self)
+        addTrackingArea(area)
+        hoverTracking = area
+    }
+    private func scenePoint(_ event: NSEvent) -> CGPoint {
+        let point = convert(event.locationInWindow, from: nil)
+        return CGPoint(x: point.x, y: bounds.height - point.y)
+    }
+    private func hit(at point: CGPoint) -> Int? {
+        guard let model else { return nil }
+        // Use the same layout for drawing and picking names, with labels taking priority.
+        if let label = sceneLabels(model: model, size: bounds.size).first(where: { $0.rect.contains(point) }) { return label.index }
+        return nearestSceneStar(stars: model.stars, filter: model.filter, camera: model.camera, point: point, size: bounds.size)
+    }
+    override func mouseMoved(with event: NSEvent) {
+        let now = Date()
+        guard now.timeIntervalSince(lastHoverCheck) >= 0.05 else { return }
+        lastHoverCheck = now
+        let point = scenePoint(event)
+        model?.hover(hit(at: point), at: point)
+    }
+    override func mouseExited(with event: NSEvent) { model?.hover(nil) }
+    override func resignFirstResponder() -> Bool { model?.hover(nil); return super.resignFirstResponder() }
     override var acceptsFirstResponder: Bool { true }
-    override func mouseDown(with event: NSEvent) { dragged = false; window?.makeFirstResponder(self); model?.stopFlight() }
+    override func mouseDown(with event: NSEvent) { dragged = false; window?.makeFirstResponder(self); model?.hover(nil); model?.stopFlight() }
     override func mouseDragged(with event: NSEvent) {
         dragged = true
         model?.stopFlight()
         if event.modifierFlags.contains(.shift) { model?.camera.pan(dx: event.deltaX, dy: event.deltaY) }
         else { model?.camera.orbit(dx: event.deltaX, dy: event.deltaY) }
     }
-    override func rightMouseDragged(with event: NSEvent) { model?.camera.pan(dx: event.deltaX, dy: event.deltaY) }
+    override func rightMouseDragged(with event: NSEvent) { model?.stopFlight(); model?.camera.pan(dx: event.deltaX, dy: event.deltaY) }
     override func scrollWheel(with event: NSEvent) {
         model?.stopFlight()
         model?.camera.zoom(event.scrollingDeltaY * (event.hasPreciseScrollingDeltas ? 0.008 : 0.08))
@@ -32,15 +61,7 @@ final class StarMetalView: MTKView {
     override func magnify(with event: NSEvent) { model?.stopFlight(); model?.camera.zoom(-event.magnification * 2) }
     override func mouseUp(with event: NSEvent) {
         guard !dragged, let model else { return }
-        let point = convert(event.locationInWindow, from: nil)
-        let target = CGPoint(x: point.x, y: bounds.height - point.y)
-        var best: (Int, Double)?
-        for star in model.stars where model.filter.includes(star) {
-            guard let screen = model.camera.project(scenePosition(star), size: bounds.size) else { continue }
-            let distance = hypot(screen.x - target.x, screen.y - target.y)
-            if distance < 9 && distance < (best?.1 ?? 9) { best = (Int(star.index), distance) }
-        }
-        if let best { model.pick(best.0) }
+        if let index = hit(at: scenePoint(event)) { model.pick(index) }
     }
 }
 

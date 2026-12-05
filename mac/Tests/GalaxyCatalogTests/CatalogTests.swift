@@ -11,7 +11,7 @@ final class CatalogTests: XCTestCase {
 
     func testReferenceStarsAndLiteralSearch() throws {
         let catalog = try Catalog(directory: directory)
-        XCTAssertEqual(catalog.stars.count, 118375)
+        XCTAssertEqual(catalog.stars.count, 118395)
         for name in ["Ran", "Proxima Centauri", "Sirius", "V* W Cep"] {
             XCTAssertFalse(try catalog.search(name).isEmpty, name)
         }
@@ -24,6 +24,55 @@ final class CatalogTests: XCTestCase {
         let proxima = try XCTUnwrap(catalog.search("Proxima Centauri").first)
         let id = try XCTUnwrap(proxima.fields["source_id"])
         XCTAssertEqual(try catalog.search("Gaia DR3 " + id).first?.id, proxima.id)
+    }
+
+    func testDenebIdentityAndDistanceQuality() throws {
+        let catalog = try Catalog(directory: directory)
+        let deneb = try XCTUnwrap(catalog.search("Deneb").first)
+        XCTAssertEqual(deneb.fields["common_name"], "Deneb")
+        XCTAssertEqual(deneb.fields["constellation_name"], "Alfa Cygni")
+        for alias in ["Alfa Cygni", "Alpha Cygni", "α Cygni", "* alf Cyg", "HD 197345", "HIP 102098"] {
+            XCTAssertEqual(try catalog.search(alias).first?.id, deneb.id, alias)
+        }
+        XCTAssertEqual(deneb.fields["distance_source"], "simbad_parallax")
+        XCTAssertEqual(deneb.fields["distance_reliable"], "0")
+        XCTAssertFalse(catalog.stars[deneb.index].reliableDistance)
+        XCTAssertEqual(try XCTUnwrap(Double(deneb.fields["distance_ly"] ?? "")), 1411.961, accuracy: 1)
+    }
+
+    func testCuratedNamedStarsAndComponents() throws {
+        let catalog = try Catalog(directory: directory)
+        for (name, alias) in [("Betelgeuse", "Alpha Orionis"), ("Antares", "Alpha Scorpii"),
+                              ("Canopus", "Alpha Carinae"), ("Polaris", "Alpha Ursae Minoris")] {
+            let star = try XCTUnwrap(catalog.search(name).first { $0.fields["common_name"] == name })
+            XCTAssertEqual(try catalog.search(alias).first?.id, star.id)
+            XCTAssertEqual(star.fields["source_type"], "simbad_supplement")
+            XCTAssertEqual(star.fields["distance_reliable"], "0")
+        }
+        let rigel = try XCTUnwrap(catalog.search("Rigel").first { $0.fields["common_name"] == "Rigel" })
+        XCTAssertEqual(try catalog.search("HIP 24436").first { $0.id == rigel.id }?.id, rigel.id)
+        XCTAssertEqual(rigel.id, "simbad-771345")
+        let candidate = try XCTUnwrap(catalog.search("Gaia DR3 3206991473643150464").first)
+        XCTAssertNotEqual(candidate.fields["common_name"], "Rigel")
+        XCTAssertNotEqual(candidate.id, rigel.id)
+        XCTAssertTrue(candidate.aliases.contains("* bet Ori B"))
+    }
+
+    func testWGSNBrightReferenceNames() throws {
+        let catalog = try Catalog(directory: directory)
+        let referenceURL = directory.deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("data/named_stars_reference.json")
+        let data = try Data(contentsOf: referenceURL)
+        let reference = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let entries = try XCTUnwrap(reference["stars"] as? [[String: Any]])
+        XCTAssertEqual(entries.count, 30)
+        for entry in entries {
+            let name = try XCTUnwrap(entry["name"] as? String)
+            let identity = try XCTUnwrap(entry["identifier"] as? String)
+            let metadata = try XCTUnwrap(catalog.search(name).first { $0.fields["common_name"] == name }, name)
+            XCTAssertTrue(metadata.aliases.contains(identity), identity)
+            XCTAssertEqual(metadata.fields["distance_source"], "simbad_parallax")
+        }
     }
 
     func testMetadataCountMismatchRejected() throws {

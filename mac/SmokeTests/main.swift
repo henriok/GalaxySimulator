@@ -32,6 +32,21 @@ do {
     camera.zoom(1000)
     try require(camera.radius == 150000, "Zoom upper bound")
     camera = OrbitCamera()
+    let size = CGSize(width: 512, height: 512)
+    let named = try catalog.stars.filter(\.labelable).compactMap { try catalog.metadata(at: Int($0.index)) }
+    let sun = try catalog.metadata(at: Int(catalog.stars.first { $0.isSun }!.index))!
+    let labels = sceneLabels(stars: catalog.stars, namedStars: named, selectedIndex: sun.index, enabled: false,
+                             filter: SceneFilter(), camera: camera, size: size)
+    try require(labels.count == 1 && labels[0].index == sun.index, "Selected label remains visible with names disabled")
+    let labelPoint = CGPoint(x: labels[0].rect.midX, y: labels[0].rect.midY)
+    try require(labels.first { $0.rect.contains(labelPoint) }?.index == sun.index, "Label hit region matches rendered layout")
+    try require(sceneLabels(stars: catalog.stars, namedStars: named, selectedIndex: nil, enabled: false,
+                            filter: SceneFilter(), camera: camera, size: size).isEmpty, "Hidden names must not have hit regions")
+    try require(nearestSceneStar(stars: catalog.stars, filter: SceneFilter(), camera: camera, point: center, size: size) == sun.index,
+                "Point picking selects the centered Sun")
+    var excluded = SceneFilter(); excluded.maxMagnitude = -100
+    try require(nearestSceneStar(stars: catalog.stars, filter: excluded, camera: camera, point: center, size: size) == nil,
+                "Filtered stars must not be selectable")
     let device = try { () -> MTLDevice in
         guard let device = MTLCreateSystemDefaultDevice() else { throw CatalogError.invalid("Metal unavailable") }
         return device
@@ -95,7 +110,7 @@ do {
             filter.maxMagnitude = 10
             filter.names = nameMode; filter.reliableOnly = reliable
             let actual = catalog.stars.filter { filter.includes($0) }.count
-            let reference = [[2042, 2030], [339, 327], [64, 52]][nameMode][reliable ? 1 : 0]
+            let reference = [[2045, 2030], [342, 327], [67, 52]][nameMode][reliable ? 1 : 0]
             try require(actual == reference, "Filter count differs from SQLite reference")
             print("Filter names=\(nameMode), reliable=\(reliable): \(actual)")
         }

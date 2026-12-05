@@ -18,6 +18,10 @@ final class AppModel {
     var namedStars: [StarMetadata] = []
     var results: [StarMetadata] = []
     var selected: StarMetadata?
+    var hovered: StarMetadata?
+    var hoverPoint = CGPoint.zero
+    private var hoverIndex: Int?
+    private var hoverTask: Task<Void, Never>?
     var query = ""
     var filter = SceneFilter()
     var camera = OrbitCamera()
@@ -53,7 +57,7 @@ final class AppModel {
         loading = false
     }
 
-    func refreshCount() { visibleCount = stars.reduce(0) { $0 + (filter.includes($1) ? 1 : 0) } }
+    func refreshCount() { hover(nil); visibleCount = stars.reduce(0) { $0 + (filter.includes($1) ? 1 : 0) } }
     func search() {
         searchTask?.cancel()
         let query = query
@@ -66,6 +70,23 @@ final class AppModel {
             } catch is CancellationError {} catch { self.error = error.localizedDescription }
         }
     }
+    func hover(_ index: Int?, at point: CGPoint = .zero) {
+        hoverPoint = point
+        guard hoverIndex != index else { return }
+        hoverTask?.cancel()
+        hoverIndex = index
+        hovered = nil
+        guard let index else { return }
+        hoverTask = Task {
+            do {
+                try await Task.sleep(for: .milliseconds(250))
+                let metadata = try await service.details(index)
+                guard !Task.isCancelled, hoverIndex == index else { return }
+                hovered = metadata
+            } catch { /* Hover must not interrupt exploration with an error panel. */ }
+        }
+    }
+
     func pick(_ index: Int) {
         Task {
             do { selected = try await service.details(index) }
@@ -74,6 +95,7 @@ final class AppModel {
     }
     func focus(_ metadata: StarMetadata) {
         guard stars.indices.contains(metadata.index) else { return }
+        hover(nil)
         selected = metadata
         let star = stars[metadata.index]
         filter.maxDistance = max(filter.maxDistance, ceil(star.distance))
@@ -96,6 +118,6 @@ final class AppModel {
             }
         }
     }
-    func stopFlight() { flight?.cancel() }
+    func stopFlight() { flight?.cancel(); hover(nil) }
     func reset() { stopFlight(); camera = OrbitCamera() }
 }

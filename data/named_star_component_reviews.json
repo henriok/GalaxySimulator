@@ -1,0 +1,20 @@
+{
+  "description": "Narrow reviewed exceptions to the positional-candidate block; never authorize merging objects.",
+  "reviews": [
+    {
+      "primary_oid": "771345",
+      "primary_aliases": ["* bet Ori A", "HIP 24436"],
+      "candidate_id": "gaia-dr3-3206991473643150464",
+      "candidate_aliases": ["* bet Ori B", "HIP 24436B"],
+      "max_separation_arcsec": 12,
+      "decision": "distinct_components",
+      "reviewed_at": "2026-12-05",
+      "sources": [
+        "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=HIP%2024436",
+        "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Gaia%20DR3%203206991473643150464",
+        "https://exopla.net/star-names/modern-iau-star-names/"
+      ],
+      "note": "SIMBAD resolves Rigel/HIP 24436 to beta Ori A (OID 771345) and the nearby Gaia DR3 source to beta Ori B. The WGSN table assigns Rigel to HIP 24436. Keep both objects, positions and distances separate."
+    }
+  ]
+}

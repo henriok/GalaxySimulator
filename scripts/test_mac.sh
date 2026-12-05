@@ -12,5 +12,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     -module-cache-path "$BUILD_ROOT/ModuleCache" \
     "$ROOT/mac/Sources/GalaxyCatalog/Catalog.swift" \
     "$ROOT/mac/App/SceneMath.swift" \
+    "$ROOT/mac/App/SceneInteraction.swift" \
+    "$ROOT/mac/App/AppModel.swift" \
     "$ROOT/mac/SmokeTests/main.swift" -o "$SMOKE/metal-smoke"
 "$SMOKE/metal-smoke" "$ROOT" "$SMOKE/Stars.metallib"

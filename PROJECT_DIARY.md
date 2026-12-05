@@ -1,6 +1,6 @@
 # Projektdagbok: Gaia 3D-stjärnkarta
 
-Senast uppdaterad: 2026-12-03
+Senast uppdaterad: 2026-12-05
 
 ## Native Mac migration
 
@@ -11,7 +11,14 @@ Senast uppdaterad: 2026-12-03
 - All app builds use project-local `builds/DerivedData`; command-line test builds use `builds/SmokeTests` and `builds/SwiftPackage`. Never build in `/tmp`.
 - Debug and Release builds pass. Metal offscreen smoke test passes on Apple M1; visual window verification is blocked by Screen Recording permission.
 - No web server or runtime Python dependency. Developer ID signing/notarization deferred; only ad-hoc development signing configured.
-- Remaining: visual interaction verification, hover information, HDR/glow refinement, larger-catalog performance and distribution preparation.
+- User verified rotation, zoom, fly-to, search (except missing Deneb), point selection and the information panel.
+- Added Deneb / Alfa Cygni as a SIMBAD supplement, with Alpha Cygni/α Cygni search aliases; native catalog now has 118,376 stars. SIMBAD's parallax-derived distance remains explicitly uncertain, not a definitive literature estimate. Import falls back to the Harvard mirror when the Strasbourg service is unavailable.
+- Visible labels now share drawing/picking layout; clicking a name selects without flying. A delayed hover card shows name, distance from the Sun and a quality warning without changing selection.
+- User verified label clicks and hover. Clarified the status text to “Metal-rendering · lokal katalog”.
+- First named-star identity pass: exact catalog-alias matching, collision detection, read-only audit, canonical names and English Bayer aliases. Added Betelgeuse, Antares, Canopus and Polaris as uncertain-distance SIMBAD supplements; catalog now has 118,380 stars. Rigel is deferred because an unidentified Gaia object lies about 9.5 arcseconds away; no identity was inferred from proximity. Coordinate checks use a conservative 10-arcsecond review threshold and do not yet propagate epochs/proper motions.
+- Rigel review resolved: Gaia DR3 3206991473643150464 is Beta Orionis B, not Rigel/Beta Orionis A. Narrow, alias-validated distinct-component exception recorded with SIMBAD/WGSN sources; Rigel inserted separately without changing the companion.
+- WGSN reference expanded to the 30 brightest entries with HIP identities from the official table, including snapshot provenance and coordinate checks. All 30 names resolve, 15 new supplements added; catalog now has 118,395 stars. Canonical Rigil Kentaurus spelling corrected while retaining the prior spelling as an alias and component labels intact.
+- Remaining: broader WGSN coverage, epoch/proper-motion-aware checks, HDR/glow refinement, larger-catalog performance and distribution preparation. Ideas: pairwise 3D distances, catalog-neighborhood exploration and nebulae as a separate object type.
 
 
 ## Syfte

@@ -31,24 +31,30 @@ struct ContentView: View {
                 GeometryReader { geometry in
                     TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !model.labelsEnabled && model.selected == nil)) { _ in
                         Canvas { context, size in
-                            var occupied: [CGRect] = []
-                            let selectedName = model.namedStars.first { $0.index == model.selected?.index }
-                            let names = (selectedName.map { [$0] } ?? []) + model.namedStars.filter { $0.index != selectedName?.index }
-                            for metadata in names where model.labelsEnabled || metadata.index == model.selected?.index {
-                                let star = model.stars[metadata.index]
-                                guard model.filter.includes(star), let point = model.camera.project(scenePosition(star), size: size) else { continue }
-                                let name = model.filter.names == 2 ? metadata.fields["common_name"] ?? metadata.name : metadata.name
-                                let text = Text(name).font(.system(size: 11)).foregroundStyle(metadata.index == model.selected?.index ? .yellow : .white.opacity(0.75))
-                                let resolved = context.resolve(text), measured = resolved.measure(in: size)
-                                let rect = CGRect(x: point.x + 7, y: point.y - 7, width: measured.width + 5, height: measured.height + 4)
-                                guard !occupied.contains(where: { $0.intersects(rect) }) else { continue }
-                                context.draw(resolved, at: rect.origin, anchor: .topLeading)
-                                occupied.append(rect)
-                                if occupied.count >= 120 { break }
+                            for label in sceneLabels(model: model, size: size) {
+                                let text = Text(label.name).font(.system(size: 11))
+                                    .foregroundStyle(label.index == model.selected?.index ? .yellow : .white.opacity(0.75))
+                                context.draw(context.resolve(text), at: label.rect.origin, anchor: .topLeading)
                             }
                         }
                     }
                     .frame(width: geometry.size.width, height: geometry.size.height)
+                    if let hovered = model.hovered, model.filter.includes(model.stars[hovered.index]) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(hovered.name).font(.callout.bold()).lineLimit(2)
+                            if let distance = Double(hovered.fields["distance_ly"] ?? "") {
+                                Text("\(distance.formatted(.number.precision(.fractionLength(1)))) ljusår från solen")
+                            }
+                            if hovered.fields["distance_reliable"] == "0" {
+                                Label("Osäkert avstånd", systemImage: "exclamationmark.triangle").foregroundStyle(.yellow)
+                            }
+                            Text("Klicka på stjärnan eller namnet för att välja").foregroundStyle(.secondary)
+                        }
+                        .font(.caption).padding(10).frame(width: 260, alignment: .leading)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                        .position(x: min(max(140, model.hoverPoint.x + 150), max(140, geometry.size.width - 140)),
+                                  y: min(max(65, model.hoverPoint.y + 75), max(65, geometry.size.height - 65)))
+                    }
                 }.allowsHitTesting(false)
                 VStack(alignment: .leading, spacing: 5) {
                     Text("\(model.visibleCount.formatted()) stjärnor · \(Int(model.fps)) fps").monospacedDigit()
@@ -69,6 +75,7 @@ struct ContentView: View {
         .onChange(of: model.filter.maxMagnitude) { model.refreshCount() }
         .onChange(of: model.filter.reliableOnly) { model.refreshCount() }
         .onChange(of: model.filter.names) { model.refreshCount() }
+        .onChange(of: model.labelsEnabled) { model.hover(nil) }
     }
 
     private var sidebar: some View {
@@ -110,7 +117,7 @@ struct ContentView: View {
                 }
                 Button("Återställ kamera") { model.reset() }
                 Divider()
-                Text("\(model.stars.count.formatted()) katalogposter\n\(model.gpuName)\nMetal · offline")
+                Text("\(model.stars.count.formatted()) katalogposter\n\(model.gpuName)\nMetal-rendering · lokal katalog")
                     .font(.caption).foregroundStyle(.secondary)
                 Text("Jordsynlighet använder katalogens magnitud från jorden, inte ljusstyrka från kamerans position.")
                     .font(.caption).foregroundStyle(.secondary)

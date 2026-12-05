@@ -16,7 +16,7 @@ CONFIGURATION=Release bash scripts/build_mac.sh
 
 App output: `builds/DerivedData/Build/Products/Debug/Galaxy Simulator.app` (or `Release/`). These builds use ad-hoc development signing only; they are not notarized distribution artifacts. No installation into `/Applications` is performed. Shaders live in `mac/App/Stars.metal` and are compiled at build time into the app's `default.metallib`. This requires Xcode's Metal Toolchain component (`xcodebuild -downloadComponent MetalToolchain`).
 
-Controls: drag to orbit, Shift-drag/right-drag to pan, scroll/pinch to zoom, click to inspect. Command-0 resets the camera, Command-L toggles names, Command-I toggles the inspector. The renderer uses high/low float position pairs relative to the double-precision camera target. Labels are capped at 120 and updated at 20 Hz. Rendering is currently SDR with additive blending; HDR/postprocessing and hover cards are not implemented yet.
+Controls: drag to orbit, Shift-drag/right-drag to pan, scroll/pinch to zoom, click to inspect. Command-0 resets the camera, Command-L toggles names, Command-I toggles the inspector. The renderer uses high/low float position pairs relative to the double-precision camera target. Labels are capped at 120 and updated at 20 Hz. Visible names are clickable and select the same star as clicking its point. Hovering over a point or name shows a compact card after a short delay, without changing selection. Rendering is currently SDR with additive blending; HDR/postprocessing is not implemented yet.
 
 The GPU smoke test renders the real catalog offscreen and verifies nonempty pixels, total exclusion by a magnitude filter, shader compilation, buffer alignment, camera projection and zoom bounds. It does not replace visual UI verification. On this Mac, screenshot verification is blocked by Screen Recording permission.
 
@@ -29,7 +29,19 @@ swift test --package-path mac --scratch-path builds/SwiftPackage
 swift run --package-path mac --scratch-path builds/SwiftPackage -c release catalog-check mac/Catalog
 ```
 
-If `data/stars.sqlite` is absent, generate it with the data pipeline below first. Python is only needed to prepare the catalog, not to read it in the native application. Tests currently expect the reference catalog of 118,375 stars.
+If `data/stars.sqlite` is absent, generate it with the data pipeline below first. Python is only needed to prepare the catalog, not to read it in the native application. Tests currently expect the reference catalog of 118,395 stars, including the 30-star bright WGSN reference sample plus Polaris and existing supplements. Update an existing catalog with `python3 scripts/add_simbad_supplements.py --identifier '* alf Cyg'`, then rerun the native export before building. Deneb is searchable by English `Alpha Cygni`, `α Cygni`, HIP 102098 and HD 197345 as well. Its SIMBAD parallax-derived distance is explicitly marked uncertain; this is not a definitive literature distance.
+
+### Named-star identity safeguards
+
+Run `python3 scripts/add_simbad_supplements.py --dry-run` for a read-only audit of the curated list. Omit `--dry-run` to apply reviewed imports, or repeat `--identifier` to limit the batch. Re-export the native catalog before building.
+
+- Canonical names for the new curated targets are explicit; alternate SIMBAD names and English Bayer spellings remain searchable aliases.
+- Existing objects are matched by exact catalog identities, never by common names or nearest-position selection. Conflicting identities, names or coordinates are reported and skipped. The 10-arcsecond coordinate check is a conservative review threshold, not an epoch/proper-motion-aware match.
+- Matching an existing catalog object enriches names and aliases without replacing its coordinates or distance. Objects without a verified match can become separate SIMBAD supplements, with uncertain parallax distances clearly flagged.
+- Nearby objects within 10 arcseconds block automatic supplement insertion pending review. Rigel's candidate (Gaia DR3 3206991473643150464, about 9.5 arcseconds away) is verified as Beta Orionis B, distinct from Rigel / Beta Orionis A. A narrow exception in `data/named_star_component_reviews.json` permits separate insertion only while the exact primary/candidate aliases and separation still agree. It never permits merging or changing the companion's data.
+- `data/simbad_supplements_report.json` records curated import decisions. `data/named_stars_reference.json` snapshots the 30 brightest entries with HIP identities in the official WGSN table, with source URL, retrieval date and source checksum. This is a bounded reference sample, not the complete IAU name catalog.
+- Run `python3 scripts/add_simbad_supplements.py --named-reference --dry-run` to audit the WGSN sample; omit `--dry-run` to import it and then re-export the native catalog. Its decisions go to `data/named_stars_report.json`. All 30 names currently resolve; 15 supplements were added to the previous catalog. Existing component labels such as Alfa Centauri A and Sirius A are retained.
+- Refresh the reference deliberately with `python3 scripts/fetch_named_star_reference.py`; changes in table structure, duplicate selected HIP identities or conflicting names resolving to one SIMBAD object stop the import. WGSN coordinates are checked conservatively against SIMBAD; epoch/proper-motion-aware matching and comprehensive duplicate exclusion remain future work.
 
 ### Native catalog format, version 1
 
