@@ -1,0 +1,110 @@
+# Catalog architecture: Gaia DR4 + GCNS + curated identities
+
+Status: design accepted for proof of concept (2026-12-05). Replaces the raw
+Gaia DR3 inversion pipeline (`fetch_gaia_dr3.py`) once the probe is validated.
+The active app catalog (`mac/Catalog/`, `data/stars.sqlite`) is not touched
+until a staged catalog passes all gates below.
+
+## 1. Source responsibilities
+
+| Source | Responsible for | Not used for |
+|---|---|---|
+| Gaia DR4 `gaia_source` (epoch J2017.5) | Primary identity (`source_id`), position, parallax, photometry, quality flags | Distance when parallax S/N is low |
+| DR4 NSS tables (`nss_acceleration_astro`, `nss_two_body_orbit`, `nss_multiple_orbits`) | Astrometry of binaries; `gaia_source` leaves these fields **empty** (`astrometry_origin = nss_*`) | — |
+| DR4 `nearest_stars_dynamics` (≤10 pc, 359 sources) | Best distance for nearest stars; HIP, SIMBAD, common-name and system/multiplicity links | Sources outside 10 pc |
+| DR4 `bright_source_astrometry` (49 of 51 brightest) | Positions; parallax only where solved and S/N ≥ 10 | Identity (it has no HIP/HD IDs) |
+| GCNS (EDR3, ≤100 pc) | Bayesian distance percentiles (`dist_16/50/84`), spurious-solution probability | Positions/photometry (DR4 is newer) |
+| DR4 `dr3_neighbourhood` | DR3→DR4 identity bridge when `source_id` changed | Bridge when several probable matches exist |
+| WGSN reference + SIMBAD supplements + reviews (`data/*.json`) | Proper names, Bayer/HIP/HD aliases, component disambiguation, literature distances for stars Gaia cannot measure | Positions when DR4 has them |
+
+## 2. Identity rules (DR3/EDR3 → DR4)
+
+Applied in order; the first match wins and the rule name is stored.
+
+1. `same_source_id`: the DR3 id exists in DR4 `gaia_source`.
+2. `unique_probable_neighbour`: exactly one `dr3_neighbourhood` row with `probable_match = true`.
+3. Otherwise: **unresolved**, recorded for review. Never resolved by position alone.
+
+Named stars still require a strong alias (`Gaia DR3/DR4`, `HIP`, `HD`, `GJ`,
+`* <Bayer>`) as in `add_simbad_supplements.py`. Reviewed component decisions
+(`named_star_component_reviews.json`) are authoritative and never merge objects.
+
+Probe evidence (GCNS ≤10 pc, 310 stars): 268 rule 1 with probable neighbour,
+31 rule 1 without neighbourhood row (all NSS binaries), 11 rule 2, **0 unresolved**.
+
+## 3. Distance policy
+
+Priority order, first applicable wins:
+
+1. `dr4_nearest_dynamics`: `distance_pc ± distance_pc_error` from the
+   model (`lin`/`acc`/`jrk`) with the lowest reduced `chi2`.
+2. `dr4_parallax` / `dr4_nss_parallax`: inversion when parallax S/N ≥ 10.
+3. `gcns_posterior`: `dist_50` (bounds `dist_16`/`dist_84`) when DR4 S/N < 10.
+4. `dr4_parallax_low_snr`: inversion with S/N 5–10, flagged unreliable.
+5. `literature`: curated SIMBAD/Hipparcos distance for bright stars without a
+   usable DR4 parallax (Sirius, Arcturus, Rigel, Betelgeuse, Antares ...).
+6. No distance → not rendered.
+
+Each object stores `distance_pc`, `distance_lo_pc`, `distance_hi_pc`,
+`distance_method` and `distance_quality` (`high`/`medium`/`low`). The DR4
+`tentative_parallax_bias` is stored but **not applied** until the DR4 documentation
+states its sign convention and validity range (open question 1).
+
+## 4. Quality gates for `gaia_source` rows
+
+Include: `unreliable_astrometry = false`, or `astrometry_origin` is an NSS
+solution with a resolved NSS parallax, or the source has a
+`nearest_stars_dynamics` solution (that dedicated fit overrides the flag;
+e.g. Sirius B and GJ 22 A are flagged unreliable in `gaia_source`). Flag (`distance_quality = medium`):
+RUWE ≥ 1.4. In probe data `unreliable_astrometry = true` removes ~99.9% of the
+raw `parallax ≥ 100 mas` rows (217,517 → ~240), which are almost all spurious.
+
+## 5. Staged schema (`builds/CatalogV2/<run>/catalog.sqlite`)
+
+- `objects`: one row per rendered object; `object_id` = `gaia-dr4-<id>` or
+  `lit-<simbad_oid>`; ids as TEXT; ICRS position at `epoch`; distance fields;
+  photometry; `astrometry_origin`, `ruwe`.
+- `identifiers(object_id, scheme, value, source)`: `gaia_dr4`, `gaia_dr3`,
+  `hip`, `simbad`, `common_name`, `wgsn_name`, `bayer`.
+- `crossmatch(dr3_id, dr4_id, rule, evidence_json)`: includes unresolved rows.
+- `provenance(name, query, rows, sha256, retrieved_at)`.
+
+The existing Mac export reads `stars`; a thin adapter view maps `objects` onto
+the current columns, so the renderer and binary format stay unchanged in v2.
+
+## 6. Scale and download strategy
+
+The ESA TAP service currently aborts synchronous and asynchronous jobs at 60 s
+and returns frequent HTTP 503s. Joins of `gaia_source` with
+`dr3_neighbourhood` time out even for 300 rows. Rules:
+
+- Never join large tables server-side; fetch id lists, then `IN (...)` lookups.
+- Partition range scans by `source_id` (HEALPix-ordered) and split dense
+  Galactic-plane partitions recursively until each job finishes in < 60 s.
+- Every partition is a resumable, hashed file; a run is complete only when all
+  partitions report `QUERY_STATUS=OK`.
+- Inside 100 pc (DR4 S/N ≥ 10, parallax ≥ 10 mas): ~1.86 M rows before the
+  reliability filter; ~0.28 M after `unreliable_astrometry = false`, close to
+  GCNS's 331k. Beyond 100 pc, use the same partitioned scan, sorted by parallax.
+- Consider ESA bulk CSV files on `cdn.gea.esac.esa.int` once DR4 listings are
+  published there (not listable as of 2026-12-05).
+
+## 8. Proof-of-concept result (≤10 pc, 2026-12-05)
+
+`python3 scripts/build_catalog_v2_probe.py` → `builds/CatalogV2/probe/`:
+355 objects; 351 with `dr4_nearest_dynamics` distances, 4 from DR4 parallax;
+GCNS crossmatch 299 same id + 11 unique neighbour, 0 unresolved; 6 rejected as
+unreliable without a dynamics solution. Spot checks: Proxima 4.246 ly,
+Sirius B 8.568 ly. Missing: Sirius A, α Cen A/B, Procyon etc. are absent from
+DR4 `gaia_source` (too bright) and stay curated literature objects (rule 5).
+Coverage caveat: 5 dense Galactic-plane `source_id` partitions timed out
+twice; the probe catalog is therefore not yet complete.
+
+## 7. Open questions
+
+1. Sign convention and applicability of `tentative_parallax_bias`.
+2. Whether to render both components of NSS resolved pairs separately
+   (`nss_resolved_pair.source_id_secondary`).
+3. How to identify `bright_source_astrometry` rows with WGSN stars without
+   positional snapping (candidate: SIMBAD lookup by DR4 designation once
+   SIMBAD ingests DR4).
