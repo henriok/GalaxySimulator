@@ -274,6 +274,15 @@ struct ContentView: View {
                     if let error = model.koinonError { Text(error).font(.caption).foregroundStyle(.yellow) }
                 }
                 Divider()
+                // Planet systems: hiding the rings only affects the map; the inspector still lists planets.
+                VStack(alignment: .leading, spacing: 10) {
+                    Toggle("Planetsystem", isOn: $model.showPlanets).font(.headline)
+                    let temperate = model.planetSystems.filter(\.hasTemperateRocky).count
+                    Text("\(model.planetSystems.count) system · \(temperate) med tempererad stenplanet").font(.caption).foregroundStyle(.secondary)
+                    Text("Ringar runt värdstjärnan: gröna när en tempererad stenplanet är känd, annars blå. Planetdata visas i informationspanelen även när ringarna är dolda. ⇧⌘P")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Divider()
                 Text("\(model.stars.count.formatted()) katalogposter\n\(model.gpuName)\nMetal-rendering · lokal katalog")
                     .font(.caption).foregroundStyle(.secondary)
                 Text("Jordsynlighet använder katalogens magnitud från jorden, inte ljusstyrka från kamerans position.")

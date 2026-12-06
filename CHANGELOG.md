@@ -11,6 +11,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - Search hits are marked in the map before you click: rings where they are, arrows at the edge for hits outside the view, dashed when filters hide the star; the hit under the pointer in the list is highlighted.
 - "Jämn täthet" switch: thins the dense 100 pc core so its density falls smoothly into the outer field instead of ending in a visible bubble. Every star within an adjustable radius (default 30 light-years) stays, as do named and naked-eye stars; the rest of the catalog is only hidden, never removed.
 - Planet systems: the 100 most interesting known systems within 100 parsecs (TRAPPIST-1, Proxima Centauri, Tau Ceti and others) are marked with a small orbit ring, green when a temperate rocky planet is known, and named in the map. The information panel lists each planet with size, mass, orbit, insolation and discovery. The selection avoids the Kepler field so one patch of sky does not dominate. Toggle with ⇧⌘P.
+- "Planetsystem" section in the sidebar to hide or show the planet orbit rings and names, with a count of systems; the information panel still shows planet data when the rings are hidden.
 - Fictional star colours come from the spectral class (blackbody temperature), so they match the real stars next to them.
 
 ### Changed
