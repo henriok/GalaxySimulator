@@ -117,7 +117,7 @@ final class StarRenderer: NSObject, MTKViewDelegate {
                 let position = scenePosition(star), high = SIMD3<Float>(position)
                 let low = SIMD3<Float>(position - SIMD3<Double>(high))
                 return GPUStar(high: SIMD4(high, star.magnitude ?? .infinity), low: SIMD4(low, star.distance),
-                               info: SIMD4(star.index, star.flags, star.rgba, 0))
+                               info: SIMD4(star.index, star.flags, star.rgba, star.extinction.bitPattern))
             }
             buffer = gpu.withUnsafeBytes { view.device?.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
             starCount = gpu.count
@@ -128,12 +128,15 @@ final class StarRenderer: NSObject, MTKViewDelegate {
         var uniforms = Uniforms(matrix: model.camera.matrix(aspect: Float(view.drawableSize.width / max(view.drawableSize.height, 1))),
                                 originHigh: SIMD4(high, 0), originLow: SIMD4(low, 0),
                                 viewport: SIMD4(Float(view.drawableSize.width), Float(view.drawableSize.height), Float(view.drawableSize.width / max(view.bounds.width, 1)), 0),
-                                filters: SIMD4(model.filter.maxDistance, model.filter.maxMagnitude, model.filter.thinningUniform, 0),
+                                filters: SIMD4(model.filter.maxDistance, model.filter.maxMagnitude, model.filter.thinningUniform,
+                                               Float(min(model.filter.homeworldCentres.count, thinningMaxCentres))),
                                 options: SIMD4(model.filter.reliableOnly ? 1 : 0, UInt32(model.filter.names), model.filter.earthBrightness ? 1 : 0,
                                                model.selected.map { UInt32($0.index) } ?? UInt32.max))
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
+        var centres = thinningCentres(model.filter.homeworldCentres)
+        encoder.setVertexBytes(&centres, length: MemoryLayout<SIMD4<Float>>.stride * thinningMaxCentres, index: 2)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: starCount)
         drawKoinon(encoder: encoder, device: view.device, uniforms: uniforms)
         // Separate layer: emission adds light, dark clouds absorb the stars drawn behind them.

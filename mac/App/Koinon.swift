@@ -84,3 +84,9 @@ struct KoinonFilter: Equatable {
     var showsNames: Bool { enabled && names }
     func includes(_ star: KoinonStar) -> Bool { enabled }
 }
+
+/// ICRS positions of the Koinon homeworlds other than the Sun, used as "Jämn täthet" centres.
+func homeworldThinningCentres(_ stars: [KoinonStar]) -> [SIMD3<Double>] {
+    stars.filter { $0.homeworld && $0.distanceLy > 1 && $0.positionLy.count == 3 }
+        .map { SIMD3($0.positionLy[0], $0.positionLy[1], $0.positionLy[2]) }
+}

@@ -223,7 +223,7 @@ struct ContentView: View {
                     if model.filter.thinCore {
                         Text("Alla stjärnor inom \(Int(model.filter.fullRadius)) ly").font(.caption)
                         Slider(value: $model.filter.fullRadius, in: 0...150, step: 5)
-                        Text("Utanför: bara allt ljusstarkare stjärnor ut mot 326 ly, där kärnan möter det yttre fältet. Namngivna och blotta-ögat-stjärnor behålls.")
+                        Text("Utanför: bara allt ljusstarkare stjärnor ut mot 326 ly, där kärnan möter det yttre fältet. Namngivna och blotta-ögat-stjärnor behålls. Gäller även bubblorna runt kärnvärldarna, som i katalogen är fulla inom 30 ly.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Toggle("Endast pålitliga avstånd", isOn: $model.filter.reliableOnly)

@@ -77,6 +77,8 @@ final class AppModel {
             // The Koinon layer is optional. It is drawn independently of the star filters.
             do {
                 koinon = try KoinonCatalog.load(directory.appendingPathComponent("koinon.json"))
+                // "Jämn täthet" thins each homeworld bubble with the Sun's rule (the Sun itself is the origin).
+                filter.homeworldCentres = homeworldThinningCentres(koinon)
                 koinonByRenderIndex = Dictionary(koinon.compactMap { star in star.catalogLink.map { ($0.renderIndex, star) } },
                                                  uniquingKeysWith: { first, _ in first })
             } catch { koinonError = "Koïnon-katalogen kunde inte laddas: \(error.localizedDescription)" }

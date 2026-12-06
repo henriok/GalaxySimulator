@@ -12,7 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RECORD = struct.Struct("<dddffIIII")
+# x, y, z, distance, apparent magnitude, rgba, flags, render index, Earth-line extinction A_G (0 if unknown).
+RECORD = struct.Struct("<dddffIIIf")
 HEADER = struct.Struct("<8sIIQ")
 MAGIC = b"GALAXY01"
 
@@ -80,8 +81,11 @@ def export_catalog(source: Path, output: Path) -> dict:
                          | (int(bool(row["common_name"] or row["constellation_name"])) << 1)
                          | (int(bool(row["common_name"])) << 2)
                          | (int(row["id"] == "sun") << 3))
+                extinction = row["extinction_ag_mag"] if "extinction_ag_mag" in row.keys() else None
+                if extinction is None or not math.isfinite(extinction) or extinction < 0:
+                    extinction = 0.0
                 stream.write(RECORD.pack(*values, magnitude if magnitude is not None else math.nan,
-                                         rgba, flags, index, 0))
+                                         rgba, flags, index, extinction))
                 source_type = row["source_type"] if "source_type" in row.keys() and row["source_type"] else (
                     "solar_reference" if row["id"] == "sun" else (
                         "simbad_supplement" if row["id"].startswith("simbad-") else "gaia_dr3"))

@@ -4,6 +4,12 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06 (8)
+
+### Changed
+- The star bubbles around the Koïnon homeworlds are now as large as the Sun's: every star Gaia measures stays within 30 light-years of a homeworld, and the bubble fades out to 100 parsecs (326 light-years), exactly like the thinned core around the Sun. About 54,000 stars in total (was 10,400); the catalog grows to about 593,000 stars.
+- "Jämn täthet" now also thins the homeworld bubbles with the same rule and radius slider as the Sun's core, so all bubbles look alike. With the switch off, the Sun's core shows every star out to 100 parsecs while the homeworld bubbles keep their built-in 30 light-year profile (Gaia cannot see the faintest stars at their distance anyway).
+
 ## [0.5.0] - 2026-12-06 (7)
 
 ### Changed

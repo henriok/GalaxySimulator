@@ -59,6 +59,18 @@ class TaperTests(unittest.TestCase):
         values = [nb.limits(d, 20, 150)[0] for d in range(20, 151, 5)]
         self.assertEqual(values, sorted(values, reverse=True))
 
+    def test_defaults_match_earth_core(self):
+        # Same radii as the Sun's "Jämn täthet" core at the default slider value: 30 ly full, 100 pc edge.
+        self.assertEqual(nb.FULL_LY, 30.0)
+        self.assertAlmostEqual(nb.RADIUS_LY, 326.156)
+        self.assertEqual(nb.limits(30), (16.0, 5.0))
+        self.assertAlmostEqual(nb.limits(326.156)[0], 0.5)
+        plan = fetch.shells()
+        self.assertEqual(plan[-1][0], nb.RADIUS_LY)
+        for (inner, _), (outer, limit) in zip(plan, plan[1:]):
+            if limit is not None:
+                self.assertGreaterEqual(limit, fetch.taper_limit(inner))
+
     def test_profile_shells(self):
         shells = nb.profile([1, 5, 15, 149.9, 200], 150)
         self.assertEqual(len(shells), 15)
@@ -78,8 +90,8 @@ class SelectionTests(unittest.TestCase):
         self.assertLess(math.dist(position, offset), 0.01)
 
     def test_taper_rejects_faint_star_far_out(self):
-        far = (NIVA[0] + 120, NIVA[1], NIVA[2])
-        # G = 15 at ~1250 ly gives M_G0 ~ +5, fainter than the ~2.2 limit at 120 ly.
+        far = (NIVA[0] + 250, NIVA[1], NIVA[2])
+        # G = 15 at ~1260 ly gives M_G0 ~ +5, fainter than the ~2.2 limit at 250 ly (30 -> 326 ly taper).
         self.assertEqual(nb.select(row_at(far), self.centres)[0], "fainter_than_taper")
         self.assertIsNone(nb.select(row_at(far, g=9.0), self.centres)[0])
         self.assertEqual(nb.select(row_at(far, g=9.0, snr=7), self.centres)[0], "snr_below_taper")
@@ -93,7 +105,7 @@ class SelectionTests(unittest.TestCase):
         self.assertLess(abs(distance - 10), 0.05)
 
     def test_outside_and_low_snr_rejected(self):
-        far = (NIVA[0] * 1.2, NIVA[1] * 1.2, NIVA[2] * 1.2)
+        far = (NIVA[0] * 1.4, NIVA[1] * 1.4, NIVA[2] * 1.4)
         self.assertEqual(nb.select(row_at(far), self.centres)[0], "outside_bubbles")
         self.assertEqual(nb.select(row_at(NIVA, snr=4), self.centres)[0], "snr_below_taper")
 

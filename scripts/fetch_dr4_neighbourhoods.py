@@ -26,19 +26,20 @@ from pathlib import Path
 import homeworlds
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "builds/DR4Bubbles"
+OUT = ROOT / "builds/DR4Bubbles100pc"
 HELPER = ROOT / "builds/DR4Probe/async_query.py"
-RADIUS_LY = 150.0
+# Same radii as Earth's 'Jämn täthet' core: edge = 100 pc, full density inside 30 ly (the slider default).
+RADIUS_LY = 326.156
 # Inside FULL_LY every star passing the quality cut is kept; the M_G0 limit then fades
 # logarithmically from FAINT_LIMIT to the outer field's EDGE_LIMIT at RADIUS_LY.
-FULL_LY = 20.0
+FULL_LY = 30.0
 FAINT_LIMIT = 16.0
 EDGE_LIMIT = 0.5
 # Nested fetch spheres (ly); see shells(). MAG_MARGIN covers bias correction and missing A_G.
-SHELL_RADII_LY = (40.0, 60.0, 90.0, 120.0)
+SHELL_RADII_LY = (40.0, 60.0, 90.0, 120.0, 160.0, 210.0, 270.0)
 MAG_MARGIN = 0.6
 ROW_CAP = 50000  # ESA TAP async result limit: a capped result is truncated and must be split
-MIN_SNR = 3.8  # loose server cut; the builder applies the exact (bias-corrected) S/N taper 4 -> 10
+MIN_SNR = 3.8  # loose server cut; the builder applies the exact (bias-corrected) S/N taper 5 -> 10
 MARGIN_LY = 5.0
 PLX_MARGIN_MAS = 0.05
 

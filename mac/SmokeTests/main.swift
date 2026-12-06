@@ -146,9 +146,20 @@ func planetSmoke(root: URL, catalog: Catalog) throws {
 }
 
 /// Thinned core: CPU counts, smooth density at the 100 pc seam, and GPU agreement on a vertex-only pass.
-func thinningSmoke(catalog: Catalog, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue) throws {
+func thinningSmoke(root: URL, catalog: Catalog, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue) throws {
     var filter = SceneFilter(); filter.reliableOnly = false; filter.thinCore = true
+    let koinon = try KoinonCatalog.load(root.appendingPathComponent("mac/Catalog/koinon.json"))
+    filter.homeworldCentres = homeworldThinningCentres(koinon)
+    try require(filter.homeworldCentres.count == 8 && filter.homeworldCentres.count <= thinningMaxCentres, "Eight homeworld thinning centres")
     let kept = catalog.stars.filter { filter.includes($0) }
+    // Homeworld bubbles: the catalog already holds the 30 ly taper, so the default slider keeps (almost) all of them.
+    let bubble = catalog.stars.filter { $0.distance > coreEdgeLy && filter.thinningDistance($0) < coreEdgeLy }
+    let bubbleKept = bubble.filter { filter.includes($0) }.count
+    try require(bubble.count > 10000 && bubbleKept > bubble.count * 97 / 100, "Bubbles keep \(bubbleKept) of \(bubble.count)")
+    var narrow = filter; narrow.fullRadius = 5
+    let narrowKept = bubble.filter { narrow.includes($0) }.count
+    try require(narrowKept < bubbleKept, "A smaller full radius thins the bubbles too (\(narrowKept) vs \(bubbleKept))")
+    print("PASS: homeworld bubbles keep \(bubbleKept) of \(bubble.count) (\(narrowKept) at 5 ly)")
     let core = kept.filter { $0.distance < coreEdgeLy }.count
     try require(kept.contains { $0.isSun } && kept.contains { $0.index == 42 }, "Sun and Tau Ceti stay")
     try require(core > 3000 && core < 40000, "Thinned core keeps \(core) stars")
@@ -162,11 +173,13 @@ func thinningSmoke(catalog: Catalog, device: MTLDevice, library: MTLLibrary, que
     print("PASS: thinned core keeps \(core) stars; seam density \(String(format: "%.2e / %.2e", inside, outside))")
     // The GPU mirror: count vertices that survive the filter using a tiny sample through a point pipeline.
     struct Probe { var high: SIMD4<Float>; var low: SIMD4<Float>; var info: SIMD4<UInt32> }
-    let sample = Array(catalog.stars.filter { $0.distance < 326 }.prefix(20000))
+    let sample = Array(catalog.stars.filter { $0.distance < 326 }.prefix(20000)) + bubble
     let cpu = sample.filter { filter.includes($0) }.count
     let gpu = sample.map { star in
-        Probe(high: SIMD4(0, 0, 0, star.magnitude ?? .infinity), low: SIMD4(0, 0, 0, star.distance),
-              info: SIMD4(star.index, star.flags, 0xFFFFFFFF, 0))
+        // Real scene positions (high/low split) so the homeworld distances are evaluated on the GPU.
+        let position = scenePosition(star), high = SIMD3<Float>(position)
+        return Probe(high: SIMD4(high, star.magnitude ?? .infinity), low: SIMD4(SIMD3<Float>(position - SIMD3<Double>(high)), star.distance),
+              info: SIMD4(star.index, star.flags, 0xFFFFFFFF, star.extinction.bitPattern))
     }
     // Every probe sits at the camera target, so each visible star lights the centre pixel; draw one at a time is too slow,
     // so compare against the CPU through additive alpha: each kept star adds exactly one unit to an r32Float target.
@@ -193,6 +206,9 @@ func thinningSmoke(catalog: Catalog, device: MTLDevice, library: MTLLibrary, que
     encoder.setRenderPipelineState(pipeline)
     encoder.setVertexBuffer(buffer, offset: 0, index: 0)
     encoder.setVertexBytes(&radius, length: 4, index: 1)
+    var centres = thinningCentres(filter.homeworldCentres), count = UInt32(filter.homeworldCentres.count)
+    encoder.setVertexBytes(&centres, length: MemoryLayout<SIMD4<Float>>.stride * thinningMaxCentres, index: 2)
+    encoder.setVertexBytes(&count, length: 4, index: 3)
     encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: gpu.count)
     encoder.endEncoding(); command.commit(); command.waitUntilCompleted()
     var value: Float = 0
@@ -326,7 +342,7 @@ do {
         let position = scenePosition(star), high = SIMD3<Float>(position)
         return SmokeStar(high: SIMD4(high, star.magnitude ?? .infinity),
                          low: SIMD4(SIMD3<Float>(position - SIMD3<Double>(high)), star.distance),
-                         info: SIMD4(star.index, star.flags, star.rgba, 0))
+                         info: SIMD4(star.index, star.flags, star.rgba, star.extinction.bitPattern))
     }
     guard let buffer = gpu.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count) }) else {
         throw CatalogError.invalid("Cannot allocate star buffer")
@@ -347,6 +363,8 @@ do {
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<SmokeUniforms>.stride, index: 1)
+        var centres = thinningCentres([])
+        encoder.setVertexBytes(&centres, length: MemoryLayout<SIMD4<Float>>.stride * thinningMaxCentres, index: 2)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: gpu.count)
         encoder.endEncoding(); command.commit(); command.waitUntilCompleted()
         if let error = command.error { throw error }
@@ -360,7 +378,7 @@ do {
     try require(dark == 0, "GPU magnitude filter failed")
     try nebulaSmoke(root: root, device: device, library: library, queue: queue, stars: catalog.stars)
     try koinonSmoke(root: root, catalog: catalog)
-    try thinningSmoke(catalog: catalog, device: device, library: library, queue: queue)
+    try thinningSmoke(root: root, catalog: catalog, device: device, library: library, queue: queue)
     try planetSmoke(root: root, catalog: catalog)
     for nameMode in 0...2 {
         for reliable in [false, true] {

@@ -429,3 +429,71 @@ in the same way as the Sun's thinned core ("Jämn täthet", section 12).
 - Caveat as before: parallax errors at these distances (about +-50 ly at
   Niva for S/N 10) blur the profile along the line of sight; the bubbles are
   "real stars measured to be about here".
+
+### 14.1 Earth-sized bubbles (2026-12-06, v0.6.0)
+
+The bubbles now use exactly the radii of the Sun's "Jämn täthet" core at the
+default slider value: full density within FULL_LY = 30 ly, taper edge
+RADIUS_LY = 326.156 ly (100 pc), same rule as above with
+t = ln(d/30)/ln(326.156/30), M_G0 <= 16 + (0.5 - 16) t. The S/N ramp 5 -> 10
+is kept: S/N 5 inside the full radius keeps the faint centre populated, and
+reaching S/N 10 at the edge makes the bubble edge identical to the outer
+field rule, so there is still no seam.
+
+- Fetch (`builds/DR4Bubbles100pc/`): nested spheres 40, 60, 90, 120, 160,
+  210, 270, 326.156 ly; server M_G0 limits = taper at the previous radius +
+  0.6 mag (none, 14.7, 12.1, 9.5, 7.6, 5.7, 4.0, 2.3). The unchanged 40 ly
+  "all" results were reused from `builds/DR4Bubbles/`. 56 jobs, 712,570
+  rows; shells from 160 ly outward were split into declination bands (row cap / 60 s),
+  up to 16 bands. Every job completed.
+- Result: 53,936 new objects (Niva 3,445, Selyx 3 6,312, Vitas 6,276, Torum
+  9,658, Herisson 12,047, Karga Vagga 8,898, Tal'Ashan 7,300; counted for the
+  nearest homeworld); 1,442 candidates were already in the catalog (outer
+  field, homeworld sky; dedup on gaia_dr4_id), 0 duplicate ids. The Niva
+  cluster bubbles overlap almost completely at this radius. The nearest bubble
+  star is 542 ly from the Sun (Karga Vagga, 822 ly, edge at about 496 ly; no
+  bubble star lies inside the Sun's 100 pc core). Catalog 593,396 objects.
+  Render indices of all stars closer than 541 ly are unchanged (first changed
+  index 328,564); Koïnon (4 links) and exoplanet (100 systems) outputs are
+  byte-identical.
+- Render record: the former reserved word at offset 44 now holds the
+  Earth-line extinction A_G (float32, 0 if unknown; validated 0 <= A_G < 50).
+  Schema version and record size are unchanged; older readers that required
+  0 there reject the new file, so app and catalog must ship together.
+- App thinning ("Jämn täthet", `keepsInThinnedCore` in SceneMath.swift and
+  Stars.metal): the taper distance is the distance to the nearest centre: the
+  Sun or one of the 8 Koïnon homeworlds other than the Sun (passed to the GPU as
+  a constant buffer of up to 8 float4). The absolute magnitude is
+  M_G0 = m - 5 log10(d_sun/10 pc) - A_G, which matches the catalog taper
+  (A_G = 0 inside 100 pc, as before). With the default slider (30 ly) the app keeps
+  55,788 of 55,797 bubble-region stars (the rest are bias/rounding edge cases);
+  smaller radii thin the bubbles like the core (15,936 at 5 ly); larger radii
+  cannot add stars the catalog does not contain, so beyond 30 ly the homeworld
+  bubbles stay at the 30 ly profile. Switch off: the Sun's core shows all stars to
+  100 pc, the homeworld bubbles keep their catalog 30 ly profile (they do not
+  become 100 pc all-star spheres; Gaia reaches only about M_G0 ~ 8-9 there).
+  The smoke test checks CPU/GPU parity on 20,000 core stars plus all
+  bubble-region stars (61,646 of 75,797 kept).
+- Density with "Jämn täthet" on (30 ly), stars per 1000 ly³, all layers:
+
+| shell (ly) | Earth | Niva | Karga Vagga |
+|---|---|---|---|
+| 0-10 | 4.5 | 1.9 | 1.9 |
+| 10-20 | 5.6 | 2.1 | 1.7 |
+| 20-30 | 3.8 | 2.3 | 1.6 |
+| 30-50 | 2.0 | 3.0 | 1.8 |
+| 50-75 | 1.3 | 2.7 | 1.2 |
+| 75-100 | 0.62 | 1.8 | 0.56 |
+| 100-150 | 0.31 | 1.0 | 0.25 |
+| 150-200 | 0.12 | 0.48 | 0.097 |
+| 200-250 | 0.035 | 0.18 | 0.026 |
+| 250-300 | 0.013 | 0.058 | 0.009 |
+| 300-326 | 0.011 | 0.024 | 0.005 |
+
+  Outside 30 ly, Karga Vagga follows Earth's profile closely, because the bright end is
+  complete at 822 ly. Inside 30 ly the homeworlds are 2-3 times sparser (Gaia
+  misses late M dwarfs at 800-1400 ly). Niva runs 2-4 times denser than Earth from 30 to 300 ly
+  because the bubbles of Selyx 3, Vitas, Torum and Herisson (within about 200 ly)
+  overlap with its own.
+- Sizes (Release, Apple M1): stars.bin 28.5 MB (+2.6), metadata.sqlite
+  596 MB (+48), app 616 MB; catalog load 1.44 s for 593,397 records, footprint 239 MB.

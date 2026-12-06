@@ -20,6 +20,8 @@ public struct RenderStar: Sendable {
     public let rgba: UInt32
     public let flags: UInt32
     public let index: UInt32
+    /// Earth-line G-band extinction A_G (mag), 0 when unknown; used by the "Jämn täthet" M_G0 rule.
+    public var extinction: Float = 0
 
     public var reliableDistance: Bool { flags & 1 != 0 }
     public var labelable: Bool { flags & 2 != 0 }
@@ -101,14 +103,15 @@ public final class Catalog {
                 let distance = Float(bitPattern: u32(offset + 24))
                 let magnitude = Float(bitPattern: u32(offset + 28))
                 let rgba = u32(offset + 32), flags = u32(offset + 36)
+                let extinction = Float(bitPattern: u32(offset + 44))
                 guard position.x.isFinite, position.y.isFinite, position.z.isFinite,
                       distance.isFinite, distance >= 0, magnitude.isFinite || magnitude.isNaN,
-                      u32(offset + 40) == UInt32(index), u32(offset + 44) == 0, flags & ~15 == 0 else {
+                      u32(offset + 40) == UInt32(index), extinction.isFinite, extinction >= 0, extinction < 50, flags & ~15 == 0 else {
                     throw CatalogError.invalid("Invalid render record: \(index)")
                 }
                 result.append(RenderStar(position: position, distance: distance,
                                          magnitude: magnitude.isNaN ? nil : magnitude,
-                                         rgba: rgba, flags: flags, index: UInt32(index)))
+                                         rgba: rgba, flags: flags, index: UInt32(index), extinction: extinction))
             }
             return result
         }

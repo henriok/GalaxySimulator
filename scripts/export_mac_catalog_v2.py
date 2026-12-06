@@ -197,9 +197,10 @@ def validate(directory: Path, expected: int) -> dict:
     if len(data) != exporter.HEADER.size + expected * exporter.RECORD.size:
         problems.append("binary length")
     for index in range(expected):
-        x, y, z, distance, magnitude, _, flags, render, pad = exporter.RECORD.unpack_from(
+        x, y, z, distance, magnitude, _, flags, render, extinction = exporter.RECORD.unpack_from(
             data, exporter.HEADER.size + index * exporter.RECORD.size)
-        if not all(map(math.isfinite, (x, y, z, distance))) or render != index or pad or flags & ~15:
+        if (not all(map(math.isfinite, (x, y, z, distance, extinction))) or render != index
+                or not 0 <= extinction < 50 or flags & ~15):
             problems.append(f"record {index}")
             break
     with sqlite3.connect(f"{(directory / 'metadata.sqlite').resolve().as_uri()}?mode=ro", uri=True) as db:

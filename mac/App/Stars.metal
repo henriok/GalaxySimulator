@@ -2,33 +2,40 @@
 using namespace metal;
 
 // Layout must match GPUStar and Uniforms in MetalView.swift (48 and 144 bytes).
+// info = (render index, flags, rgba, extinction A_G as float bits).
 struct Star { float4 high; float4 low; uint4 info; };
 struct Uniforms { float4x4 matrix; float4 originHigh; float4 originLow; float4 viewport; float4 filters; uint4 options; };
 struct VertexOut { float4 position [[position]]; float2 uv; float3 color; float alpha; };
 
 // Mirror of keepsInThinnedCore in SceneMath.swift; fullRadius < 0 disables thinning.
-// Magnitude is +inf for stars without one.
-static bool keepsInThinnedCore(float distance, float magnitude, bool named, float fullRadius) {
+// Magnitude is +inf for stars without one. `distance` is from the Sun; the taper runs on the distance to the
+// nearest centre: the Sun or one of `count` homeworld centres (scene coordinates, xyz).
+constant int maxThinningCentres = 8;
+static bool keepsInThinnedCore(float distance, float3 position, float magnitude, float extinction, bool named, float fullRadius,
+                               constant float4 *centres, uint count) {
     if (fullRadius < 0) return true;
     float full = max(fullRadius, 1.0f);
     const float edge = 326.156f;
-    if (distance <= full || distance >= edge || named) return true;
+    float radial = distance;
+    for (uint i = 0; i < min(count, uint(maxThinningCentres)); i++) radial = min(radial, length(position - centres[i].xyz));
+    if (radial <= full || radial >= edge || named) return true;
     if (isinf(magnitude)) return false;
     if (magnitude <= 6.5f) return true;
-    float absolute = magnitude - 5 * log10(distance / 32.6156f);
-    float t = log(distance / full) / log(edge / full);
+    float absolute = magnitude - 5 * log10(distance / 32.6156f) - extinction;
+    float t = log(radial / full) / log(edge / full);
     return absolute <= 16.0f + (0.5f - 16.0f) * t;
 }
 
 vertex VertexOut starVertex(uint vertexID [[vertex_id]], uint instanceID [[instance_id]],
-                            constant Star *stars [[buffer(0)]], constant Uniforms &u [[buffer(1)]]) {
+                            constant Star *stars [[buffer(0)]], constant Uniforms &u [[buffer(1)]],
+                            constant float4 *centres [[buffer(2)]]) {
     Star star = stars[instanceID];
     uint flags = star.info.y;
     // Filters run per frame on the GPU: distance, magnitude, reliable distance and name mode.
     bool visible = star.low.w <= u.filters.x && star.high.w <= u.filters.y
         && (!u.options.x || (flags & 1))
         && (!u.options.y || (u.options.y == 1 ? (flags & 2) : (flags & 4)))
-        && keepsInThinnedCore(star.low.w, star.high.w, flags & 2, u.filters.z);
+        && keepsInThinnedCore(star.low.w, star.high.xyz + star.low.xyz, star.high.w, as_type<float>(star.info.w), flags & 2, u.filters.z, centres, uint(u.filters.w));
     // High/low float pairs keep precision relative to the double-precision camera target.
     float3 relative = (star.high.xyz - u.originHigh.xyz) + (star.low.xyz - u.originLow.xyz);
     float4 clip = u.matrix * float4(relative, 1);
@@ -58,9 +65,10 @@ fragment float4 starFragment(VertexOut in [[stage_in]]) {
 
 // Smoke-test probe for keepsInThinnedCore: every kept star adds 1 to a 1x1 r32Float target.
 struct ProbeOut { float4 position [[position]]; float size [[point_size]]; };
-vertex ProbeOut starThinningProbe(uint id [[vertex_id]], constant Star *stars [[buffer(0)]], constant float &fullRadius [[buffer(1)]]) {
+vertex ProbeOut starThinningProbe(uint id [[vertex_id]], constant Star *stars [[buffer(0)]], constant float &fullRadius [[buffer(1)]],
+                                  constant float4 *centres [[buffer(2)]], constant uint &count [[buffer(3)]]) {
     Star star = stars[id];
-    bool kept = keepsInThinnedCore(star.low.w, star.high.w, star.info.y & 2, fullRadius);
+    bool kept = keepsInThinnedCore(star.low.w, star.high.xyz + star.low.xyz, star.high.w, as_type<float>(star.info.w), star.info.y & 2, fullRadius, centres, count);
     ProbeOut out; out.position = kept ? float4(0, 0, 0.5f, 1) : float4(2, 2, 2, 1); out.size = 1; return out;
 }
 fragment float4 starThinningCount() { return float4(1, 0, 0, 1); }

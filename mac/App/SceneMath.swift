@@ -12,6 +12,9 @@ struct SceneFilter {
     /// Inside this radius (ly) every star is kept when the core is thinned.
     var fullRadius: Float = 30
 
+    /// Koinon homeworld positions (catalog ICRS ly). Their bubbles are thinned with the same rule as the Sun's core.
+    var homeworldCentres: [SIMD3<Double>] = []
+
     /// GPU encoding of the thinning: full radius, or -1 when off.
     var thinningUniform: Float { thinCore ? fullRadius : -1 }
 
@@ -19,7 +22,14 @@ struct SceneFilter {
         star.distance <= maxDistance && (star.magnitude ?? .infinity) <= maxMagnitude
             && (!reliableOnly || star.reliableDistance)
             && (names == 0 || (names == 1 ? star.labelable : star.commonName))
-            && (!thinCore || keepsInThinnedCore(distance: star.distance, magnitude: star.magnitude, named: star.labelable, fullRadius: fullRadius))
+            && (!thinCore || keepsInThinnedCore(distance: star.distance, centreDistance: thinningDistance(star),
+                                                magnitude: star.magnitude, extinction: star.extinction,
+                                                named: star.labelable, fullRadius: fullRadius))
+    }
+
+    /// Distance (ly) to the nearest thinning centre: the Sun or a homeworld.
+    func thinningDistance(_ star: RenderStar) -> Float {
+        homeworldCentres.reduce(star.distance) { min($0, Float(simd_distance(star.position, $1))) }
     }
 }
 
@@ -32,14 +42,27 @@ let thinningFaintLimit: Float = 16
 /// Thinned core: everything inside `fullRadius`, named and naked-eye stars everywhere, and otherwise only
 /// stars brighter than a limit that rises logarithmically from M = 16 at `fullRadius` to the outer field's
 /// M = +0.5 at 100 pc, so the density falls smoothly into the outer field. Mirrored in Stars.metal.
-func keepsInThinnedCore(distance: Float, magnitude: Float?, named: Bool, fullRadius: Float) -> Bool {
-    let full = max(fullRadius, 1)
-    if distance <= full || distance >= coreEdgeLy || named { return true }
+/// `distance` is from the Sun (for the absolute magnitude); `centreDistance` is to the nearest centre (the Sun or a
+/// Koinon homeworld), so the homeworld bubbles fade with exactly the same profile as the Sun's core. `extinction`
+/// (A_G, 0 inside 100 pc) makes the limit an M_G0 limit like the catalog's bubble taper.
+func keepsInThinnedCore(distance: Float, centreDistance: Float? = nil, magnitude: Float?, extinction: Float = 0,
+                        named: Bool, fullRadius: Float) -> Bool {
+    let full = max(fullRadius, 1), radial = centreDistance ?? distance
+    if radial <= full || radial >= coreEdgeLy || named { return true }
     guard let magnitude else { return false }
     if magnitude <= 6.5 { return true }
-    let absolute = magnitude - 5 * log10(distance / 32.6156)
-    let t = log(distance / full) / log(coreEdgeLy / full)
+    let absolute = magnitude - 5 * log10(distance / 32.6156) - extinction
+    let t = log(radial / full) / log(coreEdgeLy / full)
     return absolute <= thinningFaintLimit + (outerAbsoluteLimit - thinningFaintLimit) * t
+}
+
+/// Homeworld thinning centres the GPU accepts (maxThinningCentres in Stars.metal).
+let thinningMaxCentres = 8
+
+/// GPU thinning centres: scene-space positions padded to `thinningMaxCentres` entries.
+func thinningCentres(_ centres: [SIMD3<Double>]) -> [SIMD4<Float>] {
+    let scene = centres.prefix(thinningMaxCentres).map { SIMD4<Float>(Float($0.x), Float($0.z), Float(-$0.y), 0) }
+    return scene + Array(repeating: .zero, count: thinningMaxCentres - scene.count)
 }
 
 struct OrbitCamera {
