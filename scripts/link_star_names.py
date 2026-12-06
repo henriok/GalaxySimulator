@@ -5,7 +5,8 @@ Implements the identity rule in docs/catalog-architecture.md section 9.
 Inputs are the read-only NamesProbe audit files; outputs are
 builds/CatalogV2/names/name_links.json and the review queue
 data/named_star_identity_review_queue.json. Queue entries are never
-auto-approved: only entries with "status": "approved" and a decision are used.
+auto-approved: reviewed decisions come from data/named_star_identity_reviews.json
+and apply only while NEC+ id, fingerprint and reason match.
 Never matches by position.
 """
 from __future__ import annotations
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NAMES = ROOT / "builds/NamesProbe"
 OUTPUT = ROOT / "builds/CatalogV2/names"
 QUEUE = ROOT / "data/named_star_identity_review_queue.json"
+REVIEWS = ROOT / "data/named_star_identity_reviews.json"
 
 # Rule 6: known WGSN table errors (the HR number points to another star).
 TABLE_ERRORS = {"Anunitu", "Zibbatu"}
@@ -95,7 +97,40 @@ def approved(entry: dict | None) -> bool:
                 and entry["decision"].get("simbad_oid"))
 
 
-def link_names(records: list[dict], neighbours: dict, queue: dict, previous_links: dict) -> tuple[list, list]:
+def load_reviews(path: Path) -> dict:
+    """Reviewed decisions keyed by NEC+ id (data/named_star_identity_reviews.json)."""
+    if not path.exists():
+        return {}
+    return {review["nec"]: review for review in json.loads(path.read_text())["reviews"]}
+
+
+def matching_review(record: dict, reason: str, reviews: dict) -> dict | None:
+    """Rule 7: a review applies only while NEC+ id, WGSN fingerprint and reason are unchanged."""
+    review = reviews.get(record["nec"])
+    if review and review.get("fingerprint") == fingerprint(record) and review.get("reason") == reason:
+        return review
+    return None
+
+
+def reviewed_link(record: dict, review: dict) -> dict:
+    """Apply an approved review: exact SIMBAD object, Gaia ids as reviewed (None = no Gaia id)."""
+    link = make_link(record, "linked_reviewed", review["simbad_oid"], review.get("gaia_dr3"),
+                     review.get("gaia_dr4"), "reviewed")
+    link["simbad_main_id"] = review.get("simbad_main_id")
+    link["astrometry"] = review.get("astrometry")
+    return link
+
+
+def deferred_entry(record: dict, reason: str, previous: dict | None, review: dict) -> dict:
+    entry = queue_entry(record, reason, previous)
+    entry.update(status="deferred", reviewed_at=review.get("reviewed_at"), sources=review.get("sources", []),
+                 note=review.get("note", ""), defer_reason=review.get("defer_reason"))
+    return entry
+
+
+def link_names(records: list[dict], neighbours: dict, queue: dict, previous_links: dict,
+               reviews: dict | None = None) -> tuple[list, list]:
+    reviews = reviews or {}
     links, review = [], []
     for record in sorted(records, key=lambda r: int(r["nec"])):
         reason = review_reason(record)
@@ -105,6 +140,14 @@ def link_names(records: list[dict], neighbours: dict, queue: dict, previous_link
             reason = "wgsn_entry_changed"
         decision = None
         if reason:
+            reviewed = matching_review(record, reason, reviews)
+            if reviewed and reviewed["decision"] == "approved":
+                links.append(reviewed_link(record, reviewed))
+                continue
+            if reviewed:
+                review.append(deferred_entry(record, reason, queue.get(record["nec"]), reviewed))
+                links.append(make_link(record, "review_deferred", None, None, None, reason))
+                continue
             entry = queue_entry(record, reason, queue.get(record["nec"]))
             review.append(entry)
             if not approved(entry):
@@ -115,6 +158,14 @@ def link_names(records: list[dict], neighbours: dict, queue: dict, previous_link
         oid = decision["simbad_oid"] if decision else record["identity_oid"]
         dr4, dr4_rule = (resolve_dr4(dr3, neighbours) if dr3 else (None, "no_gaia_id"))
         if dr3 and dr4 is None:
+            reviewed = None if decision else matching_review(record, dr4_rule, reviews)
+            if reviewed and reviewed["decision"] == "approved":
+                links.append(reviewed_link(record, reviewed))
+                continue
+            if reviewed:
+                review.append(deferred_entry(record, dr4_rule, queue.get(record["nec"]), reviewed))
+                links.append(make_link(record, "review_deferred", oid, dr3, None, dr4_rule))
+                continue
             entry = queue_entry(record, dr4_rule, queue.get(record["nec"]))
             if not approved(entry) or not entry["decision"].get("gaia_dr4"):
                 review.append(entry)
@@ -143,7 +194,7 @@ def make_link(record, status, oid, dr3, dr4, rule):
             "fingerprint": fingerprint(record)}
 
 
-def run(names: Path = NAMES, output: Path = OUTPUT, queue_path: Path = QUEUE) -> dict:
+def run(names: Path = NAMES, output: Path = OUTPUT, queue_path: Path = QUEUE, reviews_path: Path = REVIEWS) -> dict:
     records = json.loads((names / "simbad_crosscheck_final.json").read_text())
     neighbours = defaultdict(list)
     for row in csv.DictReader((names / "dr4_neigh.csv").open()):
@@ -153,17 +204,19 @@ def run(names: Path = NAMES, output: Path = OUTPUT, queue_path: Path = QUEUE) ->
     previous = {}
     if links_path.exists():
         previous = {link["nec"]: link for link in json.loads(links_path.read_text())["links"]}
-    links, review = link_names(records, neighbours, load_queue(queue_path), previous)
+    links, review = link_names(records, neighbours, load_queue(queue_path), previous, load_reviews(reviews_path))
     counts = dict(sorted(Counter(link["status"] for link in links).items()))
     provenance = {"name_authority": "https://exopla.net/star-names/modern-iau-star-names/",
                   "exopla_table_sha256": sha256(names / "exopla_table.json"),
                   "simbad_crosscheck_sha256": sha256(names / "simbad_crosscheck_final.json"),
-                  "dr4_neighbourhood_sha256": sha256(names / "dr4_neigh.csv")}
+                  "dr4_neighbourhood_sha256": sha256(names / "dr4_neigh.csv"),
+                  "identity_reviews_sha256": sha256(reviews_path) if reviews_path.exists() else None}
     links_path.write_text(json.dumps({"provenance": provenance, "counts": counts, "links": links},
                                      indent=1, ensure_ascii=False) + "\n")
     queue_path.write_text(json.dumps({
-        "description": "Identity review queue for WGSN names. Nothing here is approved automatically; set "
-                       "status to 'approved' and decision to {simbad_oid, gaia_dr3?, gaia_dr4?} after review.",
+        "description": "Identity review queue for WGSN names: only pending and deferred items. Approved "
+                       "decisions live in data/named_star_identity_reviews.json (keyed by nec+fingerprint+reason); "
+                       "nothing is approved automatically.",
         "provenance": provenance, "entries": review}, indent=1, ensure_ascii=False) + "\n")
     return {"names": len(links), "statuses": counts, "review_queue": len(review),
             "review_reasons": dict(Counter(entry["reason"] for entry in review))}
@@ -174,8 +227,9 @@ def main():
     parser.add_argument("--names", type=Path, default=NAMES)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--queue", type=Path, default=QUEUE)
+    parser.add_argument("--reviews", type=Path, default=REVIEWS)
     args = parser.parse_args()
-    print(json.dumps(run(args.names, args.output, args.queue), indent=2, ensure_ascii=False))
+    print(json.dumps(run(args.names, args.output, args.queue, args.reviews), indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

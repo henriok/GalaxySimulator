@@ -1,0 +1,923 @@
+{
+ "description": "Reviewed identity decisions for WGSN names in data/named_star_identity_review_queue.json. A review applies only while nec+fingerprint+reason match the current WGSN entry (rule 7). decision: approved | defer. Never authorizes positional matching.",
+ "reviewed_at": "2026-12-06",
+ "reviews": [
+  {
+   "nec": "584",
+   "name": "Mesarthim",
+   "fingerprint": "30b3aa4ce8a75f7e",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 1476755,
+   "simbad_main_id": "* gam02 Ari",
+   "gaia_dr3": "93806419367308544",
+   "gaia_dr4": "93806419367308544",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20gam02%20Ari",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "WGSN component A + HR 546 + gam02 (IAU-CSN) + RA/Dec → gam02 Ari (WDS A). WGSN HD 11502 is gam01 Ari (B) in SIMBAD; outvoted, documented as WGSN inconsistency."
+  },
+  {
+   "nec": "629",
+   "name": "Alrescha",
+   "fingerprint": "8b520286d074b839",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 6373490,
+   "simbad_main_id": "* alf Psc A",
+   "gaia_dr3": "2517584007848935808",
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20alf%20Psc%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "WGSN component A → alf Psc A (HR 596). DR3 source has no parallax and no DR4 probable match (only 1.8\\\" non-probable neighbour) → no DR4 id; astrometry from Hipparcos HIP 9487."
+  },
+  {
+   "nec": "687",
+   "name": "Triminus",
+   "fingerprint": "aa824b78b16b350f",
+   "reason": "gaia_id_only_on_component",
+   "decision": "approved",
+   "simbad_oid": 5423515,
+   "simbad_main_id": "* iot Tri A",
+   "gaia_dr3": "300312157810876544",
+   "gaia_dr4": "300312157810876544",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20iot%20Tri%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "WGSN gives no component; IAU-CSN convention blank = A (brighter). HR 642/HIP 10280 is the AB system; name to iot Tri A."
+  },
+  {
+   "nec": "719",
+   "name": "Anunitu",
+   "fingerprint": "2d438ec0d70ccc5f",
+   "reason": "wgsn_designation_points_to_other_star",
+   "decision": "approved",
+   "simbad_oid": 1503169,
+   "simbad_main_id": "* eps And",
+   "gaia_dr3": "2858181236614036864",
+   "gaia_dr4": "2858181236614036864",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20eps%20And",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "WGSN table error: HR 671, RA/Dec and mag 6.22 belong to HD 14213; HIP 3031, Bayer ε And and the ASE entry (name adopted for ε And) agree → eps And."
+  },
+  {
+   "nec": "765",
+   "name": "Huagai",
+   "fingerprint": "8a0e8acd10731e78",
+   "reason": "gaia_id_only_on_component",
+   "decision": "approved",
+   "simbad_oid": 3732497,
+   "simbad_main_id": "* iot Cas A",
+   "gaia_dr3": "517650349234855424",
+   "gaia_dr4": "517650353537806464",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20iot%20Cas%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "No WGSN component (blank = A). HR 707 is the AB system; name to iot Cas A. DR4 via unique probable neighbour (0.43 mas)."
+  },
+  {
+   "nec": "837",
+   "name": "Kaffaljidhma",
+   "fingerprint": "2343228c1c398944",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 5547531,
+   "simbad_main_id": "* gam Cet A",
+   "gaia_dr3": "2502847975056102400",
+   "gaia_dr4": "2502847975056102400",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20gam%20Cet%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "WGSN component A → gam Cet A; HR 804/HIP 12706 are system-level ids."
+  },
+  {
+   "nec": "920",
+   "name": "Acamar",
+   "fingerprint": "db3a93569d96c052",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 11631733,
+   "simbad_main_id": "* tet01 Eri",
+   "gaia_dr3": "5044368071870093312",
+   "gaia_dr4": "5044368071870093312",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20tet01%20Eri",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "WGSN component A, IAU-CSN tet01, HR 897, HD 18622 → tet01 Eri (WDS A)."
+  },
+  {
+   "nec": "1458",
+   "name": "Aret",
+   "fingerprint": "c2c039da91eaa90d",
+   "reason": "gaia_id_only_on_component",
+   "decision": "approved",
+   "simbad_oid": 8276352,
+   "simbad_main_id": "*  80 Tau A",
+   "gaia_dr3": "3312536927686011520",
+   "gaia_dr4": "3312536927686011520",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20%2080%20Tau%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "WGSN Bayer '80 Tau A' names the component; HR 1422 is the AB system."
+  },
+  {
+   "nec": "1513",
+   "name": "Sceptrum",
+   "fingerprint": "247b5a3dc49642e5",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 725550,
+   "simbad_main_id": "* l Eri A",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20l%20Eri%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt"
+   ],
+   "note": "WGSN component A → l Eri A. SIMBAD puts Gaia DR3 3174163561130003840 only on the AB system, not on a component → no Gaia id for A; Hipparcos HIP 21594 astrometry."
+  },
+  {
+   "nec": "1910",
+   "name": "Meissa",
+   "fingerprint": "ff3eae9f5120f5e4",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 797715,
+   "simbad_main_id": "* lam Ori A",
+   "gaia_dr3": "3337991583943473280",
+   "gaia_dr4": "3337991583943473280",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20lam%20Ori%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "WGSN component A, HR 1879, HD 36861 → lam Ori A (WDS A)."
+  },
+  {
+   "nec": "1977",
+   "name": "Alnitak",
+   "fingerprint": "7721f36f7c3d25ef",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 827500,
+   "simbad_main_id": "* zet Ori A",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20zet%20Ori%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt"
+   ],
+   "note": "WGSN component Aa; SIMBAD has no Aa object, zet Ori A = WDS Aa,Ab (HR 1948, HD 37742). Too bright for Gaia id; Hipparcos."
+  },
+  {
+   "nec": "2885",
+   "name": "Castor",
+   "fingerprint": "76a41576f9ef3158",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 983635,
+   "simbad_main_id": "* alf Gem A",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20alf%20Gem%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt"
+   ],
+   "note": "Castor: WGSN component Aa; SIMBAD has no Aa, alf Gem A (HR 2891, HD 60179, HIP 36850A) carries it. Gaia DR3 id exists only for alf Gem B → not used. Hipparcos."
+  },
+  {
+   "nec": "3110",
+   "name": "Tegmine",
+   "fingerprint": "f3c9f75c3cb259ba",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 1042080,
+   "simbad_main_id": "* zet01 Cnc A",
+   "gaia_dr3": "657244586015485440",
+   "gaia_dr4": "657244586015485440",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20zet01%20Cnc%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Tegmine: WGSN A + IAU-CSN zet01 + HR 3208 + RA/Dec → zet01 Cnc A. WGSN HD 68255 is zet01 Cnc B in SIMBAD (outvoted, WGSN inconsistency). DR4 same source_id (ESA TAP 2026-12-06)."
+  },
+  {
+   "nec": "3268",
+   "name": "Avior",
+   "fingerprint": "17a69aebe13078f8",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 9700385,
+   "simbad_main_id": "* eps Car A",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20eps%20Car%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt"
+   ],
+   "note": "WGSN component A, HD 71129 → eps Car A. No Gaia id; Hipparcos."
+  },
+  {
+   "nec": "3465",
+   "name": "Ashlesha",
+   "fingerprint": "ed806df8c0628f69",
+   "reason": "dr4_no_neighbourhood_row",
+   "decision": "approved",
+   "simbad_oid": 1113500,
+   "simbad_main_id": "* eps Hya",
+   "gaia_dr3": "583151353574583552",
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20eps%20Hya",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Ashlesha: WGSN component A but SIMBAD has no eps Hya A object; all keys (HR, HIP, HD, Gaia) on eps Hya. DR3 has no parallax; no DR4 neighbourhood row (ESA TAP) → no DR4 id, Hipparcos astrometry."
+  },
+  {
+   "nec": "3552",
+   "name": "Talitha",
+   "fingerprint": "779da40c98bc7b15",
+   "reason": "gaia_id_only_on_component",
+   "decision": "approved",
+   "simbad_oid": 8263878,
+   "simbad_main_id": "* iot UMa A",
+   "gaia_dr3": "1014058103758571520",
+   "gaia_dr4": "1014058103758571520",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20iot%20UMa%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Talitha: WGSN Aa; SIMBAD iot UMa A (WDS A) is the closest component object and carries the Gaia id."
+  },
+  {
+   "nec": "4028",
+   "name": "Algieba",
+   "fingerprint": "ae894f901f254589",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 1710354,
+   "simbad_main_id": "* gam01 Leo",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20gam01%20Leo",
+    "https://exopla.net/star-names/modern-iau-star-names/"
+   ],
+   "note": "Algieba: WGSN Bayer γ1 Leo, IAU-CSN gam01, HR 4057, HD 89484 → gam01 Leo (= gam Leo A). No Gaia id; Hipparcos."
+  },
+  {
+   "nec": "4301",
+   "name": "Dubhe",
+   "fingerprint": "3f791459c286231a",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 486367,
+   "simbad_main_id": "* alf UMa A",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20alf%20UMa%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt"
+   ],
+   "note": "Dubhe: WGSN component A → alf UMa A. No Gaia id; Hipparcos HIP 54061."
+  },
+  {
+   "nec": "4371",
+   "name": "Alula Australis",
+   "fingerprint": "10ae30c627ed39aa",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 1800870,
+   "simbad_main_id": "* ksi UMa A",
+   "gaia_dr3": "756853643638639104",
+   "gaia_dr4": "756853643638639104",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20ksi%20UMa%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Alula Australis: WGSN Aa; SIMBAD has no Aa, ksi UMa A (HR 4375, HD 98231) carries it. DR4 same source_id (probable_match)."
+  },
+  {
+   "nec": "4739",
+   "name": "Acrux",
+   "fingerprint": "da6a8a8d95b7fe81",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 11606360,
+   "simbad_main_id": "* alf01 Cru",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20alf01%20Cru",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt"
+   ],
+   "note": "Acrux: WGSN Aa; SIMBAD has no Aa, alf01 Cru = WDS A (HR 4730, HD 108248). alf02 Cru (HR 4731) is B. No Gaia id (too bright); Hipparcos HIP 60718."
+  },
+  {
+   "nec": "4941",
+   "name": "Mizar",
+   "fingerprint": "f2649a5694ef8e22",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 529550,
+   "simbad_main_id": "* zet01 UMa",
+   "gaia_dr3": "1563590579347125632",
+   "gaia_dr4": "1563590579347125632",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20zet01%20UMa",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Mizar: WGSN Aa (IAU-CSN: Alcor is Ca, Mizar Aa); zet01 UMa = WDS Aa,Ab = NAME Mizar A (HR 5054, HD 116656). DR4 same source_id."
+  },
+  {
+   "nec": "4979",
+   "name": "Diadem",
+   "fingerprint": "6a2036c182288bc8",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 2104799,
+   "simbad_main_id": "* alf Com A",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20alf%20Com%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt"
+   ],
+   "note": "Diadem: WGSN A → alf Com A (HR 4968, HD 114378). SIMBAD Gaia DR3 id sits on the AB system (no parallax, no DR4 probable match) → no Gaia id; Hipparcos."
+  },
+  {
+   "nec": "5127",
+   "name": "Jordanus",
+   "fingerprint": "981393e633cd6d87",
+   "reason": "gaia_id_only_on_component",
+   "decision": "approved",
+   "simbad_oid": 2151336,
+   "simbad_main_id": "*  25 CVn A",
+   "gaia_dr3": "1472012663889392128",
+   "gaia_dr4": "1472012663889392128",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20%2025%20CVn%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Jordanus: no WGSN component (blank = brighter A); HR 5127 is the AB system → 25 CVn A."
+  },
+  {
+   "nec": "5486",
+   "name": "Pulcherrima",
+   "fingerprint": "ee3cc8fdc90c2539",
+   "reason": "designation_keys_disagree",
+   "decision": "approved",
+   "simbad_oid": 2285300,
+   "simbad_main_id": "* eps Boo B",
+   "gaia_dr3": "1279798789901591168",
+   "gaia_dr4": "1279798789901591168",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20eps%20Boo%20B",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Pulcherrima: WGSN Bayer ε Boo B and HR 5505 → eps Boo B. HIP 72105 is the system/A in SIMBAD (outvoted). Distinct from Izar."
+  },
+  {
+   "nec": "5488",
+   "name": "Izar",
+   "fingerprint": "e7ac1b92b452f24d",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 2285332,
+   "simbad_main_id": "* eps Boo",
+   "gaia_dr3": "1279798794197267072",
+   "gaia_dr4": "1279798794197267072",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20eps%20Boo",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Izar: WGSN A + HR 5506 + HIP 72105 → SIMBAD eps Boo (= eps Boo A, HD 129989). WGSN HD 129988 is eps Boo B in SIMBAD (outvoted; WGSN inconsistency). B carries Pulcherrima."
+  },
+  {
+   "nec": "5582",
+   "name": "Quadrans",
+   "fingerprint": "996c3f3f21183f94",
+   "reason": "gaia_id_only_on_component",
+   "decision": "approved",
+   "simbad_oid": 515853,
+   "simbad_main_id": "* i Boo A",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20i%20Boo%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/"
+   ],
+   "note": "Quadrans: WGSN Bayer '44 Boo A' → i Boo A. SIMBAD Gaia DR3 id only on B → not used; Hipparcos HIP 73695."
+  },
+  {
+   "nec": "5996",
+   "name": "Acrab",
+   "fingerprint": "f5d3bfffb7b60974",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 2529161,
+   "simbad_main_id": "* bet01 Sco",
+   "gaia_dr3": "6247207266946218112",
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20bet01%20Sco",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Acrab: WGSN Aa, Bayer β1 Sco, HR 5984, HIP 78820 → bet01 Sco (no Aa object). DR3 has no parallax, no DR4 neighbourhood row → no DR4; Hipparcos."
+  },
+  {
+   "nec": "6016",
+   "name": "Marsic",
+   "fingerprint": "80d47ba03e156e59",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 2744284,
+   "simbad_main_id": "* kap Her A",
+   "gaia_dr3": "1198898034296727296",
+   "gaia_dr4": "1198898034296727296",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20kap%20Her%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Marsic: WGSN A, HIP 79043, HR 6008, HD 145001 → kap Her A."
+  },
+  {
+   "nec": "6040",
+   "name": "Jabbah",
+   "fingerprint": "2e05776638ef7436",
+   "reason": "gaia_id_only_on_component",
+   "decision": "approved",
+   "simbad_oid": 2529349,
+   "simbad_main_id": "* nu. Sco A",
+   "gaia_dr3": "6245697981070158080",
+   "gaia_dr4": "6245697981070158080",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20nu.%20Sco%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Jabbah: WGSN Aa; nu Sco A = WDS Aa,Ab (closest object)."
+  },
+  {
+   "nec": "6160",
+   "name": "Marfik",
+   "fingerprint": "f38801125cc65826",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 2651712,
+   "simbad_main_id": "* lam Oph A",
+   "gaia_dr3": "4432032213656433536",
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20lam%20Oph%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Marfik: WGSN A → lam Oph A. DR3 has no parallax; DR4 neighbour not probable → no DR4; Hipparcos."
+  },
+  {
+   "nec": "6217",
+   "name": "Tianji",
+   "fingerprint": "9b72d613df15d813",
+   "reason": "gaia_id_only_on_component",
+   "decision": "approved",
+   "simbad_oid": 5615840,
+   "simbad_main_id": "* zet Her A",
+   "gaia_dr3": "1312665361415345920",
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20zet%20Her%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Tianji: no WGSN component (blank = A) → zet Her A. DR3 no parallax, DR4 neighbour not probable → no DR4; Hipparcos."
+  },
+  {
+   "nec": "6352",
+   "name": "Alrakis",
+   "fingerprint": "50eba19d4ee9473e",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 373388,
+   "simbad_main_id": "* mu. Dra A",
+   "gaia_dr3": "1420101696287738368",
+   "gaia_dr4": "1420101696287738368",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20mu.%20Dra%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Alrakis: WGSN A, HR 6370, HD 154906 → mu Dra A."
+  },
+  {
+   "nec": "6357",
+   "name": "Rasalgethi",
+   "fingerprint": "8ab8ef6fe2422463",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 2730728,
+   "simbad_main_id": "* alf Her A",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20alf%20Her%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt"
+   ],
+   "note": "Rasalgethi: WGSN Aa, Bayer α1 Her, HR 6406, HD 156014 → alf Her A (= alf01 Her, WDS Aa,Ab). Gaia DR3 id only on alf Her B → not used; Hipparcos."
+  },
+  {
+   "nec": "6415",
+   "name": "Sabik",
+   "fingerprint": "658db6d693f5bcb3",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 2561118,
+   "simbad_main_id": "* eta Oph A",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20eta%20Oph%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt"
+   ],
+   "note": "Sabik: WGSN component A → eta Oph A. No Gaia id; Hipparcos HIP 84012."
+  },
+  {
+   "nec": "6441",
+   "name": "Guniibuu",
+   "fingerprint": "ed576adf4b77c762",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 2490957,
+   "simbad_main_id": "*  36 Oph A",
+   "gaia_dr3": "4109030160308320128",
+   "gaia_dr4": "4109030160308320128",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20%2036%20Oph%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Guniibuu: WGSN A, HR 6402, HD 155886 → 36 Oph A."
+  },
+  {
+   "nec": "6775",
+   "name": "Bodu",
+   "fingerprint": "5fd0c4ea5c1cb7b2",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 11634233,
+   "simbad_main_id": "*  95 Her A",
+   "gaia_dr3": "4576147844112599424",
+   "gaia_dr4": "4576147844112599424",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20%2095%20Her%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Bodu: HR 6730 and NAME-IAU Bodu are on 95 Her A in SIMBAD; HIP 88267 is the AB system. Blank component = A."
+  },
+  {
+   "nec": "7067",
+   "name": "Pongaponga",
+   "fingerprint": "d8a64609e97ce18e",
+   "reason": "designation_keys_disagree",
+   "decision": "approved",
+   "simbad_oid": 2923751,
+   "simbad_main_id": "* eps01 Lyr A",
+   "gaia_dr3": "2098237660364079232",
+   "gaia_dr4": "2098237660364434944",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20eps01%20Lyr%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Pongaponga: WGSN Bayer ε1 Lyr A + HR 7051 → eps01 Lyr A; HIP 91919 is the AB system. DR4 = unique probable neighbour."
+  },
+  {
+   "nec": "7166",
+   "name": "Alya",
+   "fingerprint": "07c40b45b5067d7d",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 2672674,
+   "simbad_main_id": "* tet01 Ser",
+   "gaia_dr3": "4281199284413726208",
+   "gaia_dr4": "4281199284413726208",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20tet01%20Ser",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Alya: WGSN A, Bayer θ1 Ser, HIP 92946, HR 7141 → tet01 Ser."
+  },
+  {
+   "nec": "7227",
+   "name": "Ascella",
+   "fingerprint": "1634c6cc36105703",
+   "reason": "dr4_no_neighbourhood_row",
+   "decision": "approved",
+   "simbad_oid": 2477592,
+   "simbad_main_id": "* zet Sgr",
+   "gaia_dr3": "6760703042771435136",
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20zet%20Sgr",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Ascella: all keys on zet Sgr (no A object in SIMBAD). DR3 has no parallax; no DR4 neighbourhood row (ESA TAP) → no DR4; Hipparcos."
+  },
+  {
+   "nec": "7230",
+   "name": "Zibbatu",
+   "fingerprint": "02b4e5e0a3fb3030",
+   "reason": "wgsn_designation_points_to_other_star",
+   "decision": "approved",
+   "simbad_oid": 1407656,
+   "simbad_main_id": "* 112 Psc",
+   "gaia_dr3": "2511794495013074048",
+   "gaia_dr4": "2511794495013074048",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20112%20Psc",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "WGSN table error: HR 7203, RA/Dec, mag 6.0 belong to HD 176884; HIP 9353, Bayer 112 Psc and ASE (name for 112 Psc) agree → 112 Psc (HR 582). DR4 same source_id."
+  },
+  {
+   "nec": "7410",
+   "name": "Albireo",
+   "fingerprint": "7dd3dbeca2e419fb",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 3552265,
+   "simbad_main_id": "* bet01 Cyg A",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20bet01%20Cyg%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt"
+   ],
+   "note": "Albireo: WGSN Aa, HD 183912 → bet01 Cyg A (WDS Aa). Gaia DR3 id sits on bet01 Cyg (Aa+Ac blend, RUWE 9.4) → not used; Hipparcos. bet02 Cyg (B) stays separate."
+  },
+  {
+   "nec": "8105",
+   "name": "Enduri Senggu",
+   "fingerprint": "734c519f469fe14c",
+   "reason": "dr4_no_probable_match",
+   "decision": "approved",
+   "simbad_oid": 747,
+   "simbad_main_id": "* tau Cyg",
+   "gaia_dr3": "1964791583368233088",
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20tau%20Cyg",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Enduri Senggu: all keys on tau Cyg (= tau Cyg A). DR3 has no parallax; only DR4 neighbour is non-probable (286 mas) → no DR4; Hipparcos."
+  },
+  {
+   "nec": "8385",
+   "name": "Kurhah",
+   "fingerprint": "bd03480de1496786",
+   "reason": "system_component_ambiguity",
+   "decision": "approved",
+   "simbad_oid": 3552160,
+   "simbad_main_id": "* ksi Cep A",
+   "gaia_dr3": "2218144110660778368",
+   "gaia_dr4": "2218144110660778368",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20ksi%20Cep%20A",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Kurhah: WGSN Aa, HD 209790 → ksi Cep A (WDS Aa,Ab). DR4 same source_id."
+  },
+  {
+   "nec": "8414",
+   "name": "Alnair",
+   "fingerprint": "3d7f25fa0422e9ea",
+   "reason": "dr4_no_neighbourhood_row",
+   "decision": "approved",
+   "simbad_oid": 3420267,
+   "simbad_main_id": "* alf Gru",
+   "gaia_dr3": "6560604777055249536",
+   "gaia_dr4": null,
+   "astrometry": "hipparcos_system",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20alf%20Gru",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Alnair: all keys on alf Gru. DR3 has no parallax; no DR4 neighbourhood row (ESA TAP) → no DR4; Hipparcos."
+  },
+  {
+   "nec": "10101",
+   "name": "Pipoltr",
+   "fingerprint": "f5211596227ee065",
+   "reason": "name_on_related_object",
+   "decision": "approved",
+   "simbad_oid": 3880417,
+   "simbad_main_id": "1SWASP J175207.01+373246.3",
+   "gaia_dr3": "4609131509318715136",
+   "gaia_dr4": "4609131509318715136",
+   "astrometry": "gaia_dr4",
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=1SWASP%20J175207.01+373246.3",
+    "https://exopla.net/star-names/modern-iau-star-names/",
+    "https://gea.esac.esa.int/tap-server/tap (gaiadr4.dr3_neighbourhood)"
+   ],
+   "note": "Pipoltr: designation 'TrES-3' resolves to the planet (NAME-IAU Umbaassa); WGSN names the parent star = SIMBAD 1SWASP J175207.01+373246.3 (NAME-IAU Pipoltr)."
+  },
+  {
+   "nec": "10132",
+   "name": "Siwarha",
+   "fingerprint": "92a2aaa62784643f",
+   "reason": "no_simbad_object_for_keys",
+   "decision": "defer",
+   "simbad_oid": null,
+   "simbad_main_id": null,
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": null,
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=%2A%20alf%20Ori",
+    "https://exopla.net/star-names/modern-iau-star-names/"
+   ],
+   "note": "Siwarha (alf Ori B): no SIMBAD object or Gaia source for the companion; only Betelgeuse system exists. Do not attach to Betelgeuse; revisit when SIMBAD adds alf Ori B.",
+   "defer_reason": "no_simbad_component_object"
+  },
+  {
+   "nec": "10153",
+   "name": "Beehive Proplyd",
+   "fingerprint": "8583b61b39773904",
+   "reason": "name_on_related_object",
+   "decision": "defer",
+   "simbad_oid": 11299821,
+   "simbad_main_id": "NAME Beehive Proplyd",
+   "gaia_dr3": null,
+   "gaia_dr4": null,
+   "astrometry": null,
+   "reviewed_at": "2026-12-06",
+   "sources": [
+    "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=NAME%20Beehive%20Proplyd",
+    "https://exopla.net/star-names/modern-iau-star-names/"
+   ],
+   "note": "Beehive Proplyd: not a star (proplyd, HH 540 is its jet child, ~2.6' apart in SIMBAD); no Gaia source. Out of stellar catalog scope; revisit if non-stellar objects are added.",
+   "defer_reason": "non_stellar_object"
+  }
+ ]
+}

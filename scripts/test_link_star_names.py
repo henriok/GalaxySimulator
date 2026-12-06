@@ -68,6 +68,68 @@ class LinkTests(unittest.TestCase):
         unchanged, review = self.link(record(), previous={"1": first})
         self.assertEqual((unchanged["status"], review), ("linked", []))
 
+    def review(self, rec, reason, **fields):
+        base = {"nec": rec["nec"], "fingerprint": names.fingerprint(rec), "reason": reason,
+                "decision": "approved", "simbad_oid": 2, "simbad_main_id": "* alf Tst A",
+                "gaia_dr3": "200", "gaia_dr4": "201", "astrometry": "gaia_dr4",
+                "reviewed_at": "2026-12-06", "sources": ["https://example.org"], "note": "test"}
+        base.update(fields)
+        return {rec["nec"]: base}
+
+    def test_reviewed_decision_links_component_and_leaves_queue(self):
+        rec = record(final="agree_component_ambiguity", key_oids=[1, 2], dr3=None)
+        reviews = self.review(rec, "system_component_ambiguity")
+        links, review = names.link_names([rec], NEIGHBOURS, {}, {}, reviews)
+        self.assertEqual((links[0]["status"], links[0]["simbad_oid"], links[0]["gaia_dr4"]),
+                         ("linked_reviewed", 2, "201"))
+        self.assertEqual(links[0]["simbad_main_id"], "* alf Tst A")
+        self.assertEqual(review, [])
+
+    def test_reviewed_without_gaia_keeps_literature_astrometry(self):
+        rec = record(final="agree_component_ambiguity", key_oids=[1, 2], dr3=None)
+        reviews = self.review(rec, "system_component_ambiguity", gaia_dr3=None, gaia_dr4=None,
+                              astrometry="hipparcos_system")
+        link = names.link_names([rec], NEIGHBOURS, {}, {}, reviews)[0][0]
+        self.assertEqual((link["status"], link["gaia_dr3"], link["astrometry"]),
+                         ("linked_reviewed", None, "hipparcos_system"))
+
+    def test_reviewed_dr4_reason(self):
+        rec = record(dr3="300")
+        reviews = self.review(rec, "dr4_no_probable_match", simbad_oid=100, gaia_dr3="300", gaia_dr4=None)
+        links, review = names.link_names([rec], NEIGHBOURS, {}, {}, reviews)
+        self.assertEqual((links[0]["status"], links[0]["gaia_dr4"], review), ("linked_reviewed", None, []))
+
+    def test_deferred_stays_in_queue_and_unlinked(self):
+        rec = record(key_oids=[])
+        reviews = self.review(rec, "no_simbad_object_for_keys", decision="defer", simbad_oid=None,
+                              defer_reason="no_simbad_component_object")
+        links, review = names.link_names([rec], NEIGHBOURS, {}, {}, reviews)
+        self.assertEqual((links[0]["status"], links[0]["simbad_oid"]), ("review_deferred", None))
+        self.assertEqual((review[0]["status"], review[0]["defer_reason"]), ("deferred", "no_simbad_component_object"))
+
+    def test_review_void_when_wgsn_entry_or_reason_changes(self):
+        rec = record(final="agree_component_ambiguity", key_oids=[1, 2])
+        reviews = self.review(rec, "system_component_ambiguity")
+        for changed in (dict(rec, component="B"), dict(rec, final="agree", key_oids=[1, 2])):
+            links, review = names.link_names([changed], NEIGHBOURS, {}, {}, reviews)
+            self.assertEqual((links[0]["status"], review[0]["status"]), ("review_required", "pending"))
+
+    def test_committed_reviews_are_well_formed(self):
+        path = Path(__file__).resolve().parents[1] / "data/named_star_identity_reviews.json"
+        reviews = json.loads(path.read_text())["reviews"]
+        self.assertEqual(len({r["nec"] for r in reviews}), len(reviews))
+        for r in reviews:
+            self.assertIn(r["decision"], ("approved", "defer"), r["name"])
+            self.assertEqual(len(r["fingerprint"]), 16)
+            self.assertTrue(r["sources"] and r["note"] and r["reviewed_at"] == "2026-12-06", r["name"])
+            if r["decision"] == "approved":
+                self.assertIsInstance(r["simbad_oid"], int, r["name"])
+                self.assertTrue(r["astrometry"], r["name"])
+                if r["gaia_dr4"]:
+                    self.assertTrue(r["gaia_dr3"], r["name"])
+            else:
+                self.assertTrue(r.get("defer_reason"), r["name"])
+
     def test_run_writes_versioned_outputs(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
@@ -77,7 +139,7 @@ class LinkTests(unittest.TestCase):
                 writer = csv.DictWriter(stream, ["source_id", "dr3_source_id", "probable_match"])
                 writer.writeheader()
                 writer.writerow({"source_id": "123", "dr3_source_id": "123", "probable_match": "true"})
-            result = names.run(base, base / "out", base / "queue.json")
+            result = names.run(base, base / "out", base / "queue.json", base / "no_reviews.json")
             self.assertEqual(result["statuses"], {"linked": 1, "review_required": 1})
             queue = json.loads((base / "queue.json").read_text())
             self.assertEqual(len(queue["provenance"]["exopla_table_sha256"]), 64)
