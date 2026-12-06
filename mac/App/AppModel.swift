@@ -26,6 +26,8 @@ final class AppModel {
     var nebulae: [Nebula] = []
     var nebulaFilter = NebulaFilter()
     var nebulaResults: [Nebula] = []
+    /// Search row under the pointer; its marker in the scene is emphasised.
+    var hoveredResult: String?
     var selectedNebula: Nebula?
     var hoveredNebula: Nebula?
     var koinon: [KoinonStar] = []

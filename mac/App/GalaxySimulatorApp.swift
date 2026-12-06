@@ -31,8 +31,31 @@ struct ContentView: View {
             ZStack(alignment: .bottomLeading) {
                 MetalScene(model: model)
                 GeometryReader { geometry in
-                    TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !model.labelsEnabled && model.selected == nil && model.selectedNebula == nil && model.selectedKoinon == nil)) { _ in
+                    TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !model.labelsEnabled && model.selected == nil && model.selectedNebula == nil && model.selectedKoinon == nil
+                                                      && model.results.isEmpty && model.nebulaResults.isEmpty && model.koinonResults.isEmpty)) { _ in
                         Canvas { context, size in
+                            // Search hits: rings where they are, edge arrows toward those outside the view.
+                            for marker in searchMarkers(model: model, size: size) {
+                                let emphasised = marker.id == model.hoveredResult
+                                let color: Color = marker.kind == .nebula ? .pink : marker.kind == .koinon ? .orange : .cyan
+                                let radius: CGFloat = emphasised ? 13 : 9
+                                let style = StrokeStyle(lineWidth: emphasised ? 2.5 : 1.5, dash: marker.hidden ? [3, 3] : [])
+                                let shading = GraphicsContext.Shading.color(color.opacity(emphasised ? 1 : 0.75))
+                                if marker.onScreen {
+                                    let ring = Path(ellipseIn: CGRect(x: marker.point.x - radius, y: marker.point.y - radius, width: radius * 2, height: radius * 2))
+                                    context.stroke(ring, with: shading, style: style)
+                                } else {
+                                    let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                                    let angle = atan2(marker.point.y - center.y, marker.point.x - center.x)
+                                    var arrow = Path()
+                                    arrow.move(to: CGPoint(x: radius, y: 0))
+                                    arrow.addLine(to: CGPoint(x: -radius * 0.6, y: radius * 0.6))
+                                    arrow.addLine(to: CGPoint(x: -radius * 0.6, y: -radius * 0.6))
+                                    arrow.closeSubpath()
+                                    let transform = CGAffineTransform(translationX: marker.point.x, y: marker.point.y).rotated(by: angle)
+                                    context.fill(arrow.applying(transform), with: shading)
+                                }
+                            }
                             for label in sceneLabels(model: model, size: size) {
                                 if let index = label.koinon {
                                     // Koinon labels: tinted by affiliation, homeworlds bold.
@@ -152,6 +175,7 @@ struct ContentView: View {
                                 Text("Koïnon · \(koinonSummary(star))").font(.caption).foregroundStyle(koinonColor(star.affiliation))
                             }.frame(maxWidth: .infinity, alignment: .leading)
                         }.buttonStyle(.plain).padding(.vertical, 4)
+                            .onHover { inside in if inside { model.hoveredResult = star.id } else if model.hoveredResult == star.id { model.hoveredResult = nil } }
                     }
                     ForEach(model.nebulaResults) { nebula in
                         Button { model.focus(nebula) } label: {
@@ -161,6 +185,7 @@ struct ContentView: View {
                                     .font(.caption).foregroundStyle(nebula.type.labelColor)
                             }.frame(maxWidth: .infinity, alignment: .leading)
                         }.buttonStyle(.plain).padding(.vertical, 4)
+                            .onHover { inside in if inside { model.hoveredResult = nebula.id } else if model.hoveredResult == nebula.id { model.hoveredResult = nil } }
                     }
                     ForEach(model.results, id: \.id) { result in
                         Button { model.focus(result) } label: {
@@ -171,6 +196,7 @@ struct ContentView: View {
                                 }
                             }.frame(maxWidth: .infinity, alignment: .leading)
                         }.buttonStyle(.plain).padding(.vertical, 4)
+                            .onHover { inside in if inside { model.hoveredResult = result.id } else if model.hoveredResult == result.id { model.hoveredResult = nil } }
                     }
                 }
                 VStack(alignment: .leading) {

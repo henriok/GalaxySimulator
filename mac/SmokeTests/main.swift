@@ -98,6 +98,11 @@ func koinonSmoke(root: URL, catalog: Catalog) throws {
     try require(labels.first?.hit == .koinon(index), "Selected Koinon star is labelled first")
     try require(labels.allSatisfy { label in label.koinon.map { !stars[$0].isReal } ?? true }, "Real chart stars are labelled by the star layer")
     print("PASS: Koinon layer (\(stars.count) stars, \(labels.count) labels around Niva)")
+    let ahead = searchMarker(id: "a", position: niva.scenePosition, kind: .koinon, hidden: false, camera: camera, size: size)
+    try require(ahead?.onScreen == true && abs(ahead!.point.x - 256) < 1, "Search marker on a visible hit")
+    let behind = searchMarker(id: "b", position: camera.position - camera.forward * 100 + camera.right * 10, kind: .star,
+                              hidden: false, camera: camera, size: size)
+    try require(behind?.onScreen == false && behind!.point.x > 256 && behind!.point.x <= 512, "Edge arrow for a hit behind the camera")
 }
 
 /// Renders one nebula over a uniform background and counts pixels that differ from it.

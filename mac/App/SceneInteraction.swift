@@ -128,3 +128,49 @@ func sceneNebula(nebulae: [Nebula], filter: NebulaFilter, camera: OrbitCamera, p
     }
     return best?.0
 }
+
+/// Where a search hit lies on screen. Off-screen hits are pinned to the view edge with `onScreen == false`.
+struct SearchMarker {
+    let id: String
+    let point: CGPoint
+    let onScreen: Bool
+    /// The catalog filters hide this star, so it is marked but not drawn.
+    let hidden: Bool
+    let kind: Kind
+    enum Kind { case star, nebula, koinon }
+}
+
+func searchMarker(id: String, position: SIMD3<Double>, kind: SearchMarker.Kind, hidden: Bool,
+                  camera: OrbitCamera, size: CGSize) -> SearchMarker? {
+    if let point = camera.project(position, size: size) {
+        return SearchMarker(id: id, point: point, onScreen: true, hidden: hidden, kind: kind)
+    }
+    // Direction in the image plane, also for points behind the camera.
+    let offset = position - camera.position
+    let x = simd_dot(offset, camera.right), y = -simd_dot(offset, camera.up)
+    guard hypot(x, y) > 1e-9 else { return nil }
+    let center = CGPoint(x: size.width / 2, y: size.height / 2)
+    let inset = 14.0
+    let scale = min((Double(size.width) / 2 - inset) / max(abs(x), 1e-9), (Double(size.height) / 2 - inset) / max(abs(y), 1e-9))
+    return SearchMarker(id: id, point: CGPoint(x: center.x + x * scale, y: center.y + y * scale),
+                        onScreen: false, hidden: hidden, kind: kind)
+}
+
+@MainActor
+func searchMarkers(model: AppModel, size: CGSize) -> [SearchMarker] {
+    var markers: [SearchMarker] = []
+    for result in model.results where model.stars.indices.contains(result.index) {
+        let star = model.stars[result.index]
+        if let marker = searchMarker(id: result.id, position: scenePosition(star), kind: .star,
+                                     hidden: !model.filter.includes(star), camera: model.camera, size: size) { markers.append(marker) }
+    }
+    for nebula in model.nebulaResults {
+        if let marker = searchMarker(id: nebula.id, position: nebula.scenePosition, kind: .nebula,
+                                     hidden: !model.nebulaFilter.includes(nebula), camera: model.camera, size: size) { markers.append(marker) }
+    }
+    for star in model.koinonResults where !star.isReal {
+        if let marker = searchMarker(id: star.id, position: star.scenePosition, kind: .koinon,
+                                     hidden: !model.koinonFilter.enabled, camera: model.camera, size: size) { markers.append(marker) }
+    }
+    return markers
+}
