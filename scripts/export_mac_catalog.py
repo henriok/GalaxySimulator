@@ -33,7 +33,7 @@ def export_catalog(source: Path, output: Path) -> dict:
         staging = Path(temporary)
         binary = staging / "stars.bin"
         metadata = staging / "metadata.sqlite"
-        columns = [key for key in rows[0].keys() if key != "raw_json"]
+        columns = [key for key in rows[0].keys() if key not in ("raw_json", "source_type")]
         with binary.open("wb") as stream, sqlite3.connect(metadata) as target:
             stream.write(HEADER.pack(MAGIC, 1, RECORD.size, len(rows)))
             # Keep IDs as text: Gaia source identifiers exceed precise floating-point range.
@@ -43,7 +43,7 @@ def export_catalog(source: Path, output: Path) -> dict:
                     kind = "INTEGER"
                 elif column.endswith(("_ly", "_pc", "_deg", "_mas")) or column in {
                     "parallax_over_error", "apparent_magnitude", "absolute_magnitude",
-                    "bp_rp", "temperature_k", "mass_solar", "luminosity_solar",
+                    "bp_rp", "temperature_k", "mass_solar", "luminosity_solar", "extinction_ag_mag",
                 }:
                     kind = "REAL"
                 else:
@@ -82,8 +82,9 @@ def export_catalog(source: Path, output: Path) -> dict:
                          | (int(row["id"] == "sun") << 3))
                 stream.write(RECORD.pack(*values, magnitude if magnitude is not None else math.nan,
                                          rgba, flags, index, 0))
-                source_type = "solar_reference" if row["id"] == "sun" else (
-                    "simbad_supplement" if row["id"].startswith("simbad-") else "gaia_dr3")
+                source_type = row["source_type"] if "source_type" in row.keys() and row["source_type"] else (
+                    "solar_reference" if row["id"] == "sun" else (
+                        "simbad_supplement" if row["id"].startswith("simbad-") else "gaia_dr3"))
                 target.execute(f"INSERT INTO stars VALUES ({placeholders})",
                                [index, *[row[key] for key in columns], source_type])
             target.execute("PRAGMA user_version = 1")

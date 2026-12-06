@@ -6,7 +6,7 @@ do {
     let start = Date()
     let catalog = try Catalog(directory: directory)
     print("Validated \(catalog.stars.count) stars in \(String(format: "%.2f", Date().timeIntervalSince(start))) seconds")
-    for name in ["Ran", "Proxima Centauri", "Sirius", "V* W Cep"] {
+    for name in ["Ran", "Proxima Centauri", "Sirius", "Mizar"] {
         let hits = try catalog.search(name)
         print("\(name): \(hits.first?.name ?? "NO MATCH")")
         guard !hits.isEmpty else { throw CatalogError.invalid("Missing reference star: \(name)") }

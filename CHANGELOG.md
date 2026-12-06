@@ -4,6 +4,15 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06 (3)
+
+### Changed
+- New star catalog based on Gaia DR4 and the Gaia Catalogue of Nearby Stars: every detected star within 100 parsecs (about 326 light-years), including faint red dwarfs and resolved binary components shown as separate stars.
+- Beyond 100 parsecs, out to about 3000 light-years, the map shows only intrinsically bright stars with reliable distances, corrected for interstellar dust, so the Milky Way background is filled without millions of faint stars.
+- Distances use the official DR4 parallax bias correction; the information panel shows which layer and distance method each star comes from.
+- Bright stars that Gaia cannot measure (Sirius, Canopus, Rigel, Deneb, Betelgeuse, Polaris and others) stay in the map from reviewed literature data, so constellations are complete.
+- About 533,000 stars in total (previously about 118,000).
+
 ## [0.2.0] - 2026-12-06 (2)
 
 ### Added
@@ -17,6 +26,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/henriok/GalaxySimulator/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/henriok/GalaxySimulator/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/henriok/GalaxySimulator/releases/tag/v0.1.0

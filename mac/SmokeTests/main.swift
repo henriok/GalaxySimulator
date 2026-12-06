@@ -214,7 +214,7 @@ do {
             filter.maxMagnitude = 10
             filter.names = nameMode; filter.reliableOnly = reliable
             let actual = catalog.stars.filter { filter.includes($0) }.count
-            let reference = [[2045, 2030], [342, 327], [67, 52]][nameMode][reliable ? 1 : 0]
+            let reference = [[2130, 2115], [354, 339], [114, 99]][nameMode][reliable ? 1 : 0]
             try require(actual == reference, "Filter count differs from SQLite reference")
             print("Filter names=\(nameMode), reliable=\(reliable): \(actual)")
         }

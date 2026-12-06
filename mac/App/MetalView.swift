@@ -137,8 +137,13 @@ final class StarRenderer: NSObject, MTKViewDelegate {
         command.present(drawable); command.commit()
         frames += 1
         let elapsed = Date().timeIntervalSince(lastTime)
-        if elapsed >= 1 { model.fps = Double(frames) / elapsed; frames = 0; lastTime = Date() }
+        if elapsed >= 1 {
+            model.fps = Double(frames) / elapsed; frames = 0; lastTime = Date()
+            // Opt-in profiling: GALAXY_LOG_FPS=1 prints one fps sample per second to stderr.
+            if Self.logFPS { FileHandle.standardError.write(Data("fps \(Int(model.fps.rounded()))\n".utf8)) }
+        }
     }
+    private static let logFPS = ProcessInfo.processInfo.environment["GALAXY_LOG_FPS"] == "1"
 }
 
 struct MetalScene: NSViewRepresentable {

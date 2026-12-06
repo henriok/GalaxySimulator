@@ -211,3 +211,91 @@ unresolved, 10 dropped as duplicate DR4 targets. Pairs: 53,379, of which
 Names: 338 named objects (21 literature); 228 DR4-linked names lie beyond
 100 pc. File: 265 MB SQLite (≈815 B/object incl. indexes and identifiers);
 the current Mac binary format (~48 B/star) would give ≈16 MB.
+
+## 11. Outer luminous layer and Mac export (2026-12-06)
+
+Decision: the 100 pc core keeps every detected star (layer `core_100pc`,
+selection `volume_100pc_all_detected`). Beyond it, a sparse layer
+`outer_luminous` adds intrinsically bright stars with reliable distances,
+selected by absolute, not apparent, magnitude. Target total ≈ 0.5 M.
+
+Selection (`scripts/fetch_dr4_outer.py` → `builds/DR4Outer/`,
+`scripts/build_catalog_v2_full.py` → `builds/CatalogV2/full/`):
+
+- `gaiadr4.gaia_source`, `unreliable_astrometry = 'false'`;
+- bias-corrected parallax `p = parallax − tentative_parallax_bias`,
+  `p / parallax_error ≥ 10`, `100 pc < 1000/p ≤ 920.6 pc` (≈ 3000 ly);
+- `M_G0 = G + 5 log10(p/100) − ag ≤ +0.5` (`ag` = DR4 G-band extinction).
+  gaia_source rows without `ag` are not fetched: the `ag IS NULL` scan does
+  not finish within the TAP limit, and they are ≈ 0.01 % of the selection
+  (≈ 30 stars by the COUNT calibration). NSS-adopted sources use `ag` when
+  present and 0 otherwise;
+- sources whose adopted solution is NSS (`gaia_source.parallax` NULL) use the
+  NSS parallax (`nss_two_body_orbit`, `nss_multiple_orbits`,
+  `nss_acceleration_astro`) with the gaia_source photometry/extinction;
+- the server cut is loose (raw parallax ≥ 1.0 mas, S/N ≥ 9.5, M_G0 < 1.0
+  with raw parallax) and the builder applies the exact cut locally. TAP quirks: no
+  COALESCE/POWER, `GROUP BY` needs the alias, and `LOG10` must be guarded with
+  `ABS(...)` because the planner may evaluate it before the parallax filter.
+
+Threshold calibration (COUNT per parallax slice 1.087–1.3–1.6–2–3–5–10 mas,
+extinction-corrected, raw parallax, gaia_source parallaxes only): cumulative
+69 k (M_G0 < 0), 169 k (< 0.5), 225 k (< 0.75), 258 k (< 1.0), 505 k (< 2.0).
+Without extinction correction M_G < 1 gave 181 k and M_G < 2 357 k. The COUNT
+misses sources whose adopted astrometry is NSS (NULL gaia_source parallax,
+mostly bright binaries): they add ≈ 20 %. On the built catalog (bias
+corrected, with NSS) the outer layer has 91 k (≤ 0), 122 k (≤ 0.25),
+167 k (≤ 0.4), 208 k (≤ 0.5), 250 k (≤ 0.6), 300 k (≤ 0.75). +0.5 is chosen:
+it lands mid-target (≈ 0.53 M total) and keeps the luminous red clump core
+(M_G ≈ +0.4…+0.5 at typical extinction) plus all giants and OB/A stars.
+
+Completeness: at 920 pc (distance modulus 9.82) the cut corresponds to
+G ≤ 10.3 + A_G, far above Gaia's G ≈ 20.7 limit and where DR4 parallax
+errors are ≈ 0.01–0.02 mas. S/N ≥ 10 needs σ ≤ 0.11 mas at the outer edge,
+so the S/N requirement removes very few stars (24 in the trial build, plus
+≈ 800 per 100 k rejected by the loose server cut in the outermost slice).
+The magnitude cut dominates. The remaining incompleteness is (1) stars too
+bright for Gaia astrometry (G ≲ 3, kept as reviewed literature objects) and
+(2) heavily extincted sight lines: `ag` comes from GSP-Phot, missing or
+underestimated `ag` lets reddened stars fall below the cut, and stars behind
+A_G ≳ 10 mag are not detected at all, so dusty regions (Galactic plane,
+molecular clouds) are under-represented.
+
+DR3 identity for outer objects: same source_id or exactly one
+`probable_match` in `gaiadr4.dr3_neighbourhood` (rows fetched via a join on
+the same selection); a DR3 id claimed by two DR4 objects is dropped. Name
+links come from `name_links.json` (45 approved review decisions applied by
+`scripts/link_star_names.py`). Reviewed literature objects are kept for all
+distances ≤ 920.6 pc (Deneb, Rigel, Betelgeuse, Polaris, Antares, Canopus,
+...); Hipparcos-system review decisions (Castor A, Acrux) reuse the existing
+SIMBAD supplement row with the same HIP number. Literature objects get the
+layer of their distance and selection `reviewed_literature`.
+
+Mac export: `scripts/export_mac_catalog_v2.py` adapts the v2 build to the
+v1 `stars`/`star_aliases` shape and reuses `scripts/export_mac_catalog.py`
+(stars.bin 48 B/record, metadata.sqlite schema version 1, manifest last), so
+`mac/App` readers are unchanged. Added metadata columns: `gaia_dr4_id`,
+`layer`, `selection`, `extinction_ag_mag`, `parallax_bias_mas`,
+`bias_correction`, `astrometry_origin`; `source_type` is `gaia_dr4_core`,
+`gaia_dr4_outer`, `simbad_supplement` or `solar_reference`. Literature objects
+keep their v1 ids (`simbad-<oid>`) and v1 semantics (`simbad_parallax`,
+uncertain distance). SIMBAD aliases, spectral classes and Bayer names of the
+v1 database are reused only through an identity (DR3 id or SIMBAD oid), never
+by position. Constellations are recomputed from IAU boundaries (astropy, run
+with Homebrew Python 3.14 and `PYTHONPATH=.python-deps`). Before
+`mac/Catalog` is replaced the exporter validates counts, finite coordinates,
+render indices, unique ids and the presence of Sirius, Canopus, Rigel, Deneb,
+Betelgeuse, Polaris, Vega, Proxima Centauri, Barnard's Star, Mizar, Castor
+and Acrux. The previous catalog is kept in `builds/CatalogV1Backup/` and can
+be regenerated from `data/stars.sqlite` with `scripts/export_mac_catalog.py`
+(mac/Catalog is git-ignored).
+
+Result (v0.3.0 build, 2026-12-06): 533,347 objects — `core_100pc` 325,554
+(DR4 parallax 288,428, NSS 23,258, resolved-pair parallax 7,423, low-S/N
+parallax 6,047, nearest-star dynamics 359, GCNS posterior 15, literature 23,
+Sun 1) and `outer_luminous` 207,793 (DR4 parallax 164,073, NSS 43,711,
+literature 9). All outer sources have DR4 `ag`; 17 lack a bias value and keep
+the raw parallax. DR3 identity for outer sources: 180,697 same id, 2,605
+unique probable match, 24,482 unresolved. Files: stars.bin 25.6 MB,
+metadata.sqlite 509 MB, app bundle 514 MB. Release on Apple M1: catalog load
+1.04 s, 208 MB footprint (peak 241 MB), 60 fps with nebulae.

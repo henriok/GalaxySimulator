@@ -188,7 +188,7 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack { Text(metadata.name).font(.title3.bold()); Spacer(); Button { model.selected = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain) }
                 Button("Flyg till stjärnan") { model.focus(metadata) }
-                ForEach([("catalog_name", "Katalog"), ("source_type", "Källa"), ("spectral_class", "Spektralklass"),
+                ForEach([("catalog_name", "Katalog"), ("source_type", "Källa"), ("layer", "Lager"), ("spectral_class", "Spektralklass"),
                          ("constellation", "Stjärnbild"), ("distance_ly", "Avstånd (ly)"), ("distance_quality", "Avståndskvalitet"),
                          ("distance_source", "Avståndskälla"), ("apparent_magnitude", "Magnitud från jorden"),
                          ("mass_solar", "Massa (solmassor)"), ("mass_source", "Massakälla"),

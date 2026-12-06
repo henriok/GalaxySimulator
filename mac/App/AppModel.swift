@@ -51,7 +51,10 @@ final class AppModel {
             error = "Katalogen saknas i appen."; loading = false; return
         }
         do {
+            let started = ContinuousClock.now
             let (stars, names) = try await service.load(directory)
+            // Startup profiling: catalog load time and size, visible in Console / stderr.
+            FileHandle.standardError.write(Data("Catalog loaded: \(stars.count) stars, \(names.count) labels in \(started.duration(to: .now))\n".utf8))
             self.stars = stars
             namedStars = names.sorted {
                 (stars[$0.index].magnitude ?? 100) < (stars[$1.index].magnitude ?? 100)

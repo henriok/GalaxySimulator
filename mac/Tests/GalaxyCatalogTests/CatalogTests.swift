@@ -11,8 +11,9 @@ final class CatalogTests: XCTestCase {
 
     func testReferenceStarsAndLiteralSearch() throws {
         let catalog = try Catalog(directory: directory)
-        XCTAssertEqual(catalog.stars.count, 118395)
-        for name in ["Ran", "Proxima Centauri", "Sirius", "V* W Cep"] {
+        XCTAssertGreaterThan(catalog.stars.count, 400_000)
+        XCTAssertLessThan(catalog.stars.count, 700_000)
+        for name in ["Ran", "Proxima Centauri", "Sirius", "Mizar", "Barnard's Star"] {
             XCTAssertFalse(try catalog.search(name).isEmpty, name)
         }
         XCTAssertTrue(try catalog.search("% ' OR 1=1 --").isEmpty)
