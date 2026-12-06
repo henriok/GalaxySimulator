@@ -34,6 +34,10 @@ final class StarMetalView: MTKView {
         guard let model else { return nil }
         // Use the same layout for drawing and picking names, with labels taking priority.
         if let label = sceneLabels(model: model, size: bounds.size).first(where: { $0.rect.contains(point) }) { return label.hit }
+        // The world-building layer wins over catalog stars at the same screen point.
+        if let star = nearestKoinonStar(model.koinon, filter: model.koinonFilter, camera: model.camera, point: point, size: bounds.size) {
+            return .koinon(star)
+        }
         if let star = nearestSceneStar(stars: model.stars, filter: model.filter, camera: model.camera, point: point, size: bounds.size) {
             return .star(star)
         }
@@ -77,6 +81,8 @@ final class StarRenderer: NSObject, MTKViewDelegate {
     private let nebulaLayer: NebulaLayer
     private var buffer: MTLBuffer?
     private var starCount = 0
+    private var koinonBuffer: MTLBuffer?
+    private var koinonCount = -1
     private var frames = 0
     private var lastTime = Date()
 
@@ -122,13 +128,14 @@ final class StarRenderer: NSObject, MTKViewDelegate {
         var uniforms = Uniforms(matrix: model.camera.matrix(aspect: Float(view.drawableSize.width / max(view.drawableSize.height, 1))),
                                 originHigh: SIMD4(high, 0), originLow: SIMD4(low, 0),
                                 viewport: SIMD4(Float(view.drawableSize.width), Float(view.drawableSize.height), Float(view.drawableSize.width / max(view.bounds.width, 1)), 0),
-                                filters: SIMD4(model.filter.maxDistance, model.filter.maxMagnitude, 0, 0),
+                                filters: SIMD4(model.filter.maxDistance, model.filter.maxMagnitude, model.filter.thinningUniform, 0),
                                 options: SIMD4(model.filter.reliableOnly ? 1 : 0, UInt32(model.filter.names), model.filter.earthBrightness ? 1 : 0,
                                                model.selected.map { UInt32($0.index) } ?? UInt32.max))
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: starCount)
+        drawKoinon(encoder: encoder, device: view.device, uniforms: uniforms)
         // Separate layer: emission adds light, dark clouds absorb the stars drawn behind them.
         if let device = view.device {
             nebulaLayer.draw(encoder: encoder, device: device, model: model, drawable: view.drawableSize)
@@ -143,6 +150,35 @@ final class StarRenderer: NSObject, MTKViewDelegate {
             if Self.logFPS { FileHandle.standardError.write(Data("fps \(Int(model.fps.rounded()))\n".utf8)) }
         }
     }
+    /// Fictional Koinon stars through the same star pipeline, at the same strength as catalog stars.
+    /// They ignore the catalog filters (distance, magnitude, names); real chart stars are already in the catalog buffer.
+    private func drawKoinon(encoder: MTLRenderCommandEncoder, device: MTLDevice?, uniforms base: Uniforms) {
+        guard model.koinonFilter.enabled, let device else { return }
+        if koinonCount != model.koinon.count {
+            let records = model.koinon.enumerated().filter { !$0.element.isReal }.map { index, star -> GPUStar in
+                let position = star.scenePosition, high = SIMD3<Float>(position)
+                let low = SIMD3<Float>(position - SIMD3<Double>(high))
+                // Real apparent magnitude from the Sun, so "Jordsynlighet" dims them like catalog stars.
+                // Filters are disabled below; ids live above the catalog index range.
+                return GPUStar(high: SIMD4(high, Float(star.apparentMagFromSun ?? 0)), low: SIMD4(low, Float(star.distanceLy)),
+                               info: SIMD4(Self.koinonID(index), 7, star.rgba, 0))
+            }
+            koinonBuffer = records.isEmpty ? nil : records.withUnsafeBytes {
+                device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared)
+            }
+            koinonCount = model.koinon.count
+        }
+        guard let koinonBuffer else { return }
+        var uniforms = base
+        uniforms.filters = SIMD4(.infinity, .infinity, -1, 0)
+        let selected = model.selectedKoinon.flatMap { star in model.koinon.firstIndex { $0.id == star.id } }
+        uniforms.options = SIMD4(0, 0, base.options.z, selected.map(Self.koinonID) ?? UInt32.max)
+        encoder.setVertexBuffer(koinonBuffer, offset: 0, index: 0)
+        encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
+        encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6,
+                               instanceCount: koinonBuffer.length / MemoryLayout<GPUStar>.stride)
+    }
+    private static func koinonID(_ index: Int) -> UInt32 { 0x8000_0000 + UInt32(index) }
     private static let logFPS = ProcessInfo.processInfo.environment["GALAXY_LOG_FPS"] == "1"
 }
 
@@ -152,7 +188,7 @@ struct MetalScene: NSViewRepresentable {
     func makeNSView(context: Context) -> StarMetalView {
         let view = StarMetalView(frame: .zero, device: MTLCreateSystemDefaultDevice())
         view.model = model; view.colorPixelFormat = .bgra8Unorm_srgb
-        view.clearColor = MTLClearColor(red: 0.003, green: 0.005, blue: 0.012, alpha: 1)
+        view.clearColor = MTLClearColor(red: Double(sceneBackground.x), green: Double(sceneBackground.y), blue: Double(sceneBackground.z), alpha: 1)
         view.preferredFramesPerSecond = 60
         do { let renderer = try StarRenderer(view: view, model: model); context.coordinator.renderer = renderer; view.delegate = renderer }
         catch { model.error = error.localizedDescription }

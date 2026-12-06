@@ -83,14 +83,17 @@ func nebulaLights(nebulae: [Nebula], stars: [RenderStar]) -> [[NebulaLight]] {
     return result
 }
 
+/// Scene clear colour (linear; the drawable is sRGB). Dark clouds fade towards it instead of pure black.
+let sceneBackground = SIMD3<Float>(0.003, 0.005, 0.012)
+
 func nebulaUniforms(camera: OrbitCamera, drawable: CGSize, brightness: Float) -> NebulaUniforms {
     let origin = camera.target, high = SIMD3<Float>(origin), low = SIMD3<Float>(origin - SIMD3<Double>(high))
     let aspect = Float(drawable.width / max(drawable.height, 1)), tanHalf = tan(Float.pi / 6)
     return NebulaUniforms(matrix: camera.matrix(aspect: aspect),
                           right: SIMD4(SIMD3<Float>(camera.right), aspect * tanHalf), up: SIMD4(SIMD3<Float>(camera.up), tanHalf),
-                          forward: SIMD4(SIMD3<Float>(camera.forward), 0), originHigh: SIMD4(high, 0), originLow: SIMD4(low, 0),
+                          forward: SIMD4(SIMD3<Float>(camera.forward), sceneBackground.x), originHigh: SIMD4(high, 0), originLow: SIMD4(low, 0),
                           camera: SIMD4(SIMD3<Float>(camera.position - camera.target), brightness),
-                          viewport: SIMD4(Float(drawable.width), Float(drawable.height), 0, 0))
+                          viewport: SIMD4(Float(drawable.width), Float(drawable.height), sceneBackground.y, sceneBackground.z))
 }
 
 /// Premultiplied blending: emission adds light (alpha 0), dark clouds absorb (alpha > 0).

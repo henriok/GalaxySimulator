@@ -52,6 +52,12 @@ func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCo
                                    background: kind == .dark ? 200 : 0, lights: lights[index])
         print("Nebula \(kind.rawValue) '\(nebula.name)' (\(Int(nebula.sizeLy[0])) ly): \(lit) changed pixels")
         try require(lit > 500, "Nebula \(nebula.name) should cover pixels, got \(lit)")
+        if kind == .dark {
+            // Over empty sky (the clear colour) a dark cloud must be invisible: never darker than the background.
+            let visible = try renderNebula(nebula, camera: camera, device: device, library: library, queue: queue,
+                                           background: 0, lights: [], srgb: true)
+            try require(visible == 0, "Dark cloud over empty sky must match the background, \(visible) pixels differ")
+        }
         // Inside the volume the fullscreen path must still render without NaNs washing out the frame.
         camera.radius = nebula.boundingRadius * 0.2
         _ = try renderNebula(nebula, camera: camera, device: device, library: library, queue: queue, background: 0)
@@ -59,19 +65,148 @@ func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCo
     print("PASS: nebula layer (\(nebulae.count) objects)")
 }
 
+/// Koinon layer: catalog, links to real stars, search, labels and picking.
+func koinonSmoke(root: URL, catalog: Catalog) throws {
+    let stars = try KoinonCatalog.load(root.appendingPathComponent("mac/Catalog/koinon.json"))
+    try require(stars.count == 356, "Expected 356 Koinon stars, got \(stars.count)")
+    try require(stars.filter(\.homeworld).count == 9, "Expected nine homeworlds")
+    try require(Set(stars.map(\.id)).count == stars.count, "Koinon ids are unique")
+    let real = stars.filter(\.isReal)
+    try require(real.count == 4, "Four real chart stars are linked")
+    for star in real {
+        let link = star.catalogLink!
+        let catalogStar = catalog.stars[link.renderIndex]
+        let offset = simd_distance(scenePosition(catalogStar), star.scenePosition)
+        try require(offset < 0.5, "\(star.name) lies on its catalog star (\(offset) ly)")
+        let linkedID = try catalog.metadata(at: link.renderIndex)?.id
+        try require(linkedID == link.id, "\(star.name) link id matches catalog")
+    }
+    let niva = try { () -> KoinonStar in
+        guard let found = stars.first(where: { $0.name == "Niva" }) else { throw CatalogError.invalid("Niva missing") }
+        return found
+    }()
+    try require(abs(niva.distanceLy - 1250) < 0.1 && niva.distanceFromNivaLy == 0, "Niva is 1250 ly from the Sun")
+    for (query, expected) in [("niva", "Niva"), ("tal'ashan", "Tal'Ashan"), ("karga", "Karga Vagga"), ("Rukhan", "Karga Vagga")] {
+        try require(KoinonCatalog.search(stars, query).first?.name == expected, "Koinon search \(query)")
+    }
+    try require(KoinonCatalog.search(stars, "Kyrosin").allSatisfy { $0.affiliation?.contains("Kyrosin") == true }, "Affiliation search")
+    var camera = OrbitCamera()
+    camera.target = niva.scenePosition; camera.radius = 30
+    let size = CGSize(width: 512, height: 512)
+    let filter = KoinonFilter()
+    let index = stars.firstIndex { $0.id == niva.id }!
+    try require(nearestKoinonStar(stars, filter: filter, camera: camera, point: CGPoint(x: 256, y: 256), size: size) == index,
+                "Centered Niva is pickable")
+    try require(nearestKoinonStar(stars, filter: KoinonFilter(enabled: false), camera: camera, point: CGPoint(x: 256, y: 256), size: size) == nil,
+                "Hidden layer is not pickable")
+    let labels = sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: true, filter: SceneFilter(), camera: camera,
+                             size: size, koinon: stars, koinonFilter: filter, selectedKoinon: niva.id)
+    try require(labels.first?.hit == .koinon(index), "Selected Koinon star is labelled first")
+    try require(labels.allSatisfy { label in label.koinon.map { !stars[$0].isReal } ?? true }, "Real chart stars are labelled by the star layer")
+    print("PASS: Koinon layer (\(stars.count) stars, \(labels.count) labels around Niva)")
+    let ahead = searchMarker(id: "a", position: niva.scenePosition, kind: .koinon, hidden: false, camera: camera, size: size)
+    try require(ahead?.onScreen == true && abs(ahead!.point.x - 256) < 1, "Search marker on a visible hit")
+    let behind = searchMarker(id: "b", position: camera.position - camera.forward * 100 + camera.right * 10, kind: .star,
+                              hidden: false, camera: camera, size: size)
+    try require(behind?.onScreen == false && behind!.point.x > 256 && behind!.point.x <= 512, "Edge arrow for a hit behind the camera")
+}
+
+/// Planet systems: 100 linked hosts at the archive distance, few Kepler/K2 systems, labels for hosts.
+func planetSmoke(root: URL, catalog: Catalog) throws {
+    let systems = try PlanetCatalog.load(root.appendingPathComponent("mac/Catalog/planets.json"))
+    try require(systems.count == 100 && Set(systems.map(\.renderIndex)).count == 100, "100 distinct planet hosts")
+    for system in systems {
+        let star = catalog.stars[system.renderIndex]
+        try require(abs(Double(star.distance) - system.distanceLy) < 0.01, "\(system.host) uses the catalog distance")
+    }
+    let kepler = systems.filter { $0.planets.contains { $0.facility.contains("Kepler") || $0.facility.contains("K2") } }.count
+    try require(kepler <= 10, "Kepler field must not dominate (\(kepler))")
+    for host in ["TRAPPIST-1", "Proxima Cen", "tau Cet"] {
+        try require(systems.contains { $0.host == host }, "\(host) is selected")
+    }
+    let trappist = systems.first { $0.host == "TRAPPIST-1" }!
+    var camera = OrbitCamera(); camera.target = scenePosition(catalog.stars[trappist.renderIndex]); camera.radius = 5
+    var filter = SceneFilter(); filter.reliableOnly = false
+    let labels = sceneLabels(stars: catalog.stars, namedStars: [], selectedIndex: nil, enabled: true, filter: filter, camera: camera,
+                             size: CGSize(width: 512, height: 512), planetHosts: systems.map { ($0.renderIndex, $0.host) })
+    try require(labels.contains { $0.index == trappist.renderIndex && $0.name == "TRAPPIST-1" }, "Planet host label")
+    print("PASS: planet systems (\(systems.count) hosts, \(systems.reduce(0) { $0 + $1.planets.count }) planets, \(kepler) Kepler/K2)")
+}
+
+/// Thinned core: CPU counts, smooth density at the 100 pc seam, and GPU agreement on a vertex-only pass.
+func thinningSmoke(catalog: Catalog, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue) throws {
+    var filter = SceneFilter(); filter.reliableOnly = false; filter.thinCore = true
+    let kept = catalog.stars.filter { filter.includes($0) }
+    let core = kept.filter { $0.distance < coreEdgeLy }.count
+    try require(kept.contains { $0.isSun } && kept.contains { $0.index == 42 }, "Sun and Tau Ceti stay")
+    try require(core > 3000 && core < 40000, "Thinned core keeps \(core) stars")
+    // Shell densities (per ly^3) just inside and outside the core edge should be within a factor 3.
+    func density(_ a: Float, _ b: Float) -> Double {
+        let n = kept.filter { $0.distance >= a && $0.distance < b }.count
+        return Double(n) / (4.0 / 3.0 * .pi * (pow(Double(b), 3) - pow(Double(a), 3)))
+    }
+    let inside = density(260, 326), outside = density(326, 450)
+    try require(inside / outside < 3 && outside / inside < 3, "Density seam \(inside) vs \(outside)")
+    print("PASS: thinned core keeps \(core) stars; seam density \(String(format: "%.2e / %.2e", inside, outside))")
+    // The GPU mirror: count vertices that survive the filter using a tiny sample through a point pipeline.
+    struct Probe { var high: SIMD4<Float>; var low: SIMD4<Float>; var info: SIMD4<UInt32> }
+    let sample = Array(catalog.stars.filter { $0.distance < 326 }.prefix(20000))
+    let cpu = sample.filter { filter.includes($0) }.count
+    let gpu = sample.map { star in
+        Probe(high: SIMD4(0, 0, 0, star.magnitude ?? .infinity), low: SIMD4(0, 0, 0, star.distance),
+              info: SIMD4(star.index, star.flags, 0xFFFFFFFF, 0))
+    }
+    // Every probe sits at the camera target, so each visible star lights the centre pixel; draw one at a time is too slow,
+    // so compare against the CPU through additive alpha: each kept star adds exactly one unit to an r32Float target.
+    let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1, mipmapped: false)
+    descriptor.usage = [.renderTarget]; descriptor.storageMode = .shared
+    guard let texture = device.makeTexture(descriptor: descriptor),
+          let buffer = gpu.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count) }) else {
+        throw CatalogError.invalid("Cannot allocate thinning probe")
+    }
+    let pipelineDescriptor = MTLRenderPipelineDescriptor()
+    pipelineDescriptor.vertexFunction = library.makeFunction(name: "starThinningProbe")
+    pipelineDescriptor.fragmentFunction = library.makeFunction(name: "starThinningCount")
+    pipelineDescriptor.colorAttachments[0].pixelFormat = .r32Float
+    pipelineDescriptor.colorAttachments[0].isBlendingEnabled = true
+    pipelineDescriptor.colorAttachments[0].sourceRGBBlendFactor = .one
+    pipelineDescriptor.colorAttachments[0].destinationRGBBlendFactor = .one
+    let pipeline = try device.makeRenderPipelineState(descriptor: pipelineDescriptor)
+    let pass = MTLRenderPassDescriptor()
+    pass.colorAttachments[0].texture = texture; pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
+    guard let command = queue.makeCommandBuffer(), let encoder = command.makeRenderCommandEncoder(descriptor: pass) else {
+        throw CatalogError.invalid("Cannot create thinning pass")
+    }
+    var radius = filter.thinningUniform
+    encoder.setRenderPipelineState(pipeline)
+    encoder.setVertexBuffer(buffer, offset: 0, index: 0)
+    encoder.setVertexBytes(&radius, length: 4, index: 1)
+    encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: gpu.count)
+    encoder.endEncoding(); command.commit(); command.waitUntilCompleted()
+    var value: Float = 0
+    texture.getBytes(&value, bytesPerRow: 4, from: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0)
+    // Fast-math log10/log on the GPU flips a few stars sitting exactly on the limit.
+    try require(abs(Int(value) - cpu) <= max(5, cpu / 200), "GPU thinning keeps \(Int(value)), CPU \(cpu)")
+    print("PASS: GPU thinning matches CPU (\(cpu) of \(sample.count))")
+}
+
 /// Renders one nebula over a uniform background and counts pixels that differ from it.
 func renderNebula(_ nebula: Nebula, camera: OrbitCamera, device: MTLDevice, library: MTLLibrary,
-                  queue: MTLCommandQueue, background: UInt8, lights: [NebulaLight] = []) throws -> Int {
-    let pipeline = try makeNebulaPipeline(device: device, library: library, pixelFormat: .rgba8Unorm)
-    let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 512, height: 512, mipmapped: false)
+                  queue: MTLCommandQueue, background: UInt8, lights: [NebulaLight] = [], srgb: Bool = false) throws -> Int {
+    let format: MTLPixelFormat = srgb ? .rgba8Unorm_srgb : .rgba8Unorm
+    let pipeline = try makeNebulaPipeline(device: device, library: library, pixelFormat: format)
+    let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: 512, height: 512, mipmapped: false)
     descriptor.usage = [.renderTarget]; descriptor.storageMode = .shared
     guard let texture = device.makeTexture(descriptor: descriptor) else { throw CatalogError.invalid("Nebula texture") }
     let pass = MTLRenderPassDescriptor()
     pass.colorAttachments[0].texture = texture
     pass.colorAttachments[0].loadAction = .clear
     pass.colorAttachments[0].storeAction = .store
+    // sRGB mode clears with the real scene background (linear), like the app.
     let value = Double(background) / 255
-    pass.colorAttachments[0].clearColor = MTLClearColor(red: value, green: value, blue: value, alpha: 1)
+    pass.colorAttachments[0].clearColor = srgb
+        ? MTLClearColor(red: Double(sceneBackground.x), green: Double(sceneBackground.y), blue: Double(sceneBackground.z), alpha: 1)
+        : MTLClearColor(red: value, green: value, blue: value, alpha: 1)
     var records = [gpuNebula(nebula, selected: false, lightCount: lights.count)]
     var packed = lights + Array(repeating: NebulaLight(position: .zero, color: .zero), count: nebulaMaxLights - lights.count)
     var uniforms = nebulaUniforms(camera: camera, drawable: CGSize(width: 512, height: 512), brightness: 1)
@@ -101,6 +236,11 @@ func renderNebula(_ nebula: Nebula, camera: OrbitCamera, device: MTLDevice, libr
         if let destination = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) {
             CGImageDestinationAddImage(destination, image, nil); CGImageDestinationFinalize(destination)
         }
+    }
+    if srgb {
+        // Compare against the untouched corner pixel (the cleared scene background), allowing 1 step of rounding.
+        let reference = Array(pixels[0..<3])
+        return stride(from: 0, to: pixels.count, by: 4).filter { i in (0..<3).contains { abs(Int(pixels[i + $0]) - Int(reference[$0])) > 1 } }.count
     }
     return stride(from: 0, to: pixels.count, by: 4).filter { abs(Int(pixels[$0]) - Int(background)) > 2 || abs(Int(pixels[$0 + 2]) - Int(background)) > 2 }.count
 }
@@ -191,7 +331,7 @@ do {
             throw CatalogError.invalid("Cannot create smoke render pass")
         }
         var uniforms = SmokeUniforms(matrix: camera.matrix(aspect: 1), originHigh: .zero, originLow: .zero,
-                                     viewport: SIMD4(512, 512, 1, 0), filters: SIMD4(70000, maxMagnitude, 0, 0), options: SIMD4(1, 0, 0, .max))
+                                     viewport: SIMD4(512, 512, 1, 0), filters: SIMD4(70000, maxMagnitude, -1, 0), options: SIMD4(1, 0, 0, .max))
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<SmokeUniforms>.stride, index: 1)
@@ -207,6 +347,9 @@ do {
     try require(lit > 100, "Expected rendered stars, got \(lit) lit pixels")
     try require(dark == 0, "GPU magnitude filter failed")
     try nebulaSmoke(root: root, device: device, library: library, queue: queue, stars: catalog.stars)
+    try koinonSmoke(root: root, catalog: catalog)
+    try thinningSmoke(catalog: catalog, device: device, library: library, queue: queue)
+    try planetSmoke(root: root, catalog: catalog)
     for nameMode in 0...2 {
         for reliable in [false, true] {
             var filter = SceneFilter()

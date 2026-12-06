@@ -1,0 +1,5214 @@
+{
+ "schema_version": 1,
+ "source": "NASA Exoplanet Archive pscomppars",
+ "max_distance_pc": 100.0,
+ "candidates_within_limit": 1095,
+ "unlinked_skipped": [],
+ "systems": [
+  {
+   "rank": 1,
+   "host": "TRAPPIST-1",
+   "render_index": 1020,
+   "star_id": "gaia-dr4-2635476908753563008",
+   "linked_by": "gaia",
+   "distance_ly": 40.64,
+   "archive_distance_ly": 40.54,
+   "separation_arcmin": 0.035,
+   "score": 10.75,
+   "reasons": [
+    "tempererad stenplanet",
+    "7 planeter"
+   ],
+   "planets": [
+    {
+     "name": "TRAPPIST-1 b",
+     "method": "Transit",
+     "year": 2016,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.116,
+     "mass_earth": 1.374,
+     "eq_temp_k": 397.6,
+     "insolation_earth": 4.153,
+     "semi_major_axis_au": 0.01154,
+     "period_days": 1.510826
+    },
+    {
+     "name": "TRAPPIST-1 c",
+     "method": "Transit",
+     "year": 2016,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.097,
+     "mass_earth": 1.308,
+     "eq_temp_k": 339.7,
+     "insolation_earth": 2.214,
+     "semi_major_axis_au": 0.0158,
+     "period_days": 2.421937
+    },
+    {
+     "name": "TRAPPIST-1 d",
+     "method": "Transit",
+     "year": 2016,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 0.788,
+     "mass_earth": 0.388,
+     "eq_temp_k": 286.2,
+     "insolation_earth": 1.115,
+     "semi_major_axis_au": 0.02227,
+     "period_days": 4.049219
+    },
+    {
+     "name": "TRAPPIST-1 e",
+     "method": "Transit",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 0.92,
+     "mass_earth": 0.692,
+     "eq_temp_k": 249.7,
+     "insolation_earth": 0.646,
+     "semi_major_axis_au": 0.02925,
+     "period_days": 6.101013
+    },
+    {
+     "name": "TRAPPIST-1 f",
+     "method": "Transit",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.045,
+     "mass_earth": 1.039,
+     "eq_temp_k": 217.7,
+     "insolation_earth": 0.373,
+     "semi_major_axis_au": 0.03849,
+     "period_days": 9.20754
+    },
+    {
+     "name": "TRAPPIST-1 g",
+     "method": "Transit",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.129,
+     "mass_earth": 1.321,
+     "eq_temp_k": 197.3,
+     "insolation_earth": 0.252,
+     "semi_major_axis_au": 0.04683,
+     "period_days": 12.352446
+    },
+    {
+     "name": "TRAPPIST-1 h",
+     "method": "Transit",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 0.755,
+     "mass_earth": 0.326,
+     "eq_temp_k": 171.7,
+     "insolation_earth": 0.144,
+     "semi_major_axis_au": 0.06189,
+     "period_days": 18.772866
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "host": "GJ 667 C",
+   "render_index": 270,
+   "star_id": "gaia-dr4-5975663354131618304",
+   "linked_by": "gaia",
+   "distance_ly": 23.62,
+   "archive_distance_ly": 23.63,
+   "separation_arcmin": 0.038,
+   "score": 10.47,
+   "reasons": [
+    "tempererad stenplanet",
+    "5 planeter"
+   ],
+   "planets": [
+    {
+     "name": "GJ 667 C b",
+     "method": "Radial Velocity",
+     "year": 2012,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.25,
+     "mass_earth": 5.68,
+     "eq_temp_k": null,
+     "insolation_earth": 5.3902,
+     "semi_major_axis_au": 0.050431,
+     "period_days": 7.203
+    },
+    {
+     "name": "GJ 667 C c",
+     "method": "Radial Velocity",
+     "year": 2013,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.77,
+     "mass_earth": 3.8,
+     "eq_temp_k": null,
+     "insolation_earth": 0.8774,
+     "semi_major_axis_au": 0.125,
+     "period_days": 28.14
+    },
+    {
+     "name": "GJ 667 C f",
+     "method": "Radial Velocity",
+     "year": 2013,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.45,
+     "mass_earth": 2.7,
+     "eq_temp_k": null,
+     "insolation_earth": 0.5633,
+     "semi_major_axis_au": 0.156,
+     "period_days": 39.026
+    },
+    {
+     "name": "GJ 667 C e",
+     "method": "Radial Velocity",
+     "year": 2013,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.45,
+     "mass_earth": 2.7,
+     "eq_temp_k": null,
+     "insolation_earth": 0.3022,
+     "semi_major_axis_au": 0.213,
+     "period_days": 62.24
+    },
+    {
+     "name": "GJ 667 C g",
+     "method": "Radial Velocity",
+     "year": 2013,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 1.99,
+     "mass_earth": 4.6,
+     "eq_temp_k": null,
+     "insolation_earth": 0.0455,
+     "semi_major_axis_au": 0.549,
+     "period_days": 256.2
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "host": "GJ 1061",
+   "render_index": 48,
+   "star_id": "gaia-dr4-4848140361962951552",
+   "linked_by": "gaia",
+   "distance_ly": 11.98,
+   "archive_distance_ly": 11.98,
+   "separation_arcmin": 0.028,
+   "score": 10.13,
+   "reasons": [
+    "tempererad stenplanet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "GJ 1061 b",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.04,
+     "mass_earth": 1.11,
+     "eq_temp_k": 388.11,
+     "insolation_earth": 3.8,
+     "semi_major_axis_au": 0.021,
+     "period_days": 3.2073
+    },
+    {
+     "name": "GJ 1061 c",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.19,
+     "mass_earth": 1.81,
+     "eq_temp_k": 304.12,
+     "insolation_earth": 1.4,
+     "semi_major_axis_au": 0.0342,
+     "period_days": 6.6821
+    },
+    {
+     "name": "GJ 1061 d",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.16,
+     "mass_earth": 1.67,
+     "eq_temp_k": 242.03,
+     "insolation_earth": 0.6,
+     "semi_major_axis_au": 0.054,
+     "period_days": 13.066
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "host": "Teegarden's Star",
+   "render_index": 53,
+   "star_id": "gaia-dr4-35226776302030976",
+   "linked_by": "gaia",
+   "distance_ly": 12.51,
+   "archive_distance_ly": 12.49,
+   "separation_arcmin": 0.171,
+   "score": 10.1,
+   "reasons": [
+    "tempererad stenplanet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "Teegarden's Star b",
+     "method": "Radial Velocity",
+     "year": 2019,
+     "facility": "Calar Alto Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.05,
+     "mass_earth": 1.16,
+     "eq_temp_k": 277.0,
+     "insolation_earth": 1.08,
+     "semi_major_axis_au": 0.0259,
+     "period_days": 4.90634
+    },
+    {
+     "name": "Teegarden's Star c",
+     "method": "Radial Velocity",
+     "year": 2019,
+     "facility": "Calar Alto Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.02,
+     "mass_earth": 1.05,
+     "eq_temp_k": 209.0,
+     "insolation_earth": 0.35,
+     "semi_major_axis_au": 0.0455,
+     "period_days": 11.416
+    },
+    {
+     "name": "Teegarden's Star d",
+     "method": "Radial Velocity",
+     "year": 2024,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 0.954,
+     "mass_earth": 0.82,
+     "eq_temp_k": 159.0,
+     "insolation_earth": 0.12,
+     "semi_major_axis_au": 0.0791,
+     "period_days": 26.13
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "host": "Wolf 1061",
+   "render_index": 67,
+   "star_id": "gaia-dr4-4330690742322011520",
+   "linked_by": "gaia",
+   "distance_ly": 14.05,
+   "archive_distance_ly": 14.04,
+   "separation_arcmin": 0.04,
+   "score": 10.0,
+   "reasons": [
+    "tempererad stenplanet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "Wolf 1061 b",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.21,
+     "mass_earth": 1.91,
+     "eq_temp_k": 461.1,
+     "insolation_earth": 7.34,
+     "semi_major_axis_au": 0.0375,
+     "period_days": 4.8869
+    },
+    {
+     "name": "Wolf 1061 c",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.66,
+     "mass_earth": 3.41,
+     "eq_temp_k": 299.3,
+     "insolation_earth": 1.3,
+     "semi_major_axis_au": 0.089,
+     "period_days": 17.8719
+    },
+    {
+     "name": "Wolf 1061 d",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.69,
+     "mass_earth": 7.7,
+     "eq_temp_k": 130.24,
+     "insolation_earth": 0.06,
+     "semi_major_axis_au": 0.47,
+     "period_days": 217.21
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "host": "L 98-59",
+   "render_index": 698,
+   "star_id": "gaia-dr4-5271055243163629056",
+   "linked_by": "gaia",
+   "distance_ly": 34.59,
+   "archive_distance_ly": 34.64,
+   "separation_arcmin": 0.012,
+   "score": 9.97,
+   "reasons": [
+    "tempererad stenplanet",
+    "5 planeter"
+   ],
+   "planets": [
+    {
+     "name": "L 98-59 b",
+     "method": "Transit",
+     "year": 2019,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 0.837,
+     "mass_earth": 0.46,
+     "eq_temp_k": 620.0,
+     "insolation_earth": 24.5,
+     "semi_major_axis_au": 0.0223,
+     "period_days": 2.253114
+    },
+    {
+     "name": "L 98-59 c",
+     "method": "Transit",
+     "year": 2019,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.329,
+     "mass_earth": 2.0,
+     "eq_temp_k": 526.0,
+     "insolation_earth": 12.7,
+     "semi_major_axis_au": 0.0309,
+     "period_days": 3.6906764
+    },
+    {
+     "name": "L 98-59 d",
+     "method": "Transit",
+     "year": 2019,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.627,
+     "mass_earth": 1.64,
+     "eq_temp_k": 416.0,
+     "insolation_earth": 4.97,
+     "semi_major_axis_au": 0.0494,
+     "period_days": 7.450729
+    },
+    {
+     "name": "L 98-59 e",
+     "method": "Radial Velocity",
+     "year": 2021,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.49,
+     "mass_earth": 2.82,
+     "eq_temp_k": 347.0,
+     "insolation_earth": 2.4,
+     "semi_major_axis_au": 0.0712,
+     "period_days": 12.8278
+    },
+    {
+     "name": "L 98-59 f",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "Multiple Facilities",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.48,
+     "mass_earth": 2.8,
+     "eq_temp_k": 285.0,
+     "insolation_earth": 1.1,
+     "semi_major_axis_au": 0.1052,
+     "period_days": 23.064
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "host": "Proxima Cen",
+   "render_index": 1,
+   "star_id": "gaia-dr4-5853498713190525696",
+   "linked_by": "gaia",
+   "distance_ly": 4.25,
+   "archive_distance_ly": 4.24,
+   "separation_arcmin": 0.129,
+   "score": 9.67,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "Proxima Cen d",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 0.692,
+     "mass_earth": 0.26,
+     "eq_temp_k": 282.0,
+     "insolation_earth": 1.814,
+     "semi_major_axis_au": 0.02881,
+     "period_days": 5.12338
+    },
+    {
+     "name": "Proxima Cen b",
+     "method": "Radial Velocity",
+     "year": 2016,
+     "facility": "European Southern Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.02,
+     "mass_earth": 1.055,
+     "eq_temp_k": 218.0,
+     "insolation_earth": 0.641,
+     "semi_major_axis_au": 0.04848,
+     "period_days": 11.18465
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "host": "Ross 128",
+   "render_index": 27,
+   "star_id": "gaia-dr4-3796072592206250624",
+   "linked_by": "gaia",
+   "distance_ly": 11.01,
+   "archive_distance_ly": 11.01,
+   "separation_arcmin": 0.046,
+   "score": 9.19,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "Ross 128 b",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.11,
+     "mass_earth": 1.4,
+     "eq_temp_k": 301.0,
+     "insolation_earth": 1.38,
+     "semi_major_axis_au": 0.0496,
+     "period_days": 9.8658
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "host": "HD 20794",
+   "render_index": 179,
+   "star_id": "gaia-dr4-4847957293278177024",
+   "linked_by": "gaia",
+   "distance_ly": 19.69,
+   "archive_distance_ly": 19.58,
+   "separation_arcmin": 0.104,
+   "score": 9.18,
+   "reasons": [
+    "tempererad planet",
+    "4 planeter",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 20794 b",
+     "method": "Radial Velocity",
+     "year": 2011,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.45,
+     "mass_earth": 2.7,
+     "eq_temp_k": 660.0,
+     "insolation_earth": 43.4733,
+     "semi_major_axis_au": 0.1257,
+     "period_days": 18.314
+    },
+    {
+     "name": "HD 20794 d",
+     "method": "Radial Velocity",
+     "year": 2011,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.04,
+     "mass_earth": 4.8,
+     "eq_temp_k": 388.0,
+     "insolation_earth": 5.2273,
+     "semi_major_axis_au": 0.3625,
+     "period_days": 89.68
+    },
+    {
+     "name": "HD 20794 e",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.03,
+     "mass_earth": 4.77,
+     "eq_temp_k": 352.04,
+     "insolation_earth": 2.6513,
+     "semi_major_axis_au": 0.509,
+     "period_days": 147.02
+    },
+    {
+     "name": "HD 20794 f",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.28,
+     "mass_earth": 5.82,
+     "eq_temp_k": 214.52,
+     "insolation_earth": 0.3746,
+     "semi_major_axis_au": 1.3541,
+     "period_days": 647.6
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "host": "tau Cet",
+   "render_index": 42,
+   "star_id": "gaia-dr4-2452378776434477184",
+   "linked_by": "gaia",
+   "distance_ly": 11.91,
+   "archive_distance_ly": 11.75,
+   "separation_arcmin": 0.064,
+   "score": 9.15,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "tau Cet g",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.18,
+     "mass_earth": 1.75,
+     "eq_temp_k": 639.65,
+     "insolation_earth": 27.9835,
+     "semi_major_axis_au": 0.133,
+     "period_days": 20.0
+    },
+    {
+     "name": "tau Cet h",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.19,
+     "mass_earth": 1.83,
+     "eq_temp_k": 473.22,
+     "insolation_earth": 8.3829,
+     "semi_major_axis_au": 0.243,
+     "period_days": 49.41
+    },
+    {
+     "name": "tau Cet f",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 1.81,
+     "mass_earth": 3.93,
+     "eq_temp_k": 201.97,
+     "insolation_earth": 0.2782,
+     "semi_major_axis_au": 1.334,
+     "period_days": 636.13
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "host": "bet Pic",
+   "render_index": 3197,
+   "star_id": "gaia-dr4-4792774797545800832",
+   "linked_by": "gaia",
+   "distance_ly": 63.52,
+   "archive_distance_ly": 64.4,
+   "separation_arcmin": 0.003,
+   "score": 9.07,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter",
+    "direktavbildad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "bet Pic c",
+     "method": "Radial Velocity",
+     "year": 2019,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 12.5,
+     "mass_earth": 2765.1071409,
+     "eq_temp_k": 1250.0,
+     "insolation_earth": 1.2305,
+     "semi_major_axis_au": 2.7,
+     "period_days": 1202.0
+    },
+    {
+     "name": "bet Pic b",
+     "method": "Imaging",
+     "year": 2008,
+     "facility": "Paranal Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 18.49485,
+     "mass_earth": 2765.1071409,
+     "eq_temp_k": 1612.0,
+     "insolation_earth": 0.0885,
+     "semi_major_axis_au": 10.07,
+     "period_days": 8682.0
+    },
+    {
+     "name": "bet Pic d",
+     "method": "Imaging",
+     "year": 2026,
+     "facility": "Paranal Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 14.12331568,
+     "mass_earth": 762.7881768,
+     "eq_temp_k": 600.0,
+     "insolation_earth": 0.0133,
+     "semi_major_axis_au": 26.0,
+     "period_days": 33200.0
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "host": "GJ 1002",
+   "render_index": 89,
+   "star_id": "gaia-dr4-2441630500517079808",
+   "linked_by": "gaia",
+   "distance_ly": 15.81,
+   "archive_distance_ly": 15.81,
+   "separation_arcmin": 0.069,
+   "score": 8.9,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "GJ 1002 b",
+     "method": "Radial Velocity",
+     "year": 2022,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.03,
+     "mass_earth": 1.08,
+     "eq_temp_k": 230.9,
+     "insolation_earth": 0.67,
+     "semi_major_axis_au": 0.0457,
+     "period_days": 10.3465
+    },
+    {
+     "name": "GJ 1002 c",
+     "method": "Radial Velocity",
+     "year": 2022,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.1,
+     "mass_earth": 1.36,
+     "eq_temp_k": 181.7,
+     "insolation_earth": 0.257,
+     "semi_major_axis_au": 0.0738,
+     "period_days": 21.202
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "host": "GJ 251",
+   "render_index": 136,
+   "star_id": "gaia-dr4-939072613334579328",
+   "linked_by": "gaia",
+   "distance_ly": 18.21,
+   "archive_distance_ly": 18.2,
+   "separation_arcmin": 0.028,
+   "score": 8.76,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "GJ 251 b",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "W. M. Keck Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.79,
+     "mass_earth": 3.85,
+     "eq_temp_k": 336.0,
+     "insolation_earth": 2.37,
+     "semi_major_axis_au": 0.0808,
+     "period_days": 14.237
+    },
+    {
+     "name": "GJ 251 c",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.8,
+     "mass_earth": 3.88,
+     "eq_temp_k": 216.0,
+     "insolation_earth": 0.404,
+     "semi_major_axis_au": 0.196,
+     "period_days": 53.647
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "host": "55 Cnc",
+   "render_index": 1051,
+   "star_id": "gaia-dr4-704967037090946688",
+   "linked_by": "gaia",
+   "distance_ly": 41.03,
+   "archive_distance_ly": 41.05,
+   "separation_arcmin": 0.018,
+   "score": 8.73,
+   "reasons": [
+    "tempererad planet",
+    "5 planeter",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "55 Cnc e",
+     "method": "Radial Velocity",
+     "year": 2004,
+     "facility": "McDonald Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 1.875,
+     "mass_earth": 7.99,
+     "eq_temp_k": 1958.0,
+     "insolation_earth": 2657.8322,
+     "semi_major_axis_au": 0.01544,
+     "period_days": 0.7365474
+    },
+    {
+     "name": "55 Cnc b",
+     "method": "Radial Velocity",
+     "year": 1996,
+     "facility": "Lick Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.9,
+     "mass_earth": 263.9785,
+     "eq_temp_k": 700.0,
+     "insolation_earth": 45.6336,
+     "semi_major_axis_au": 0.118,
+     "period_days": 14.651552
+    },
+    {
+     "name": "55 Cnc c",
+     "method": "Radial Velocity",
+     "year": 2004,
+     "facility": "McDonald Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 8.51,
+     "mass_earth": 54.4738,
+     "eq_temp_k": 499.27,
+     "insolation_earth": 10.4149,
+     "semi_major_axis_au": 0.247,
+     "period_days": 44.3936
+    },
+    {
+     "name": "55 Cnc f",
+     "method": "Radial Velocity",
+     "year": 2007,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 7.59,
+     "mass_earth": 44.812,
+     "eq_temp_k": 277.07,
+     "insolation_earth": 0.9879,
+     "semi_major_axis_au": 0.802,
+     "period_days": 260.58
+    },
+    {
+     "name": "55 Cnc d",
+     "method": "Radial Velocity",
+     "year": 2002,
+     "facility": "Lick Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.0,
+     "mass_earth": 1232.493,
+     "eq_temp_k": 104.85,
+     "insolation_earth": 0.0203,
+     "semi_major_axis_au": 5.6,
+     "period_days": 4799.0
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "host": "GJ 273",
+   "render_index": 50,
+   "star_id": "gaia-dr4-3139847906307949696",
+   "linked_by": "hip",
+   "distance_ly": 12.35,
+   "archive_distance_ly": 19.31,
+   "separation_arcmin": 1.09,
+   "score": 8.7,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "GJ 273 c",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.06,
+     "mass_earth": 1.18,
+     "eq_temp_k": 462.26,
+     "insolation_earth": 6.66,
+     "semi_major_axis_au": 0.036467,
+     "period_days": 4.7234
+    },
+    {
+     "name": "GJ 273 b",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.51,
+     "mass_earth": 2.89,
+     "eq_temp_k": 292.47,
+     "insolation_earth": 1.06,
+     "semi_major_axis_au": 0.091101,
+     "period_days": 18.6498
+    }
+   ]
+  },
+  {
+   "rank": 16,
+   "host": "Gl 725 B",
+   "render_index": 35,
+   "star_id": "gaia-dr4-2154880616774131712",
+   "linked_by": "hip",
+   "distance_ly": 11.49,
+   "archive_distance_ly": 22.32,
+   "separation_arcmin": 0.67,
+   "score": 8.53,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "Gl 725 B c",
+     "method": "Radial Velocity",
+     "year": 2026,
+     "facility": "Mauna Kea Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.66,
+     "mass_earth": 3.4,
+     "eq_temp_k": 215.0,
+     "insolation_earth": 0.4742,
+     "semi_major_axis_au": 0.139,
+     "period_days": 37.9
+    }
+   ]
+  },
+  {
+   "rank": 17,
+   "host": "GJ 3378",
+   "render_index": 314,
+   "star_id": "gaia-dr4-999747822484300800",
+   "linked_by": "gaia",
+   "distance_ly": 25.22,
+   "archive_distance_ly": 25.19,
+   "separation_arcmin": 0.031,
+   "score": 8.39,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "GJ 3378 b",
+     "method": "Radial Velocity",
+     "year": 2026,
+     "facility": "Mauna Kea Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.32,
+     "mass_earth": 2.3,
+     "eq_temp_k": 272.0,
+     "insolation_earth": 0.91,
+     "semi_major_axis_au": 0.09673,
+     "period_days": 21.45
+    }
+   ]
+  },
+  {
+   "rank": 18,
+   "host": "Wolf 1069",
+   "render_index": 534,
+   "star_id": "gaia-dr4-2188318517720321664",
+   "linked_by": "gaia",
+   "distance_ly": 31.23,
+   "archive_distance_ly": 31.26,
+   "separation_arcmin": 0.02,
+   "score": 8.11,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "Wolf 1069 b",
+     "method": "Radial Velocity",
+     "year": 2023,
+     "facility": "Calar Alto Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.08,
+     "mass_earth": 1.26,
+     "eq_temp_k": 250.1,
+     "insolation_earth": 0.652,
+     "semi_major_axis_au": 0.0672,
+     "period_days": 15.564
+    }
+   ]
+  },
+  {
+   "rank": 19,
+   "host": "TOI-700",
+   "render_index": 11496,
+   "star_id": "gaia-dr4-5284517766615850752",
+   "linked_by": "gaia",
+   "distance_ly": 101.45,
+   "archive_distance_ly": 101.52,
+   "separation_arcmin": 0.006,
+   "score": 8.0,
+   "reasons": [
+    "tempererad stenplanet",
+    "4 planeter"
+   ],
+   "planets": [
+    {
+     "name": "TOI-700 b",
+     "method": "Transit",
+     "year": 2020,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 0.963,
+     "mass_earth": 0.849,
+     "eq_temp_k": 417.0,
+     "insolation_earth": 4.98,
+     "semi_major_axis_au": 0.0678,
+     "period_days": 9.97722
+    },
+    {
+     "name": "TOI-700 c",
+     "method": "Transit",
+     "year": 2020,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.535,
+     "mass_earth": 6.96,
+     "eq_temp_k": 356.0,
+     "insolation_earth": 2.64,
+     "semi_major_axis_au": 0.0931,
+     "period_days": 16.0511039
+    },
+    {
+     "name": "TOI-700 e",
+     "method": "Transit",
+     "year": 2023,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 0.919,
+     "mass_earth": 0.718,
+     "eq_temp_k": 272.9,
+     "insolation_earth": 1.27,
+     "semi_major_axis_au": 0.1336,
+     "period_days": 27.810124
+    },
+    {
+     "name": "TOI-700 d",
+     "method": "Transit",
+     "year": 2020,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.145,
+     "mass_earth": 1.58,
+     "eq_temp_k": 268.8,
+     "insolation_earth": 0.85,
+     "semi_major_axis_au": 0.1642,
+     "period_days": 37.423457
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "host": "G 261-6",
+   "render_index": 703,
+   "star_id": "gaia-dr4-2289304297045379456",
+   "linked_by": "gaia",
+   "distance_ly": 34.66,
+   "archive_distance_ly": 34.66,
+   "separation_arcmin": 0.023,
+   "score": 7.97,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "G 261-6 b",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "Calar Alto Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.1,
+     "mass_earth": 1.37,
+     "eq_temp_k": 322.3,
+     "insolation_earth": 1.8,
+     "semi_major_axis_au": 0.02971,
+     "period_days": 5.4536
+    }
+   ]
+  },
+  {
+   "rank": 21,
+   "host": "HD 160691",
+   "render_index": 1808,
+   "star_id": "gaia-dr4-5945941905576552064",
+   "linked_by": "gaia",
+   "distance_ly": 50.82,
+   "archive_distance_ly": 50.87,
+   "separation_arcmin": 0.006,
+   "score": 7.91,
+   "reasons": [
+    "tempererad planet",
+    "4 planeter",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 160691 d",
+     "method": "Radial Velocity",
+     "year": 2004,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 3.23,
+     "mass_earth": 10.49,
+     "eq_temp_k": 900.0,
+     "insolation_earth": 209.5104,
+     "semi_major_axis_au": 0.0952,
+     "period_days": 9.6392
+    },
+    {
+     "name": "HD 160691 e",
+     "method": "Radial Velocity",
+     "year": 2006,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": null,
+     "mass_earth": 2224.798849,
+     "eq_temp_k": 327.66,
+     "insolation_earth": 2.0603,
+     "semi_major_axis_au": 0.96,
+     "period_days": 307.9
+    },
+    {
+     "name": "HD 160691 b",
+     "method": "Radial Velocity",
+     "year": 2000,
+     "facility": "Anglo-Australian Telescope",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": null,
+     "mass_earth": 1366.6621501,
+     "eq_temp_k": 262.13,
+     "insolation_earth": 0.8439,
+     "semi_major_axis_au": 1.5,
+     "period_days": 645.0
+    },
+    {
+     "name": "HD 160691 c",
+     "method": "Radial Velocity",
+     "year": 2004,
+     "facility": "Anglo-Australian Telescope",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": null,
+     "mass_earth": 1398.4449908,
+     "eq_temp_k": 157.21,
+     "insolation_earth": 0.1092,
+     "semi_major_axis_au": 4.17,
+     "period_days": 3947.0
+    }
+   ]
+  },
+  {
+   "rank": 22,
+   "host": "Gliese 12",
+   "render_index": 963,
+   "star_id": "gaia-dr4-2768048564768256512",
+   "linked_by": "gaia",
+   "distance_ly": 39.67,
+   "archive_distance_ly": 39.82,
+   "separation_arcmin": 0.023,
+   "score": 7.77,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "Gliese 12 b",
+     "method": "Transit",
+     "year": 2024,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 0.93,
+     "mass_earth": 0.95,
+     "eq_temp_k": 314.6,
+     "insolation_earth": 1.62,
+     "semi_major_axis_au": 0.067,
+     "period_days": 12.761418
+    }
+   ]
+  },
+  {
+   "rank": 23,
+   "host": "HD 69830",
+   "render_index": 1048,
+   "star_id": "gaia-dr4-5726982995343100928",
+   "linked_by": "gaia",
+   "distance_ly": 40.98,
+   "archive_distance_ly": 40.96,
+   "separation_arcmin": 0.034,
+   "score": 7.73,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 69830 b",
+     "method": "Radial Velocity",
+     "year": 2006,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 3.17,
+     "mass_earth": 10.2,
+     "eq_temp_k": 872.84,
+     "insolation_earth": 97.7824,
+     "semi_major_axis_au": 0.0785,
+     "period_days": 8.667
+    },
+    {
+     "name": "HD 69830 c",
+     "method": "Radial Velocity",
+     "year": 2006,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 3.46,
+     "mass_earth": 11.8,
+     "eq_temp_k": 567.04,
+     "insolation_earth": 17.417,
+     "semi_major_axis_au": 0.186,
+     "period_days": 31.56
+    },
+    {
+     "name": "HD 69830 d",
+     "method": "Radial Velocity",
+     "year": 2006,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 4.45,
+     "mass_earth": 18.1,
+     "eq_temp_k": 308.1,
+     "insolation_earth": 1.5182,
+     "semi_major_axis_au": 0.63,
+     "period_days": 197.0
+    }
+   ]
+  },
+  {
+   "rank": 24,
+   "host": "GJ 887",
+   "render_index": 26,
+   "star_id": "gaia-dr4-6553614253923452800",
+   "linked_by": "gaia",
+   "distance_ly": 10.72,
+   "archive_distance_ly": 10.72,
+   "separation_arcmin": 0.23,
+   "score": 7.71,
+   "reasons": [
+    "tempererad planet",
+    "4 planeter"
+   ],
+   "planets": [
+    {
+     "name": "GJ 887 e",
+     "method": "Radial Velocity",
+     "year": 2026,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.12,
+     "mass_earth": 1.46,
+     "eq_temp_k": 544.0,
+     "insolation_earth": 20.9,
+     "semi_major_axis_au": 0.0417,
+     "period_days": 4.4249
+    },
+    {
+     "name": "GJ 887 b",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.8,
+     "mass_earth": 3.9,
+     "eq_temp_k": 426.0,
+     "insolation_earth": 7.8,
+     "semi_major_axis_au": 0.0683,
+     "period_days": 9.2619
+    },
+    {
+     "name": "GJ 887 c",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.43,
+     "mass_earth": 6.5,
+     "eq_temp_k": 320.0,
+     "insolation_earth": 2.5,
+     "semi_major_axis_au": 0.121,
+     "period_days": 21.784
+    },
+    {
+     "name": "GJ 887 d",
+     "method": "Radial Velocity",
+     "year": 2026,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.34,
+     "mass_earth": 6.1,
+     "eq_temp_k": 241.0,
+     "insolation_earth": 0.81,
+     "semi_major_axis_au": 0.212,
+     "period_days": 50.77
+    }
+   ]
+  },
+  {
+   "rank": 25,
+   "host": "ups And",
+   "render_index": 1235,
+   "star_id": "gaia-dr4-348020482735930112",
+   "linked_by": "gaia",
+   "distance_ly": 43.91,
+   "archive_distance_ly": 43.72,
+   "separation_arcmin": 0.014,
+   "score": 7.64,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "ups And b",
+     "method": "Radial Velocity",
+     "year": 1996,
+     "facility": "Lick Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 14.0,
+     "mass_earth": 218.531,
+     "eq_temp_k": 1523.73,
+     "insolation_earth": 955.9835,
+     "semi_major_axis_au": 0.05922166,
+     "period_days": 4.617033
+    },
+    {
+     "name": "ups And c",
+     "method": "Radial Velocity",
+     "year": 1999,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 12.3,
+     "mass_earth": 4443.24112986,
+     "eq_temp_k": 407.56,
+     "insolation_earth": 4.8931,
+     "semi_major_axis_au": 0.827774,
+     "period_days": 241.258
+    },
+    {
+     "name": "ups And d",
+     "method": "Radial Velocity",
+     "year": 1999,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 12.5,
+     "mass_earth": 3257.74117175,
+     "eq_temp_k": 233.9,
+     "insolation_earth": 0.5308,
+     "semi_major_axis_au": 2.51329,
+     "period_days": 1276.46
+    }
+   ]
+  },
+  {
+   "rank": 26,
+   "host": "47 UMa",
+   "render_index": 1313,
+   "star_id": "gaia-dr4-777254360337133312",
+   "linked_by": "gaia",
+   "distance_ly": 45.21,
+   "archive_distance_ly": 45.0,
+   "separation_arcmin": 0.011,
+   "score": 7.59,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "47 UMa b",
+     "method": "Radial Velocity",
+     "year": 1996,
+     "facility": "Lick Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.2,
+     "mass_earth": 804.08,
+     "eq_temp_k": 215.23,
+     "insolation_earth": 0.3576,
+     "semi_major_axis_au": 2.1,
+     "period_days": 1078.0
+    },
+    {
+     "name": "47 UMa c",
+     "method": "Radial Velocity",
+     "year": 2001,
+     "facility": "Lick Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 14.2,
+     "mass_earth": 171.621,
+     "eq_temp_k": 164.38,
+     "insolation_earth": 0.1217,
+     "semi_major_axis_au": 3.6,
+     "period_days": 2391.0
+    },
+    {
+     "name": "47 UMa d",
+     "method": "Radial Velocity",
+     "year": 2009,
+     "facility": "Lick Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.5,
+     "mass_earth": 521.22,
+     "eq_temp_k": 91.58,
+     "insolation_earth": 0.0117,
+     "semi_major_axis_au": 11.6,
+     "period_days": 14002.0
+    }
+   ]
+  },
+  {
+   "rank": 27,
+   "host": "K2-72",
+   "render_index": 99851,
+   "star_id": "gaia-dr4-2615653023342995584",
+   "linked_by": "gaia",
+   "distance_ly": 216.32,
+   "archive_distance_ly": 216.67,
+   "separation_arcmin": 0.007,
+   "score": 7.55,
+   "reasons": [
+    "tempererad stenplanet",
+    "4 planeter"
+   ],
+   "planets": [
+    {
+     "name": "K2-72 b",
+     "method": "Transit",
+     "year": 2016,
+     "facility": "K2",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.08,
+     "mass_earth": 1.28,
+     "eq_temp_k": 466.13,
+     "insolation_earth": 8.5,
+     "semi_major_axis_au": 0.04,
+     "period_days": 5.577212
+    },
+    {
+     "name": "K2-72 d",
+     "method": "Transit",
+     "year": 2016,
+     "facility": "K2",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.01,
+     "mass_earth": 1.01,
+     "eq_temp_k": 416.92,
+     "insolation_earth": 5.4,
+     "semi_major_axis_au": 0.05,
+     "period_days": 7.760178
+    },
+    {
+     "name": "K2-72 c",
+     "method": "Transit",
+     "year": 2016,
+     "facility": "K2",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.16,
+     "mass_earth": 1.65,
+     "eq_temp_k": 333.81,
+     "insolation_earth": 2.2,
+     "semi_major_axis_au": 0.078,
+     "period_days": 15.189034
+    },
+    {
+     "name": "K2-72 e",
+     "method": "Transit",
+     "year": 2016,
+     "facility": "K2",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.29,
+     "mass_earth": 2.21,
+     "eq_temp_k": 286.34,
+     "insolation_earth": 1.2,
+     "semi_major_axis_au": 0.106,
+     "period_days": 24.158868
+    }
+   ]
+  },
+  {
+   "rank": 28,
+   "host": "Kepler-138",
+   "render_index": 102524,
+   "star_id": "gaia-dr4-2102053446751282944",
+   "linked_by": "gaia",
+   "distance_ly": 218.33,
+   "archive_distance_ly": 218.08,
+   "separation_arcmin": 0.001,
+   "score": 7.55,
+   "reasons": [
+    "tempererad stenplanet",
+    "4 planeter"
+   ],
+   "planets": [
+    {
+     "name": "Kepler-138 b",
+     "method": "Transit",
+     "year": 2014,
+     "facility": "Kepler",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 0.64,
+     "mass_earth": 0.07,
+     "eq_temp_k": 452.0,
+     "insolation_earth": 9.9,
+     "semi_major_axis_au": 0.0753,
+     "period_days": 10.3134
+    },
+    {
+     "name": "Kepler-138 c",
+     "method": "Transit",
+     "year": 2014,
+     "facility": "Kepler",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.51,
+     "mass_earth": 2.3,
+     "eq_temp_k": 410.0,
+     "insolation_earth": 6.8,
+     "semi_major_axis_au": 0.0913,
+     "period_days": 13.7815
+    },
+    {
+     "name": "Kepler-138 d",
+     "method": "Transit",
+     "year": 2014,
+     "facility": "Kepler",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.51,
+     "mass_earth": 2.1,
+     "eq_temp_k": 345.0,
+     "insolation_earth": 3.4,
+     "semi_major_axis_au": 0.1288,
+     "period_days": 23.0923
+    },
+    {
+     "name": "Kepler-138 e",
+     "method": "Transit Timing Variations",
+     "year": 2022,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 0.797,
+     "mass_earth": 0.43,
+     "eq_temp_k": 292.0,
+     "insolation_earth": 1.73,
+     "semi_major_axis_au": 0.1803,
+     "period_days": 38.23
+    }
+   ]
+  },
+  {
+   "rank": 29,
+   "host": "K2-133",
+   "render_index": 144424,
+   "star_id": "gaia-dr4-148080473682357376",
+   "linked_by": "gaia",
+   "distance_ly": 245.98,
+   "archive_distance_ly": 245.17,
+   "separation_arcmin": 0.006,
+   "score": 7.53,
+   "reasons": [
+    "tempererad stenplanet",
+    "4 planeter"
+   ],
+   "planets": [
+    {
+     "name": "K2-133 b",
+     "method": "Transit",
+     "year": 2017,
+     "facility": "K2",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.34,
+     "mass_earth": 2.36,
+     "eq_temp_k": 665.21,
+     "insolation_earth": 32.5438,
+     "semi_major_axis_au": 0.03194,
+     "period_days": 3.07133
+    },
+    {
+     "name": "K2-133 c",
+     "method": "Transit",
+     "year": 2017,
+     "facility": "K2",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.603,
+     "mass_earth": 3.2,
+     "eq_temp_k": 570.6,
+     "insolation_earth": 17.6181,
+     "semi_major_axis_au": 0.04341,
+     "period_days": 4.86784
+    },
+    {
+     "name": "K2-133 d",
+     "method": "Transit",
+     "year": 2017,
+     "facility": "K2",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.003,
+     "mass_earth": 4.67,
+     "eq_temp_k": 734.0,
+     "insolation_earth": 48.3251,
+     "semi_major_axis_au": 0.07487,
+     "period_days": 11.02454
+    },
+    {
+     "name": "K2-133 e",
+     "method": "Transit",
+     "year": 2019,
+     "facility": "K2",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.73,
+     "mass_earth": 3.64,
+     "eq_temp_k": 296.0,
+     "insolation_earth": 1.8,
+     "semi_major_axis_au": 0.1346,
+     "period_days": 26.5841
+    }
+   ]
+  },
+  {
+   "rank": 30,
+   "host": "LHS 1140",
+   "render_index": 1600,
+   "star_id": "gaia-dr4-2371032916186181760",
+   "linked_by": "gaia",
+   "distance_ly": 48.71,
+   "archive_distance_ly": 48.88,
+   "separation_arcmin": 0.023,
+   "score": 7.47,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "LHS 1140 c",
+     "method": "Transit",
+     "year": 2018,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.272,
+     "mass_earth": 1.91,
+     "eq_temp_k": 422.0,
+     "insolation_earth": 5.3,
+     "semi_major_axis_au": 0.027,
+     "period_days": 3.77794
+    },
+    {
+     "name": "LHS 1140 b",
+     "method": "Transit",
+     "year": 2017,
+     "facility": "MEarth Project",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.73,
+     "mass_earth": 5.6,
+     "eq_temp_k": 226.0,
+     "insolation_earth": 0.43,
+     "semi_major_axis_au": 0.0946,
+     "period_days": 24.73723
+    }
+   ]
+  },
+  {
+   "rank": 31,
+   "host": "GJ 876",
+   "render_index": 84,
+   "star_id": "gaia-dr4-2603090003484152064",
+   "linked_by": "gaia",
+   "distance_ly": 15.24,
+   "archive_distance_ly": 15.25,
+   "separation_arcmin": 0.039,
+   "score": 7.43,
+   "reasons": [
+    "tempererad planet",
+    "4 planeter"
+   ],
+   "planets": [
+    {
+     "name": "GJ 876 d",
+     "method": "Radial Velocity",
+     "year": 2005,
+     "facility": "W. M. Keck Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.51,
+     "mass_earth": 6.83,
+     "eq_temp_k": 603.09,
+     "insolation_earth": 28.6429,
+     "semi_major_axis_au": 0.02080665,
+     "period_days": 1.93778
+    },
+    {
+     "name": "GJ 876 c",
+     "method": "Radial Velocity",
+     "year": 2000,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 14.0,
+     "mass_earth": 226.9846,
+     "eq_temp_k": 241.66,
+     "insolation_earth": 0.7384,
+     "semi_major_axis_au": 0.12959,
+     "period_days": 30.0881
+    },
+    {
+     "name": "GJ 876 b",
+     "method": "Radial Velocity",
+     "year": 1998,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.3,
+     "mass_earth": 723.2235,
+     "eq_temp_k": 190.6,
+     "insolation_earth": 0.2857,
+     "semi_major_axis_au": 0.208317,
+     "period_days": 61.1166
+    },
+    {
+     "name": "GJ 876 e",
+     "method": "Radial Velocity",
+     "year": 2010,
+     "facility": "W. M. Keck Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 3.92,
+     "mass_earth": 14.6,
+     "eq_temp_k": 150.46,
+     "insolation_earth": 0.111,
+     "semi_major_axis_au": 0.3343,
+     "period_days": 124.26
+    }
+   ]
+  },
+  {
+   "rank": 32,
+   "host": "TOI-1266",
+   "render_index": 17395,
+   "star_id": "gaia-dr4-1678074272650459008",
+   "linked_by": "gaia",
+   "distance_ly": 117.73,
+   "archive_distance_ly": 117.45,
+   "separation_arcmin": 0.005,
+   "score": 7.36,
+   "reasons": [
+    "tempererad stenplanet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "TOI-1266 b",
+     "method": "Transit",
+     "year": 2020,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.52,
+     "mass_earth": 4.46,
+     "eq_temp_k": 415.0,
+     "insolation_earth": 4.72,
+     "semi_major_axis_au": 0.073,
+     "period_days": 10.8945
+    },
+    {
+     "name": "TOI-1266 c",
+     "method": "Transit",
+     "year": 2020,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 1.98,
+     "mass_earth": 3.17,
+     "eq_temp_k": 346.0,
+     "insolation_earth": 2.42,
+     "semi_major_axis_au": 0.105,
+     "period_days": 18.8027
+    },
+    {
+     "name": "TOI-1266 d",
+     "method": "Transit Timing Variations",
+     "year": 2025,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.74,
+     "mass_earth": 3.68,
+     "eq_temp_k": 288.0,
+     "insolation_earth": 1.3,
+     "semi_major_axis_au": 0.1513,
+     "period_days": 32.509
+    }
+   ]
+  },
+  {
+   "rank": 33,
+   "host": "HD 192310",
+   "render_index": 436,
+   "star_id": "gaia-dr4-6847167606385195648",
+   "linked_by": "gaia",
+   "distance_ly": 28.73,
+   "archive_distance_ly": 28.69,
+   "separation_arcmin": 0.042,
+   "score": 7.23,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 192310 b",
+     "method": "Radial Velocity",
+     "year": 2011,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 4.27,
+     "mass_earth": 16.9,
+     "eq_temp_k": 355.0,
+     "insolation_earth": 3.7598,
+     "semi_major_axis_au": 0.32,
+     "period_days": 74.72
+    },
+    {
+     "name": "HD 192310 c",
+     "method": "Radial Velocity",
+     "year": 2011,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 5.25,
+     "mass_earth": 24.0,
+     "eq_temp_k": 185.0,
+     "insolation_earth": 0.2765,
+     "semi_major_axis_au": 1.18,
+     "period_days": 525.8
+    }
+   ]
+  },
+  {
+   "rank": 34,
+   "host": "K2-3",
+   "render_index": 30790,
+   "star_id": "gaia-dr4-3796690380302214272",
+   "linked_by": "gaia",
+   "distance_ly": 143.49,
+   "archive_distance_ly": 143.75,
+   "separation_arcmin": 0.004,
+   "score": 7.21,
+   "reasons": [
+    "tempererad stenplanet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "K2-3 b",
+     "method": "Transit",
+     "year": 2015,
+     "facility": "K2",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.078,
+     "mass_earth": 5.11,
+     "eq_temp_k": 501.3,
+     "insolation_earth": 10.5,
+     "semi_major_axis_au": 0.0747,
+     "period_days": 10.0546535
+    },
+    {
+     "name": "K2-3 c",
+     "method": "Transit",
+     "year": 2015,
+     "facility": "K2",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.582,
+     "mass_earth": 2.68,
+     "eq_temp_k": 371.8,
+     "insolation_earth": 3.17,
+     "semi_major_axis_au": 0.1357,
+     "period_days": 24.646729
+    },
+    {
+     "name": "K2-3 d",
+     "method": "Transit",
+     "year": 2015,
+     "facility": "K2",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.458,
+     "mass_earth": 2.2,
+     "eq_temp_k": 305.2,
+     "insolation_earth": 1.44,
+     "semi_major_axis_au": 0.2014,
+     "period_days": 44.55603
+    }
+   ]
+  },
+  {
+   "rank": 35,
+   "host": "HD 219134",
+   "render_index": 215,
+   "star_id": "gaia-dr4-2009481748875806976",
+   "linked_by": "gaia",
+   "distance_ly": 21.32,
+   "archive_distance_ly": 21.3,
+   "separation_arcmin": 0.07,
+   "score": 7.09,
+   "reasons": [
+    "6 planeter",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 219134 b",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "Roque de los Muchachos Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.554,
+     "mass_earth": 4.608,
+     "eq_temp_k": 930.1,
+     "insolation_earth": 176.2,
+     "semi_major_axis_au": 0.03754,
+     "period_days": 3.092926
+    },
+    {
+     "name": "HD 219134 c",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "Roque de los Muchachos Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.465,
+     "mass_earth": 4.244,
+     "eq_temp_k": 715.9,
+     "insolation_earth": 62.1,
+     "semi_major_axis_au": 0.06322,
+     "period_days": 6.76458
+    },
+    {
+     "name": "HD 219134 f",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.262,
+     "mass_earth": 7.3,
+     "eq_temp_k": 522.6,
+     "insolation_earth": 12.38,
+     "semi_major_axis_au": 0.14163,
+     "period_days": 22.717
+    },
+    {
+     "name": "HD 219134 d",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "Roque de los Muchachos Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.554,
+     "mass_earth": 16.17,
+     "eq_temp_k": 410.5,
+     "insolation_earth": 4.72,
+     "semi_major_axis_au": 0.2294,
+     "period_days": 46.859
+    },
+    {
+     "name": "HD 219134 g",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 3.28,
+     "mass_earth": 10.80622,
+     "eq_temp_k": 339.34,
+     "insolation_earth": 2.2009,
+     "semi_major_axis_au": 0.3753,
+     "period_days": 94.2
+    },
+    {
+     "name": "HD 219134 h",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "Roque de los Muchachos Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 12.7,
+     "mass_earth": 108.0622,
+     "eq_temp_k": 117.88,
+     "insolation_earth": 0.0321,
+     "semi_major_axis_au": 3.11,
+     "period_days": 2247.0
+    }
+   ]
+  },
+  {
+   "rank": 36,
+   "host": "HD 147513",
+   "render_index": 1115,
+   "star_id": "gaia-dr4-6018047019138644480",
+   "linked_by": "gaia",
+   "distance_ly": 42.06,
+   "archive_distance_ly": 42.08,
+   "separation_arcmin": 0.002,
+   "score": 6.69,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 147513 b",
+     "method": "Radial Velocity",
+     "year": 2003,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.7,
+     "mass_earth": 385.0,
+     "eq_temp_k": 244.43,
+     "insolation_earth": 0.5609,
+     "semi_major_axis_au": 1.32,
+     "period_days": 528.4
+    }
+   ]
+  },
+  {
+   "rank": 37,
+   "host": "HD 40307",
+   "render_index": 1131,
+   "star_id": "gaia-dr4-4758877919212831104",
+   "linked_by": "gaia",
+   "distance_ly": 42.19,
+   "archive_distance_ly": 42.19,
+   "separation_arcmin": 0.003,
+   "score": 6.69,
+   "reasons": [
+    "tempererad planet",
+    "5 planeter"
+   ],
+   "planets": [
+    {
+     "name": "HD 40307 b",
+     "method": "Radial Velocity",
+     "year": 2009,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": null,
+     "mass_earth": 1188.99607059,
+     "eq_temp_k": 910.0,
+     "insolation_earth": 104.8355,
+     "semi_major_axis_au": 0.0468,
+     "period_days": 4.3123
+    },
+    {
+     "name": "HD 40307 c",
+     "method": "Radial Velocity",
+     "year": 2009,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": null,
+     "mass_earth": 1868.51320475,
+     "eq_temp_k": 696.0,
+     "insolation_earth": 35.9672,
+     "semi_major_axis_au": 0.0799,
+     "period_days": 9.6184
+    },
+    {
+     "name": "HD 40307 d",
+     "method": "Radial Velocity",
+     "year": 2009,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": null,
+     "mass_earth": 1775.3894815,
+     "eq_temp_k": 541.0,
+     "insolation_earth": 13.1581,
+     "semi_major_axis_au": 0.1321,
+     "period_days": 20.432
+    },
+    {
+     "name": "HD 40307 f",
+     "method": "Radial Velocity",
+     "year": 2013,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.13,
+     "mass_earth": 5.2,
+     "eq_temp_k": 398.0,
+     "insolation_earth": 3.7636,
+     "semi_major_axis_au": 0.247,
+     "period_days": 51.76
+    },
+    {
+     "name": "HD 40307 g",
+     "method": "Radial Velocity",
+     "year": 2013,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.56,
+     "mass_earth": 7.1,
+     "eq_temp_k": 255.0,
+     "insolation_earth": 0.6378,
+     "semi_major_axis_au": 0.6,
+     "period_days": 197.8
+    }
+   ]
+  },
+  {
+   "rank": 38,
+   "host": "TOI-1452",
+   "render_index": 10835,
+   "star_id": "gaia-dr4-2264839957167921024",
+   "linked_by": "gaia",
+   "distance_ly": 99.34,
+   "archive_distance_ly": 99.55,
+   "separation_arcmin": 0.002,
+   "score": 6.52,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "TOI-1452 b",
+     "method": "Transit",
+     "year": 2022,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.672,
+     "mass_earth": 4.82,
+     "eq_temp_k": 326.0,
+     "insolation_earth": 1.8,
+     "semi_major_axis_au": 0.061,
+     "period_days": 11.06201
+    }
+   ]
+  },
+  {
+   "rank": 39,
+   "host": "TOI-6002",
+   "render_index": 12466,
+   "star_id": "gaia-dr4-2034047656176989952",
+   "linked_by": "gaia",
+   "distance_ly": 104.5,
+   "archive_distance_ly": 104.46,
+   "separation_arcmin": 0.012,
+   "score": 6.47,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "TOI-6002 b",
+     "method": "Transit",
+     "year": 2024,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.65,
+     "mass_earth": 3.36,
+     "eq_temp_k": 321.4,
+     "insolation_earth": 1.6823,
+     "semi_major_axis_au": 0.05722,
+     "period_days": 10.904821
+    }
+   ]
+  },
+  {
+   "rank": 40,
+   "host": "LP 890-9",
+   "render_index": 12770,
+   "star_id": "gaia-dr4-4886243456388510720",
+   "linked_by": "gaia",
+   "distance_ly": 105.48,
+   "archive_distance_ly": 105.77,
+   "separation_arcmin": 0.011,
+   "score": 6.46,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "LP 890-9 b",
+     "method": "Transit",
+     "year": 2022,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.32,
+     "mass_earth": 13.2,
+     "eq_temp_k": 396.0,
+     "insolation_earth": 4.09,
+     "semi_major_axis_au": 0.01875,
+     "period_days": 2.7299025
+    },
+    {
+     "name": "LP 890-9 c",
+     "method": "Transit",
+     "year": 2022,
+     "facility": "SPECULOOS Southern Observatory",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.367,
+     "mass_earth": 25.3,
+     "eq_temp_k": 272.0,
+     "insolation_earth": 0.906,
+     "semi_major_axis_au": 0.03984,
+     "period_days": 8.457463
+    }
+   ]
+  },
+  {
+   "rank": 41,
+   "host": "HD 10647",
+   "render_index": 2377,
+   "star_id": "gaia-dr4-4912580642524184960",
+   "linked_by": "gaia",
+   "distance_ly": 56.63,
+   "archive_distance_ly": 56.54,
+   "separation_arcmin": 0.007,
+   "score": 6.26,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 10647 b",
+     "method": "Radial Velocity",
+     "year": 2006,
+     "facility": "W. M. Keck Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.8,
+     "mass_earth": 298.75,
+     "eq_temp_k": 221.54,
+     "insolation_earth": 0.3471,
+     "semi_major_axis_au": 2.015,
+     "period_days": 989.2
+    }
+   ]
+  },
+  {
+   "rank": 42,
+   "host": "TOI-2095",
+   "render_index": 26672,
+   "star_id": "gaia-dr4-2268372099615724288",
+   "linked_by": "gaia",
+   "distance_ly": 136.61,
+   "archive_distance_ly": 136.72,
+   "separation_arcmin": 0.007,
+   "score": 6.24,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "TOI-2095 b",
+     "method": "Transit",
+     "year": 2023,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.25,
+     "mass_earth": 4.1,
+     "eq_temp_k": 347.0,
+     "insolation_earth": 3.43,
+     "semi_major_axis_au": 0.101,
+     "period_days": 17.66484
+    },
+    {
+     "name": "TOI-2095 c",
+     "method": "Transit",
+     "year": 2023,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.33,
+     "mass_earth": 7.4,
+     "eq_temp_k": 297.0,
+     "insolation_earth": 1.84,
+     "semi_major_axis_au": 0.137,
+     "period_days": 28.17232
+    }
+   ]
+  },
+  {
+   "rank": 43,
+   "host": "TOI-715",
+   "render_index": 27759,
+   "star_id": "gaia-dr4-5262666416118954368",
+   "linked_by": "gaia",
+   "distance_ly": 138.55,
+   "archive_distance_ly": 138.31,
+   "separation_arcmin": 0.003,
+   "score": 6.24,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "TOI-715 b",
+     "method": "Transit",
+     "year": 2023,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.55,
+     "mass_earth": 3.02,
+     "eq_temp_k": 234.0,
+     "insolation_earth": 0.67,
+     "semi_major_axis_au": 0.083,
+     "period_days": 19.288004
+    }
+   ]
+  },
+  {
+   "rank": 44,
+   "host": "GJ 433",
+   "render_index": 463,
+   "star_id": "gaia-dr4-3478160727866058368",
+   "linked_by": "gaia",
+   "distance_ly": 29.6,
+   "archive_distance_ly": 29.56,
+   "separation_arcmin": 0.028,
+   "score": 6.19,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "GJ 433 b",
+     "method": "Radial Velocity",
+     "year": 2013,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.33,
+     "mass_earth": 6.043,
+     "eq_temp_k": 473.94,
+     "insolation_earth": 5.2029,
+     "semi_major_axis_au": 0.062,
+     "period_days": 7.3705
+    },
+    {
+     "name": "GJ 433 d",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "Multiple Facilities",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.14,
+     "mass_earth": 5.223,
+     "eq_temp_k": 279.71,
+     "insolation_earth": 0.6312,
+     "semi_major_axis_au": 0.178,
+     "period_days": 36.059
+    },
+    {
+     "name": "GJ 433 c",
+     "method": "Radial Velocity",
+     "year": 2014,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 6.27,
+     "mass_earth": 32.422,
+     "eq_temp_k": 53.76,
+     "insolation_earth": 0.0009,
+     "semi_major_axis_au": 4.819,
+     "period_days": 5094.105
+    }
+   ]
+  },
+  {
+   "rank": 45,
+   "host": "GJ 357",
+   "render_index": 512,
+   "star_id": "gaia-dr4-5664814198431308288",
+   "linked_by": "gaia",
+   "distance_ly": 30.77,
+   "archive_distance_ly": 30.8,
+   "separation_arcmin": 0.033,
+   "score": 6.13,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "GJ 357 b",
+     "method": "Transit",
+     "year": 2019,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.2,
+     "mass_earth": 1.83,
+     "eq_temp_k": 518.0,
+     "insolation_earth": 12.6,
+     "semi_major_axis_au": 0.036,
+     "period_days": 3.9306
+    },
+    {
+     "name": "GJ 357 c",
+     "method": "Radial Velocity",
+     "year": 2019,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.66,
+     "mass_earth": 3.4,
+     "eq_temp_k": 401.2,
+     "insolation_earth": 4.45,
+     "semi_major_axis_au": 0.061,
+     "period_days": 9.1247
+    },
+    {
+     "name": "GJ 357 d",
+     "method": "Radial Velocity",
+     "year": 2019,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.34,
+     "mass_earth": 6.1,
+     "eq_temp_k": 219.6,
+     "insolation_earth": 0.38,
+     "semi_major_axis_au": 0.204,
+     "period_days": 55.661
+    }
+   ]
+  },
+  {
+   "rank": 46,
+   "host": "Kepler-1649",
+   "render_index": 263069,
+   "star_id": "gaia-dr4-2125699062780742016",
+   "linked_by": "gaia",
+   "distance_ly": 302.95,
+   "archive_distance_ly": 300.69,
+   "separation_arcmin": 0.006,
+   "score": 6.01,
+   "reasons": [
+    "tempererad stenplanet"
+   ],
+   "planets": [
+    {
+     "name": "Kepler-1649 b",
+     "method": "Transit",
+     "year": 2017,
+     "facility": "Kepler",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.017,
+     "mass_earth": 1.03,
+     "eq_temp_k": 307.0,
+     "insolation_earth": 2.208,
+     "semi_major_axis_au": 0.0514,
+     "period_days": 8.689099
+    },
+    {
+     "name": "Kepler-1649 c",
+     "method": "Transit",
+     "year": 2020,
+     "facility": "Kepler",
+     "temperate": true,
+     "rocky": true,
+     "radius_earth": 1.06,
+     "mass_earth": 1.2,
+     "eq_temp_k": 234.0,
+     "insolation_earth": 0.75,
+     "semi_major_axis_au": 0.0649,
+     "period_days": 19.53527
+    }
+   ]
+  },
+  {
+   "rank": 47,
+   "host": "16 Cyg B",
+   "render_index": 4005,
+   "star_id": "gaia-dr4-2135550755683407232",
+   "linked_by": "gaia",
+   "distance_ly": 68.9,
+   "archive_distance_ly": 68.95,
+   "separation_arcmin": 0.007,
+   "score": 5.98,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "16 Cyg B b",
+     "method": "Radial Velocity",
+     "year": 1996,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.5,
+     "mass_earth": 565.7374,
+     "eq_temp_k": 228.76,
+     "insolation_earth": 0.454,
+     "semi_major_axis_au": 1.66,
+     "period_days": 798.5
+    }
+   ]
+  },
+  {
+   "rank": 48,
+   "host": "GJ 687",
+   "render_index": 73,
+   "star_id": "gaia-dr4-1637645127018395776",
+   "linked_by": "gaia",
+   "distance_ly": 14.84,
+   "archive_distance_ly": 14.84,
+   "separation_arcmin": 0.044,
+   "score": 5.95,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "GJ 687 b",
+     "method": "Radial Velocity",
+     "year": 2014,
+     "facility": "Lick Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 4.32,
+     "mass_earth": 17.2,
+     "eq_temp_k": 263.65,
+     "insolation_earth": 0.801,
+     "semi_major_axis_au": 0.163,
+     "period_days": 38.142
+    },
+    {
+     "name": "GJ 687 c",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 4.14,
+     "mass_earth": 16.0,
+     "eq_temp_k": 98.62,
+     "insolation_earth": 0.0157,
+     "semi_major_axis_au": 1.165,
+     "period_days": 727.562
+    }
+   ]
+  },
+  {
+   "rank": 49,
+   "host": "GJ 682",
+   "render_index": 99,
+   "star_id": "gaia-dr4-5955305209191546112",
+   "linked_by": "gaia",
+   "distance_ly": 16.32,
+   "archive_distance_ly": 16.33,
+   "separation_arcmin": 0.039,
+   "score": 5.86,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "GJ 682 b",
+     "method": "Radial Velocity",
+     "year": 2014,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 1.93,
+     "mass_earth": 4.4,
+     "eq_temp_k": 281.93,
+     "insolation_earth": 0.3125,
+     "semi_major_axis_au": 0.08,
+     "period_days": 17.478
+    },
+    {
+     "name": "GJ 682 c",
+     "method": "Radial Velocity",
+     "year": 2014,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.89,
+     "mass_earth": 8.7,
+     "eq_temp_k": 190.08,
+     "insolation_earth": 0.0646,
+     "semi_major_axis_au": 0.176,
+     "period_days": 57.32
+    }
+   ]
+  },
+  {
+   "rank": 50,
+   "host": "HD 134060",
+   "render_index": 5769,
+   "star_id": "gaia-dr4-5876112300125320448",
+   "linked_by": "gaia",
+   "distance_ly": 78.33,
+   "archive_distance_ly": 78.32,
+   "separation_arcmin": 0.006,
+   "score": 5.81,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 134060 b",
+     "method": "Radial Velocity",
+     "year": 2019,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 3.16,
+     "mass_earth": 10.1,
+     "eq_temp_k": 1473.18,
+     "insolation_earth": 730.4602,
+     "semi_major_axis_au": 0.0444,
+     "period_days": 3.2696
+    },
+    {
+     "name": "HD 134060 c",
+     "method": "Radial Velocity",
+     "year": 2019,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 5.91,
+     "mass_earth": 29.29,
+     "eq_temp_k": 200.67,
+     "insolation_earth": 0.2515,
+     "semi_major_axis_au": 2.3928,
+     "period_days": 1291.5646
+    }
+   ]
+  },
+  {
+   "rank": 51,
+   "host": "GJ 180",
+   "render_index": 918,
+   "star_id": "gaia-dr4-2979590513145784192",
+   "linked_by": "gaia",
+   "distance_ly": 38.96,
+   "archive_distance_ly": 38.95,
+   "separation_arcmin": 0.025,
+   "score": 5.8,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "GJ 180 b",
+     "method": "Radial Velocity",
+     "year": 2014,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.43,
+     "mass_earth": 6.49,
+     "eq_temp_k": 344.43,
+     "insolation_earth": 1.5359,
+     "semi_major_axis_au": 0.092,
+     "period_days": 17.133
+    },
+    {
+     "name": "GJ 180 c",
+     "method": "Radial Velocity",
+     "year": 2014,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.41,
+     "mass_earth": 6.4,
+     "eq_temp_k": 290.87,
+     "insolation_earth": 0.7812,
+     "semi_major_axis_au": 0.129,
+     "period_days": 24.329
+    },
+    {
+     "name": "GJ 180 d",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "Multiple Facilities",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.66,
+     "mass_earth": 7.56,
+     "eq_temp_k": 187.94,
+     "insolation_earth": 0.1362,
+     "semi_major_axis_au": 0.309,
+     "period_days": 106.3
+    }
+   ]
+  },
+  {
+   "rank": 52,
+   "host": "HD 10180",
+   "render_index": 21627,
+   "star_id": "gaia-dr4-4716158250340258944",
+   "linked_by": "gaia",
+   "distance_ly": 127.02,
+   "archive_distance_ly": 127.07,
+   "separation_arcmin": 0.001,
+   "score": 5.8,
+   "reasons": [
+    "tempererad planet",
+    "6 planeter"
+   ],
+   "planets": [
+    {
+     "name": "HD 10180 c",
+     "method": "Radial Velocity",
+     "year": 2010,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": null,
+     "mass_earth": 2741.58783878,
+     "eq_temp_k": 1185.4,
+     "insolation_earth": 362.4092,
+     "semi_major_axis_au": 0.06412,
+     "period_days": 5.75969
+    },
+    {
+     "name": "HD 10180 d",
+     "method": "Radial Velocity",
+     "year": 2010,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": null,
+     "mass_earth": 3295.88058059,
+     "eq_temp_k": 837.06,
+     "insolation_earth": 90.1098,
+     "semi_major_axis_au": 0.12859,
+     "period_days": 16.357
+    },
+    {
+     "name": "HD 10180 e",
+     "method": "Radial Velocity",
+     "year": 2010,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 5.39,
+     "mass_earth": 25.1,
+     "eq_temp_k": 577.77,
+     "insolation_earth": 20.4541,
+     "semi_major_axis_au": 0.2699,
+     "period_days": 49.748
+    },
+    {
+     "name": "HD 10180 f",
+     "method": "Radial Velocity",
+     "year": 2010,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 5.24,
+     "mass_earth": 23.9,
+     "eq_temp_k": 427.54,
+     "insolation_earth": 6.1329,
+     "semi_major_axis_au": 0.4929,
+     "period_days": 122.744
+    },
+    {
+     "name": "HD 10180 g",
+     "method": "Radial Velocity",
+     "year": 2010,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": null,
+     "mass_earth": 3375.33768234,
+     "eq_temp_k": 251.27,
+     "insolation_earth": 0.7317,
+     "semi_major_axis_au": 1.427,
+     "period_days": 604.67
+    },
+    {
+     "name": "HD 10180 h",
+     "method": "Radial Velocity",
+     "year": 2010,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 9.4,
+     "mass_earth": 64.4,
+     "eq_temp_k": 163.24,
+     "insolation_earth": 0.1303,
+     "semi_major_axis_au": 3.381,
+     "period_days": 2205.0
+    }
+   ]
+  },
+  {
+   "rank": 53,
+   "host": "HR 8799",
+   "render_index": 24732,
+   "star_id": "gaia-dr4-2832463659640297472",
+   "linked_by": "gaia",
+   "distance_ly": 133.06,
+   "archive_distance_ly": 134.52,
+   "separation_arcmin": 0.004,
+   "score": 5.76,
+   "reasons": [
+    "4 planeter",
+    "direktavbildad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HR 8799 e",
+     "method": "Imaging",
+     "year": 2010,
+     "facility": "W. M. Keck Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.11453,
+     "mass_earth": 3178.3,
+     "eq_temp_k": 1150.0,
+     "insolation_earth": 0.0201,
+     "semi_major_axis_au": 16.4,
+     "period_days": 20815.6
+    },
+    {
+     "name": "HR 8799 d",
+     "method": "Imaging",
+     "year": 2008,
+     "facility": "W. M. Keck Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.0,
+     "mass_earth": 3000.0,
+     "eq_temp_k": 1300.0,
+     "insolation_earth": 0.0085,
+     "semi_major_axis_au": 24.0,
+     "period_days": 37000.0
+    },
+    {
+     "name": "HR 8799 c",
+     "method": "Imaging",
+     "year": 2008,
+     "facility": "Gemini Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.0,
+     "mass_earth": 3000.0,
+     "eq_temp_k": 1200.0,
+     "insolation_earth": 0.0034,
+     "semi_major_axis_au": 38.0,
+     "period_days": 69000.0
+    },
+    {
+     "name": "HR 8799 b",
+     "method": "Imaging",
+     "year": 2008,
+     "facility": "Gemini Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.0,
+     "mass_earth": 2000.0,
+     "eq_temp_k": 1200.0,
+     "insolation_earth": 0.0011,
+     "semi_major_axis_au": 68.0,
+     "period_days": 170000.0
+    }
+   ]
+  },
+  {
+   "rank": 54,
+   "host": "HD 30562",
+   "render_index": 7163,
+   "star_id": "gaia-dr4-3188395880157173120",
+   "linked_by": "gaia",
+   "distance_ly": 85.15,
+   "archive_distance_ly": 85.32,
+   "separation_arcmin": 0.013,
+   "score": 5.7,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 30562 b",
+     "method": "Radial Velocity",
+     "year": 2009,
+     "facility": "Lick Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.6,
+     "mass_earth": 467.20775829,
+     "eq_temp_k": 235.27,
+     "insolation_earth": 0.5147,
+     "semi_major_axis_au": 2.34,
+     "period_days": 1157.0
+    }
+   ]
+  },
+  {
+   "rank": 55,
+   "host": "HD 180617",
+   "render_index": 163,
+   "star_id": "gaia-dr4-4293318823182081408",
+   "linked_by": "gaia",
+   "distance_ly": 19.29,
+   "archive_distance_ly": 19.28,
+   "separation_arcmin": 0.048,
+   "score": 5.7,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "HD 180617 b",
+     "method": "Radial Velocity",
+     "year": 2018,
+     "facility": "Calar Alto Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 3.53,
+     "mass_earth": 12.214,
+     "eq_temp_k": 201.8,
+     "insolation_earth": 0.2751,
+     "semi_major_axis_au": 0.343,
+     "period_days": 105.911
+    }
+   ]
+  },
+  {
+   "rank": 56,
+   "host": "HD 34445",
+   "render_index": 34695,
+   "star_id": "gaia-dr4-3241295308714904960",
+   "linked_by": "gaia",
+   "distance_ly": 149.45,
+   "archive_distance_ly": 150.33,
+   "separation_arcmin": 0.005,
+   "score": 5.69,
+   "reasons": [
+    "tempererad planet",
+    "6 planeter"
+   ],
+   "planets": [
+    {
+     "name": "HD 34445 e",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 4.26,
+     "mass_earth": 16.8,
+     "eq_temp_k": 637.76,
+     "insolation_earth": 27.8395,
+     "semi_major_axis_au": 0.2687,
+     "period_days": 49.175
+    },
+    {
+     "name": "HD 34445 d",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 6.07,
+     "mass_earth": 30.7,
+     "eq_temp_k": 476.32,
+     "insolation_earth": 8.6625,
+     "semi_major_axis_au": 0.4817,
+     "period_days": 117.87
+    },
+    {
+     "name": "HD 34445 c",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 8.42,
+     "mass_earth": 53.5,
+     "eq_temp_k": 390.12,
+     "insolation_earth": 3.8979,
+     "semi_major_axis_au": 0.7181,
+     "period_days": 214.67
+    },
+    {
+     "name": "HD 34445 f",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 6.88,
+     "mass_earth": 37.9,
+     "eq_temp_k": 266.14,
+     "insolation_earth": 0.8442,
+     "semi_major_axis_au": 1.543,
+     "period_days": 676.8
+    },
+    {
+     "name": "HD 34445 b",
+     "method": "Radial Velocity",
+     "year": 2009,
+     "facility": "W. M. Keck Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.9,
+     "mass_earth": 260.6206,
+     "eq_temp_k": 231.47,
+     "insolation_earth": 0.4691,
+     "semi_major_axis_au": 2.07,
+     "period_days": 1049.0
+    },
+    {
+     "name": "HD 34445 g",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.6,
+     "mass_earth": 120.6,
+     "eq_temp_k": 131.09,
+     "insolation_earth": 0.0497,
+     "semi_major_axis_au": 6.36,
+     "period_days": 5700.0
+    }
+   ]
+  },
+  {
+   "rank": 57,
+   "host": "HD 216437",
+   "render_index": 7566,
+   "star_id": "gaia-dr4-6384510877400590336",
+   "linked_by": "gaia",
+   "distance_ly": 86.99,
+   "archive_distance_ly": 87.05,
+   "separation_arcmin": 0.003,
+   "score": 5.67,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 216437 b",
+     "method": "Radial Velocity",
+     "year": 2002,
+     "facility": "Anglo-Australian Telescope",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.0,
+     "mass_earth": 1334.8793094,
+     "eq_temp_k": 209.85,
+     "insolation_earth": 0.3389,
+     "semi_major_axis_au": 2.57,
+     "period_days": 1359.0
+    }
+   ]
+  },
+  {
+   "rank": 58,
+   "host": "HD 134606",
+   "render_index": 7658,
+   "star_id": "gaia-dr4-5798962867668048768",
+   "linked_by": "gaia",
+   "distance_ly": 87.39,
+   "archive_distance_ly": 87.38,
+   "separation_arcmin": 0.008,
+   "score": 5.67,
+   "reasons": [
+    "tempererad planet",
+    "5 planeter"
+   ],
+   "planets": [
+    {
+     "name": "HD 134606 e",
+     "method": "Radial Velocity",
+     "year": 2024,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.33,
+     "mass_earth": 2.34,
+     "eq_temp_k": 1260.39,
+     "insolation_earth": 418.0334,
+     "semi_major_axis_au": 0.0527,
+     "period_days": 4.3203
+    },
+    {
+     "name": "HD 134606 b",
+     "method": "Radial Velocity",
+     "year": 2024,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.97,
+     "mass_earth": 9.09,
+     "eq_temp_k": 894.63,
+     "insolation_earth": 106.1131,
+     "semi_major_axis_au": 0.1046,
+     "period_days": 12.089
+    },
+    {
+     "name": "HD 134606 f",
+     "method": "Radial Velocity",
+     "year": 2024,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.24,
+     "mass_earth": 5.63,
+     "eq_temp_k": 685.04,
+     "insolation_earth": 36.479,
+     "semi_major_axis_au": 0.1784,
+     "period_days": 26.915
+    },
+    {
+     "name": "HD 134606 c",
+     "method": "Radial Velocity",
+     "year": 2024,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 3.37,
+     "mass_earth": 11.31,
+     "eq_temp_k": 527.65,
+     "insolation_earth": 12.84,
+     "semi_major_axis_au": 0.3007,
+     "period_days": 58.883
+    },
+    {
+     "name": "HD 134606 d",
+     "method": "Radial Velocity",
+     "year": 2024,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 7.59,
+     "mass_earth": 44.8,
+     "eq_temp_k": 207.68,
+     "insolation_earth": 0.3082,
+     "semi_major_axis_au": 1.941,
+     "period_days": 966.5
+    }
+   ]
+  },
+  {
+   "rank": 59,
+   "host": "HN Lib",
+   "render_index": 190,
+   "star_id": "gaia-dr4-6324325225803432320",
+   "linked_by": "gaia",
+   "distance_ly": 20.4,
+   "archive_distance_ly": 20.37,
+   "separation_arcmin": 0.023,
+   "score": 5.64,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "HN Lib b",
+     "method": "Radial Velocity",
+     "year": 2023,
+     "facility": "Calar Alto Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.2,
+     "mass_earth": 5.46,
+     "eq_temp_k": 234.4,
+     "insolation_earth": 0.503,
+     "semi_major_axis_au": 0.1417,
+     "period_days": 36.116
+    }
+   ]
+  },
+  {
+   "rank": 60,
+   "host": "HD 191939",
+   "render_index": 53952,
+   "star_id": "gaia-dr4-2248126315275354496",
+   "linked_by": "gaia",
+   "distance_ly": 174.23,
+   "archive_distance_ly": 174.85,
+   "separation_arcmin": 0.005,
+   "score": 5.61,
+   "reasons": [
+    "tempererad planet",
+    "6 planeter"
+   ],
+   "planets": [
+    {
+     "name": "HD 191939 b",
+     "method": "Transit",
+     "year": 2020,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 3.41,
+     "mass_earth": 10.0,
+     "eq_temp_k": 880.0,
+     "insolation_earth": 100.0,
+     "semi_major_axis_au": 0.0804,
+     "period_days": 8.8803256
+    },
+    {
+     "name": "HD 191939 c",
+     "method": "Transit",
+     "year": 2020,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 3.195,
+     "mass_earth": 8.0,
+     "eq_temp_k": 600.0,
+     "insolation_earth": 21.0,
+     "semi_major_axis_au": 0.1752,
+     "period_days": 28.579743
+    },
+    {
+     "name": "HD 191939 d",
+     "method": "Transit",
+     "year": 2020,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.995,
+     "mass_earth": 2.8,
+     "eq_temp_k": 540.0,
+     "insolation_earth": 14.3,
+     "semi_major_axis_au": 0.2132,
+     "period_days": 38.353037
+    },
+    {
+     "name": "HD 191939 e",
+     "method": "Radial Velocity",
+     "year": 2022,
+     "facility": "W. M. Keck Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.0,
+     "mass_earth": 112.2,
+     "eq_temp_k": 390.0,
+     "insolation_earth": 3.9,
+     "semi_major_axis_au": 0.407,
+     "period_days": 101.12
+    },
+    {
+     "name": "HD 191939 g",
+     "method": "Radial Velocity",
+     "year": 2022,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 3.74,
+     "mass_earth": 13.5,
+     "eq_temp_k": 278.0,
+     "insolation_earth": 0.99,
+     "semi_major_axis_au": 0.812,
+     "period_days": 284.0
+    },
+    {
+     "name": "HD 191939 f",
+     "method": "Radial Velocity",
+     "year": 2022,
+     "facility": "W. M. Keck Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.2,
+     "mass_earth": 915.34581216,
+     "eq_temp_k": 125.0,
+     "insolation_earth": 0.0472,
+     "semi_major_axis_au": 3.71,
+     "period_days": 2898.0
+    }
+   ]
+  },
+  {
+   "rank": 61,
+   "host": "TOI-178",
+   "render_index": 85140,
+   "star_id": "gaia-dr4-2318295979126499200",
+   "linked_by": "gaia",
+   "distance_ly": 204.63,
+   "archive_distance_ly": 204.5,
+   "separation_arcmin": 0.006,
+   "score": 5.56,
+   "reasons": [
+    "tempererad planet",
+    "6 planeter"
+   ],
+   "planets": [
+    {
+     "name": "TOI-178 b",
+     "method": "Transit",
+     "year": 2021,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.2,
+     "mass_earth": 0.96,
+     "eq_temp_k": 1040.0,
+     "insolation_earth": 200.1045,
+     "semi_major_axis_au": 0.02607,
+     "period_days": 1.9145601
+    },
+    {
+     "name": "TOI-178 c",
+     "method": "Transit",
+     "year": 2021,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.754,
+     "mass_earth": 4.64,
+     "eq_temp_k": 873.0,
+     "insolation_earth": 97.6159,
+     "semi_major_axis_au": 0.037,
+     "period_days": 3.238486
+    },
+    {
+     "name": "TOI-178 d",
+     "method": "Transit",
+     "year": 2021,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.695,
+     "mass_earth": 5.2,
+     "eq_temp_k": 690.0,
+     "insolation_earth": 24.9125,
+     "semi_major_axis_au": 0.0592,
+     "period_days": 6.557569
+    },
+    {
+     "name": "TOI-178 e",
+     "method": "Transit",
+     "year": 2021,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.301,
+     "mass_earth": 3.48,
+     "eq_temp_k": 600.0,
+     "insolation_earth": 21.8202,
+     "semi_major_axis_au": 0.0783,
+     "period_days": 9.96318
+    },
+    {
+     "name": "TOI-178 f",
+     "method": "Transit",
+     "year": 2021,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.417,
+     "mass_earth": 5.63,
+     "eq_temp_k": 521.0,
+     "insolation_earth": 0.6071,
+     "semi_major_axis_au": 0.1039,
+     "period_days": 15.23335
+    },
+    {
+     "name": "TOI-178 g",
+     "method": "Transit",
+     "year": 2021,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.939,
+     "mass_earth": 4.4,
+     "eq_temp_k": 470.0,
+     "insolation_earth": 19.4978,
+     "semi_major_axis_au": 0.1275,
+     "period_days": 20.71663
+    }
+   ]
+  },
+  {
+   "rank": 62,
+   "host": "GJ 3293",
+   "render_index": 3513,
+   "star_id": "gaia-dr4-4893118771316702720",
+   "linked_by": "gaia",
+   "distance_ly": 65.88,
+   "archive_distance_ly": 65.85,
+   "separation_arcmin": 0.016,
+   "score": 5.54,
+   "reasons": [
+    "tempererad planet",
+    "4 planeter"
+   ],
+   "planets": [
+    {
+     "name": "GJ 3293 e",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.63,
+     "mass_earth": 3.28,
+     "eq_temp_k": 370.79,
+     "insolation_earth": 3.34,
+     "semi_major_axis_au": 0.08208,
+     "period_days": 13.2543
+    },
+    {
+     "name": "GJ 3293 b",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 5.19,
+     "mass_earth": 23.54,
+     "eq_temp_k": 280.54,
+     "insolation_earth": 1.07,
+     "semi_major_axis_au": 0.14339,
+     "period_days": 30.5987
+    },
+    {
+     "name": "GJ 3293 d",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.67,
+     "mass_earth": 7.6,
+     "eq_temp_k": 241.22,
+     "insolation_earth": 0.59,
+     "semi_major_axis_au": 0.19394,
+     "period_days": 48.1345
+    },
+    {
+     "name": "GJ 3293 c",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 4.87,
+     "mass_earth": 21.09,
+     "eq_temp_k": 176.62,
+     "insolation_earth": 0.17,
+     "semi_major_axis_au": 0.36175,
+     "period_days": 122.6196
+    }
+   ]
+  },
+  {
+   "rank": 63,
+   "host": "kap CrB",
+   "render_index": 10263,
+   "star_id": "gaia-dr4-1372702716380418688",
+   "linked_by": "gaia",
+   "distance_ly": 97.48,
+   "archive_distance_ly": 98.06,
+   "separation_arcmin": 0.012,
+   "score": 5.54,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "kap CrB b",
+     "method": "Radial Velocity",
+     "year": 2007,
+     "facility": "Lick Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.4,
+     "mass_earth": 591.1638,
+     "eq_temp_k": 319.32,
+     "insolation_earth": 1.7376,
+     "semi_major_axis_au": 2.5,
+     "period_days": 1253.68
+    }
+   ]
+  },
+  {
+   "rank": 64,
+   "host": "GJ 163",
+   "render_index": 1667,
+   "star_id": "gaia-dr4-4780294722094459904",
+   "linked_by": "gaia",
+   "distance_ly": 49.35,
+   "archive_distance_ly": 49.34,
+   "separation_arcmin": 0.04,
+   "score": 5.46,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "GJ 163 b",
+     "method": "Radial Velocity",
+     "year": 2013,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 3.25,
+     "mass_earth": 10.6,
+     "eq_temp_k": 438.49,
+     "insolation_earth": 5.3165,
+     "semi_major_axis_au": 0.0607,
+     "period_days": 8.63182
+    },
+    {
+     "name": "GJ 163 c",
+     "method": "Radial Velocity",
+     "year": 2013,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.5,
+     "mass_earth": 6.8,
+     "eq_temp_k": 305.07,
+     "insolation_earth": 1.2457,
+     "semi_major_axis_au": 0.1254,
+     "period_days": 25.63058
+    },
+    {
+     "name": "GJ 163 d",
+     "method": "Radial Velocity",
+     "year": 2013,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 5.92,
+     "mass_earth": 29.4,
+     "eq_temp_k": 106.43,
+     "insolation_earth": 0.0184,
+     "semi_major_axis_au": 1.0304,
+     "period_days": 603.95116
+    }
+   ]
+  },
+  {
+   "rank": 65,
+   "host": "HD 216435",
+   "render_index": 13670,
+   "star_id": "gaia-dr4-6515731817739456256",
+   "linked_by": "gaia",
+   "distance_ly": 108.15,
+   "archive_distance_ly": 107.58,
+   "separation_arcmin": 0.008,
+   "score": 5.44,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 216435 b",
+     "method": "Radial Velocity",
+     "year": 2002,
+     "facility": "Anglo-Australian Telescope",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.7,
+     "mass_earth": 400.4,
+     "eq_temp_k": 242.57,
+     "insolation_earth": 0.5501,
+     "semi_major_axis_au": 2.56,
+     "period_days": 1311.0
+    }
+   ]
+  },
+  {
+   "rank": 66,
+   "host": "HD 10697",
+   "render_index": 13550,
+   "star_id": "gaia-dr4-95652018353917056",
+   "linked_by": "gaia",
+   "distance_ly": 107.78,
+   "archive_distance_ly": 108.02,
+   "separation_arcmin": 0.004,
+   "score": 5.44,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 10697 b",
+     "method": "Radial Velocity",
+     "year": 1999,
+     "facility": "W. M. Keck Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 12.8,
+     "mass_earth": 1825.2885414,
+     "eq_temp_k": 259.25,
+     "insolation_earth": 0.7124,
+     "semi_major_axis_au": 2.051,
+     "period_days": 1075.3799
+    }
+   ]
+  },
+  {
+   "rank": 67,
+   "host": "HD 111998",
+   "render_index": 13734,
+   "star_id": "gaia-dr4-3679242575447826432",
+   "linked_by": "gaia",
+   "distance_ly": 108.36,
+   "archive_distance_ly": 108.36,
+   "separation_arcmin": 0.009,
+   "score": 5.44,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 111998 b",
+     "method": "Radial Velocity",
+     "year": 2016,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 12.9,
+     "mass_earth": 1525.5763536,
+     "eq_temp_k": 275.49,
+     "insolation_earth": 0.8918,
+     "semi_major_axis_au": 1.91,
+     "period_days": 810.0
+    }
+   ]
+  },
+  {
+   "rank": 68,
+   "host": "HD 11964",
+   "render_index": 14049,
+   "star_id": "gaia-dr4-2462426800883134336",
+   "linked_by": "gaia",
+   "distance_ly": 109.28,
+   "archive_distance_ly": 109.38,
+   "separation_arcmin": 0.015,
+   "score": 5.43,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 11964 c",
+     "method": "Radial Velocity",
+     "year": 2008,
+     "facility": "W. M. Keck Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 5.38,
+     "mass_earth": 25.0,
+     "eq_temp_k": 757.54,
+     "insolation_earth": 54.875,
+     "semi_major_axis_au": 0.229,
+     "period_days": 37.91
+    },
+    {
+     "name": "HD 11964 b",
+     "method": "Radial Velocity",
+     "year": 2005,
+     "facility": "W. M. Keck Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 14.1,
+     "mass_earth": 198.0,
+     "eq_temp_k": 203.93,
+     "insolation_earth": 0.2882,
+     "semi_major_axis_au": 3.16,
+     "period_days": 1945.0
+    }
+   ]
+  },
+  {
+   "rank": 69,
+   "host": "HD 196885 A",
+   "render_index": 14827,
+   "star_id": "gaia-dr4-1754430373040023168",
+   "linked_by": "gaia",
+   "distance_ly": 111.3,
+   "archive_distance_ly": 111.45,
+   "separation_arcmin": 0.004,
+   "score": 5.41,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 196885 A b",
+     "method": "Radial Velocity",
+     "year": 2007,
+     "facility": "Haute-Provence Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.2,
+     "mass_earth": 819.97,
+     "eq_temp_k": 224.21,
+     "insolation_earth": 0.4271,
+     "semi_major_axis_au": 2.37,
+     "period_days": 1333.0
+    }
+   ]
+  },
+  {
+   "rank": 70,
+   "host": "GJ 514",
+   "render_index": 297,
+   "star_id": "gaia-dr4-3738099879558957952",
+   "linked_by": "gaia",
+   "distance_ly": 24.87,
+   "archive_distance_ly": 24.85,
+   "separation_arcmin": 0.052,
+   "score": 5.41,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "GJ 514 b",
+     "method": "Radial Velocity",
+     "year": 2022,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.13,
+     "mass_earth": 5.2,
+     "eq_temp_k": 202.0,
+     "insolation_earth": 0.28,
+     "semi_major_axis_au": 0.422,
+     "period_days": 140.43
+    }
+   ]
+  },
+  {
+   "rank": 71,
+   "host": "HD 169830",
+   "render_index": 19304,
+   "star_id": "gaia-dr4-4048037707717866880",
+   "linked_by": "gaia",
+   "distance_ly": 122.1,
+   "archive_distance_ly": 122.65,
+   "separation_arcmin": 0.001,
+   "score": 5.33,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 169830 b",
+     "method": "Radial Velocity",
+     "year": 2000,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.2,
+     "mass_earth": 804.42369812,
+     "eq_temp_k": 345.0,
+     "insolation_earth": 7.8465,
+     "semi_major_axis_au": 0.765,
+     "period_days": 225.67372
+    },
+    {
+     "name": "HD 169830 c",
+     "method": "Radial Velocity",
+     "year": 2003,
+     "facility": "La Silla Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 12.6,
+     "mass_earth": 2437.42605328,
+     "eq_temp_k": 241.03,
+     "insolation_earth": 0.4856,
+     "semi_major_axis_au": 3.075,
+     "period_days": 1818.82339
+    }
+   ]
+  },
+  {
+   "rank": 72,
+   "host": "HD 8673",
+   "render_index": 19917,
+   "star_id": "gaia-dr4-317350357498173312",
+   "linked_by": "gaia",
+   "distance_ly": 123.43,
+   "archive_distance_ly": 123.49,
+   "separation_arcmin": 0.008,
+   "score": 5.32,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 8673 b",
+     "method": "Radial Velocity",
+     "year": 2009,
+     "facility": "Thueringer Landessternwarte Tautenburg",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 12.3,
+     "mass_earth": 4210.59073594,
+     "eq_temp_k": 219.11,
+     "insolation_earth": 0.3841,
+     "semi_major_axis_au": 2.97,
+     "period_days": 1644.69097
+    }
+   ]
+  },
+  {
+   "rank": 73,
+   "host": "HD 48948",
+   "render_index": 2198,
+   "star_id": "gaia-dr4-1003351437484254464",
+   "linked_by": "gaia",
+   "distance_ly": 54.89,
+   "archive_distance_ly": 55.13,
+   "separation_arcmin": 0.016,
+   "score": 5.3,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "HD 48948 b",
+     "method": "Radial Velocity",
+     "year": 2024,
+     "facility": "Roque de los Muchachos Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.19,
+     "mass_earth": 5.43,
+     "eq_temp_k": 715.0,
+     "insolation_earth": 43.33,
+     "semi_major_axis_au": 0.0652,
+     "period_days": 7.34013
+    },
+    {
+     "name": "HD 48948 c",
+     "method": "Radial Velocity",
+     "year": 2024,
+     "facility": "Roque de los Muchachos Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.4,
+     "mass_earth": 6.33,
+     "eq_temp_k": 413.0,
+     "insolation_earth": 4.84,
+     "semi_major_axis_au": 0.1951,
+     "period_days": 38.06
+    },
+    {
+     "name": "HD 48948 d",
+     "method": "Radial Velocity",
+     "year": 2024,
+     "facility": "Roque de los Muchachos Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 3.15,
+     "mass_earth": 10.05,
+     "eq_temp_k": 261.0,
+     "insolation_earth": 0.77,
+     "semi_major_axis_au": 0.4894,
+     "period_days": 151.92
+    }
+   ]
+  },
+  {
+   "rank": 74,
+   "host": "61 Vir",
+   "render_index": 391,
+   "star_id": "gaia-dr4-3507879565090229888",
+   "linked_by": "gaia",
+   "distance_ly": 27.77,
+   "archive_distance_ly": 27.73,
+   "separation_arcmin": 0.05,
+   "score": 5.27,
+   "reasons": [
+    "3 planeter",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "61 Vir b",
+     "method": "Radial Velocity",
+     "year": 2009,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.11,
+     "mass_earth": 5.1,
+     "eq_temp_k": 1177.85,
+     "insolation_earth": 318.8418,
+     "semi_major_axis_au": 0.050201,
+     "period_days": 4.215
+    },
+    {
+     "name": "61 Vir c",
+     "method": "Radial Velocity",
+     "year": 2009,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 4.46,
+     "mass_earth": 18.2,
+     "eq_temp_k": 565.87,
+     "insolation_earth": 16.9856,
+     "semi_major_axis_au": 0.2175,
+     "period_days": 38.021
+    },
+    {
+     "name": "61 Vir d",
+     "method": "Radial Velocity",
+     "year": 2009,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 5.11,
+     "mass_earth": 22.9,
+     "eq_temp_k": 382.51,
+     "insolation_earth": 3.5464,
+     "semi_major_axis_au": 0.476,
+     "period_days": 123.01
+    }
+   ]
+  },
+  {
+   "rank": 75,
+   "host": "HD 206893",
+   "render_index": 24883,
+   "star_id": "gaia-dr4-6843672087120107264",
+   "linked_by": "gaia",
+   "distance_ly": 133.33,
+   "archive_distance_ly": 132.94,
+   "separation_arcmin": 0.003,
+   "score": 5.26,
+   "reasons": [
+    "tempererad planet",
+    "direktavbildad planet"
+   ],
+   "planets": [
+    {
+     "name": "HD 206893 c",
+     "method": "Imaging",
+     "year": 2022,
+     "facility": "European Southern Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 16.36511182,
+     "mass_earth": 3527.8953177,
+     "eq_temp_k": 1181.9,
+     "insolation_earth": 0.2043,
+     "semi_major_axis_au": 3.74,
+     "period_days": 2290.0
+    },
+    {
+     "name": "HD 206893 b",
+     "method": "Imaging",
+     "year": 2021,
+     "facility": "Gemini Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 14.01122587,
+     "mass_earth": 6197.6539365,
+     "eq_temp_k": 1429.2,
+     "insolation_earth": 0.0247,
+     "semi_major_axis_au": 10.75,
+     "period_days": 11100.0
+    }
+   ]
+  },
+  {
+   "rank": 76,
+   "host": "GJ 504",
+   "render_index": 2416,
+   "star_id": "gaia-dr4-3732539683617410816",
+   "linked_by": "gaia",
+   "distance_ly": 57.07,
+   "archive_distance_ly": 57.17,
+   "separation_arcmin": 0.013,
+   "score": 5.24,
+   "reasons": [
+    "direktavbildad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "GJ 504 b",
+     "method": "Imaging",
+     "year": 2013,
+     "facility": "Subaru Telescope",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 12.10569916,
+     "mass_earth": 1271.3,
+     "eq_temp_k": 510.0,
+     "insolation_earth": 0.0011,
+     "semi_major_axis_au": 43.5,
+     "period_days": null
+    }
+   ]
+  },
+  {
+   "rank": 77,
+   "host": "HD 38529",
+   "render_index": 27442,
+   "star_id": "gaia-dr4-3219847066672970368",
+   "linked_by": "gaia",
+   "distance_ly": 137.98,
+   "archive_distance_ly": 138.14,
+   "separation_arcmin": 0.005,
+   "score": 5.24,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 38529 b",
+     "method": "Radial Velocity",
+     "year": 2000,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 14.1,
+     "mass_earth": 206.58846455,
+     "eq_temp_k": 1369.46,
+     "insolation_earth": 516.1847,
+     "semi_major_axis_au": 0.115,
+     "period_days": 14.3099
+    },
+    {
+     "name": "HD 38529 c",
+     "method": "Radial Velocity",
+     "year": 2000,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 12.5,
+     "mass_earth": 3299.05886466,
+     "eq_temp_k": 258.56,
+     "insolation_earth": 0.656,
+     "semi_major_axis_au": 3.226,
+     "period_days": 2127.60566
+    }
+   ]
+  },
+  {
+   "rank": 78,
+   "host": "eps Eri",
+   "render_index": 20,
+   "star_id": "gaia-dr4-5164707970261890560",
+   "linked_by": "gaia",
+   "distance_ly": 10.5,
+   "archive_distance_ly": 10.45,
+   "separation_arcmin": 0.032,
+   "score": 5.23,
+   "reasons": [
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "eps Eri b",
+     "method": "Radial Velocity",
+     "year": 2000,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.8,
+     "mass_earth": 317.828407,
+     "eq_temp_k": 112.26,
+     "insolation_earth": 0.0306,
+     "semi_major_axis_au": 3.53,
+     "period_days": 2680.0
+    }
+   ]
+  },
+  {
+   "rank": 79,
+   "host": "HN Peg",
+   "render_index": 2665,
+   "star_id": "gaia-dr4-1772187382746856320",
+   "linked_by": "gaia",
+   "distance_ly": 58.99,
+   "archive_distance_ly": 59.09,
+   "separation_arcmin": 0.009,
+   "score": 5.2,
+   "reasons": [
+    "direktavbildad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HN Peg b",
+     "method": "Imaging",
+     "year": 2006,
+     "facility": "Spitzer Space Telescope",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 11.7768,
+     "mass_earth": 6991.57,
+     "eq_temp_k": 10.77,
+     "insolation_earth": 0.0,
+     "semi_major_axis_au": 773.0,
+     "period_days": null
+    }
+   ]
+  },
+  {
+   "rank": 80,
+   "host": "GJ 3998",
+   "render_index": 2685,
+   "star_id": "gaia-dr4-4540061704989418240",
+   "linked_by": "gaia",
+   "distance_ly": 59.18,
+   "archive_distance_ly": 59.18,
+   "separation_arcmin": 0.012,
+   "score": 5.19,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "GJ 3998 b",
+     "method": "Radial Velocity",
+     "year": 2016,
+     "facility": "Roque de los Muchachos Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.39,
+     "mass_earth": 2.5,
+     "eq_temp_k": 733.5,
+     "insolation_earth": 48.0,
+     "semi_major_axis_au": 0.03,
+     "period_days": 2.65033
+    },
+    {
+     "name": "GJ 3998 c",
+     "method": "Radial Velocity",
+     "year": 2016,
+     "facility": "Roque de los Muchachos Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.5,
+     "mass_earth": 6.82,
+     "eq_temp_k": 423.49,
+     "insolation_earth": 5.4,
+     "semi_major_axis_au": 0.09,
+     "period_days": 13.727
+    },
+    {
+     "name": "GJ 3998 d",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.34,
+     "mass_earth": 6.07,
+     "eq_temp_k": 292.23,
+     "insolation_earth": 1.2,
+     "semi_major_axis_au": 0.189,
+     "period_days": 41.78
+    }
+   ]
+  },
+  {
+   "rank": 81,
+   "host": "eps Ind A",
+   "render_index": 41,
+   "star_id": "gaia-dr4-6412595290592307840",
+   "linked_by": "gaia",
+   "distance_ly": 11.87,
+   "archive_distance_ly": 11.87,
+   "separation_arcmin": 0.157,
+   "score": 5.14,
+   "reasons": [
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "eps Ind A b",
+     "method": "Radial Velocity",
+     "year": 2019,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 12.7,
+     "mass_earth": 2065.8846455,
+     "eq_temp_k": 275.0,
+     "insolation_earth": 0.001,
+     "semi_major_axis_au": 15.76,
+     "period_days": 25450.0
+    }
+   ]
+  },
+  {
+   "rank": 82,
+   "host": "HD 4732",
+   "render_index": 58762,
+   "star_id": "gaia-dr4-2345744256120965504",
+   "linked_by": "gaia",
+   "distance_ly": 179.44,
+   "archive_distance_ly": 178.68,
+   "separation_arcmin": 0.003,
+   "score": 5.1,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 4732 b",
+     "method": "Radial Velocity",
+     "year": 2012,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.4,
+     "mass_earth": 631.2072163,
+     "eq_temp_k": 498.53,
+     "insolation_earth": 10.3009,
+     "semi_major_axis_au": 1.129,
+     "period_days": 371.74
+    },
+    {
+     "name": "HD 4732 c",
+     "method": "Radial Velocity",
+     "year": 2012,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.1,
+     "mass_earth": 1069.49258955,
+     "eq_temp_k": 243.69,
+     "insolation_earth": 0.5881,
+     "semi_major_axis_au": 4.725,
+     "period_days": 3184.2
+    }
+   ]
+  },
+  {
+   "rank": 83,
+   "host": "HIP 67851",
+   "render_index": 88564,
+   "star_id": "gaia-dr4-6169943210465504384",
+   "linked_by": "gaia",
+   "distance_ly": 207.51,
+   "archive_distance_ly": 209.13,
+   "separation_arcmin": 0.01,
+   "score": 5.06,
+   "reasons": [
+    "tempererad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HIP 67851 b",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.7,
+     "mass_earth": 365.50266805,
+     "eq_temp_k": 840.72,
+     "insolation_earth": 83.22,
+     "semi_major_axis_au": 0.42,
+     "period_days": 89.23
+    },
+    {
+     "name": "HIP 67851 c",
+     "method": "Radial Velocity",
+     "year": 2015,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 12.7,
+     "mass_earth": 2204.77565936,
+     "eq_temp_k": 255.43,
+     "insolation_earth": 0.7091,
+     "semi_major_axis_au": 4.55,
+     "period_days": 3128.41
+    }
+   ]
+  },
+  {
+   "rank": 84,
+   "host": "Barnard's star",
+   "render_index": 4,
+   "star_id": "gaia-dr4-4472832822427129472",
+   "linked_by": "gaia",
+   "distance_ly": 5.96,
+   "archive_distance_ly": 5.96,
+   "separation_arcmin": 0.346,
+   "score": 5.04,
+   "reasons": [
+    "4 planeter"
+   ],
+   "planets": [
+    {
+     "name": "Barnard d",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "Gemini Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 0.694,
+     "mass_earth": 0.263,
+     "eq_temp_k": 483.0,
+     "insolation_earth": 10.0441,
+     "semi_major_axis_au": 0.0188,
+     "period_days": 2.3402
+    },
+    {
+     "name": "Barnard b",
+     "method": "Radial Velocity",
+     "year": 2024,
+     "facility": "Paranal Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 0.72,
+     "mass_earth": 0.299,
+     "eq_temp_k": 438.0,
+     "insolation_earth": 6.76,
+     "semi_major_axis_au": 0.0229,
+     "period_days": 3.1542
+    },
+    {
+     "name": "Barnard c",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "Gemini Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 0.743,
+     "mass_earth": 0.335,
+     "eq_temp_k": 400.0,
+     "insolation_earth": 4.7285,
+     "semi_major_axis_au": 0.0274,
+     "period_days": 4.1244
+    },
+    {
+     "name": "Barnard e",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "Gemini Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 0.637,
+     "mass_earth": 0.193,
+     "eq_temp_k": 340.0,
+     "insolation_earth": 2.4456,
+     "semi_major_axis_au": 0.0381,
+     "period_days": 6.7392
+    }
+   ]
+  },
+  {
+   "rank": 85,
+   "host": "GJ 536",
+   "render_index": 653,
+   "star_id": "gaia-dr4-3657653114880309248",
+   "linked_by": "gaia",
+   "distance_ly": 33.99,
+   "archive_distance_ly": 33.95,
+   "separation_arcmin": 0.034,
+   "score": 5.0,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "GJ 536 b",
+     "method": "Radial Velocity",
+     "year": 2016,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.41,
+     "mass_earth": 6.37,
+     "eq_temp_k": 451.0,
+     "insolation_earth": 9.9,
+     "semi_major_axis_au": 0.0668,
+     "period_days": 8.70874
+    },
+    {
+     "name": "GJ 536 c",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "Multiple Facilities",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.3,
+     "mass_earth": 5.89,
+     "eq_temp_k": 290.5,
+     "insolation_earth": 1.692,
+     "semi_major_axis_au": 0.1617,
+     "period_days": 32.761
+    }
+   ]
+  },
+  {
+   "rank": 86,
+   "host": "HD 147379",
+   "render_index": 715,
+   "star_id": "gaia-dr4-1642641410934267008",
+   "linked_by": "gaia",
+   "distance_ly": 35.1,
+   "archive_distance_ly": 35.11,
+   "separation_arcmin": 0.017,
+   "score": 4.95,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "HD 147379 b",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "Calar Alto Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 4.94,
+     "mass_earth": 21.6,
+     "eq_temp_k": 276.66,
+     "insolation_earth": 0.7847,
+     "semi_major_axis_au": 0.3193,
+     "period_days": 86.58
+    }
+   ]
+  },
+  {
+   "rank": 87,
+   "host": "GJ 1148",
+   "render_index": 760,
+   "star_id": "gaia-dr4-772430527947893632",
+   "linked_by": "gaia",
+   "distance_ly": 35.96,
+   "archive_distance_ly": 35.92,
+   "separation_arcmin": 0.019,
+   "score": 4.92,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "GJ 1148 b",
+     "method": "Radial Velocity",
+     "year": 2010,
+     "facility": "W. M. Keck Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 11.9,
+     "mass_earth": 96.7,
+     "eq_temp_k": 232.94,
+     "insolation_earth": 0.4906,
+     "semi_major_axis_au": 0.166,
+     "period_days": 41.38
+    },
+    {
+     "name": "GJ 1148 c",
+     "method": "Radial Velocity",
+     "year": 2017,
+     "facility": "Calar Alto Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 9.71,
+     "mass_earth": 68.06,
+     "eq_temp_k": 99.38,
+     "insolation_earth": 0.0163,
+     "semi_major_axis_au": 0.912,
+     "period_days": 532.58
+    }
+   ]
+  },
+  {
+   "rank": 88,
+   "host": "Ross 508",
+   "render_index": 789,
+   "star_id": "gaia-dr4-1208695640675619584",
+   "linked_by": "gaia",
+   "distance_ly": 36.54,
+   "archive_distance_ly": 36.56,
+   "separation_arcmin": 0.044,
+   "score": 4.89,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "Ross 508 b",
+     "method": "Radial Velocity",
+     "year": 2022,
+     "facility": "Subaru Telescope",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 1.83,
+     "mass_earth": 4.0,
+     "eq_temp_k": 293.86,
+     "insolation_earth": 1.2464,
+     "semi_major_axis_au": 0.05366,
+     "period_days": 10.77
+    }
+   ]
+  },
+  {
+   "rank": 89,
+   "host": "HD 141399",
+   "render_index": 18639,
+   "star_id": "gaia-dr4-1398218223733415552",
+   "linked_by": "gaia",
+   "distance_ly": 120.68,
+   "archive_distance_ly": 120.73,
+   "separation_arcmin": 0.004,
+   "score": 4.84,
+   "reasons": [
+    "tempererad planet",
+    "4 planeter"
+   ],
+   "planets": [
+    {
+     "name": "HD 141399 b",
+     "method": "Radial Velocity",
+     "year": 2014,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 14.3,
+     "mass_earth": 143.34133,
+     "eq_temp_k": 493.71,
+     "insolation_earth": 9.2321,
+     "semi_major_axis_au": 0.415,
+     "period_days": 94.44
+    },
+    {
+     "name": "HD 141399 c",
+     "method": "Radial Velocity",
+     "year": 2014,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.6,
+     "mass_earth": 422.7139,
+     "eq_temp_k": 383.17,
+     "insolation_earth": 3.3493,
+     "semi_major_axis_au": 0.689,
+     "period_days": 201.99
+    },
+    {
+     "name": "HD 141399 d",
+     "method": "Radial Velocity",
+     "year": 2014,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.7,
+     "mass_earth": 375.0394,
+     "eq_temp_k": 220.0,
+     "insolation_earth": 0.364,
+     "semi_major_axis_au": 2.09,
+     "period_days": 1069.8
+    },
+    {
+     "name": "HD 141399 e",
+     "method": "Radial Velocity",
+     "year": 2014,
+     "facility": "Multiple Observatories",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 14.1,
+     "mass_earth": 209.7678,
+     "eq_temp_k": 142.24,
+     "insolation_earth": 0.0636,
+     "semi_major_axis_au": 5.0,
+     "period_days": 5000.0
+    }
+   ]
+  },
+  {
+   "rank": 90,
+   "host": "GJ 96",
+   "render_index": 922,
+   "star_id": "gaia-dr4-354077348697687424",
+   "linked_by": "gaia",
+   "distance_ly": 39.0,
+   "archive_distance_ly": 38.92,
+   "separation_arcmin": 0.007,
+   "score": 4.81,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "GJ 96 b",
+     "method": "Radial Velocity",
+     "year": 2018,
+     "facility": "Haute-Provence Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 4.67,
+     "mass_earth": 19.66,
+     "eq_temp_k": 257.81,
+     "insolation_earth": 1.0486,
+     "semi_major_axis_au": 0.291,
+     "period_days": 73.94
+    }
+   ]
+  },
+  {
+   "rank": 91,
+   "host": "55 Cnc B",
+   "render_index": 1046,
+   "star_id": "gaia-dr4-704966762213039488",
+   "linked_by": "gaia",
+   "distance_ly": 40.95,
+   "archive_distance_ly": 40.7,
+   "separation_arcmin": 0.018,
+   "score": 4.74,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "55 Cnc B b",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "Mauna Kea Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.69,
+     "mass_earth": 3.5,
+     "eq_temp_k": 395.41,
+     "insolation_earth": 4.0271,
+     "semi_major_axis_au": 0.044,
+     "period_days": 6.7994
+    },
+    {
+     "name": "55 Cnc B c",
+     "method": "Radial Velocity",
+     "year": 2025,
+     "facility": "Mauna Kea Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 2.16,
+     "mass_earth": 5.3,
+     "eq_temp_k": 230.04,
+     "insolation_earth": 0.4613,
+     "semi_major_axis_au": 0.13,
+     "period_days": 33.747
+    }
+   ]
+  },
+  {
+   "rank": 92,
+   "host": "GJ 422",
+   "render_index": 1062,
+   "star_id": "gaia-dr4-5339892367684811520",
+   "linked_by": "gaia",
+   "distance_ly": 41.33,
+   "archive_distance_ly": 41.3,
+   "separation_arcmin": 0.091,
+   "score": 4.72,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "GJ 422 b",
+     "method": "Radial Velocity",
+     "year": 2014,
+     "facility": "Multiple Observatories",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 3.33,
+     "mass_earth": 11.07,
+     "eq_temp_k": 292.68,
+     "insolation_earth": 0.8928,
+     "semi_major_axis_au": 0.111,
+     "period_days": 20.129
+    }
+   ]
+  },
+  {
+   "rank": 93,
+   "host": "AF Lep",
+   "render_index": 7686,
+   "star_id": "gaia-dr4-3009908378049913216",
+   "linked_by": "gaia",
+   "distance_ly": 87.52,
+   "archive_distance_ly": 87.59,
+   "separation_arcmin": 0.002,
+   "score": 4.67,
+   "reasons": [
+    "direktavbildad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "AF Lep b",
+     "method": "Imaging",
+     "year": 2023,
+     "facility": "Paranal Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 13.0,
+     "mass_earth": 1147.36054927,
+     "eq_temp_k": 1400.0,
+     "insolation_earth": 0.0241,
+     "semi_major_axis_au": 8.996,
+     "period_days": 8905.0
+    }
+   ]
+  },
+  {
+   "rank": 94,
+   "host": "HD 158259",
+   "render_index": 7830,
+   "star_id": "gaia-dr4-1416050859226670848",
+   "linked_by": "gaia",
+   "distance_ly": 88.09,
+   "archive_distance_ly": 88.22,
+   "separation_arcmin": 0.003,
+   "score": 4.66,
+   "reasons": [
+    "5 planeter",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 158259 b",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "Haute-Provence Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.28228,
+     "mass_earth": 2.22,
+     "eq_temp_k": 1462.0,
+     "insolation_earth": 759.183,
+     "semi_major_axis_au": null,
+     "period_days": 2.178
+    },
+    {
+     "name": "HD 158259 c",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "Haute-Provence Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.23,
+     "mass_earth": 5.6,
+     "eq_temp_k": null,
+     "insolation_earth": null,
+     "semi_major_axis_au": null,
+     "period_days": 3.432
+    },
+    {
+     "name": "HD 158259 d",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "Haute-Provence Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.18,
+     "mass_earth": 5.41,
+     "eq_temp_k": null,
+     "insolation_earth": null,
+     "semi_major_axis_au": null,
+     "period_days": 5.1980814
+    },
+    {
+     "name": "HD 158259 e",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "Haute-Provence Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.34,
+     "mass_earth": 6.08,
+     "eq_temp_k": null,
+     "insolation_earth": null,
+     "semi_major_axis_au": null,
+     "period_days": 7.951
+    },
+    {
+     "name": "HD 158259 f",
+     "method": "Radial Velocity",
+     "year": 2020,
+     "facility": "Haute-Provence Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.35,
+     "mass_earth": 6.14,
+     "eq_temp_k": null,
+     "insolation_earth": null,
+     "semi_major_axis_au": null,
+     "period_days": 12.028
+    }
+   ]
+  },
+  {
+   "rank": 95,
+   "host": "51 Eri",
+   "render_index": 10339,
+   "star_id": "gaia-dr4-3205095125321700480",
+   "linked_by": "gaia",
+   "distance_ly": 97.75,
+   "archive_distance_ly": 97.06,
+   "separation_arcmin": 0.003,
+   "score": 4.55,
+   "reasons": [
+    "direktavbildad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "51 Eri b",
+     "method": "Imaging",
+     "year": 2015,
+     "facility": "Gemini Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": null,
+     "mass_earth": 3464.3296363,
+     "eq_temp_k": 807.0,
+     "insolation_earth": 0.0529,
+     "semi_major_axis_au": 10.4,
+     "period_days": 9100.0
+    }
+   ]
+  },
+  {
+   "rank": 96,
+   "host": "HIP 79431",
+   "render_index": 1497,
+   "star_id": "gaia-dr4-6245870673116518784",
+   "linked_by": "gaia",
+   "distance_ly": 47.59,
+   "archive_distance_ly": 47.4,
+   "separation_arcmin": 0.007,
+   "score": 4.52,
+   "reasons": [
+    "tempererad planet"
+   ],
+   "planets": [
+    {
+     "name": "HIP 79431 b",
+     "method": "Radial Velocity",
+     "year": 2009,
+     "facility": "W. M. Keck Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 13.4,
+     "mass_earth": 667.415,
+     "eq_temp_k": 177.42,
+     "insolation_earth": 0.2179,
+     "semi_major_axis_au": 0.36,
+     "period_days": 111.7
+    }
+   ]
+  },
+  {
+   "rank": 97,
+   "host": "HD 136352",
+   "render_index": 1536,
+   "star_id": "gaia-dr4-5902750168276592256",
+   "linked_by": "gaia",
+   "distance_ly": 47.98,
+   "archive_distance_ly": 47.89,
+   "separation_arcmin": 0.055,
+   "score": 4.5,
+   "reasons": [
+    "3 planeter",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HD 136352 b",
+     "method": "Radial Velocity",
+     "year": 2019,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.664,
+     "mass_earth": 4.72,
+     "eq_temp_k": 905.0,
+     "insolation_earth": 111.6,
+     "semi_major_axis_au": 0.0964,
+     "period_days": 11.57797
+    },
+    {
+     "name": "HD 136352 c",
+     "method": "Radial Velocity",
+     "year": 2019,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.916,
+     "mass_earth": 11.24,
+     "eq_temp_k": 677.0,
+     "insolation_earth": 35.1,
+     "semi_major_axis_au": 0.1721,
+     "period_days": 27.59221
+    },
+    {
+     "name": "HD 136352 d",
+     "method": "Radial Velocity",
+     "year": 2019,
+     "facility": "La Silla Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 2.562,
+     "mass_earth": 8.82,
+     "eq_temp_k": 431.0,
+     "insolation_earth": 5.74,
+     "semi_major_axis_au": 0.425,
+     "period_days": 107.245
+    }
+   ]
+  },
+  {
+   "rank": 98,
+   "host": "HD 50554",
+   "render_index": 11443,
+   "star_id": "gaia-dr4-3380479015342121600",
+   "linked_by": "gaia",
+   "distance_ly": 101.3,
+   "archive_distance_ly": 101.65,
+   "separation_arcmin": 0.003,
+   "score": 4.5,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "HD 50554 c",
+     "method": "Transit",
+     "year": 2026,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.31,
+     "mass_earth": 5.3,
+     "eq_temp_k": 1090.83,
+     "insolation_earth": 334.6171,
+     "semi_major_axis_au": 0.0652,
+     "period_days": 5.969362
+    },
+    {
+     "name": "HD 50554 d",
+     "method": "Transit",
+     "year": 2026,
+     "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+     "temperate": false,
+     "rocky": true,
+     "radius_earth": 1.41,
+     "mass_earth": 10.4,
+     "eq_temp_k": 651.11,
+     "insolation_earth": 42.4756,
+     "semi_major_axis_au": 0.1831,
+     "period_days": 28.0694
+    },
+    {
+     "name": "HD 50554 b",
+     "method": "Radial Velocity",
+     "year": 2002,
+     "facility": "Lick Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 12.8,
+     "mass_earth": 1859.29618095,
+     "eq_temp_k": 192.65,
+     "insolation_earth": 0.2738,
+     "semi_major_axis_au": 2.339,
+     "period_days": 1240.0
+    }
+   ]
+  },
+  {
+   "rank": 99,
+   "host": "HD 37124",
+   "render_index": 12017,
+   "star_id": "gaia-dr4-3402798414192387328",
+   "linked_by": "gaia",
+   "distance_ly": 103.05,
+   "archive_distance_ly": 103.27,
+   "separation_arcmin": 0.014,
+   "score": 4.48,
+   "reasons": [
+    "tempererad planet",
+    "3 planeter"
+   ],
+   "planets": [
+    {
+     "name": "HD 37124 b",
+     "method": "Radial Velocity",
+     "year": 2002,
+     "facility": "W. M. Keck Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 14.0,
+     "mass_earth": 214.53525,
+     "eq_temp_k": 366.48,
+     "insolation_earth": 2.7119,
+     "semi_major_axis_au": 0.53364,
+     "period_days": 154.378
+    },
+    {
+     "name": "HD 37124 c",
+     "method": "Radial Velocity",
+     "year": 2002,
+     "facility": "W. M. Keck Observatory",
+     "temperate": true,
+     "rocky": false,
+     "radius_earth": 14.1,
+     "mass_earth": 207.22516,
+     "eq_temp_k": 204.73,
+     "insolation_earth": 0.2641,
+     "semi_major_axis_au": 1.71,
+     "period_days": 885.5
+    },
+    {
+     "name": "HD 37124 d",
+     "method": "Radial Velocity",
+     "year": 2005,
+     "facility": "W. M. Keck Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 14.0,
+     "mass_earth": 221.20968,
+     "eq_temp_k": 159.79,
+     "insolation_earth": 0.098,
+     "semi_major_axis_au": 2.807,
+     "period_days": 1862.0
+    }
+   ]
+  },
+  {
+   "rank": 100,
+   "host": "HR 2562",
+   "render_index": 14581,
+   "star_id": "gaia-dr4-5480006192386819456",
+   "linked_by": "gaia",
+   "distance_ly": 110.69,
+   "archive_distance_ly": 110.92,
+   "separation_arcmin": 0.004,
+   "score": 4.41,
+   "reasons": [
+    "direktavbildad planet",
+    "synlig med blotta ögat"
+   ],
+   "planets": [
+    {
+     "name": "HR 2562 b",
+     "method": "Imaging",
+     "year": 2016,
+     "facility": "Gemini Observatory",
+     "temperate": false,
+     "rocky": false,
+     "radius_earth": 12.44199,
+     "mass_earth": 6992.224954,
+     "eq_temp_k": 1255.0,
+     "insolation_earth": 0.0069,
+     "semi_major_axis_au": 22.2,
+     "period_days": null
+    }
+   ]
+  }
+ ]
+}

@@ -25,3 +25,10 @@ Build after the v2 star catalog export (version 0.3.0) has landed, to avoid conc
 ## Later
 - Sky from homeworlds: Koïnon stars + luminous real stars (Gaia distances at ~1250 ly are ±15–25 ly, so local real neighbours are not meaningful).
 - Importance ranking (planets, proximity to homeworlds, brightness as seen from homeworlds, trade routes) as user-controlled weights; stars with known exoplanets always kept in the base catalog.
+
+## Implemented (first version)
+- `scripts/build_koinon.py` reads `star_chart.xlsx` (stdlib only) and writes `data/koinon/star_chart.json` (schema 1): ICRS position in ly, distance from the Sun and from Niva, Teff and blackbody colour from the spectral class (author colour kept as `author_color`), apparent magnitude from the Sun, colony class, affiliation, homeworld flag.
+- Real stars link by designation (Sun, HD 128620, HD 128621, HD 10700; SIMBAD whitespace-padded aliases are normalised). The script fails if a linked chart position is more than 0.5 ly from its catalog star (measured: 0.005–0.035 ly).
+- App: `mac/App/Koinon.swift` (model, search, filter); fictional stars are drawn through the star pipeline in a second instanced draw, ignoring the catalog filters; real chart stars are drawn and labelled once, by the star layer, and their inspector gains a Koïnon section.
+- Homeworlds follow the author's list (9), not colony class "Core world" (14).
+- Not yet: Koïnon importance ranking, trade routes, skies seen from homeworlds (catalog work in progress).

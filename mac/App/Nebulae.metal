@@ -19,11 +19,11 @@ struct NebulaUniforms {
     float4x4 matrix;
     float4 right;     // xyz: camera right, w: aspect * tan(fov / 2)
     float4 up;        // xyz: camera up, w: tan(fov / 2)
-    float4 forward;   // xyz: camera forward
+    float4 forward;   // xyz: camera forward, w: background red
     float4 originHigh;
     float4 originLow;
     float4 camera;    // xyz: camera position relative to target, w: brightness
-    float4 viewport;  // xy: drawable size
+    float4 viewport;  // xy: drawable size, zw: background green, blue
 };
 struct NebulaOut {
     float4 position [[position]];
@@ -190,10 +190,11 @@ fragment float4 nebulaFragment(NebulaOut in [[stage_in]], constant NebulaGPU *ne
     // Soft exponential tonemap: strong exaggeration without clipping bright cores.
     float3 rgb = 1 - exp(-emission * scale * brightness * nearFade * 3.5f);
     if (type == 2) {
-        // Premultiplied output: alpha darkens what is behind (stars), rgb adds the dusty rim.
-        // Pure absorber: no emitted light, only dims what is behind it. Not tied to the emission gain.
-        float alpha = saturate((1 - exp(-opticalDepth * scale * 9.0f)) * nearFade);
-        return float4(0, 0, 0, alpha * 0.9f);
+        // Pure absorber, not tied to the emission gain. Premultiplied: the result blends what is behind
+        // towards the scene background colour, so an opaque cloud matches empty sky instead of being blacker.
+        float alpha = saturate((1 - exp(-opticalDepth * scale * 9.0f)) * nearFade) * 0.9f;
+        float3 background = float3(u.forward.w, u.viewport.z, u.viewport.w);
+        return float4(background * alpha, alpha);
     }
     return float4(rgb, 0);
 }
