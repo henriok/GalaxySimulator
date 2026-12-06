@@ -26,14 +26,14 @@ from fetch_gaia_dr3 import (color_for_spectral_class, estimate_luminosity, estim
                             estimate_spectral_class)
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "builds/CatalogV2/homeworlds/catalog.sqlite"
+SOURCE = ROOT / "builds/CatalogV2/neighbourhoods/catalog.sqlite"
 LEGACY = ROOT / "data/stars.sqlite"
 REQUIRED_NAMES = ("Sirius", "Canopus", "Rigel", "Deneb", "Betelgeuse", "Polaris", "Vega",
                   "Proxima Centauri", "Barnard's Star", "Mizar", "Castor", "Acrux")
 LY_PER_PC = 3.261563777
 OBSERVER_KEYS = tuple(key for key, _, _, _ in OBSERVERS)
 SOURCE_TYPES = {"core_100pc": "gaia_dr4_core", "outer_luminous": "gaia_dr4_outer",
-                "homeworld_sky": "gaia_dr4_homeworld"}
+                "homeworld_sky": "gaia_dr4_homeworld", "homeworld_neighbourhood": "gaia_dr4_neighbourhood"}
 
 
 def constellations(coords):

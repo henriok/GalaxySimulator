@@ -4,6 +4,12 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-06 (5)
+
+### Added
+- Dense spheres of real Gaia stars, 50 light-years in radius, around the Koinon homeworlds Niva (with Ak'dor), Selyx 3, Vitas, Torum's star, Herisson's star, Karga Vagga and Tal'Ashan: about 11,000 new stars, in the same spirit as the dense neighbourhood around the Sun.
+- The distances of these stars are uncertain by tens to hundreds of light-years; the information panel shows the layer "homeworld_neighbourhood" and the distance quality.
+
 ## [0.3.1] - 2026-12-06 (4)
 
 ### Added

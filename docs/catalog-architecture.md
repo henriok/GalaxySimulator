@@ -360,3 +360,26 @@ Sizes and performance (Release, Apple M1, 539,461 stars): stars.bin 25.9 MB
 (+0.3), metadata.sqlite 548 MB (+39), app 552 MB (+38); catalog load
 1.3–2.4 s, footprint 213–235 MB, 52–60 fps (median ≈ 57) with nebulae while
 the Cursor renderer used ≈ 230 % CPU during the measurement.
+
+## 13. Homeworld neighbourhoods (2026-12-06, v0.3.2)
+
+Dense local bubbles of real DR4 stars around the Koinon homeworlds, analogous
+to the 100 pc core around the Sun (layer `homeworld_neighbourhood`,
+source_type `gaia_dr4_neighbourhood`).
+
+- Centres: Niva (covers Ak'dor, 1 ly away), Selyx 3, Vitas, Torum's star,
+  Herisson's star, Karga Vagga, Tal'Ashan, read from `star_chart.xlsx`.
+- Fetch (`scripts/fetch_dr4_neighbourhoods.py`): one sky cone plus raw parallax
+  window per homeworld, 5 ly and 0.05 mas margins, S/N >= 4.5, written to
+  `builds/DR4Neighbourhoods/` (38,791 rows; each cone finished within the TAP limit).
+- Build (`scripts/build_catalog_v2_neighbourhoods.py`): exact cut on the
+  bias-corrected position, within 50 ly of a homeworld, parallax S/N >= 5,
+  unreliable_astrometry = false, dedup on DR4 source_id. 11,022 new objects
+  (Niva 1,255, Selyx 3 2,380, Vitas 1,151, Torum 2,023, Herisson 2,971,
+  Karga Vagga 953, Tal'Ashan 289); 6,920 of them have S/N 5-10 (`low_snr`).
+- Caveat: at 800-3300 ly the parallax error (about +-50 ly at Niva for S/N 10,
+  +-250 ly at Tal'Ashan for S/N 5) is comparable to or larger than the radius.
+  Positions are kept as measured: the bubbles are "real stars measured to be
+  about here", not a complete or exact neighbourhood. Gaia reaches roughly
+  K and early M dwarfs at these distances; Niva lies towards the Galactic
+  Centre, so dust thins its sample further.
