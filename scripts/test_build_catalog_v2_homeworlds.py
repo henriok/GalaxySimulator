@@ -98,5 +98,32 @@ class QueryTests(unittest.TestCase):
         self.assertIn("g.parallax IS NULL", fetch.stage.DATASETS["nss_orb"])
 
 
+class ServerClauseTest(unittest.TestCase):
+    """The ADQL visibility clause must equal m_k = M_G0 + 5 log10(d_k/10 pc) (0.6.2 fix)."""
+
+    @staticmethod
+    def evaluate(clause, star):
+        expr = clause.rsplit(" < ", 1)[0]
+        env = {"COS": math.cos, "SIN": math.sin, "RADIANS": math.radians, "LOG10": math.log10, "ABS": abs,
+               "g": type("Row", (), star)}
+        return eval(expr, env)  # noqa: S307 - test-only, generated ADQL subset
+
+    def test_tal_ashan_star_matches_python_magnitude(self):
+        # DR4 5957574841738878848: 1058 pc from the Sun, about 228 pc from Tal'Ashan.
+        star = {"ra": 265.97600888090454, "dec": -41.326283059778824, "parallax": 0.9455137720198451,
+                "phot_g_mean_mag": 9.339121, "ag": 0.5553}
+        observer = homeworlds.OBSERVERS[2][3]
+        server = self.evaluate(fetch.visible("g", observer, 7.25), star)
+        d = 1000 / star["parallax"]
+        abs_mag = star["phot_g_mean_mag"] - star["ag"] - 5 * math.log10(d / 10)
+        position = tuple(v * homeworlds.LY_PER_PC for v in (
+            d * math.cos(math.radians(star["dec"])) * math.cos(math.radians(star["ra"])),
+            d * math.cos(math.radians(star["dec"])) * math.sin(math.radians(star["ra"])),
+            d * math.sin(math.radians(star["dec"]))))
+        expected = homeworlds.apparent_from(abs_mag, position, observer)
+        self.assertAlmostEqual(server, expected, places=3)
+        self.assertLess(server, 6.5)
+
+
 if __name__ == "__main__":
     unittest.main()

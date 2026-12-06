@@ -135,5 +135,48 @@ class OuterSelectionTests(unittest.TestCase):
         self.assertEqual(full.dr3_for("9", rows)[0], None)
 
 
+class NearestObserverTaperTests(unittest.TestCase):
+    """v0.6.2: the taper uses the nearest of the Sun (600-1400 pc) and the homeworlds (200-800 pc)."""
+    TAL = (138.64, -825.13, -583.07)  # Tal'Ashan, ICRS pc
+
+    def test_sun_only_unchanged(self):
+        for pc in (500, 900, 1300):
+            self.assertEqual(full.observer_fraction(pc, (pc, 0, 0), ()), full.taper_fraction(pc))
+        self.assertIsNone(full.observer_fraction(1500, (1500, 0, 0), ()))
+
+    def test_minimum_over_observers(self):
+        beyond = tuple(v * 1.4 for v in self.TAL)  # ~1428 pc from the Sun, ~408 pc beyond Tal'Ashan
+        s = full.observer_fraction(math.dist(beyond, (0, 0, 0)), beyond, (self.TAL,))
+        expected = full.taper_fraction(math.dist(beyond, self.TAL), 200, 800)
+        self.assertAlmostEqual(s, expected)
+        self.assertTrue(0 < s < 1)
+        self.assertEqual(full.observer_fraction(1020, self.TAL, (self.TAL,)), 0.0)
+
+    def test_fades_continuously_beyond_tal_ashan(self):
+        unit = tuple(v / math.dist(self.TAL, (0, 0, 0)) for v in self.TAL)
+        previous = 0.0
+        for d in range(1020, 1900, 20):
+            p = tuple(u * d for u in unit)
+            s = full.observer_fraction(d, p, (self.TAL,))
+            s = 1.0 if s is None else s
+            self.assertGreaterEqual(s + 1e-12, previous)
+            self.assertLess(s - previous, 0.08)  # no jump
+            previous = s
+        self.assertEqual(previous, 1.0)
+
+    def test_select_outer_keeps_bright_star_beyond_tal_ashan(self):
+        # Star 1428 pc from the Sun behind Tal'Ashan: rejected by the Sun-only taper, kept near Tal'Ashan.
+        beyond = tuple(v * 1.4 for v in self.TAL)
+        d = math.dist(beyond, (0, 0, 0))
+        ra = math.degrees(math.atan2(beyond[1], beyond[0])) % 360
+        dec = math.degrees(math.asin(beyond[2] / d))
+        c = {"ra": ra, "dec": dec, "used": 1000 / d, "err": 0.01, "g": 5 * math.log10(d / 10) - 3.0, "ag": 0.0}
+        self.assertEqual(full.select_outer(c, 0.5), "outside_shell")
+        s = full.observer_fraction(d, beyond, (self.TAL,))
+        self.assertIsNone(full.select_outer(c, 0.5, observers_pc=(self.TAL,)))
+        sid = next(i for i in range(1, 10000) if full.keep_hash(i) >= s)
+        self.assertIsNone(full.select_outer(c, 0.5, source_id=sid, observers_pc=(self.TAL,)))
+
+
 if __name__ == "__main__":
     unittest.main()

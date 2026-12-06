@@ -557,3 +557,78 @@ The edge now fades out between 600 and 1400 pc.
 - Sizes and performance (Release, Apple M1): stars.bin 25.1 MB (−3.4),
   metadata.sqlite 528 MB (−68), app 532 MB; catalog load 1.13 s for 522,326
   records, footprint 207 MB (peak 227 MB).
+
+## 16. Nearest-observer taper and homeworld-sky fix (2026-12-06, v0.6.2)
+
+Symptom: a hard wall about 400 pc behind Tal'Ashan (≈ 1400 pc from the Sun).
+In a 45° cone beyond Tal'Ashan the density (stars per 10⁶ pc³, by distance from
+Tal'Ashan) was 9–13 at 100–350 pc, 3.9 at 350–400, then 0.6 (all outer_luminous
+stars stopped; their median Sun distance at the drop was 1397 pc).
+
+Root cause, two parts:
+
+1. **Fetch formula bug** (`fetch_dr4_homeworlds.visible`, since v0.3.1): the ADQL
+   used `G − A_G + 2.5 log10(d_k²/100)`, i.e. the observer distance modulus added
+   to the *apparent* magnitude. The correct form is
+   `G − A_G + 2.5 log10(d_k²/d_sun²)`. Only the Sun clause ever matched: all 5,096
+   v0.6.1 homeworld_sky stars had G − A_G < 7.25. Verified on TAP: DR4
+   5957574841738878848 (228 pc from Tal'Ashan, M_G0 −1.2, m_T = 5.6) evaluated
+   to 15.6 and was not returned; with the fix it is. Stars naked-eye from
+   Niva/Tal'Ashan/Karga Vagga therefore existed only where the Sun-centred
+   outer fetches reached (≤ 1400 pc).
+2. **Taper exemption at a hard radius** (section 15): those naked-eye stars
+   bypass the taper, so ≈ 3,000 Tal'Ashan-visible stars filled 1000–1400 pc
+   from the Sun at full density and then stopped at OUTER_PC.
+
+Fix:
+
+- Fetch formula corrected; test `ServerClauseTest` evaluates the generated
+  ADQL in Python and compares with `homeworlds.apparent_from`. Re-fetch
+  `builds/DR4Homeworlds/` (old in `builds/DR4Homeworlds_v061/`): 94,396 gaia,
+  8,183 nss_acc, 1,566 nss_orb rows (was 33,239 / 2,472 / 545); DR3 links of the
+  14,415 new objects by id list (15,249 rows).
+- Nearest-observer taper (`observer_fraction` in
+  `scripts/build_catalog_v2_full.py`, tests `NearestObserverTaperTests`):
+  s = min(s_sun, s_k) with s_sun = smoothstep taper 600→1400 pc from the Sun
+  (unchanged) and s_k = the same smoothstep with HW_TAPER_START_PC = 200 and
+  HW_TAPER_END_PC = 800 pc from homeworld k (Niva, Tal'Ashan, Karga Vagga).
+  Keep M_G0 ≤ 0.5 + (−2.0 − 0.5)·s and h(source_id) ≥ s as before. The field
+  now surrounds every observer and fades to 0 at 800 pc (≈ 2,600 ly) from the
+  nearest homeworld, i.e. ≈ 1820 pc from the Sun behind Tal'Ashan.
+- Observer tail fetch (`fetch_dr4_outer.py --observers`,
+  `builds/DR4OuterObservers/`): raw parallax 0.45–1.0 mas, M_G0 < +0.75 (raw
+  parallax), within 900 pc of a homeworld (Cartesian ADQL distance), same
+  tables/joins as the outer fetch. 248,675 gaia, 25,224 nss_acc, 25,337
+  nss_orb, 6 nss_mult rows; all partitions complete (row-cap splits).
+- Always kept as before (named, G ≤ 6.5, naked-eye from any observer); they
+  still need M_G0 ≤ +0.5 and S/N ≥ 10. Decision: every star naked-eye from a
+  homeworld stays, also far beyond (homeworld_sky reaches 4.05 kpc; 4,197 of
+  its stars lie beyond 1400 pc). With the formula fixed their density falls
+  smoothly with distance from each homeworld (∝ luminosity function), and the
+  tapered field now surrounds them, so they no longer form a shell.
+
+Result: catalog 538,404 objects (was 522,326): core_100pc 325,554,
+outer_luminous 150,557 (was 137,810; farthest 1715 pc), homeworld_sky 14,415
+(was 5,096), homeworld_neighbourhood 47,878 (was 53,866; 7,500 bubble stars are
+now in the outer/sky layers, dedup on gaia_dr4_id, 0 duplicates). Visible from
+(m ≤ 6.5): Sun 16,906, Niva 19,146, Tal'Ashan 19,353, Karga Vagga 16,467
+(v0.6.1: 16,899 / 15,127 / 12,016 / 13,560); union 49,941.
+
+Density, 45° cone beyond Tal'Ashan, per 10⁶ pc³ by distance from Tal'Ashan
+(before → after): 100–150 8.9 → 150, 200–250 13.3 → 76, 300–350 11.2 → 31,
+350–400 3.9 → 22, 400–450 0.6 → 15, 500–550 0.8 → 8.3, 600–650 0.6 → 4.0,
+700–750 1.1 → 3.2, 800–850 0.35 → 1.3, 1000–1050 0.22 → 0.42. Sun shells
+1100–1200 1.2 → 2.8, 1300–1400 0.21 → 0.69, 1400–1500 0.08 → 0.40,
+1600–1700 0.10 → 0.19. Projections (slab ±150 pc through the Sun–Tal'Ashan
+line, log density; `scripts/catalog_density.py`):
+`builds/talashan-edge-before-v061.png`, `builds/talashan-edge-after-v062.png`.
+
+Render indices: unchanged below index 326,638 (≈ 405 ly). Three v0.6.1 outer
+stars (NSS parallax, 3,949–4,267 ly) now adopt their gaia_source parallax
+because the observer fetch returned their gaia rows, and fall outside the cut.
+Caveat: when a source has several NSS solutions (e.g. OrbitalAlternative and
+OrbitalPoorlyConstrained) the adopted one depends on server row order, so 18
+objects moved slightly between fetches; a deterministic rule was tried but would
+move ≈ 330 existing outer stars, so it was not adopted. Koïnon (4 links) and
+exoplanet (100 systems) outputs are byte-identical. Extinction along the
+observer path is still not modelled (section 12).

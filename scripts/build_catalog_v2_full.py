@@ -32,6 +32,12 @@ THRESHOLD = 0.5
 # to 0 at OUTER_PC without a visible edge and the tail is not only the most luminous giants.
 TAPER_START_PC = 600.0
 TAPER_END_LIMIT = -2.0
+# Nearest-observer taper (docs section 16, v0.6.2): around every homeworld observer the field is
+# full (M_G0 <= +0.5) within HW_TAPER_START_PC and fades with the same smoothstep rule to 0 at
+# HW_TAPER_END_PC; the effective s is the minimum over the Sun and all homeworlds.
+HW_TAPER_START_PC = 200.0
+HW_TAPER_END_PC = 800.0
+OBSERVER_TAIL = ROOT / "builds/DR4OuterObservers"
 TAIL = ROOT / "builds/DR4OuterTail"
 NAKED_EYE_G = 6.5
 
@@ -124,29 +130,50 @@ def outer_candidate(row, nss_row=None):
             "ruwe": rules.num(base.get("ruwe"))}
 
 
+def observer_fraction(pc, position_pc, observers_pc, start_pc=TAPER_START_PC, end_pc=OUTER_PC,
+                      hw_start_pc=None, hw_end_pc=None):
+    """Nearest-observer taper (docs section 16): s = min of the Sun's taper_fraction(d_sun) and
+    taper_fraction(d_k, HW_TAPER_START_PC, HW_TAPER_END_PC) for every homeworld k; None when no
+    observer reaches the star. The field surrounds every observer and fades smoothly."""
+    hw_start_pc = HW_TAPER_START_PC if hw_start_pc is None else hw_start_pc
+    hw_end_pc = HW_TAPER_END_PC if hw_end_pc is None else hw_end_pc
+    fractions = [taper_fraction(pc, start_pc, end_pc)]
+    for observer in observers_pc:
+        if any(observer):
+            fractions.append(taper_fraction(math.dist(position_pc, observer), hw_start_pc, hw_end_pc))
+    fractions = [f for f in fractions if f is not None]
+    return min(fractions) if fractions else None
+
+
 def select_outer(c, threshold, outer_pc=OUTER_PC, source_id=None, start_pc=TAPER_START_PC,
-                 end_limit=TAPER_END_LIMIT):
-    """Exact outer cut on bias-corrected astrometry with the tapered edge; returns a rejection reason or None."""
+                 end_limit=TAPER_END_LIMIT, observers_pc=()):
+    """Exact outer cut on bias-corrected astrometry with the tapered edge; returns a rejection reason or None.
+    observers_pc: homeworld positions (pc) for the nearest-observer taper; empty = Sun only."""
     if c is None or None in (c["ra"], c["dec"], c["used"], c["err"]) or c["err"] <= 0:
         return "no_astrometry"
     if c["used"] / c["err"] < 10:
         return "snr_below_10"
     pc = 1000 / c["used"] if c["used"] > 0 else math.inf
-    if pc <= 100 or pc > outer_pc:
+    if pc <= 100:
+        return "outside_shell"
+    position = rules.cartesian(c["ra"], c["dec"], pc) if observers_pc else None
+    s = observer_fraction(pc, position, observers_pc, start_pc, outer_pc) if observers_pc else \
+        taper_fraction(pc, start_pc, outer_pc)
+    if s is None:
         return "outside_shell"
     mg = absolute_g(c["g"], c["used"], c["ag"])
     if mg is None:
         return "no_photometry"
-    if mg > taper_limit(pc, threshold, start_pc, outer_pc, end_limit):
-        return "fainter_than_threshold" if pc <= start_pc else "fainter_than_taper"
-    if source_id is not None and not taper_keeps(source_id, pc, start_pc, outer_pc):
+    if mg > threshold + (end_limit - threshold) * s:
+        return "fainter_than_threshold" if s == 0 else "fainter_than_taper"
+    if source_id is not None and keep_hash(source_id) < s:
         return "taper_thinned"
     return None
 
 
 def load_outer(outer: Path, tail: Path | None = None):
     gaia = {}
-    folders = (outer,) + ((tail,) if tail and tail.exists() else ())
+    folders = (outer,) + tuple(f for f in (tail, OBSERVER_TAIL if tail else None) if f and f.exists())
     # gaia_no_ag (sources without DR4 extinction) is not used: the ag IS NULL scan
     # does not finish within the TAP limit and covers only ~0.01 % of the selection.
     for folder in folders:
@@ -155,6 +182,9 @@ def load_outer(outer: Path, tail: Path | None = None):
     nss = {t: {} for t in stage.NSS_ORDER}
     neighbours = defaultdict(list)
     # NSS: last row per source_id wins (as before the tail existed); the main fetch overrides the tail.
+    # Caveat: several solutions per source (e.g. OrbitalAlternative / OrbitalPoorlyConstrained) come
+    # back in server order, so a refetch can switch the adopted one (18 objects in v0.6.2). Kept
+    # as-is because a strict rule would move ~330 existing outer stars and their render indices.
     for folder in reversed(folders):
         for t in stage.NSS_ORDER:
             for r in stage.rows(folder, t):
@@ -183,6 +213,7 @@ def outer_objects(outer: Path, threshold: float, exclude: set, outer_pc: float =
     from Earth or any homeworld observer bypass it too. All still need the base +0.5 cut and S/N."""
     gaia, nss, neighbours = load_outer(outer, tail)
     observers = observer_positions()
+    homeworlds_pc = tuple(tuple(v / rules.LY_PER_PC for v in p) for p in observers.values() if any(p))
     stats, objects, identifiers = Counter(), [], []
     candidates = set(gaia) | {s for t in nss.values() for s in t}
     dr3_owner = {}
@@ -201,12 +232,13 @@ def outer_objects(outer: Path, threshold: float, exclude: set, outer_pc: float =
             c = outer_candidate(row)
         else:
             c = outer_candidate(None, nss_row)
-        reason = select_outer(c, threshold, outer_pc, source_id)
+        reason = select_outer(c, threshold, outer_pc, source_id, observers_pc=homeworlds_pc)
         if reason in ("fainter_than_taper", "taper_thinned"):
             why = protection(source_id, c, protected, observers)
             if why:
                 stats["outer_taper_protected_" + why] += 1
-                reason = select_outer(c, threshold, outer_pc, None, start_pc=outer_pc)
+                # Inside the field's reach: only the base +0.5 cut and S/N apply.
+                reason = select_outer(c, threshold, math.inf, None, start_pc=math.inf)
         if reason:
             stats["outer_rejected_" + reason] += 1
             continue
@@ -272,6 +304,7 @@ def build(core: Path, outer: Path, out: Path, threshold: float = THRESHOLD, oute
         objects, identifiers, outer_stats = outer_objects(outer, threshold, core_ids, outer_pc, tail, protected)
         stats.update(outer_stats)
         selection = (f"luminous_mg0_le_{threshold:g}_taper_{TAPER_START_PC:g}-{outer_pc:g}pc_"
+                     f"hw_{HW_TAPER_START_PC:g}-{HW_TAPER_END_PC:g}pc_"
                      f"to_{TAPER_END_LIMIT:g}_snr10_unreliable_false")
         db.executemany(f"INSERT INTO objects ({','.join(OUTER_COLUMNS)}, layer, selection) VALUES "
                        f"({','.join('?' * (len(OUTER_COLUMNS) + 2))})",
@@ -308,7 +341,8 @@ def build(core: Path, outer: Path, out: Path, threshold: float = THRESHOLD, oute
             "GROUP BY 1 HAVING COUNT(*) > 1)").fetchone()[0]
         stats["outer_partitions_complete"] = {
             f"{folder.name}/{name}": stage.complete(folder, name)
-            for folder in ((outer, tail) if tail and tail.exists() else (outer,)) for name in
+            for folder in (outer,) + tuple(f for f in (tail, OBSERVER_TAIL if tail else None) if f and f.exists())
+            for name in
             ("gaia", "nss_acc", "nss_orb", "nss_mult", "neighbourhood",
              "neighbourhood_nss_acc", "neighbourhood_nss_orb")}
         db.executemany("INSERT INTO provenance VALUES (?,?)", [

@@ -4,6 +4,12 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-06 (10)
+
+### Fixed
+- The strange hard edge just beyond Tal'Ashan is gone. The stars that are bright enough to see with the naked eye from Niva, Tal'Ashan and Karga Vagga were never fetched beyond about 4,600 light-years from the Sun, because of an error in the query, so the sky of Tal'Ashan stopped in a wall about 1,300 light-years behind it. They are now all there: about 19,400 naked-eye stars from Tal'Ashan (was 12,000), 19,100 from Niva and 16,500 from Karga Vagga.
+- The field of bright background stars now surrounds every homeworld, not only the Sun, and fades out smoothly up to about 2,600 light-years from the nearest homeworld, so the horizon reaches further behind Tal'Ashan without a sharp edge. The catalog grows to about 538,000 stars.
+
 ### Added
 - The nebula layer now reaches much further: all nebulae with a published distance within 4,500 light-years of the Sun, within 2,000 light-years of Niva and within 3,500 light-years of Tal'Ashan (Karga Vagga lies inside the Sun's sphere). It grows from 82 to 254 nebulae: 35 emission and 12 reflection nebulae, 21 dark clouds, 159 planetary nebulae and 27 supernova remnants.
 - The big star-forming regions of the Sagittarius arm around Tal'Ashan, at their real size in light-years: the Lagoon (M8), Trifid (M20), Omega (M17) and Eagle (M16) nebulae, the Cat's Paw (NGC 6334), the Lobster (NGC 6357), the Prawn (IC 4628), NGC 6188 and Sh 2-54, plus the Rosette, the Cone, the Elephant's Trunk and the dark clouds Vela C, Circinus, Norma, Ara, LDN 291 and M17 SW.

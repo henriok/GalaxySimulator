@@ -115,6 +115,55 @@ def configure_tail() -> None:
                               "neighbourhood": 32, "neighbourhood_nss_acc": 16, "neighbourhood_nss_orb": 16})
 
 
+OBSERVER_TAIL = ROOT / "builds/DR4OuterObservers"
+# Observer tail (docs section 16): bright stars (M_G0 < +0.75, raw parallax) within
+# OBSERVER_REACH_PC of a homeworld observer and raw parallax 0.50-1.0 mas, the part of the
+# nearest-observer taper (end 800 pc from a homeworld) that the Sun-centred fetches miss.
+OBSERVER_REACH_PC = 900.0  # 800 pc taper end + margin for the parallax bias (~6 % at 0.5 mas)
+OBSERVER_PLX = (0.45, 1.0)
+
+
+def observer_near(alias: str) -> str:
+    """ADQL: within OBSERVER_REACH_PC of any homeworld observer (the Sun excluded)."""
+    import fetch_dr4_homeworlds as hw
+    import homeworlds
+    reach2 = OBSERVER_REACH_PC ** 2
+    return " OR ".join(f"{hw.distance2_pc(alias, pos)} < {reach2:.0f}"
+                       for pos in homeworlds.expected_positions() if any(pos))
+
+
+def configure_observers() -> None:
+    """Datasets of the observer tail; same tables and joins as the main outer fetch."""
+    lo, hi = OBSERVER_PLX
+    limit = 10.75  # M_G0 < +0.75 with raw parallax
+    cut = (f"g.parallax >= {lo} AND g.parallax < {hi} AND g.parallax_over_error >= 9.5 "
+           "AND g.unreliable_astrometry = 'false' AND g.ag IS NOT NULL "
+           f"AND g.phot_g_mean_mag - g.ag + 5*LOG10(ABS(g.parallax) + 0.000001) < {limit} "
+           f"AND ({observer_near('g')})")
+    nss_cut = (f"n.parallax >= {lo} AND n.parallax < {hi} AND n.parallax >= 9.5 * n.parallax_error "
+               "AND n.parallax_error > 0 AND ((g.ag IS NOT NULL "
+               f"AND g.phot_g_mean_mag - g.ag + 5*LOG10(ABS(n.parallax) + 0.000001) < {limit}) OR (g.ag IS NULL "
+               f"AND g.phot_g_mean_mag + 5*LOG10(ABS(n.parallax) + 0.000001) < {limit})) "
+               f"AND ({observer_near('n')})")
+    gaia = GAIA.split(" WHERE ")[0] + " WHERE {range} AND (" + cut + ")"
+    nss = NSS.split(" WHERE ")[0] + " WHERE {range} AND (" + nss_cut + ")"
+    nb_nss = NEIGHBOURS_NSS.split(" WHERE ")[0] + " WHERE {range} AND g.parallax IS NULL AND (" + nss_cut + ")"
+    nb = NEIGHBOURS.split(" WHERE ")[0] + " WHERE {range} AND (" + cut + ")"
+    stage.DATASETS.clear()
+    stage.DATASETS.update({
+        "gaia": gaia,
+        "nss_acc": nss.replace("{table}", "nss_acceleration_astro"),
+        "nss_orb": nss.replace("{table}", "nss_two_body_orbit"),
+        "nss_mult": nss.replace("{table}", "nss_multiple_orbits"),
+        "neighbourhood": nb,
+        "neighbourhood_nss_acc": nb_nss.replace("{table}", "nss_acceleration_astro"),
+        "neighbourhood_nss_orb": nb_nss.replace("{table}", "nss_two_body_orbit"),
+    })
+    stage.START_PARTS.clear()
+    stage.START_PARTS.update({"gaia": 64, "nss_acc": 16, "nss_orb": 16, "nss_mult": 4,
+                              "neighbourhood": 64, "neighbourhood_nss_acc": 16, "neighbourhood_nss_orb": 16})
+
+
 class Fetcher(stage.Fetcher):
     def query(self, lo: int, hi: int) -> str:
         column = "n.source_id" if self.dataset.startswith(("nss_", "neighbourhood_nss")) else "g.source_id"
@@ -129,8 +178,14 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--tail", action="store_true",
                         help="fetch the tapered tail (0.70-1.0 mas) into builds/DR4OuterTail/")
+    parser.add_argument("--observers", action="store_true",
+                        help="fetch the observer tail (0.45-1.0 mas near homeworlds) into builds/DR4OuterObservers/")
     args = parser.parse_args()
-    if args.tail:
+    if args.observers:
+        configure_observers()
+        if args.stage == OUTER:
+            args.stage = OBSERVER_TAIL
+    elif args.tail:
         configure_tail()
         if args.stage == OUTER:
             args.stage = EXTENSION

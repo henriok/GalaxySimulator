@@ -38,11 +38,15 @@ def distance2_pc(alias: str, observer_ly) -> str:
 
 
 def visible(alias: str, observer_ly, limit: float, extinction: str = "g.ag") -> str:
-    """ADQL: G - A_G + 2.5 log10(d_k^2 / 100 pc^2) < limit (no extinction toward the observer)."""
+    """ADQL: m_k = G - A_G + 2.5 log10(d_k^2 / d_sun^2) < limit (no extinction toward the observer).
+
+    M_G0 = G - A_G - 5 log10(d_sun/10 pc) and m_k = M_G0 + 5 log10(d_k/10 pc). Until 0.6.2 the
+    query used d_k^2/100 (dropping the d_sun term), so only the Sun clause ever matched."""
     if not any(observer_ly):
         return f"g.phot_g_mean_mag - {extinction} < {limit}"
-    return (f"g.phot_g_mean_mag - {extinction} + 2.5*LOG10({distance2_pc(alias, observer_ly)}/100+{EPS})"
-            f" < {limit}")
+    d_sun = f"(1000/(ABS({alias}.parallax)+{EPS}))"
+    return (f"g.phot_g_mean_mag - {extinction} + 2.5*LOG10({distance2_pc(alias, observer_ly)}"
+            f"/({d_sun}*{d_sun})+{EPS}) < {limit}")
 
 
 def selection(alias: str) -> str:
