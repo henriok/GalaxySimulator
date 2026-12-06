@@ -299,3 +299,64 @@ the raw parallax. DR3 identity for outer sources: 180,697 same id, 2,605
 unique probable match, 24,482 unresolved. Files: stars.bin 25.6 MB,
 metadata.sqlite 509 MB, app bundle 514 MB. Release on Apple M1: catalog load
 1.04 s, 208 MB footprint (peak 241 MB), 60 fps with nebulae.
+
+## 12. Homeworld-sky layer and visibility tags (2026-12-06, v0.3.1)
+
+Observers live in one place, `scripts/homeworlds.py` (`OBSERVERS`: key,
+Swedish label, chart name, expected position). Positions are read from the
+world-building chart `star_chart.xlsx` (stdlib zip/XML): chart origin = Niva,
+Sun at chart (1250, 0, 0); heliocentric Galactic X = −(x − 1250), Y = z,
+Z = y, rotated to ICRS with the transpose of the Hipparcos matrix A_G, and
+asserted against the verified values to 0.1 ly:
+
+| key | label | ICRS ly | distance |
+|---|---|---|---|
+| `sun` | Solen/Jorden | (0, 0, 0) | 0 |
+| `niva` | Niva | (−68.59, −1091.80, −604.79) | 1250 ly, l = 0, b = 0 |
+| `talashan` | Tal'Ashan | (452.19, −2691.21, −1901.73) | 3326 ly (1020 pc), b = −12.6 |
+| `kargavagga` | Karga Vagga | (−7.92, −771.85, 282.51) | 822 ly (252 pc) |
+
+Criterion: an object is naked-eye visible from observer k when
+`m_k = M_G0 + 5 log10(d_k / 10 pc) ≤ 6.5`, with M_G0 as in the outer layer
+(bias-corrected parallax, DR4 `ag` removed) and d_k the 3D distance from the
+observer. Core objects use G − 5 log10(d/10) (no `ag` within 100 pc);
+literature objects use their SIMBAD magnitude. **Interstellar extinction
+along the observer→star path is not modelled**, only the Earth-line `ag` is
+removed, so homeworld skies are slightly too rich, most of all toward the
+dusty Galactic Centre direction where Niva and Tal'Ashan lie.
+
+Fetch (`scripts/fetch_dr4_homeworlds.py`, `builds/DR4Homeworlds/`): the
+observer distance is computed in ADQL from ra/dec/raw parallax (Cartesian),
+loose cut m_k < 7.25 for any observer, parallax ≥ 0.2 mas, S/N ≥ 4.5,
+`unreliable_astrometry = 'false'`; NSS-adopted sources via the NSS tables.
+The `dr3_neighbourhood` join timed out in dense fields (LMC), so DR3 links
+of the new objects are fetched by DR4 id list (same rule: same id or exactly
+one probable match). The builder (`scripts/build_catalog_v2_homeworlds.py`)
+applies the exact bias-corrected cut and dedups on DR4 source_id: existing
+objects only get tags.
+
+S/N choice: naked-eye candidates at S/N ≥ 10 vs ≥ 5 were 21,306 vs 21,458
+(Tal'Ashan 5,288 vs 5,398), so S/N ≥ 10 is kept for this layer too.
+
+Schema: every object gets `apparent_mag_<key>` per observer and
+`visible_from` (comma-separated keys with m_k ≤ 6.5). New objects get
+layer `homeworld_sky`, selection
+`naked_eye_m_le_6.5_any_observer_snr10_unreliable_false`, source_type
+`gaia_dr4_homeworld`. The render record is unchanged (no new flag bit). The
+info panel shows "Synlig från" with the Swedish labels and magnitudes.
+
+Result: 6,114 new objects (5,786 gaia_source parallax, 328 NSS; 4,892 beyond
+920 pc, farthest 4.05 kpc; DR3: 6,004 same id, 77 probable match, 33 none).
+Visible from: Sun 16,852, Niva 14,986, Tal'Ashan 7,116, Karga Vagga 13,513;
+union 30,785 of 539,461 objects. New objects per observer: Sun 4,148 (beyond
+920 pc), Niva 3,826, Tal'Ashan 4,113, Karga Vagga 3,593.
+
+Positional uncertainty: at 1 kpc a 10 % parallax error is ≈ 100 pc, the
+same order as the distances between Niva and its neighbours, so homeworld
+neighbourhoods are geometrically fuzzy: individual "nearby" stars may be
+much farther from (or closer to) a homeworld than shown.
+
+Sizes and performance (Release, Apple M1, 539,461 stars): stars.bin 25.9 MB
+(+0.3), metadata.sqlite 548 MB (+39), app 552 MB (+38); catalog load
+1.3–2.4 s, footprint 213–235 MB, 52–60 fps (median ≈ 57) with nebulae while
+the Cursor renderer used ≈ 230 % CPU during the measurement.

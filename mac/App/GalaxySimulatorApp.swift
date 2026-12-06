@@ -199,6 +199,11 @@ struct ContentView: View {
                         Text(metadata.fields[key] ?? "Okänd").font(.callout).textSelection(.enabled)
                     }
                 }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Synlig från").font(.caption).foregroundStyle(.secondary)
+                    Text(metadata.visibleFromDescription ?? "Ingen hemvärld (svagare än 6,5 mag)")
+                        .font(.callout).textSelection(.enabled)
+                }
                 if metadata.fields["distance_reliable"] == "0" { Label("Osäkert avstånd", systemImage: "exclamationmark.triangle").foregroundStyle(.yellow) }
                 Text("Alias").font(.caption).foregroundStyle(.secondary)
                 Text(metadata.aliases.prefix(20).joined(separator: "\n")).font(.caption).textSelection(.enabled)

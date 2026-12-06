@@ -20,15 +20,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import export_mac_catalog as exporter
+import homeworlds
+from homeworlds import OBSERVERS
 from fetch_gaia_dr3 import (color_for_spectral_class, estimate_luminosity, estimate_mass,
                             estimate_spectral_class)
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "builds/CatalogV2/full/catalog.sqlite"
+SOURCE = ROOT / "builds/CatalogV2/homeworlds/catalog.sqlite"
 LEGACY = ROOT / "data/stars.sqlite"
 REQUIRED_NAMES = ("Sirius", "Canopus", "Rigel", "Deneb", "Betelgeuse", "Polaris", "Vega",
                   "Proxima Centauri", "Barnard's Star", "Mizar", "Castor", "Acrux")
 LY_PER_PC = 3.261563777
+OBSERVER_KEYS = tuple(key for key, _, _, _ in OBSERVERS)
+SOURCE_TYPES = {"core_100pc": "gaia_dr4_core", "outer_luminous": "gaia_dr4_outer",
+                "homeworld_sky": "gaia_dr4_homeworld"}
 
 
 def constellations(coords):
@@ -43,6 +48,16 @@ def constellations(coords):
     ra, dec = zip(*coords)
     names = get_constellation(SkyCoord(ra=list(ra) * u.deg, dec=list(dec) * u.deg, frame="icrs"))
     return [str(n).replace("Ophiucus", "Ophiuchus") for n in names]
+
+
+def sun_magnitudes() -> tuple:
+    """The Sun as seen from each observer (M_G = 4.67, G-band); -26.74 (V) from Earth."""
+    try:
+        positions = homeworlds.observers()
+    except Exception:
+        return tuple(-26.74 if k == "sun" else None for k in OBSERVER_KEYS)
+    return tuple(-26.74 if k == "sun" else homeworlds.apparent_from(4.67, (0.0, 0.0, 0.0), positions[k])
+                 for k in OBSERVER_KEYS)
 
 
 def legacy_lookup(legacy: Path):
@@ -82,7 +97,8 @@ def adapt(source: Path, target: Path, legacy: Path = LEGACY) -> dict:
         luminosity_source TEXT, color_hex TEXT, color_source TEXT, updated_at TEXT, constellation_name TEXT,
         constellation_name_source TEXT, parallax_error_mas REAL, parallax_over_error REAL, distance_source TEXT,
         distance_quality TEXT, distance_reliable INTEGER, layer TEXT, selection TEXT, extinction_ag_mag REAL,
-        parallax_bias_mas REAL, bias_correction TEXT, astrometry_origin TEXT, source_type TEXT)""")
+        parallax_bias_mas REAL, bias_correction TEXT, astrometry_origin TEXT, source_type TEXT""" + "".join(
+        f", apparent_mag_{key} REAL" for key in OBSERVER_KEYS) + ", visible_from TEXT)")
     out.execute("CREATE TABLE star_aliases (star_id TEXT, alias TEXT, priority INTEGER, PRIMARY KEY (star_id, alias))")
     stats = {"objects": 0, "legacy_enriched": 0}
     rows, aliases = [], []
@@ -126,8 +142,10 @@ def adapt(source: Path, target: Path, legacy: Path = LEGACY) -> dict:
         distance_source = "simbad_parallax" if literature else o["distance_method"]
         quality = "unknown_parallax_error" if literature else o["distance_quality"]
         constellation = names[i] if names is not None else old.get("constellation")
-        source_type = ("simbad_supplement" if literature else
-                       "gaia_dr4_core" if o["layer"] == "core_100pc" else "gaia_dr4_outer")
+        source_type = "simbad_supplement" if literature else SOURCE_TYPES[o["layer"]]
+        keys = o.keys()
+        sky = tuple(o[f"apparent_mag_{k}"] if f"apparent_mag_{k}" in keys else None for k in OBSERVER_KEYS)
+        visible_from = o["visible_from"] if "visible_from" in keys else None
         rows.append((("simbad-" + oid[4:]) if oid.startswith("lit-") else oid, dr3 or dr4, dr4, common, catalog,
                      int(bool(common)), o["ra_deg"], o["dec_deg"], plx, pc, ly,
                      o["x_ly"], o["y_ly"], o["z_ly"], g, abs_g, o["bp_rp"], o["teff_k"], spectral, spectral_source,
@@ -135,7 +153,8 @@ def adapt(source: Path, target: Path, legacy: Path = LEGACY) -> dict:
                      mass, mass_source, luminosity, luminosity_source, color, color_source, now,
                      old.get("constellation_name"), old.get("constellation_name_source"), err, snr,
                      distance_source, quality, reliable, o["layer"], o["selection"], o["ag_mag"],
-                     o["parallax_bias_mas"], o["bias_correction"], o["astrometry_origin"], source_type))
+                     o["parallax_bias_mas"], o["bias_correction"], o["astrometry_origin"], source_type,
+                     *sky, visible_from))
         export_id = ("simbad-" + oid[4:]) if oid.startswith("lit-") else oid
         seen = set()
         def add(alias, priority):
@@ -156,7 +175,8 @@ def adapt(source: Path, target: Path, legacy: Path = LEGACY) -> dict:
     sun = ("sun", None, None, "Solen", "Sol", 1, None, None, None, 0.0, 0.0, 0.0, 0.0, 0.0, -26.74, 4.83, 0.82,
            5772.0, "G2V", "standard_solar_reference", None, None, 1.0, "standard_solar_reference", 1.0,
            "standard_solar_reference", "#fff4d6", "spectral_class", now, None, None, None, None, "solar_reference",
-           "reference", 1, "core_100pc", "solar_reference", None, None, "not_applicable", None, "solar_reference")
+           "reference", 1, "core_100pc", "solar_reference", None, None, "not_applicable", None, "solar_reference",
+           *sun_magnitudes(), "sun")
     rows.append(sun)
     aliases += [("sun", "Sun", 0), ("sun", "Sol", 0), ("sun", "Solen", 0)]
     out.executemany(f"INSERT INTO stars VALUES ({','.join('?' * len(sun))})", rows)

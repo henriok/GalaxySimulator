@@ -19,6 +19,10 @@ final class CatalogTests: XCTestCase {
         XCTAssertTrue(try catalog.search("% ' OR 1=1 --").isEmpty)
         XCTAssertTrue(try catalog.search(" ").isEmpty)
         XCTAssertNil(try catalog.metadata(at: -1))
+        let sirius = try XCTUnwrap(catalog.search("Sirius").first { $0.fields["common_name"] == "Sirius" })
+        XCTAssertTrue(sirius.visibleFromDescription?.hasPrefix("Solen/Jorden") ?? false)
+        let homeworldSky = try catalog.search("Gaia DR4").filter { $0.fields["layer"] == "homeworld_sky" }
+        for star in homeworldSky { XCTAssertNotNil(star.visibleFromDescription, star.id) }
         let sun = try XCTUnwrap(catalog.stars.first { $0.isSun })
         XCTAssertEqual(sun.position, SIMD3<Double>(repeating: 0))
         XCTAssertEqual(try catalog.metadata(at: Int(sun.index))?.id, "sun")

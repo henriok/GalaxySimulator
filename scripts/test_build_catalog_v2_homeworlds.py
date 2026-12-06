@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Tests for the homeworld observers and the homeworld-sky selection."""
+import math
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import build_catalog_v2_homeworlds as hw  # noqa: E402
+import fetch_dr4_homeworlds as fetch  # noqa: E402
+import homeworlds  # noqa: E402
+
+OBS = {key: pos for key, _, _, pos in homeworlds.OBSERVERS}
+
+
+class ObserverTests(unittest.TestCase):
+    def test_chart_conversion_matches_verified_positions(self):
+        # Karga Vagga chart (712.09, 288.58, 550.46) -> ICRS within 0.1 ly.
+        got = homeworlds.chart_to_icrs(712.09, 288.58, 550.46)
+        self.assertLess(math.dist(got, OBS["kargavagga"]), 0.1)
+        self.assertLess(math.dist(homeworlds.chart_to_icrs(0, 0, 0), OBS["niva"]), 0.1)
+
+    def test_rotation_is_orthonormal(self):
+        a = homeworlds.A_G
+        for i in range(3):
+            for j in range(3):
+                dot = sum(a[i][k] * a[j][k] for k in range(3))
+                self.assertAlmostEqual(dot, 1.0 if i == j else 0.0, places=9)
+
+    @unittest.skipUnless(homeworlds.CHART.exists(), "star chart not available")
+    def test_observers_from_chart(self):
+        self.assertEqual(set(homeworlds.observers()), set(OBS))
+
+
+def candidate(ra, dec, plx, err, g, ag=0.0, bias=0.0):
+    return {"ra": ra, "dec": dec, "raw": plx + bias, "err": err, "bias": bias, "used": plx,
+            "origin": "gaia_source", "method": "dr4_parallax", "g": g, "ag": ag,
+            "bp_rp": 1.0, "teff": 5000.0, "ruwe": 1.0}
+
+
+def toward(observer_ly):
+    """(ra, dec, distance_ly) of an observer seen from the Sun."""
+    x, y, z = observer_ly
+    d = math.sqrt(x * x + y * y + z * z)
+    return math.degrees(math.atan2(y, x)) % 360, math.degrees(math.asin(z / d)), d
+
+
+class SelectionTests(unittest.TestCase):
+    def test_apparent_magnitude_formula(self):
+        # M = 0 at 10 pc gives m = 0; at 100 pc m = 5.
+        self.assertAlmostEqual(homeworlds.apparent_from(0.0, (10 * homeworlds.LY_PER_PC, 0, 0), (0, 0, 0)), 0.0)
+        self.assertAlmostEqual(homeworlds.apparent_from(0.0, (100 * homeworlds.LY_PER_PC, 0, 0), (0, 0, 0)), 5.0)
+
+    def test_faint_star_next_to_niva_is_visible_only_from_niva(self):
+        ra, dec, d = toward(OBS["niva"])
+        # A Sun-like star (M ~ 4.8) 20 ly beyond Niva along the line of sight.
+        plx = 1000 / ((d + 20) / homeworlds.LY_PER_PC)
+        g = 4.8 - 5 * math.log10(plx / 100)
+        reason, mags, _ = hw.select_homeworld(candidate(ra, dec, plx, plx / 50, g), OBS)
+        self.assertIsNone(reason)
+        self.assertEqual(hw.visible_keys(mags), "niva")
+        self.assertAlmostEqual(mags["niva"], 4.8 + 5 * math.log10(20 / homeworlds.LY_PER_PC / 10), places=3)
+
+    def test_extinction_only_on_earth_line(self):
+        ra, dec, d = toward(OBS["niva"])
+        plx = 1000 / ((d + 20) / homeworlds.LY_PER_PC)
+        g = 4.8 - 5 * math.log10(plx / 100)
+        _, plain, _ = hw.select_homeworld(candidate(ra, dec, plx, plx / 50, g), OBS)
+        _, dusty, _ = hw.select_homeworld(candidate(ra, dec, plx, plx / 50, g + 2.0, ag=2.0), OBS)
+        self.assertAlmostEqual(plain["niva"], dusty["niva"], places=6)
+
+    def test_snr_threshold_and_not_visible(self):
+        ra, dec, d = toward(OBS["talashan"])
+        plx = 1000 / ((d - 30) / homeworlds.LY_PER_PC)
+        g = 0.0 - 5 * math.log10(plx / 100)
+        reason, _, _ = hw.select_homeworld(candidate(ra, dec, plx, plx / 6, g), OBS)
+        self.assertEqual(reason, "snr_below_10")
+        reason, _, _ = hw.select_homeworld(candidate(ra, dec, plx, plx / 6, g), OBS, 5.0)
+        self.assertIsNone(reason)
+        reason, _, _ = hw.select_homeworld(candidate(0.0, 89.0, 1.0, 0.01, 18.0), OBS)
+        self.assertEqual(reason, "not_naked_eye")
+
+    def test_object_abs_mag_fallback(self):
+        row = {"abs_g_mag": None, "phot_g_mean_mag": 5.0, "distance_pc": 100.0}
+        self.assertAlmostEqual(hw.object_abs_mag(row), 0.0)
+        self.assertEqual(hw.object_abs_mag({**row, "abs_g_mag": 1.5}), 1.5)
+
+
+class QueryTests(unittest.TestCase):
+    def test_server_cut_is_loose_and_balanced(self):
+        fetch.configure()
+        query = fetch.stage.DATASETS["gaia"]
+        self.assertEqual(query.count("("), query.count(")"))
+        self.assertIn("g.unreliable_astrometry = 'false'", query)
+        self.assertIn(str(homeworlds.NAKED_EYE_LIMIT + fetch.MARGIN_MAG), query)
+        self.assertNotIn("COALESCE", query)
+        self.assertIn("g.parallax IS NULL", fetch.stage.DATASETS["nss_orb"])
+
+
+if __name__ == "__main__":
+    unittest.main()

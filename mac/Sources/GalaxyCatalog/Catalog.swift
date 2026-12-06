@@ -33,6 +33,21 @@ public struct StarMetadata: Sendable {
     public let name: String
     public let fields: [String: String]
     public let aliases: [String]
+
+    /// Naked-eye observers (keys from scripts/homeworlds.py) with Swedish labels, in display order.
+    public static let observers: [(key: String, label: String)] = [
+        ("sun", "Solen/Jorden"), ("niva", "Niva"), ("talashan", "Tal'Ashan"), ("kargavagga", "Karga Vagga"),
+    ]
+
+    /// "Synlig från" text: observers with m <= 6.5 and their apparent magnitude, or nil if none.
+    public var visibleFromDescription: String? {
+        let keys = Set((fields["visible_from"] ?? "").split(separator: ",").map(String.init))
+        let parts = Self.observers.filter { keys.contains($0.key) }.map { observer -> String in
+            guard let magnitude = Double(fields["apparent_mag_\(observer.key)"] ?? "") else { return observer.label }
+            return "\(observer.label) (\(String(format: "%.1f", magnitude)) mag)"
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
 }
 
 private struct Manifest: Decodable {

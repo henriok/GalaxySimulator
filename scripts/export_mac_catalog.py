@@ -41,7 +41,7 @@ def export_catalog(source: Path, output: Path) -> dict:
             for column in columns:
                 if column in {"has_established_name", "distance_reliable"}:
                     kind = "INTEGER"
-                elif column.endswith(("_ly", "_pc", "_deg", "_mas")) or column in {
+                elif column.endswith(("_ly", "_pc", "_deg", "_mas")) or column.startswith("apparent_mag_") or column in {
                     "parallax_over_error", "apparent_magnitude", "absolute_magnitude",
                     "bp_rp", "temperature_k", "mass_solar", "luminosity_solar", "extinction_ag_mag",
                 }:
