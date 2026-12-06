@@ -52,6 +52,12 @@ func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCo
                                    background: kind == .dark ? 200 : 0, lights: lights[index])
         print("Nebula \(kind.rawValue) '\(nebula.name)' (\(Int(nebula.sizeLy[0])) ly): \(lit) changed pixels")
         try require(lit > 500, "Nebula \(nebula.name) should cover pixels, got \(lit)")
+        if kind == .dark {
+            // Over empty sky (the clear colour) a dark cloud must be invisible: never darker than the background.
+            let visible = try renderNebula(nebula, camera: camera, device: device, library: library, queue: queue,
+                                           background: 0, lights: [], srgb: true)
+            try require(visible == 0, "Dark cloud over empty sky must match the background, \(visible) pixels differ")
+        }
         // Inside the volume the fullscreen path must still render without NaNs washing out the frame.
         camera.radius = nebula.boundingRadius * 0.2
         _ = try renderNebula(nebula, camera: camera, device: device, library: library, queue: queue, background: 0)
@@ -164,17 +170,21 @@ func thinningSmoke(catalog: Catalog, device: MTLDevice, library: MTLLibrary, que
 
 /// Renders one nebula over a uniform background and counts pixels that differ from it.
 func renderNebula(_ nebula: Nebula, camera: OrbitCamera, device: MTLDevice, library: MTLLibrary,
-                  queue: MTLCommandQueue, background: UInt8, lights: [NebulaLight] = []) throws -> Int {
-    let pipeline = try makeNebulaPipeline(device: device, library: library, pixelFormat: .rgba8Unorm)
-    let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 512, height: 512, mipmapped: false)
+                  queue: MTLCommandQueue, background: UInt8, lights: [NebulaLight] = [], srgb: Bool = false) throws -> Int {
+    let format: MTLPixelFormat = srgb ? .rgba8Unorm_srgb : .rgba8Unorm
+    let pipeline = try makeNebulaPipeline(device: device, library: library, pixelFormat: format)
+    let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: 512, height: 512, mipmapped: false)
     descriptor.usage = [.renderTarget]; descriptor.storageMode = .shared
     guard let texture = device.makeTexture(descriptor: descriptor) else { throw CatalogError.invalid("Nebula texture") }
     let pass = MTLRenderPassDescriptor()
     pass.colorAttachments[0].texture = texture
     pass.colorAttachments[0].loadAction = .clear
     pass.colorAttachments[0].storeAction = .store
+    // sRGB mode clears with the real scene background (linear), like the app.
     let value = Double(background) / 255
-    pass.colorAttachments[0].clearColor = MTLClearColor(red: value, green: value, blue: value, alpha: 1)
+    pass.colorAttachments[0].clearColor = srgb
+        ? MTLClearColor(red: Double(sceneBackground.x), green: Double(sceneBackground.y), blue: Double(sceneBackground.z), alpha: 1)
+        : MTLClearColor(red: value, green: value, blue: value, alpha: 1)
     var records = [gpuNebula(nebula, selected: false, lightCount: lights.count)]
     var packed = lights + Array(repeating: NebulaLight(position: .zero, color: .zero), count: nebulaMaxLights - lights.count)
     var uniforms = nebulaUniforms(camera: camera, drawable: CGSize(width: 512, height: 512), brightness: 1)
@@ -204,6 +214,11 @@ func renderNebula(_ nebula: Nebula, camera: OrbitCamera, device: MTLDevice, libr
         if let destination = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) {
             CGImageDestinationAddImage(destination, image, nil); CGImageDestinationFinalize(destination)
         }
+    }
+    if srgb {
+        // Compare against the untouched corner pixel (the cleared scene background), allowing 1 step of rounding.
+        let reference = Array(pixels[0..<3])
+        return stride(from: 0, to: pixels.count, by: 4).filter { i in (0..<3).contains { abs(Int(pixels[i + $0]) - Int(reference[$0])) > 1 } }.count
     }
     return stride(from: 0, to: pixels.count, by: 4).filter { abs(Int(pixels[$0]) - Int(background)) > 2 || abs(Int(pixels[$0 + 2]) - Int(background)) > 2 }.count
 }

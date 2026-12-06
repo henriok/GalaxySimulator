@@ -13,7 +13,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - Fictional star colours come from the spectral class (blackbody temperature), so they match the real stars next to them.
 
 ### Changed
-- Nebula look: softer default gain, dark clouds only dim the stars behind them, ragged edges and filaments, and emission and reflection nebulae lit by nearby catalog stars.
+- Nebula look: softer default gain, dark clouds only dim the stars behind them and blend into the background colour, so they hide stars without showing as black patches, ragged edges and filaments, and emission and reflection nebulae lit by nearby catalog stars.
 ## [0.3.0] - 2026-12-06 (3)
 
 ### Changed

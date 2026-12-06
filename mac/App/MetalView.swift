@@ -188,7 +188,7 @@ struct MetalScene: NSViewRepresentable {
     func makeNSView(context: Context) -> StarMetalView {
         let view = StarMetalView(frame: .zero, device: MTLCreateSystemDefaultDevice())
         view.model = model; view.colorPixelFormat = .bgra8Unorm_srgb
-        view.clearColor = MTLClearColor(red: 0.003, green: 0.005, blue: 0.012, alpha: 1)
+        view.clearColor = MTLClearColor(red: Double(sceneBackground.x), green: Double(sceneBackground.y), blue: Double(sceneBackground.z), alpha: 1)
         view.preferredFramesPerSecond = 60
         do { let renderer = try StarRenderer(view: view, model: model); context.coordinator.renderer = renderer; view.delegate = renderer }
         catch { model.error = error.localizedDescription }
