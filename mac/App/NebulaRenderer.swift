@@ -111,10 +111,29 @@ func makeNebulaPipeline(device: MTLDevice, library: MTLLibrary, pixelFormat: MTL
 }
 
 /// Visible nebulae sorted far to near, so nearer dark clouds absorb light from farther emission.
-func visibleNebulae(_ nebulae: [Nebula], filter: NebulaFilter, camera: OrbitCamera) -> [Int] {
-    let eye = camera.position
-    return nebulae.indices.filter { filter.includes(nebulae[$0]) }
-        .sorted { simd_distance(nebulae[$0].scenePosition, eye) > simd_distance(nebulae[$1].scenePosition, eye) }
+/// Culls volumes outside the view frustum and those whose projected radius is below `minPixels`
+/// (the catalogue reaches ~6800 ly, so most distant PNe are sub-pixel from the solar neighbourhood).
+/// The selected nebula is always kept.
+func visibleNebulae(_ nebulae: [Nebula], filter: NebulaFilter, camera: OrbitCamera,
+                    drawable: CGSize = .zero, selectedID: String? = nil, minPixels: Double = 0.75) -> [Int] {
+    let eye = camera.position, forward = camera.forward, right = camera.right, up = camera.up
+    let tanHalf = tan(Double.pi / 6), aspect = drawable.height > 0 ? Double(drawable.width / drawable.height) : 1
+    let pixelsPerRadian = drawable.height > 0 ? Double(drawable.height) / (2 * tanHalf) : 0
+    // Side-plane normals of the symmetric frustum (pointing inward).
+    let planes = [simd_normalize(forward * aspect * tanHalf + right), simd_normalize(forward * aspect * tanHalf - right),
+                  simd_normalize(forward * tanHalf + up), simd_normalize(forward * tanHalf - up)]
+    func visible(_ nebula: Nebula) -> Bool {
+        guard filter.includes(nebula) else { return false }
+        if nebula.id == selectedID || pixelsPerRadian == 0 { return true }
+        let offset = nebula.scenePosition - eye, radius = nebula.boundingRadius * 1.05
+        let distance = simd_length(offset)
+        if distance <= radius * 1.2 { return true }
+        if simd_dot(offset, forward) < -radius { return false }
+        for plane in planes where simd_dot(offset, plane) < -radius { return false }
+        return radius / distance * pixelsPerRadian >= minPixels
+    }
+    let distances = nebulae.map { simd_distance($0.scenePosition, eye) }
+    return nebulae.indices.filter { visible(nebulae[$0]) }.sorted { distances[$0] > distances[$1] }
 }
 
 @MainActor
@@ -126,13 +145,17 @@ final class NebulaLayer {
     private var lightStarCount = -1
     private var signature: [Int] = []
     private var selectedID: String?
+    /// Nebulae drawn in the last frame after culling.
+    private(set) var drawnCount = 0
 
     init(device: MTLDevice, library: MTLLibrary, pixelFormat: MTLPixelFormat) throws {
         pipeline = try makeNebulaPipeline(device: device, library: library, pixelFormat: pixelFormat)
     }
 
     func draw(encoder: MTLRenderCommandEncoder, device: MTLDevice, model: AppModel, drawable: CGSize) {
-        let order = visibleNebulae(model.nebulae, filter: model.nebulaFilter, camera: model.camera)
+        let order = visibleNebulae(model.nebulae, filter: model.nebulaFilter, camera: model.camera,
+                                   drawable: drawable, selectedID: model.selectedNebula?.id)
+        drawnCount = order.count
         guard !order.isEmpty else { return }
         if lightStarCount != model.stars.count || lights.count != model.nebulae.count {
             lights = nebulaLights(nebulae: model.nebulae, stars: model.stars)

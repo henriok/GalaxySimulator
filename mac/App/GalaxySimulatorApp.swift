@@ -400,6 +400,7 @@ struct ContentView: View {
                     ("Typ", nebula.type.title + (nebula.shell ? " (sfäriskt skal)" : "")),
                     ("Avstånd (ly)", "\(nebula.distanceLy.formatted(.number.precision(.fractionLength(0)))) ± \(nebula.distanceErrLy.formatted(.number.precision(.fractionLength(0))))"),
                     ("Avståndskälla", nebula.distanceSource),
+                ] + (nebula.nearestHomeworld.map { [("Närmaste hemvärld", "\($0.name), \($0.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår")] } ?? []) + [
                     ("Storlek (ly)", nebula.sizeDescription),
                     ("Storlekskälla", nebula.sizeSource),
                     ("Rektascension / deklination", "\(nebula.raDeg.formatted(.number.precision(.fractionLength(3))))° / \(nebula.decDeg.formatted(.number.precision(.fractionLength(3))))°"),

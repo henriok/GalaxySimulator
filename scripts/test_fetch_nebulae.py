@@ -39,7 +39,7 @@ class NebulaCatalogTests(unittest.TestCase):
 
     def test_distance_cut_and_unreliable_match(self):
         far = [{"PNG": " 003.0+03.0", "Name": "Far", "Rel": "0.99", "pnStat": "T", "pnRAdeg": "1", "pnDEdeg": "1",
-                "pnRad": "5", "rcomb": "900", "b_rcomb": "850", "B_rcomb": "950"},
+                "pnRad": "5", "rcomb": "2500", "b_rcomb": "2450", "B_rcomb": "2550"},
                {"PNG": " 004.0+04.0", "Name": "Weak", "Rel": "0.2", "pnStat": "T", "pnRAdeg": "1", "pnDEdeg": "1",
                 "pnRad": "5", "rcomb": "100", "b_rcomb": "90", "B_rcomb": "110"}]
         self.assertEqual(fn.planetary_nebulae([], [], far), [])
@@ -56,7 +56,9 @@ class GeneratedCatalogTests(unittest.TestCase):
         self.assertEqual(len({o["id"] for o in objects}), len(objects))
         for item in objects:
             self.assertIn(item["type"], fn.TYPES)
-            self.assertLessEqual(item["distance_ly"], 2000)
+            self.assertLessEqual(item["distance_ly"], fn.MAX_LY)
+            self.assertTrue(fn.in_coverage(item["position_ly"]), item["id"])
+            self.assertIn(item["nearest_homeworld"]["name"], fn.HOMEWORLDS)
             self.assertIsInstance(item["id"], str)
             self.assertTrue(all(value > 0 for value in item["size_ly"]))
             self.assertAlmostEqual(math.dist(item["position_ly"], (0, 0, 0)), item["distance_ly"], delta=0.1)
@@ -71,6 +73,30 @@ class GeneratedCatalogTests(unittest.TestCase):
             self.assertIn(name, names)
         self.assertTrue(names["Vela-supernovaresten"]["shell"])
         self.assertGreater(names["Barnards slinga"]["size_ly"][0], 100)
+
+    def test_homeworld_neighbourhoods(self):
+        names = {o["name"]: o for o in self.catalog["objects"]}
+        # Sagittarius-arm HII regions near Tal'Ashan, with realistic physical sizes.
+        for name, near in (("Lagunnebulosan (M8)", 1500), ("Trifidnebulosan (M20)", 1500),
+                           ("Omeganebulosan (M17)", 3500), ("Örnnebulosan (M16)", 3500)):
+            item = names[name]
+            self.assertLess(fn.nearest_homeworld(item["position_ly"])[1], near, name)
+            self.assertGreater(item["size_ly"][0], 5, name)
+        self.assertGreater(names["Lagunnebulosan (M8)"]["size_ly"][0], 80)
+        self.assertEqual(names["Pipenebulosan"]["nearest_homeworld"]["name"], "Niva")
+        far = [o for o in self.catalog["objects"] if o["distance_ly"] > fn.SUN_LY]
+        self.assertTrue(far and all(fn.nearest_homeworld(o["position_ly"])[1] <= 3500 for o in far))
+
+    def test_coverage_spheres(self):
+        self.assertTrue(fn.in_coverage([0, 0, 4400]))
+        self.assertFalse(fn.in_coverage([0, 0, 4600]))
+        niva = fn.HOMEWORLDS["Tal'Ashan"][0]
+        self.assertTrue(fn.in_coverage([niva[0], niva[1] - 3000, niva[2]]))
+
+    def test_galactic_key(self):
+        self.assertEqual(fn.galactic_key("G4.5+6.8"), (4.5, 6.8))
+        self.assertEqual(fn.galactic_key("G004.5+06.8"), (4.5, 6.8))
+        self.assertEqual(fn.galactic_key("SNR G263.9-03.3"), (263.9, -3.3))
 
     def test_provenance_recorded(self):
         for source in self.catalog["sources"]:

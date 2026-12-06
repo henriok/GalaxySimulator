@@ -1,0 +1,349 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-12-06T20:27:32 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-12-06T20:27:32	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=VII%2F20&-out.max=unlimited&-out=Sh2%2CDiam	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_7020
+#Name: VII/20
+#Title: Catalogue of HII Regions (Sharpless 1959)
+#INFO	ivoid=ivo://cds.vizier/vii/20	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/vii/20	    IVOID of underlying data collection
+#INFO	creator=Sharpless S.	    First author or institution
+#INFO	cites=bibcode:1959ApJS....4..257S	    Article or Data origin sources
+#INFO	journal=ApJS	    Journal name
+#INFO	original_date=1959	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/20	    Dataset landing page
+#INFO	publication_date=1998-02-28	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Coosys	B1900:	eq_FK4 B1900
+#Table	VII_20_catalog:
+#Name: VII/20/catalog
+#Title: The Sharpless (Sh 2) Catalogue
+#Column	Sh2	(I4)	[1/313]+ Sharpless HII catalog number	[ucd=meta.id;meta.main]
+#Column	Diam	(I4)	Maximun angular diameter of H II region	[ucd=phys.angSize;src]
+Sh2	Diam
+ 	arcmin
+----	----
+   1	 150
+   2	  60
+   3	  12
+   4	   5
+   5	 100
+   6	   4
+   7	 240
+   8	 120
+   9	  80
+  10	  60
+  11	  90
+  12	 120
+  13	  40
+  14	   2
+  15	  30
+  16	  20
+  17	  25
+  18	   4
+  19	  12
+  20	  10
+  21	   5
+  22	  60
+  23	  50
+  24	  30
+  25	  90
+  26	  20
+  27	 480
+  28	  40
+  29	  40
+  30	  20
+  31	   8
+  32	   8
+  33	  35
+  34	  90
+  35	  20
+  36	  45
+  37	  20
+  38	   3
+  39	   3
+  40	  15
+  41	  90
+  42	   3
+  43	  15
+  44	  60
+  45	  60
+  46	  25
+  47	   5
+  48	  10
+  49	  90
+  50	  35
+  51	  35
+  52	   2
+  53	  15
+  54	 140
+  55	   5
+  56	   7
+  57	   2
+  58	   8
+  59	  20
+  60	  20
+  61	   2
+  62	   4
+  63	  55
+  64	  25
+  65	   7
+  66	   8
+  67	  10
+  68	   8
+  69	  20
+  70	   5
+  71	   3
+  72	  25
+  73	  75
+  74	   3
+  75	  10
+  76	   7
+  77	   8
+  78	  12
+  79	  40
+  80	   2
+  81	  10
+  82	   9
+  83	   2
+  84	  15
+  85	   6
+  86	  40
+  87	  10
+  88	  25
+  89	   5
+  90	   6
+  91	 120
+  92	  50
+  93	   1
+  94	  25
+  95	   1
+  96	  25
+  97	  10
+  98	  15
+  99	   5
+ 100	   4
+ 101	  20
+ 102	  40
+ 103	 210
+ 104	   7
+ 105	  18
+ 106	   3
+ 107	   5
+ 108	 180
+ 109	1080
+ 110	  50
+ 111	  90
+ 112	  15
+ 113	  15
+ 114	   9
+ 115	  50
+ 116	   2
+ 117	 240
+ 118	 480
+ 119	 160
+ 120	   1
+ 121	   1
+ 122	  40
+ 123	  13
+ 124	  70
+ 125	   9
+ 126	 160
+ 127	   2
+ 128	   1
+ 129	 140
+ 130	   3
+ 131	 170
+ 132	  90
+ 133	  80
+ 134	 160
+ 135	  15
+ 136	   5
+ 137	  90
+ 138	   1
+ 139	  10
+ 140	  30
+ 141	   5
+ 142	  30
+ 143	   4
+ 144	   4
+ 145	  90
+ 146	   2
+ 147	   2
+ 148	   2
+ 149	   1
+ 150	  40
+ 151	  20
+ 152	   2
+ 153	   5
+ 154	  60
+ 155	  60
+ 156	   2
+ 157	  90
+ 158	  10
+ 159	   7
+ 160	  80
+ 161	  55
+ 162	  40
+ 163	  10
+ 164	   3
+ 165	  10
+ 166	  10
+ 167	   2
+ 168	   7
+ 169	   5
+ 170	  20
+ 171	 180
+ 172	   1
+ 173	  30
+ 174	  10
+ 175	   2
+ 176	  10
+ 177	  40
+ 178	 420
+ 179	   1
+ 180	  15
+ 181	  15
+ 182	   2
+ 183	  35
+ 184	  40
+ 185	 120
+ 186	   1
+ 187	  10
+ 188	   9
+ 189	   2
+ 190	 150
+ 191	   2
+ 192	   1
+ 193	   2
+ 194	   2
+ 195	   3
+ 196	   4
+ 197	   5
+ 198	   9
+ 199	 120
+ 200	   6
+ 201	   5
+ 202	 170
+ 203	  45
+ 204	  40
+ 205	 120
+ 206	  50
+ 207	   4
+ 208	   1
+ 209	  14
+ 210	  20
+ 211	   2
+ 212	   5
+ 213	   1
+ 214	   4
+ 215	   2
+ 216	  80
+ 217	   9
+ 218	  70
+ 219	   3
+ 220	 320
+ 221	 120
+ 222	   6
+ 223	  70
+ 224	  30
+ 225	  10
+ 226	   3
+ 227	  20
+ 228	   8
+ 229	  65
+ 230	 300
+ 231	  12
+ 232	  40
+ 233	   2
+ 234	  12
+ 235	  10
+ 236	  55
+ 237	   7
+ 238	   1
+ 239	   5
+ 240	 180
+ 241	  10
+ 242	   7
+ 243	   6
+ 244	   5
+ 245	 720
+ 246	  65
+ 247	   9
+ 248	  50
+ 249	  80
+ 250	  10
+ 251	  35
+ 252	  40
+ 253	   5
+ 254	  11
+ 255	   3
+ 256	   1
+ 257	   3
+ 258	   1
+ 259	   2
+ 260	  22
+ 261	  45
+ 262	  20
+ 263	  22
+ 264	 390
+ 265	  70
+ 266	   1
+ 267	   4
+ 268	  60
+ 269	   4
+ 270	   1
+ 271	   2
+ 272	   1
+ 273	 250
+ 274	   8
+ 275	 100
+ 276	1200
+ 277	 120
+ 278	  50
+ 279	  20
+ 280	  40
+ 281	  60
+ 282	  35
+ 283	   3
+ 284	  80
+ 285	   1
+ 286	   6
+ 287	  12
+ 288	   1
+ 289	  11
+ 290	  17
+ 291	   8
+ 292	  21
+ 293	  11
+ 294	   7
+ 295	   8
+ 296	 200
+ 297	   7
+ 298	  22
+ 299	   1
+ 300	   3
+ 301	   9
+ 302	  21
+ 303	  90
+ 304	 200
+ 305	   4
+ 306	  30
+ 307	   6
+ 308	  35
+ 309	  12
+ 310	 480
+ 311	  45
+ 312	 720
+ 313	  12
+

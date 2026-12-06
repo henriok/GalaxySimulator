@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Build data/nebulae.json: nebulae within 2000 ly of the Sun.
+"""Build data/nebulae.json: nebulae within 4500 ly of the Sun, 2000 ly of Niva and 3500 ly of Tal'Ashan.
 
 Sources:
   * Curated literature list (data/nebulae_curated*.json) for large or irregular objects.
+  * Ranasinghe & Leahy 2022 (J/ApJ/940/63): SNR distances, with Green 2019 (VII/284) angular sizes.
+  * Foster & Brunt 2015 (J/AJ/150/147): spectrophotometric Sharpless HII distances, with
+    Sharpless 1959 (VII/20) diameters.
   * Gonzalez-Santamaria et al. 2021 (J/A+A/656/A51/tablea2): Gaia EDR3 central-star
     distances and mean angular radii of planetary nebulae.
   * Chornay & Walton 2021 (J/A+A/656/A110/tablea1): Bayesian CSPN distances and HASH radii,
@@ -29,10 +32,21 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data" / "nebula_sources"
 OUTPUT = ROOT / "data" / "nebulae.json"
-CURATED = [ROOT / "data" / "nebulae_curated.json", ROOT / "data" / "nebulae_curated_extra.json"]
+CURATED = [ROOT / "data" / "nebulae_curated.json", ROOT / "data" / "nebulae_curated_extra.json",
+           ROOT / "data" / "nebulae_curated_far.json"]
 PARSEC_TO_LY = 3.261563777
-MAX_LY = 2000.0
+# Coverage: a heliocentric sphere plus spheres around the Koinon homeworlds Niva and Tal'Ashan
+# (ICRS ly, same values as scripts/homeworlds.py). 4500 ly (1.38 kpc) is where Gaia cloud
+# distances (Zucker et al. 2020) and maser/VLBI parallaxes are still good to ~10%. Niva (1250 ly)
+# gets 2000 ly, so its sphere lies inside the solar one; Karga Vagga (822 ly) is covered too.
+# Tal'Ashan (3326 ly) sits on the Sagittarius arm: 3500 ly takes in the arm's large HII regions
+# (M16, M17, NGC 6357 at 2.7-3.5 kly from it), all with parallax distances.
+SUN_LY = 4500.0
+HOMEWORLDS = {"Niva": ((-68.59, -1091.80, -604.79), 2000.0), "Tal'Ashan": ((452.19, -2691.21, -1901.73), 3500.0)}
+MAX_LY = max([SUN_LY] + [math.dist(p, (0, 0, 0)) + r for p, r in HOMEWORLDS.values()])
 MAX_PC = MAX_LY / PARSEC_TO_LY
+# Beyond 2000 ly only keep catalogue PNe whose distance interval is tighter than this fraction.
+FAR_PN_MAX_REL_ERR = 0.4
 TYPES = ("emission", "reflection", "dark", "planetary", "snr")
 VIZIER = ["https://vizier.cfa.harvard.edu/viz-bin/asu-tsv", "https://vizier.cds.unistra.fr/viz-bin/asu-tsv"]
 SIMBAD = ["https://simbad.cds.unistra.fr/simbad/sim-tap/sync", "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync"]
@@ -117,6 +131,18 @@ def seed(identifier: str) -> int:
     return int(hashlib.sha256(identifier.encode()).hexdigest()[:8], 16)
 
 
+def in_coverage(position_ly: list[float]) -> bool:
+    """Inside the solar sphere or within the coverage radius of Niva or Tal'Ashan."""
+    if math.dist(position_ly, (0, 0, 0)) <= SUN_LY:
+        return True
+    return any(math.dist(position_ly, centre) <= radius for centre, radius in HOMEWORLDS.values())
+
+
+def nearest_homeworld(position_ly: list[float]) -> tuple[str, float]:
+    name, (centre, _) = min(HOMEWORLDS.items(), key=lambda item: math.dist(position_ly, item[1][0]))
+    return name, round(math.dist(position_ly, centre), 1)
+
+
 def normalize_png(value: str) -> str:
     """Normalize 'PN G036.1-57.1' and ' 036.1-57.1' to 'PN G036.1-57.1'."""
     value = value.strip()
@@ -139,6 +165,9 @@ def curated_objects(coordinates: dict[str, tuple[float, float]]) -> list[dict[st
     for path in CURATED:
         for entry in json.loads(path.read_text())["objects"]:
             coords = coordinates.get(entry["simbad"])
+            if coords is None and "ra_deg" in entry:
+                # Fallback ICRS centre recorded in the curated file (SIMBAD/NED value).
+                coords = (float(entry["ra_deg"]), float(entry["dec_deg"]))
             if coords is None:
                 print(f"  skip {entry['id']}: no SIMBAD coordinates for {entry['simbad']!r}", file=sys.stderr)
                 continue
@@ -177,6 +206,8 @@ def make_object(identifier: str, name: str, kind: str, coords: tuple[float, floa
         "size_ly": [round(max(value, 0.05), 3) for value in size], "size_source": size_source,
         "shell": shell, "position_ly": equatorial_cartesian(coords[0], coords[1], distance_ly),
         "seed": seed(identifier), "aliases": unique, "origin": origin,
+        "nearest_homeworld": dict(zip(("name", "distance_ly"),
+                                      nearest_homeworld(equatorial_cartesian(coords[0], coords[1], distance_ly)))),
     }
 
 
@@ -240,6 +271,68 @@ def pn_object(png: str, common: str, coords: tuple[float, float], dist: float, l
                        [common, png, *PN_ALIASES.get(common, [])], "catalogue")
 
 
+def galactic_key(designation: str) -> tuple[float, float] | None:
+    """'G4.5+6.8', 'G004.5+06.8' and 'SNR G004.5+06.8' -> (4.5, 6.8)."""
+    import re
+    match = re.search(r"G\s*(\d+(?:\.\d+)?)\s*([+-]\s*\d+(?:\.\d+)?)", designation)
+    return (round(float(match.group(1)), 1), round(float(match.group(2).replace(" ", "")), 1)) if match else None
+
+
+def catalogue_snrs(rl_rows: list[dict[str, str]], green_rows: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Ranasinghe & Leahy 2022 SNR distances with Green (2019) angular sizes.
+
+    Only measured distances are used (no lower limits); SNRs without a Green size are skipped.
+    """
+    green = {galactic_key(row["SNR"]): row for row in green_rows if galactic_key(row.get("SNR", ""))}
+    result = []
+    for row in rl_rows:
+        key = galactic_key(row.get("SNR", ""))
+        dist_kpc = number(row.get("Dist")) or number(row.get("Distl1"))
+        ra, dec = number(row.get("_RA")), number(row.get("_DE"))
+        size = green.get(key)
+        if key is None or dist_kpc is None or ra is None or dec is None or size is None or row.get("l_Distl1", "").strip():
+            continue
+        major = number(size.get("MajDiam"))
+        if major is None:
+            continue
+        minor = number(size.get("MinDiam")) or major
+        dist = dist_kpc * 1000
+        err = (number(row.get("e_Dist")) or number(row.get("e_Distl1")) or 0.3 * dist_kpc) * 1000
+        designation = f"SNR G{key[0]:05.1f}{key[1]:+05.1f}"
+        common = (size.get("Names") or "").strip()
+        method = (row.get("Method") or "").strip() or "literature"
+        result.append(make_object(
+            designation.lower().replace(" ", "-"), common or designation, "snr", (ra, dec), dist, err,
+            f"Ranasinghe & Leahy 2022 ({method}, 2022ApJ...940...63R)", err <= 0.25 * dist,
+            (physical_size_ly(dist, major), physical_size_ly(dist, minor), physical_size_ly(dist, math.sqrt(major * minor))),
+            "Green 2019 (VII/284)", True, [designation, common], "catalogue"))
+    return result
+
+
+def catalogue_hii(fb_rows: list[dict[str, str]], sharpless_rows: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Sharpless HII regions with Foster & Brunt 2015 spectrophotometric distances and Sharpless diameters."""
+    import re
+    diameters = {row["Sh2"].strip(): number(row.get("Diam")) for row in sharpless_rows if row.get("Sh2")}
+    result = []
+    for row in fb_rows:
+        match = re.fullmatch(r"Sh2-(\d+)", (row.get("HII") or "").strip())
+        dist_kpc, err_kpc = number(row.get("r")), number(row.get("dr"))
+        ra, dec = number(row.get("_RA.icrs")), number(row.get("_DE.icrs"))
+        if not match or dist_kpc is None or err_kpc is None or ra is None or dec is None:
+            continue
+        diameter = diameters.get(match.group(1))
+        if not diameter or err_kpc > 0.35 * dist_kpc:
+            continue
+        dist, designation = dist_kpc * 1000, f"Sh 2-{match.group(1)}"
+        size = physical_size_ly(dist, diameter)
+        result.append(make_object(
+            designation.lower().replace(" ", ""), designation, "emission", (ra, dec), dist, err_kpc * 1000,
+            "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)", err_kpc <= 0.15 * dist_kpc,
+            (size, size * 0.8, size * 0.7), "Sharpless 1959 (VII/20)", False, [designation, f"Sh2-{match.group(1)}"],
+            "catalogue"))
+    return result
+
+
 def identifier_key(value: str) -> str:
     """SIMBAD pads identifiers ('SH  2-27'); compare case- and whitespace-insensitively."""
     return " ".join(value.upper().split())
@@ -274,6 +367,17 @@ def build(offline: bool) -> dict[str, Any]:
         {"rcomb": f"<{MAX_PC:.0f}"}) for base in VIZIER], offline)
     sources.append({**provenance, "catalogue": "J/A+A/656/A110/tablea1", "reference": "Chornay & Walton 2021, A&A 656, A110"})
     curated_ids = [entry["simbad"] for path in CURATED for entry in json.loads(path.read_text())["objects"]]
+    rl, provenance = fetch("rl2022_snr.tsv", [vizier_url(base, "J/ApJ/940/63",
+        ["SNR", "l_Distl1", "Distl1", "e_Distl1", "Method", "Dist", "e_Dist", "_RA", "_DE"], {}) for base in VIZIER], offline)
+    sources.append({**provenance, "catalogue": "J/ApJ/940/63", "reference": "Ranasinghe & Leahy 2022, ApJ 940, 63"})
+    green, provenance = fetch("green2019_snr.tsv", [vizier_url(base, "VII/284",
+        ["SNR", "MajDiam", "MinDiam", "type", "Names"], {}) for base in VIZIER], offline)
+    sources.append({**provenance, "catalogue": "VII/284", "reference": "Green 2019, J. Astrophys. Astron. 40, 36"})
+    fb, provenance = fetch("fb2015_hii.tsv", [vizier_url(base, "J/AJ/150/147",
+        ["HII", "OName", "r", "dr", "_RA.icrs", "_DE.icrs"], {}) for base in VIZIER], offline)
+    sources.append({**provenance, "catalogue": "J/AJ/150/147", "reference": "Foster & Brunt 2015, AJ 150, 147"})
+    sh2, provenance = fetch("sharpless1959.tsv", [vizier_url(base, "VII/20", ["Sh2", "Diam"], {}) for base in VIZIER], offline)
+    sources.append({**provenance, "catalogue": "VII/20", "reference": "Sharpless 1959, ApJS 4, 257"})
     coordinates, provenance = simbad_coordinates(curated_ids, offline)
     sources.append({**provenance, "catalogue": "SIMBAD basic/ident", "reference": "Wenger et al. 2000, A&AS 143, 9"})
     for path in CURATED:
@@ -282,15 +386,21 @@ def build(offline: bool) -> dict[str, Any]:
 
     objects = curated_objects(coordinates)
     taken = {identifier_key(alias) for item in objects for alias in [item["name"], *item["aliases"]]}
-    for item in planetary_nebulae(parse_tsv(gs), parse_tsv(gs_names), parse_tsv(cw)):
-        if not any(identifier_key(alias) in taken for alias in item["aliases"]):
+    for item in [*planetary_nebulae(parse_tsv(gs), parse_tsv(gs_names), parse_tsv(cw)),
+                 *catalogue_snrs(parse_tsv(rl), parse_tsv(green)), *catalogue_hii(parse_tsv(fb), parse_tsv(sh2))]:
+        if not any(identifier_key(alias) in taken for alias in [item["name"], *item["aliases"]]):
             objects.append(item)
-    objects = [item for item in objects if item["distance_ly"] <= MAX_LY]
+            taken.update(identifier_key(alias) for alias in [item["name"], *item["aliases"]])
+    objects = [item for item in objects if in_coverage(item["position_ly"]) and (
+        item["type"] != "planetary" or item["distance_ly"] <= 2000
+        or item["distance_err_ly"] <= FAR_PN_MAX_REL_ERR / 2 * item["distance_ly"])]
     objects.sort(key=lambda item: (TYPES.index(item["type"]), item["distance_ly"]))
     ids = [item["id"] for item in objects]
     assert len(ids) == len(set(ids)), "duplicate nebula ids"
     return {"schemaVersion": 1, "generatedAt": datetime.now(timezone.utc).isoformat(),
-            "coordinateSystem": "equatorial-cartesian", "positionUnit": "light_year", "maxDistanceLy": MAX_LY,
+            "coordinateSystem": "equatorial-cartesian", "positionUnit": "light_year", "maxDistanceLy": round(MAX_LY, 1),
+            "coverage": {"sunRadiusLy": SUN_LY,
+                         "homeworlds": {name: {"position_ly": list(p), "radius_ly": r} for name, (p, r) in HOMEWORLDS.items()}},
             "counts": {kind: sum(item["type"] == kind for item in objects) for kind in TYPES},
             "sources": sources, "objects": objects}
 

@@ -1,12 +1,12 @@
 #
 #   VizieR Astronomical Server vizier.cfa.harvard.edu
-#    Date: 2026-12-06T00:23:09 [V7.6.1]
+#    Date: 2026-12-06T20:27:27 [V7.6.1]
 #   In case of problem, please report to:	cds-question@unistra.fr
 #
 #
 #Coosys	J2000:	eq_FK5 J2000
 #INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
-#INFO	request_date=2026-12-06T00:23:09	  Query execution date
+#INFO	request_date=2026-12-06T20:27:27	  Query execution date
 #INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F656%2FA51%2Ftablea1&-out.max=unlimited&-out=PNG%2COName%2CGaiaEDR3%2CGroup%2CRA_ICRS%2CDE_ICRS	  Full request URL
 #INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
 #INFO	server_software=VizieR/7.6.1	  Software version

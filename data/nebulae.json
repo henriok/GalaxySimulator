@@ -1,37 +1,86 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-06T00:23:48.347507+00:00",
+ "generatedAt": "2026-12-06T20:32:39.270309+00:00",
  "coordinateSystem": "equatorial-cartesian",
  "positionUnit": "light_year",
- "maxDistanceLy": 2000.0,
+ "maxDistanceLy": 6826.2,
+ "coverage": {
+  "sunRadiusLy": 4500.0,
+  "homeworlds": {
+   "Niva": {
+    "position_ly": [
+     -68.59,
+     -1091.8,
+     -604.79
+    ],
+    "radius_ly": 2000.0
+   },
+   "Tal'Ashan": {
+    "position_ly": [
+     452.19,
+     -2691.21,
+     -1901.73
+    ],
+    "radius_ly": 3500.0
+   }
+  }
+ },
  "counts": {
-  "emission": 8,
-  "reflection": 11,
-  "dark": 15,
-  "planetary": 42,
-  "snr": 6
+  "emission": 35,
+  "reflection": 12,
+  "dark": 21,
+  "planetary": 159,
+  "snr": 27
  },
  "sources": [
   {
    "file": "gs2021_tablea2.tsv",
    "url": "cache",
-   "sha256": "dcca38354e320561d6384e3c474eebe5210be675051d23fef2bca737f2bb342e",
+   "sha256": "111317fd67512d678abcab4d5a017aad8b09484a3ba60b780324132938e08cf8",
    "catalogue": "J/A+A/656/A51/tablea2",
    "reference": "González-Santamaría et al. 2021, A&A 656, A51"
   },
   {
    "file": "gs2021_tablea1.tsv",
    "url": "cache",
-   "sha256": "cff99ebdce56d827b0f7baab13950850145e69d7d93296a1f34589129cb8289f",
+   "sha256": "670954818daba966d5f38b863896a136f160f1daec33d1f111cda27f24545353",
    "catalogue": "J/A+A/656/A51/tablea1",
    "reference": "González-Santamaría et al. 2021, A&A 656, A51"
   },
   {
    "file": "cw2021_tablea1.tsv",
    "url": "cache",
-   "sha256": "3649f26c859ac7582352f969dfb1bd01ed94861d8d91b367b59d6870f9b34dc9",
+   "sha256": "4600d39cc28bd33092d74e061d6faa1b87123c58ad372cab954e3f8b7a1a5196",
    "catalogue": "J/A+A/656/A110/tablea1",
    "reference": "Chornay & Walton 2021, A&A 656, A110"
+  },
+  {
+   "file": "rl2022_snr.tsv",
+   "url": "cache",
+   "sha256": "7f2d3045eebca5389c013012ab1d0cbe8e803ec51272a98b3852d6f6f393c50a",
+   "catalogue": "J/ApJ/940/63",
+   "reference": "Ranasinghe & Leahy 2022, ApJ 940, 63"
+  },
+  {
+   "file": "green2019_snr.tsv",
+   "url": "cache",
+   "sha256": "ca83f1d083fc7c4b899d137cc19874e7f8bf3ba9a3eb84f092d32d07f46a3875",
+   "catalogue": "VII/284",
+   "reference": "Green 2019, J. Astrophys. Astron. 40, 36"
+  },
+  {
+   "file": "fb2015_hii.tsv",
+   "url": "cache",
+   "sha256": "d2fff935be113e3a0cba7218f79d771db3e2113a0fa06794acc2b64ebd5d8002",
+   "catalogue": "J/AJ/150/147",
+   "reference": "Foster & Brunt 2015, AJ 150, 147"
+  },
+  {
+   "file": "sharpless1959.tsv",
+   "url": "cache",
+   "sha256": "7655df21e567038de39176a3f6c5d388b1c97f864d63b8bab66b809bf069200c",
+   "catalogue": "VII/20",
+   "reference": "Sharpless 1959, ApJS 4, 257"
   },
   {
    "file": "simbad_curated.csv",
@@ -48,6 +97,11 @@
   {
    "file": "data/nebulae_curated_extra.json",
    "sha256": "b3c8b85c5085b1961f7c15b3b5472d64c972a865c783bca045b2b70eed94a8f4",
+   "catalogue": "curated literature list"
+  },
+  {
+   "file": "data/nebulae_curated_far.json",
+   "sha256": "6407926b1786c31748085e8f9f8f507ba6b5dfb176631eb2f48716e44d4f9d3b",
    "catalogue": "curated literature list"
   }
  ],
@@ -79,7 +133,11 @@
     "SH 2-27",
     "Sh 2-27"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 861.7
+   }
   },
   {
    "id": "m42",
@@ -108,7 +166,11 @@
     "M 42",
     "NGC 1976"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2409.1
+   }
   },
   {
    "id": "barnards-loop",
@@ -137,7 +199,11 @@
     "Barnard's Loop",
     "Sh 2-276"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2448.3
+   }
   },
   {
    "id": "lambda-ori-ring",
@@ -166,7 +232,11 @@
     "SH 2-264",
     "Sh 2-264"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2519.0
+   }
   },
   {
    "id": "ic434",
@@ -192,7 +262,46 @@
    ],
    "seed": 2376479044,
    "aliases": [],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2459.0
+   }
+  },
+  {
+   "id": "w40",
+   "name": "W40 (Sh 2-64)",
+   "type": "emission",
+   "ra_deg": 277.86,
+   "dec_deg": -2.09,
+   "distance_ly": 1422.04,
+   "distance_err_ly": 29.35,
+   "distance_source": "Ortiz-León et al. 2017 (VLBA parallax, 2017ApJ...834..143O)",
+   "distance_reliable": true,
+   "size_ly": [
+    8.273,
+    8.273,
+    8.273
+   ],
+   "size_source": "Anderson et al. 2014 (WISE HII, 1206\")",
+   "shell": false,
+   "position_ly": [
+    194.3391,
+    -1407.7449,
+    -51.8609
+   ],
+   "seed": 2296099387,
+   "aliases": [
+    "SH 2-64",
+    "Sh 2-64",
+    "W 40",
+    "LBN 90"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 689.0
+   }
   },
   {
    "id": "ngc1499",
@@ -221,7 +330,11 @@
     "NGC 1499",
     "Sh 2-220"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2664.8
+   }
   },
   {
    "id": "gum",
@@ -250,7 +363,11 @@
     "GUM Nebula",
     "Gum 12"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2145.5
+   }
   },
   {
    "id": "ic5146",
@@ -279,7 +396,877 @@
     "IC 5146",
     "Caldwell 19"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2400.9
+   }
+  },
+  {
+   "id": "sh2-229",
+   "name": "Sh 2-229",
+   "type": "emission",
+   "ra_deg": 79.0771,
+   "dec_deg": 34.4129,
+   "distance_ly": 2380.94,
+   "distance_err_ly": 782.78,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": false,
+   "size_ly": [
+    45.02,
+    36.016,
+    31.514
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    372.2005,
+    1928.658,
+    1345.5957
+   ],
+   "seed": 1148947578,
+   "aliases": [
+    "Sh2-229"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3622.4
+   }
+  },
+  {
+   "id": "ngc2264",
+   "name": "Konnebulosan (NGC 2264)",
+   "type": "emission",
+   "ra_deg": 100.24,
+   "dec_deg": 9.89,
+   "distance_ly": 2459.22,
+   "distance_err_ly": 48.92,
+   "distance_source": "Zucker et al. 2020 (Mon_OB1_NGC2264, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    42.923,
+    21.461,
+    30.351
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    -430.683,
+    2384.0844,
+    422.3885
+   ],
+   "seed": 3581802428,
+   "aliases": [
+    "NGC 2264",
+    "Sh 2-273",
+    "Cone Nebula",
+    "Christmas Tree Cluster"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3642.5
+   }
+  },
+  {
+   "id": "ngc7000",
+   "name": "Nordamerikanebulosan",
+   "type": "emission",
+   "ra_deg": 314.69583,
+   "dec_deg": 44.33,
+   "distance_ly": 2592.94,
+   "distance_err_ly": 81.54,
+   "distance_source": "Zucker et al. 2020 (North_America)",
+   "distance_reliable": true,
+   "size_ly": [
+    90.52,
+    75.431,
+    82.632
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    1304.5621,
+    -1318.4873,
+    1811.9226
+   ],
+   "seed": 2691902356,
+   "aliases": [
+    "NGC 7000",
+    "Caldwell 20"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2788.8
+   }
+  },
+  {
+   "id": "ic5070",
+   "name": "Pelikannebulosan",
+   "type": "emission",
+   "ra_deg": 312.75,
+   "dec_deg": 44.36667,
+   "distance_ly": 2592.94,
+   "distance_err_ly": 81.54,
+   "distance_source": "Zucker et al. 2020 (North_America)",
+   "distance_reliable": true,
+   "size_ly": [
+    45.257,
+    37.713,
+    41.313
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    1258.2537,
+    -1361.1712,
+    1813.1092
+   ],
+   "seed": 4013490309,
+   "aliases": [
+    "IC 5070"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2771.2
+   }
+  },
+  {
+   "id": "sh2-129",
+   "name": "Sh 2-129",
+   "type": "emission",
+   "ra_deg": 319.5355,
+   "dec_deg": 59.9744,
+   "distance_ly": 2641.87,
+   "distance_err_ly": 489.23,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": false,
+   "size_ly": [
+    107.603,
+    86.083,
+    75.322
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    1005.7546,
+    -857.9184,
+    2287.3332
+   ],
+   "seed": 1144749624,
+   "aliases": [
+    "Sh2-129"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3094.1
+   }
+  },
+  {
+   "id": "sh2-137",
+   "name": "Sh 2-137",
+   "type": "emission",
+   "ra_deg": 329.0722,
+   "dec_deg": 64.8109,
+   "distance_ly": 2641.87,
+   "distance_err_ly": 554.47,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": false,
+   "size_ly": [
+    69.168,
+    55.334,
+    48.418
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    964.5256,
+    -577.8925,
+    2390.6464
+   ],
+   "seed": 2965391132,
+   "aliases": [
+    "Sh2-137"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3210.0
+   }
+  },
+  {
+   "id": "sh2-155",
+   "name": "Sh 2-155",
+   "type": "emission",
+   "ra_deg": 344.353,
+   "dec_deg": 62.5733,
+   "distance_ly": 2739.71,
+   "distance_err_ly": 130.46,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": true,
+   "size_ly": [
+    47.818,
+    38.255,
+    33.473
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    1215.1832,
+    -340.36,
+    2431.7721
+   ],
+   "seed": 2960676669,
+   "aliases": [
+    "Sh2-155"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3381.3
+   }
+  },
+  {
+   "id": "sh2-205",
+   "name": "Sh 2-205",
+   "type": "emission",
+   "ra_deg": 58.1619,
+   "dec_deg": 53.413,
+   "distance_ly": 2772.33,
+   "distance_err_ly": 489.23,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": false,
+   "size_ly": [
+    96.782,
+    77.426,
+    67.748
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    871.6895,
+    1403.806,
+    2226.0493
+   ],
+   "seed": 141126949,
+   "aliases": [
+    "Sh2-205"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3889.2
+   }
+  },
+  {
+   "id": "sh2-171",
+   "name": "Sh 2-171",
+   "type": "emission",
+   "ra_deg": 0.508,
+   "dec_deg": 67.4067,
+   "distance_ly": 2968.02,
+   "distance_err_ly": 293.54,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": true,
+   "size_ly": [
+    155.441,
+    124.353,
+    108.809
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    1140.2321,
+    10.1099,
+    2740.2426
+   ],
+   "seed": 2111259409,
+   "aliases": [
+    "Sh2-171"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3723.5
+   }
+  },
+  {
+   "id": "ic1396",
+   "name": "Elefantsnabelnebulosan (IC 1396)",
+   "type": "emission",
+   "ra_deg": 324.73,
+   "dec_deg": 57.49,
+   "distance_ly": 2974.55,
+   "distance_err_ly": 58.71,
+   "distance_source": "Zucker et al. 2020 (IC1396, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    147.124,
+    121.153,
+    133.509
+   ],
+   "size_source": "SEDS 170'x140'",
+   "shell": false,
+   "position_ly": [
+    1305.2103,
+    -923.1148,
+    2508.4278
+   ],
+   "seed": 1704524316,
+   "aliases": [
+    "IC 1396",
+    "Sh 2-131",
+    "Elephant's Trunk Nebula"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3407.0
+   }
+  },
+  {
+   "id": "sh2-140",
+   "name": "Sh 2-140",
+   "type": "emission",
+   "ra_deg": 334.8159,
+   "dec_deg": 63.3076,
+   "distance_ly": 3000.64,
+   "distance_err_ly": 521.85,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": false,
+   "size_ly": [
+    26.186,
+    20.949,
+    18.33
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    1219.7651,
+    -573.5645,
+    2680.8636
+   ],
+   "seed": 1885807029,
+   "aliases": [
+    "Sh2-140"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3567.1
+   }
+  },
+  {
+   "id": "sh2-145",
+   "name": "Sh 2-145",
+   "type": "emission",
+   "ra_deg": 337.6426,
+   "dec_deg": 63.9105,
+   "distance_ly": 3033.25,
+   "distance_err_ly": 391.39,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": true,
+   "size_ly": [
+    79.415,
+    63.532,
+    55.59
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    1233.6741,
+    -507.411,
+    2724.1905
+   ],
+   "seed": 777290143,
+   "aliases": [
+    "Sh2-145"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3622.1
+   }
+  },
+  {
+   "id": "sh2-160",
+   "name": "Sh 2-160",
+   "type": "emission",
+   "ra_deg": 346.4858,
+   "dec_deg": 64.2974,
+   "distance_ly": 3098.49,
+   "distance_err_ly": 293.54,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": true,
+   "size_ly": [
+    72.108,
+    57.687,
+    50.476
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    1306.6057,
+    -314.0308,
+    2791.9132
+   ],
+   "seed": 4221662687,
+   "aliases": [
+    "Sh2-160"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3746.2
+   }
+  },
+  {
+   "id": "sh2-202",
+   "name": "Sh 2-202",
+   "type": "emission",
+   "ra_deg": 48.88,
+   "dec_deg": 60.1003,
+   "distance_ly": 3163.72,
+   "distance_err_ly": 260.93,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": true,
+   "size_ly": [
+    156.481,
+    125.185,
+    109.537
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    1037.1348,
+    1188.0525,
+    2742.6241
+   ],
+   "seed": 3739249093,
+   "aliases": [
+    "Sh2-202"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4198.3
+   }
+  },
+  {
+   "id": "sh2-150",
+   "name": "Sh 2-150",
+   "type": "emission",
+   "ra_deg": 337.7945,
+   "dec_deg": 65.1162,
+   "distance_ly": 3326.8,
+   "distance_err_ly": 391.39,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": true,
+   "size_ly": [
+    38.709,
+    30.968,
+    27.097
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    1296.026,
+    -529.0436,
+    3017.9455
+   ],
+   "seed": 1382513822,
+   "aliases": [
+    "Sh2-150"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3911.9
+   }
+  },
+  {
+   "id": "ngc6188",
+   "name": "Drakarna i Ara (NGC 6188)",
+   "type": "emission",
+   "ra_deg": 250.25,
+   "dec_deg": -48.78,
+   "distance_ly": 3440.95,
+   "distance_err_ly": 48.92,
+   "distance_source": "Zucker et al. 2020 (Ara, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    40.038,
+    25.023,
+    31.652
+   ],
+   "size_source": "estimate (RCW 108 complex)",
+   "shell": false,
+   "position_ly": [
+    -766.1994,
+    -2134.0422,
+    -2588.2306
+   ],
+   "seed": 2036700394,
+   "aliases": [
+    "NGC 6188",
+    "RCW 108",
+    "Fighting Dragons of Ara"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1505.4
+   }
+  },
+  {
+   "id": "m20",
+   "name": "Trifidnebulosan (M20)",
+   "type": "emission",
+   "ra_deg": 270.675,
+   "dec_deg": -22.971,
+   "distance_ly": 3946.49,
+   "distance_err_ly": 97.85,
+   "distance_source": "Zucker et al. 2020 (M20, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    32.144,
+    32.144,
+    32.144
+   ],
+   "size_source": "SEDS 28'",
+   "shell": false,
+   "position_ly": [
+    42.8057,
+    -3633.2931,
+    -1540.1784
+   ],
+   "seed": 3112318680,
+   "aliases": [
+    "M 20",
+    "NGC 6514",
+    "Sh 2-30",
+    "Trifid Nebula"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1089.0
+   }
+  },
+  {
+   "id": "m8",
+   "name": "Lagunnebulosan (M8)",
+   "type": "emission",
+   "ra_deg": 270.904,
+   "dec_deg": -24.387,
+   "distance_ly": 4148.71,
+   "distance_err_ly": 97.85,
+   "distance_source": "Zucker et al. 2020 (Lagoon, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    108.619,
+    48.273,
+    72.411
+   ],
+   "size_source": "SEDS 90'x40'",
+   "shell": false,
+   "position_ly": [
+    59.6146,
+    -3778.0801,
+    -1712.9928
+   ],
+   "seed": 1496714214,
+   "aliases": [
+    "M 8",
+    "NGC 6523",
+    "Sh 2-25",
+    "Lagoon Nebula"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1170.9
+   }
+  },
+  {
+   "id": "ngc6334",
+   "name": "Kattassnebulosan (NGC 6334)",
+   "type": "emission",
+   "ra_deg": 260.22,
+   "dec_deg": -35.78,
+   "distance_ly": 4370.5,
+   "distance_err_ly": 489.23,
+   "distance_source": "Chibueze et al. 2014 (VERA maser parallax, 2014ApJ...784..114C)",
+   "distance_reliable": true,
+   "size_ly": [
+    50.854,
+    38.14,
+    44.04
+   ],
+   "size_source": "SEDS 40'x30'",
+   "shell": false,
+   "position_ly": [
+    -602.2825,
+    -3494.115,
+    -2555.3174
+   ],
+   "seed": 2703940702,
+   "aliases": [
+    "NGC 6334",
+    "Sh 2-8",
+    "Cat's Paw Nebula"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1477.8
+   }
+  },
+  {
+   "id": "sh2-54",
+   "name": "Sh 2-54",
+   "type": "emission",
+   "ra_deg": 274.52,
+   "dec_deg": -12.2,
+   "distance_ly": 4409.63,
+   "distance_err_ly": 48.92,
+   "distance_source": "Zucker et al. 2020 (NGC6604, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    179.604,
+    128.28,
+    151.788
+   ],
+   "size_source": "Sharpless 1959 (140')",
+   "shell": false,
+   "position_ly": [
+    339.6622,
+    -4296.6418,
+    -931.8651
+   ],
+   "seed": 3790340102,
+   "aliases": [
+    "SH 2-54",
+    "NGC 6604"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1879.0
+   }
+  },
+  {
+   "id": "ngc2237",
+   "name": "Rosettnebulosan",
+   "type": "emission",
+   "ra_deg": 97.98,
+   "dec_deg": 5.03,
+   "distance_ly": 4422.68,
+   "distance_err_ly": 35.88,
+   "distance_source": "Zucker et al. 2020 (Rosette, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    102.925,
+    90.059,
+    96.277
+   ],
+   "size_source": "SEDS 80'x70'",
+   "shell": false,
+   "position_ly": [
+    -611.6248,
+    4362.9867,
+    387.7688
+   ],
+   "seed": 411523184,
+   "aliases": [
+    "NGC 2237",
+    "NGC 2244",
+    "Sh 2-275",
+    "Caldwell 49",
+    "Rosette Nebula"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 5570.9
+   }
+  },
+  {
+   "id": "sh2-235",
+   "name": "Sh 2-235",
+   "type": "emission",
+   "ra_deg": 85.2752,
+   "dec_deg": 35.8398,
+   "distance_ly": 4435.73,
+   "distance_err_ly": 880.62,
+   "distance_source": "Foster & Brunt 2015 (spectrophotometric, 2015AJ....150..147F)",
+   "distance_reliable": false,
+   "size_ly": [
+    12.903,
+    10.322,
+    9.032
+   ],
+   "size_source": "Sharpless 1959 (VII/20)",
+   "shell": false,
+   "position_ly": [
+    296.1901,
+    3583.6349,
+    2597.2109
+   ],
+   "seed": 651746853,
+   "aliases": [
+    "Sh2-235"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 5678.5
+   }
+  },
+  {
+   "id": "ic4628",
+   "name": "Räknebulosan (IC 4628)",
+   "type": "emission",
+   "ra_deg": 254.3,
+   "dec_deg": -40.4,
+   "distance_ly": 5185.89,
+   "distance_err_ly": 326.16,
+   "distance_source": "Kuhn et al. 2021 (Gaia EDR3 NGC 6231 / Sco OB1, 2021AJ....162..186K)",
+   "distance_reliable": true,
+   "size_ly": [
+    135.774,
+    90.513,
+    110.857
+   ],
+   "size_source": "SEDS 90'x60'",
+   "shell": false,
+   "position_ly": [
+    -1068.6691,
+    -3801.9115,
+    -3361.0762
+   ],
+   "seed": 3226641507,
+   "aliases": [
+    "IC 4628",
+    "Gum 56",
+    "Prawn Nebula"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2382.5
+   }
+  },
+  {
+   "id": "m16",
+   "name": "Örnnebulosan (M16)",
+   "type": "emission",
+   "ra_deg": 274.7,
+   "dec_deg": -13.807,
+   "distance_ly": 5675.12,
+   "distance_err_ly": 424.0,
+   "distance_source": "Kuhn et al. 2019 (Gaia DR2 NGC 6611, 2019ApJ...870...32K)",
+   "distance_reliable": true,
+   "size_ly": [
+    57.779,
+    46.223,
+    51.679
+   ],
+   "size_source": "SEDS 35'x28'",
+   "shell": false,
+   "position_ly": [
+    451.5745,
+    -5492.6073,
+    -1354.3796
+   ],
+   "seed": 3752443299,
+   "aliases": [
+    "M 16",
+    "NGC 6611",
+    "IC 4703",
+    "Sh 2-49",
+    "Eagle Nebula"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2854.4
+   }
+  },
+  {
+   "id": "ngc6357",
+   "name": "Hummernebulosan (NGC 6357)",
+   "type": "emission",
+   "ra_deg": 261.2,
+   "dec_deg": -34.2,
+   "distance_ly": 5772.97,
+   "distance_err_ly": 456.62,
+   "distance_source": "Kuhn et al. 2019 (Gaia DR2 Pismis 24, 2019ApJ...870...32K)",
+   "distance_reliable": true,
+   "size_ly": [
+    100.76,
+    75.569,
+    87.26
+   ],
+   "size_source": "Sharpless 1959 / SEDS",
+   "shell": false,
+   "position_ly": [
+    -730.4629,
+    -4718.5035,
+    -3244.8893
+   ],
+   "seed": 856112977,
+   "aliases": [
+    "NGC 6357",
+    "Sh 2-11",
+    "Lobster Nebula",
+    "War and Peace Nebula"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2704.2
+   }
+  },
+  {
+   "id": "m17",
+   "name": "Omeganebulosan (M17)",
+   "type": "emission",
+   "ra_deg": 275.196,
+   "dec_deg": -16.171,
+   "distance_ly": 6457.9,
+   "distance_err_ly": 456.62,
+   "distance_source": "Xu et al. 2011 (maser parallax, 2011ApJ...733...25X)",
+   "distance_reliable": true,
+   "size_ly": [
+    86.413,
+    69.506,
+    77.5
+   ],
+   "size_source": "SEDS 46'x37'",
+   "shell": false,
+   "position_ly": [
+    561.7072,
+    -6176.9008,
+    -1798.5565
+   ],
+   "seed": 1622200294,
+   "aliases": [
+    "M 17",
+    "NGC 6618",
+    "Sh 2-45",
+    "Omega Nebula",
+    "Swan Nebula"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3488.9
+   }
   },
   {
    "id": "merope",
@@ -309,7 +1296,11 @@
     "vdB 20",
     "Merope Nebula"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1657.0
+   }
   },
   {
    "id": "ic4604",
@@ -337,7 +1328,11 @@
    "aliases": [
     "IC 4604"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 833.3
+   }
   },
   {
    "id": "ic4592",
@@ -365,7 +1360,11 @@
    "aliases": [
     "IC 4592"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 823.0
+   }
   },
   {
    "id": "ngc6726",
@@ -393,7 +1392,11 @@
    "aliases": [
     "NGC 6726"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 798.2
+   }
   },
   {
    "id": "ic4606",
@@ -421,7 +1424,11 @@
    "aliases": [
     "IC 4606"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 738.2
+   }
   },
   {
    "id": "ic2118",
@@ -450,7 +1457,11 @@
     "IC 2118",
     "NGC 1909"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2055.5
+   }
   },
   {
    "id": "ngc1333",
@@ -476,7 +1487,11 @@
    ],
    "seed": 1496004325,
    "aliases": [],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2134.4
+   }
   },
   {
    "id": "ngc7023",
@@ -505,7 +1520,11 @@
     "NGC 7023",
     "Caldwell 4"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1898.4
+   }
   },
   {
    "id": "ngc1977",
@@ -533,7 +1552,11 @@
    "aliases": [
     "NGC 1977"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2444.1
+   }
   },
   {
    "id": "ngc2023",
@@ -559,7 +1582,11 @@
    ],
    "seed": 399225421,
    "aliases": [],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2460.5
+   }
   },
   {
    "id": "m78",
@@ -588,7 +1615,45 @@
     "M 78",
     "NGC 2068"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2521.6
+   }
+  },
+  {
+   "id": "ngc2170",
+   "name": "Mon R2 (NGC 2170)",
+   "type": "reflection",
+   "ra_deg": 91.97,
+   "dec_deg": -6.39,
+   "distance_ly": 2795.16,
+   "distance_err_ly": 16.31,
+   "distance_source": "Zucker et al. 2020 (Mon_R2, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    16.262,
+    12.196,
+    14.083
+   ],
+   "size_source": "estimate (Mon R2 reflection complex)",
+   "shell": false,
+   "position_ly": [
+    -95.4901,
+    2776.1531,
+    -311.0887
+   ],
+   "seed": 3440987463,
+   "aliases": [
+    "NGC 2170",
+    "vdB 69",
+    "Mon R2"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3879.2
+   }
   },
   {
    "id": "ophiuchus",
@@ -618,7 +1683,11 @@
     "Rho Ophiuchi Cloud",
     "LDN 1688"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 830.1
+   }
   },
   {
    "id": "taurus",
@@ -648,7 +1717,11 @@
     "Taurus Molecular Cloud",
     "TMC"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1718.1
+   }
   },
   {
    "id": "b68",
@@ -676,7 +1749,11 @@
    "aliases": [
     "LDN 57"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 767.2
+   }
   },
   {
    "id": "cra",
@@ -704,7 +1781,11 @@
    "aliases": [
     "Corona Australis Cloud"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 784.3
+   }
   },
   {
    "id": "lupus",
@@ -732,7 +1813,11 @@
    "aliases": [
     "Lupus Complex"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 776.8
+   }
   },
   {
    "id": "pipe",
@@ -763,7 +1848,11 @@
     "Barnard 59",
     "Barnard 78"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 667.6
+   }
   },
   {
    "id": "chamaeleon",
@@ -792,7 +1881,11 @@
     "Chamaeleon Region",
     "Chamaeleon Complex"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1096.1
+   }
   },
   {
    "id": "coalsack",
@@ -821,7 +1914,11 @@
     "Coalsack Nebula",
     "Caldwell 99"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1075.0
+   }
   },
   {
    "id": "aquila-rift",
@@ -850,7 +1947,11 @@
     "Aql Rift",
     "Aquila Rift"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 698.0
+   }
   },
   {
    "id": "perseus",
@@ -879,7 +1980,11 @@
     "Perseus Cloud",
     "Perseus Molecular Cloud"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2105.7
+   }
   },
   {
    "id": "cepheus-flare",
@@ -907,7 +2012,11 @@
    "aliases": [
     "LDN 1251"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1992.1
+   }
   },
   {
    "id": "b33",
@@ -936,7 +2045,11 @@
     "Horsehead Nebula",
     "Barnard 33"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2515.9
+   }
   },
   {
    "id": "orion-b",
@@ -965,7 +2078,11 @@
     "LDN 1630",
     "Orion B"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2524.9
+   }
   },
   {
    "id": "orion-a",
@@ -994,7 +2111,11 @@
     "LDN 1641",
     "Orion A"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2529.5
+   }
   },
   {
    "id": "northern-coalsack",
@@ -1022,7 +2143,206 @@
    "aliases": [
     "Northern Coalsack"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1939.6
+   }
+  },
+  {
+   "id": "circinus",
+   "name": "Circinusmolnet",
+   "type": "dark",
+   "ra_deg": 226.2,
+   "dec_deg": -62.54,
+   "distance_ly": 2214.6,
+   "distance_err_ly": 16.31,
+   "distance_source": "Zucker et al. 2020 (Circinus, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    193.383,
+    96.646,
+    136.71
+   ],
+   "size_source": "Bally et al. 1999 (~5x2.5 deg)",
+   "shell": false,
+   "position_ly": [
+    -706.8288,
+    -737.0743,
+    -1965.0892
+   ],
+   "seed": 2318575474,
+   "aliases": [
+    "Circinus Molecular Cloud",
+    "Circinus Cloud"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1543.9
+   }
+  },
+  {
+   "id": "norma-cloud",
+   "name": "Normamolnet",
+   "type": "dark",
+   "ra_deg": 248.71,
+   "dec_deg": -44.95,
+   "distance_ly": 2351.59,
+   "distance_err_ly": 163.08,
+   "distance_source": "Zucker et al. 2020 (Norma, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    82.094,
+    54.726,
+    67.028
+   ],
+   "size_source": "estimate",
+   "shell": false,
+   "position_ly": [
+    -604.2789,
+    -1550.6949,
+    -1661.3717
+   ],
+   "seed": 3556818925,
+   "aliases": [
+    "Norma Cloud",
+    "Norma cloud"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1270.4
+   }
+  },
+  {
+   "id": "vela-c",
+   "name": "Vela C-molnet",
+   "type": "dark",
+   "ra_deg": 135.08,
+   "dec_deg": -43.61,
+   "distance_ly": 3036.52,
+   "distance_err_ly": 32.62,
+   "distance_source": "Zucker et al. 2020 (Vela_C, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    185.548,
+    79.5,
+    121.454
+   ],
+   "size_source": "Hill et al. 2011 (~35x15 pc)",
+   "shell": false,
+   "position_ly": [
+    -1556.8098,
+    1552.4684,
+    -2094.4245
+   ],
+   "seed": 357302683,
+   "aliases": [
+    "Vela C",
+    "RCW 36 cloud"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3380.2
+   }
+  },
+  {
+   "id": "ara-cloud",
+   "name": "Aramolnet",
+   "type": "dark",
+   "ra_deg": 250.49,
+   "dec_deg": -49.07,
+   "distance_ly": 3440.95,
+   "distance_err_ly": 48.92,
+   "distance_source": "Zucker et al. 2020 (Ara, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    150.164,
+    90.089,
+    116.31
+   ],
+   "size_source": "estimate (Ara OB1 molecular complex)",
+   "shell": false,
+   "position_ly": [
+    -752.8689,
+    -2124.8576,
+    -2599.6738
+   ],
+   "seed": 2546715053,
+   "aliases": [
+    "Ara OB1",
+    "Ara OB1 cloud"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1503.3
+   }
+  },
+  {
+   "id": "ldn291",
+   "name": "LDN 291",
+   "type": "dark",
+   "ra_deg": 274.89,
+   "dec_deg": -20.51,
+   "distance_ly": 4396.59,
+   "distance_err_ly": 75.02,
+   "distance_source": "Zucker et al. 2020 (L291, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    57.552,
+    31.973,
+    42.897
+   ],
+   "size_source": "Lynds 1962 (0.27 deg2)",
+   "shell": false,
+   "position_ly": [
+    351.0217,
+    -4102.9045,
+    -1540.4363
+   ],
+   "seed": 2803349028,
+   "aliases": [],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1460.7
+   }
+  },
+  {
+   "id": "m17-sw",
+   "name": "M17 SW-molnet",
+   "type": "dark",
+   "ra_deg": 275.05,
+   "dec_deg": -16.25,
+   "distance_ly": 4921.7,
+   "distance_err_ly": 81.54,
+   "distance_source": "Zucker et al. 2020 (M17, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    85.902,
+    42.95,
+    60.741
+   ],
+   "size_source": "Povich et al. 2009 (M17 SWex)",
+   "shell": false,
+   "position_ly": [
+    415.9252,
+    -4706.7356,
+    -1377.2344
+   ],
+   "seed": 1062385705,
+   "aliases": [
+    "M17 SW",
+    "M17 molecular cloud"
+   ],
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2083.0
+   }
   },
   {
    "id": "pn-g091.0+20.0",
@@ -1050,7 +2370,11 @@
    "aliases": [
     "PN G091.0+20.0"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1302.5
+   }
   },
   {
    "id": "pn-g032.1-06.2",
@@ -1078,7 +2402,11 @@
    "aliases": [
     "PN G032.1-06.2"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 935.7
+   }
   },
   {
    "id": "pn-g158.6+00.7",
@@ -1106,7 +2434,11 @@
    "aliases": [
     "PN G158.6+00.7"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1642.4
+   }
   },
   {
    "id": "pn-g030.5-18.4",
@@ -1134,7 +2466,11 @@
    "aliases": [
     "PN G030.5-18.4"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 938.2
+   }
   },
   {
    "id": "pn-g176.7-33.8",
@@ -1162,7 +2498,11 @@
    "aliases": [
     "PN G176.7-33.8"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1666.1
+   }
   },
   {
    "id": "pn-g026.9+04.4",
@@ -1190,7 +2530,11 @@
    "aliases": [
     "PN G026.9+04.4"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 745.9
+   }
   },
   {
    "id": "pn-g036.1-57.1",
@@ -1221,7 +2565,11 @@
     "Helix Nebula",
     "Caldwell 63"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1128.1
+   }
   },
   {
    "id": "pn-g146.1-08.1",
@@ -1249,7 +2597,11 @@
    "aliases": [
     "PN G146.1-08.1"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1915.0
+   }
   },
   {
    "id": "pn-g200.7+08.4",
@@ -1277,7 +2629,11 @@
    "aliases": [
     "PN G200.7+08.4"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1999.4
+   }
   },
   {
    "id": "pn-g098.1-28.5",
@@ -1305,7 +2661,11 @@
    "aliases": [
     "PN G098.1-28.5"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1581.6
+   }
   },
   {
    "id": "pn-g107.0+21.3",
@@ -1333,7 +2693,11 @@
    "aliases": [
     "PN G107.0+21.3"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1686.6
+   }
   },
   {
    "id": "pn-g156.3+12.5",
@@ -1361,7 +2725,11 @@
    "aliases": [
     "PN G156.3+12.5"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2150.5
+   }
   },
   {
    "id": "pn-g162.1+47.9",
@@ -1389,7 +2757,11 @@
    "aliases": [
     "PN G162.1+47.9"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2063.2
+   }
   },
   {
    "id": "pn-g009.8-04.6",
@@ -1417,7 +2789,11 @@
    "aliases": [
     "PN G009.8-04.6"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 297.6
+   }
   },
   {
    "id": "pn-g337.3+47.4",
@@ -1445,7 +2821,11 @@
    "aliases": [
     "PN G337.3+47.4"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1022.7
+   }
   },
   {
    "id": "pn-g006.9-30.2",
@@ -1473,7 +2853,11 @@
    "aliases": [
     "PN G006.9-30.2"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 644.5
+   }
   },
   {
    "id": "pn-g309.0+00.8",
@@ -1501,7 +2885,11 @@
    "aliases": [
     "PN G309.0+00.8"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1077.0
+   }
   },
   {
    "id": "pn-g158.8+37.1",
@@ -1529,7 +2917,11 @@
    "aliases": [
     "PN G158.8+37.1"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2342.1
+   }
   },
   {
    "id": "pn-g060.8-03.6",
@@ -1560,7 +2952,11 @@
     "M 27",
     "Dumbbell Nebula"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1273.2
+   }
   },
   {
    "id": "pn-g059.1-00.7",
@@ -1588,7 +2984,11 @@
    "aliases": [
     "PN G059.1-00.7"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1249.9
+   }
   },
   {
    "id": "pn-g158.9+17.8",
@@ -1616,7 +3016,11 @@
    "aliases": [
     "PN G158.9+17.8"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2463.2
+   }
   },
   {
    "id": "pn-g220.3-53.9",
@@ -1645,7 +3049,11 @@
     "NGC 1360",
     "PN G220.3-53.9"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2165.9
+   }
   },
   {
    "id": "pn-g243.0+36.5",
@@ -1673,7 +3081,11 @@
    "aliases": [
     "PN G243.0+36.5"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2123.7
+   }
   },
   {
    "id": "pn-g318.4+41.4",
@@ -1701,7 +3113,11 @@
    "aliases": [
     "PN G318.4+41.4"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1211.7
+   }
   },
   {
    "id": "pn-g149.7-03.3",
@@ -1729,7 +3145,11 @@
    "aliases": [
     "PN G149.7-03.3"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2540.7
+   }
   },
   {
    "id": "pn-g011.7-41.3",
@@ -1757,7 +3177,11 @@
    "aliases": [
     "PN G011.7-41.3"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 973.4
+   }
   },
   {
    "id": "pn-g192.8-24.7",
@@ -1785,7 +3209,11 @@
    "aliases": [
     "PN G192.8-24.7"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2610.7
+   }
   },
   {
    "id": "pn-g268.2+03.1",
@@ -1813,7 +3241,11 @@
    "aliases": [
     "PN G268.2+03.1"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1944.2
+   }
   },
   {
    "id": "pn-g165.5-15.2",
@@ -1842,7 +3274,11 @@
     "NGC 1514",
     "PN G165.5-15.2"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2659.9
+   }
   },
   {
    "id": "pn-g339.9+88.4",
@@ -1870,7 +3306,11 @@
    "aliases": [
     "PN G339.9+88.4"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1916.0
+   }
   },
   {
    "id": "pn-g041.8-02.9",
@@ -1898,7 +3338,11 @@
    "aliases": [
     "PN G041.8-02.9"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1077.8
+   }
   },
   {
    "id": "pn-g080.3-10.4",
@@ -1926,7 +3370,11 @@
    "aliases": [
     "PN G080.3-10.4"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1881.7
+   }
   },
   {
    "id": "pn-g215.5-30.8",
@@ -1954,7 +3402,11 @@
    "aliases": [
     "PN G215.5-30.8"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2695.6
+   }
   },
   {
    "id": "pn-g062.9-25.2",
@@ -1982,7 +3434,11 @@
    "aliases": [
     "PN G062.9-25.2"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1642.8
+   }
   },
   {
    "id": "pn-g219.1+31.2",
@@ -2010,7 +3466,11 @@
    "aliases": [
     "PN G219.1+31.2"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2732.3
+   }
   },
   {
    "id": "pn-g222.1+03.9",
@@ -2038,7 +3498,11 @@
    "aliases": [
     "PN G222.1+03.9"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2802.2
+   }
   },
   {
    "id": "pn-g084.9-03.4",
@@ -2066,7 +3530,11 @@
    "aliases": [
     "PN G084.9-03.4"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2060.1
+   }
   },
   {
    "id": "pn-g030.8+03.4a",
@@ -2094,7 +3562,11 @@
    "aliases": [
     "PN G030.8+03.4a"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 959.0
+   }
   },
   {
    "id": "pn-g191.4+33.1",
@@ -2122,7 +3594,11 @@
    "aliases": [
     "PN G191.4+33.1"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2915.6
+   }
   },
   {
    "id": "pn-g118.8-74.7",
@@ -2153,7 +3629,11 @@
     "Caldwell 56",
     "Skull Nebula"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2340.9
+   }
   },
   {
    "id": "pn-g205.1+14.2",
@@ -2181,7 +3661,11 @@
    "aliases": [
     "PN G205.1+14.2"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3060.9
+   }
   },
   {
    "id": "pn-g197.4-06.4",
@@ -2209,7 +3693,3760 @@
    "aliases": [
     "PN G197.4-06.4"
    ],
-   "origin": "catalogue"
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3144.5
+   }
+  },
+  {
+   "id": "pn-g093.4+05.4",
+   "name": "Fosternebulosan (NGC 7008)",
+   "type": "planetary",
+   "ra_deg": 315.13688,
+   "dec_deg": 54.54317,
+   "distance_ly": 2120.06,
+   "distance_err_ly": 106.0,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.018,
+    0.916,
+    0.967
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    871.6901,
+    -867.5351,
+    1726.8968
+   ],
+   "seed": 3774606219,
+   "aliases": [
+    "NGC 7008",
+    "PN G093.4+05.4"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2524.1
+   }
+  },
+  {
+   "id": "pn-g093.4-03.2",
+   "name": "StDr2",
+   "type": "planetary",
+   "ra_deg": 325.0921,
+   "dec_deg": 48.3645,
+   "distance_ly": 2136.32,
+   "distance_err_ly": 117.42,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.373,
+    0.336,
+    0.354
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1163.9716,
+    -812.2364,
+    1596.6601
+   ],
+   "seed": 82637962,
+   "aliases": [
+    "PN G093.4-03.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2538.5
+   }
+  },
+  {
+   "id": "pn-g337.0+08.4",
+   "name": "PHRJ1602-4127",
+   "type": "planetary",
+   "ra_deg": 240.57554,
+   "dec_deg": -41.44708,
+   "distance_ly": 2172.2,
+   "distance_err_ly": 120.68,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    1.976,
+    1.778,
+    1.877
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -799.9006,
+    -1418.1789,
+    -1437.841
+   ],
+   "seed": 96737445,
+   "aliases": [
+    "PN G337.0+08.4"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1155.6
+   }
+  },
+  {
+   "id": "pn-g072.7-17.1",
+   "name": "Abell 74",
+   "type": "planetary",
+   "ra_deg": 319.2178,
+   "dec_deg": 24.14772,
+   "distance_ly": 2191.77,
+   "distance_err_ly": 107.63,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    8.522,
+    7.67,
+    8.096
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1514.3788,
+    -1306.3559,
+    896.6328
+   ],
+   "seed": 3412486802,
+   "aliases": [
+    "PN G072.7-17.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2192.3
+   }
+  },
+  {
+   "id": "pn-g045.1-20.9",
+   "name": "DSHJ2027.7+0042",
+   "type": "planetary",
+   "ra_deg": 306.9327,
+   "dec_deg": 0.7117,
+   "distance_ly": 2208.08,
+   "distance_err_ly": 27.72,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    1.927,
+    1.734,
+    1.831
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1326.6803,
+    -1764.8735,
+    27.427
+   ],
+   "seed": 3080272950,
+   "aliases": [
+    "PN G045.1-20.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1673.2
+   }
+  },
+  {
+   "id": "pn-g091.0-06.3",
+   "name": "Sh 2-123",
+   "type": "planetary",
+   "ra_deg": 325.5646,
+   "dec_deg": 44.4679,
+   "distance_ly": 2243.96,
+   "distance_err_ly": 172.86,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    9.091,
+    8.181,
+    8.636
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1320.7639,
+    -905.545,
+    1571.9125
+   ],
+   "seed": 4264712907,
+   "aliases": [
+    "PN G091.0-06.3"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2589.0
+   }
+  },
+  {
+   "id": "pn-g136.3+05.5",
+   "name": "HFG1",
+   "type": "planetary",
+   "ra_deg": 45.94596,
+   "dec_deg": 64.90983,
+   "distance_ly": 2257.0,
+   "distance_err_ly": 24.46,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    5.252,
+    4.727,
+    4.99
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    665.4846,
+    687.83,
+    2044.0349
+   ],
+   "seed": 747972062,
+   "aliases": [
+    "PN G136.3+05.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3274.5
+   }
+  },
+  {
+   "id": "pn-g046.8+03.8",
+   "name": "Sh 2-78",
+   "type": "planetary",
+   "ra_deg": 285.79205,
+   "dec_deg": 14.11636,
+   "distance_ly": 2270.05,
+   "distance_err_ly": 167.97,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    6.548,
+    5.893,
+    6.221
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    599.1306,
+    -2118.4045,
+    553.6465
+   ],
+   "seed": 322166733,
+   "aliases": [
+    "PN G046.8+03.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1685.7
+   }
+  },
+  {
+   "id": "pn-g045.7-04.5",
+   "name": "NGC 6804",
+   "type": "planetary",
+   "ra_deg": 292.89642,
+   "dec_deg": 9.22533,
+   "distance_ly": 2325.54,
+   "distance_err_ly": 112.53,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.657,
+    0.592,
+    0.624
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    893.0853,
+    -2114.5975,
+    372.8244
+   ],
+   "seed": 708816313,
+   "aliases": [
+    "PN G045.7-04.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1710.7
+   }
+  },
+  {
+   "id": "pn-g137.6-30.0",
+   "name": "Fr 2-22",
+   "type": "planetary",
+   "ra_deg": 27.7262,
+   "dec_deg": 31.1296,
+   "distance_ly": 2361.37,
+   "distance_err_ly": 66.86,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.687,
+    0.618,
+    0.653
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1789.2472,
+    940.4197,
+    1220.7718
+   ],
+   "seed": 3085843028,
+   "aliases": [
+    "PN G137.6-30.0"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3303.7
+   }
+  },
+  {
+   "id": "pn-g273.6+06.1",
+   "name": "HbDs1",
+   "type": "planetary",
+   "ra_deg": 148.1855,
+   "dec_deg": -46.2798,
+   "distance_ly": 2364.63,
+   "distance_err_ly": 68.49,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.467,
+    1.321,
+    1.394
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1388.7501,
+    861.5482,
+    -1708.9764
+   ],
+   "seed": 1313341609,
+   "aliases": [
+    "PN G273.6+06.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2603.4
+   }
+  },
+  {
+   "id": "pn-g215.7-03.9",
+   "name": "BMPJ0642-0417",
+   "type": "planetary",
+   "ra_deg": 100.57667,
+   "dec_deg": -4.29684,
+   "distance_ly": 2380.94,
+   "distance_err_ly": 407.7,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    7.157,
+    6.441,
+    6.799
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -435.7961,
+    2333.9113,
+    -178.389
+   ],
+   "seed": 2407591204,
+   "aliases": [
+    "PN G215.7-03.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3471.6
+   }
+  },
+  {
+   "id": "pn-g014.8-25.6",
+   "name": "HaWe 14",
+   "type": "planetary",
+   "ra_deg": 299.5545,
+   "dec_deg": -26.4712,
+   "distance_ly": 2384.2,
+   "distance_err_ly": 432.16,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.747,
+    0.672,
+    0.709
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1052.7164,
+    -1856.5472,
+    -1062.7536
+   ],
+   "seed": 1626143186,
+   "aliases": [
+    "PN G014.8-25.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1327.1
+   }
+  },
+  {
+   "id": "pn-g065.4+20.2",
+   "name": "StDr29",
+   "type": "planetary",
+   "ra_deg": 277.2587,
+   "dec_deg": 37.3349,
+   "distance_ly": 2446.17,
+   "distance_err_ly": 181.02,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    3.558,
+    3.202,
+    3.38
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    245.7452,
+    -1929.375,
+    1483.5374
+   ],
+   "seed": 3507229141,
+   "aliases": [
+    "PN G065.4+20.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2271.9
+   }
+  },
+  {
+   "id": "pn-g217.1+14.7",
+   "name": "Abell 24",
+   "type": "planetary",
+   "ra_deg": 117.90658,
+   "dec_deg": 3.00561,
+   "distance_ly": 2446.17,
+   "distance_err_ly": 164.71,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    4.483,
+    4.035,
+    4.259
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1143.3106,
+    2158.7384,
+    128.262
+   ],
+   "seed": 4141485805,
+   "aliases": [
+    "PN G217.1+14.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3501.2
+   }
+  },
+  {
+   "id": "pn-g272.1+12.3",
+   "name": "Åttanebulosan (NGC 3132)",
+   "type": "planetary",
+   "ra_deg": 151.75696,
+   "dec_deg": -40.43672,
+   "distance_ly": 2475.57,
+   "distance_err_ly": 65.23,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": false,
+   "size_ly": [
+    1.032,
+    0.929,
+    0.981
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    -1659.8948,
+    891.6338,
+    -1605.675
+   ],
+   "seed": 1424867427,
+   "aliases": [
+    "NGC 3132",
+    "PN G272.1+12.3"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2732.8
+   }
+  },
+  {
+   "id": "pn-g255.8+10.9",
+   "name": "FP J0905-3033",
+   "type": "planetary",
+   "ra_deg": 136.27208,
+   "dec_deg": -30.55333,
+   "distance_ly": 2501.66,
+   "distance_err_ly": 91.33,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    10.697,
+    9.628,
+    10.162
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    -1556.7802,
+    1489.1433,
+    -1271.6965
+   ],
+   "seed": 1022208017,
+   "aliases": [
+    "PN G255.8+10.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3053.0
+   }
+  },
+  {
+   "id": "pn-g197.0+05.8",
+   "name": "KLSS1-6",
+   "type": "planetary",
+   "ra_deg": 100.8589,
+   "dec_deg": 16.8143,
+   "distance_ly": 2514.67,
+   "distance_err_ly": 410.96,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.427,
+    0.384,
+    0.405
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -453.4867,
+    2364.0547,
+    727.4191
+   ],
+   "seed": 405716984,
+   "aliases": [
+    "PN G197.0+05.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3723.7
+   }
+  },
+  {
+   "id": "pn-g221.6+46.4",
+   "name": "EGB 6",
+   "type": "planetary",
+   "ra_deg": 148.25218,
+   "dec_deg": 13.74636,
+   "distance_ly": 2540.8,
+   "distance_err_ly": 278.87,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    9.608,
+    8.647,
+    9.128
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    -2098.7425,
+    1298.6308,
+    603.7564
+   ],
+   "seed": 3894086391,
+   "aliases": [
+    "PN G221.6+46.4"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3361.0
+   }
+  },
+  {
+   "id": "pn-g063.1+13.9",
+   "name": "Ringnebulosan (M57)",
+   "type": "planetary",
+   "ra_deg": 283.39615,
+   "dec_deg": 33.02917,
+   "distance_ly": 2553.8,
+   "distance_err_ly": 97.85,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.961,
+    0.865,
+    0.913
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    496.0537,
+    -2082.8362,
+    1391.9918
+   ],
+   "seed": 3841651178,
+   "aliases": [
+    "NGC 6720",
+    "PN G063.1+13.9",
+    "M 57",
+    "Ring Nebula"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2299.6
+   }
+  },
+  {
+   "id": "pn-g085.3+52.3",
+   "name": "Jacoby1",
+   "type": "planetary",
+   "ra_deg": 230.444,
+   "dec_deg": 52.36781,
+   "distance_ly": 2553.8,
+   "distance_err_ly": 92.95,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    8.172,
+    7.354,
+    7.763
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -993.0301,
+    -1202.2458,
+    2022.4771
+   ],
+   "seed": 986840521,
+   "aliases": [
+    "PN G085.3+52.3"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2787.4
+   }
+  },
+  {
+   "id": "pn-g283.9+09.7",
+   "name": "DS1",
+   "type": "planetary",
+   "ra_deg": 163.66905,
+   "dec_deg": -48.78412,
+   "distance_ly": 2573.37,
+   "distance_err_ly": 61.97,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    4.174,
+    3.757,
+    3.966
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1627.1797,
+    476.7749,
+    -1935.775
+   ],
+   "seed": 2441784684,
+   "aliases": [
+    "PN G283.9+09.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2580.9
+   }
+  },
+  {
+   "id": "pn-g127.6-13.5",
+   "name": "PaStDr3",
+   "type": "planetary",
+   "ra_deg": 19.8703,
+   "dec_deg": 49.0193,
+   "distance_ly": 2579.9,
+   "distance_err_ly": 61.97,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    9.006,
+    8.105,
+    8.555
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1591.18,
+    575.0664,
+    1947.643
+   ],
+   "seed": 2699536668,
+   "aliases": [
+    "PN G127.6-13.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3471.1
+   }
+  },
+  {
+   "id": "pn-g335.5+12.4",
+   "name": "DS2",
+   "type": "planetary",
+   "ra_deg": 235.77101,
+   "dec_deg": -39.30404,
+   "distance_ly": 2596.2,
+   "distance_err_ly": 115.79,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.341,
+    2.107,
+    2.224
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1130.0277,
+    -1660.9768,
+    -1644.5281
+   ],
+   "seed": 2561886602,
+   "aliases": [
+    "PN G335.5+12.4"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1591.1
+   }
+  },
+  {
+   "id": "pn-g255.3-59.6",
+   "name": "Lo1",
+   "type": "planetary",
+   "ra_deg": 44.24334,
+   "dec_deg": -44.17164,
+   "distance_ly": 2619.04,
+   "distance_err_ly": 75.02,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.308,
+    4.777,
+    5.042
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1345.7385,
+    1310.6555,
+    -1824.9707
+   ],
+   "seed": 2311871646,
+   "aliases": [
+    "PN G255.3-59.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3043.2
+   }
+  },
+  {
+   "id": "pn-g107.7+07.8",
+   "name": "IsWe 2",
+   "type": "planetary",
+   "ra_deg": 333.34383,
+   "dec_deg": 65.89872,
+   "distance_ly": 2661.44,
+   "distance_err_ly": 205.48,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    11.161,
+    10.045,
+    10.603
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    971.289,
+    -487.5769,
+    2429.4255
+   ],
+   "seed": 2894617075,
+   "aliases": [
+    "PN G107.7+07.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3263.9
+   }
+  },
+  {
+   "id": "pn-g148.4+57.0",
+   "name": "NGC 3587",
+   "type": "planetary",
+   "ra_deg": 168.6989,
+   "dec_deg": 55.01903,
+   "distance_ly": 2661.44,
+   "distance_err_ly": 84.8,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.645,
+    2.381,
+    2.513
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1496.2287,
+    299.0059,
+    2180.6277
+   ],
+   "seed": 216604434,
+   "aliases": [
+    "PN G148.4+57.0"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3425.1
+   }
+  },
+  {
+   "id": "pn-g227.3+12.9",
+   "name": "AlvKn1",
+   "type": "planetary",
+   "ra_deg": 121.0186,
+   "dec_deg": -6.5158,
+   "distance_ly": 2667.96,
+   "distance_err_ly": 159.82,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    11.965,
+    10.768,
+    11.366
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1365.9622,
+    2271.6721,
+    -302.7525
+   ],
+   "seed": 2388169301,
+   "aliases": [
+    "PN G227.3+12.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3617.6
+   }
+  },
+  {
+   "id": "pn-g317.5+00.8",
+   "name": "PHRJ1447-5838",
+   "type": "planetary",
+   "ra_deg": 221.9245,
+   "dec_deg": -58.646,
+   "distance_ly": 2726.67,
+   "distance_err_ly": 171.23,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.806,
+    0.726,
+    0.766
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1055.5875,
+    -947.9395,
+    -2328.4889
+   ],
+   "seed": 3521735300,
+   "aliases": [
+    "PN G317.5+00.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1991.5
+   }
+  },
+  {
+   "id": "pn-g128.0-04.1",
+   "name": "Sh 2-188",
+   "type": "planetary",
+   "ra_deg": 22.63792,
+   "dec_deg": 58.41408,
+   "distance_ly": 2782.16,
+   "distance_err_ly": 146.77,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    9.469,
+    8.522,
+    8.995
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    1344.9605,
+    560.8976,
+    2370.0018
+   ],
+   "seed": 3505708985,
+   "aliases": [
+    "PN G128.0-04.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3685.0
+   }
+  },
+  {
+   "id": "pn-g258.5-01.3",
+   "name": "RCW24",
+   "type": "planetary",
+   "ra_deg": 126.44825,
+   "dec_deg": -40.21944,
+   "distance_ly": 2814.73,
+   "distance_err_ly": 247.88,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    7.404,
+    6.664,
+    7.034
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1276.8694,
+    1728.8535,
+    -1817.5182
+   ],
+   "seed": 49435648,
+   "aliases": [
+    "PN G258.5-01.3"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3299.5
+   }
+  },
+  {
+   "id": "pn-g235.9+23.2",
+   "name": "Pa156",
+   "type": "planetary",
+   "ra_deg": 134.2199,
+   "dec_deg": -8.065,
+   "distance_ly": 2834.3,
+   "distance_err_ly": 136.99,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    4.122,
+    3.71,
+    3.916
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1957.1297,
+    2011.1625,
+    -397.642
+   ],
+   "seed": 270778178,
+   "aliases": [
+    "PN G235.9+23.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3638.4
+   }
+  },
+  {
+   "id": "pn-g138.1+04.1",
+   "name": "Sh 2-200",
+   "type": "planetary",
+   "ra_deg": 47.74525,
+   "dec_deg": 62.79858,
+   "distance_ly": 2915.89,
+   "distance_err_ly": 515.34,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.089,
+    4.58,
+    4.835
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    896.2872,
+    986.5709,
+    2593.4071
+   ],
+   "seed": 342312655,
+   "aliases": [
+    "PN G138.1+04.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3934.3
+   }
+  },
+  {
+   "id": "pn-g022.9+22.7",
+   "name": "Alves 5",
+   "type": "planetary",
+   "ra_deg": 258.1735,
+   "dec_deg": 1.9259,
+   "distance_ly": 2954.98,
+   "distance_err_ly": 407.7,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.157,
+    4.642,
+    4.9
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -605.2768,
+    -2890.6169,
+    99.3078
+   ],
+   "seed": 3613640211,
+   "aliases": [
+    "PN G022.9+22.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2004.9
+   }
+  },
+  {
+   "id": "pn-g264.6+03.8",
+   "name": "BMPJ0907-4146",
+   "type": "planetary",
+   "ra_deg": 136.8512,
+   "dec_deg": -41.77049,
+   "distance_ly": 2977.81,
+   "distance_err_ly": 443.57,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    4.042,
+    3.638,
+    3.84
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1620.3288,
+    1518.8676,
+    -1983.6619
+   ],
+   "seed": 2014110152,
+   "aliases": [
+    "PN G264.6+03.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3335.4
+   }
+  },
+  {
+   "id": "pn-g149.4-09.2",
+   "name": "HaWe 4",
+   "type": "planetary",
+   "ra_deg": 51.81432,
+   "dec_deg": 45.40569,
+   "distance_ly": 2981.07,
+   "distance_err_ly": 187.54,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    7.949,
+    7.154,
+    7.552
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1293.8905,
+    1645.0874,
+    2122.8068
+   ],
+   "seed": 4151638760,
+   "aliases": [
+    "PN G149.4-09.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4097.2
+   }
+  },
+  {
+   "id": "pn-g357.7-04.8",
+   "name": "BMPJ1759-3321",
+   "type": "planetary",
+   "ra_deg": 269.93839,
+   "dec_deg": -33.35361,
+   "distance_ly": 3043.04,
+   "distance_err_ly": 414.22,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    8.483,
+    7.635,
+    8.059
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -2.7332,
+    -2541.8286,
+    -1673.0769
+   ],
+   "seed": 412144055,
+   "aliases": [
+    "PN G357.7-04.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 530.6
+   }
+  },
+  {
+   "id": "pn-g351.0-10.4",
+   "name": "HaTr9",
+   "type": "planetary",
+   "ra_deg": 272.24533,
+   "dec_deg": -41.81047,
+   "distance_ly": 3091.96,
+   "distance_err_ly": 534.9,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.338,
+    2.105,
+    2.222
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    90.2908,
+    -2302.8378,
+    -2061.3145
+   ],
+   "seed": 2186190102,
+   "aliases": [
+    "PN G351.0-10.4"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 554.3
+   }
+  },
+  {
+   "id": "pn-g164.8-09.8",
+   "name": "Kn 51",
+   "type": "planetary",
+   "ra_deg": 66.3619,
+   "dec_deg": 35.1022,
+   "distance_ly": 3108.27,
+   "distance_err_ly": 497.39,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    1.085,
+    0.976,
+    1.031
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1019.6216,
+    2329.5979,
+    1787.3694
+   ],
+   "seed": 2329140214,
+   "aliases": [
+    "PN G164.8-09.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4314.2
+   }
+  },
+  {
+   "id": "pn-g143.5+38.7",
+   "name": "WPS 46",
+   "type": "planetary",
+   "ra_deg": 141.964,
+   "dec_deg": 69.2391,
+   "distance_ly": 3124.58,
+   "distance_err_ly": 48.92,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    34.842,
+    31.357,
+    33.1
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -872.3452,
+    682.4339,
+    2921.6923
+   ],
+   "seed": 2143145652,
+   "aliases": [
+    "PN G143.5+38.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4028.6
+   }
+  },
+  {
+   "id": "pn-g329.7+01.4",
+   "name": "PHRJ1557-5128",
+   "type": "planetary",
+   "ra_deg": 239.2777,
+   "dec_deg": -51.4672,
+   "distance_ly": 3166.98,
+   "distance_err_ly": 319.63,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.854,
+    0.768,
+    0.811
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1007.9149,
+    -1696.0181,
+    -2477.3741
+   ],
+   "seed": 3413121218,
+   "aliases": [
+    "PN G329.7+01.4"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1858.4
+   }
+  },
+  {
+   "id": "pn-g104.2-29.6",
+   "name": "Jn1",
+   "type": "planetary",
+   "ra_deg": 353.97221,
+   "dec_deg": 30.46844,
+   "distance_ly": 3202.86,
+   "distance_err_ly": 212.0,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.062,
+    4.556,
+    4.809
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    2745.3058,
+    -289.8896,
+    1624.0518
+   ],
+   "seed": 1597096824,
+   "aliases": [
+    "PN G104.2-29.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3678.2
+   }
+  },
+  {
+   "id": "pn-g026.1-17.6",
+   "name": "Pa161",
+   "type": "planetary",
+   "ra_deg": 295.8691,
+   "dec_deg": -13.7498,
+   "distance_ly": 3206.12,
+   "distance_err_ly": 47.29,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    7.694,
+    6.925,
+    7.309
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1358.7942,
+    -2802.1713,
+    -762.038
+   ],
+   "seed": 1075933709,
+   "aliases": [
+    "PN G026.1-17.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1460.5
+   }
+  },
+  {
+   "id": "pn-g164.8+31.1",
+   "name": "JnEr1",
+   "type": "planetary",
+   "ra_deg": 119.46512,
+   "dec_deg": 53.42138,
+   "distance_ly": 3212.64,
+   "distance_err_ly": 247.88,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.757,
+    5.181,
+    5.469
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -941.7272,
+    1666.8639,
+    2579.8784
+   ],
+   "seed": 3490970557,
+   "aliases": [
+    "PN G164.8+31.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4302.9
+   }
+  },
+  {
+   "id": "pn-g358.5-07.3",
+   "name": "NGC 6563",
+   "type": "planetary",
+   "ra_deg": 273.01147,
+   "dec_deg": -33.86865,
+   "distance_ly": 3219.16,
+   "distance_err_ly": 458.25,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.796,
+    0.716,
+    0.756
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    140.4246,
+    -2669.236,
+    -1794.0104
+   ],
+   "seed": 4040282418,
+   "aliases": [
+    "PN G358.5-07.3"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 330.6
+   }
+  },
+  {
+   "id": "pn-g238.0+34.8",
+   "name": "Abell 33",
+   "type": "planetary",
+   "ra_deg": 144.78799,
+   "dec_deg": -2.80874,
+   "distance_ly": 3251.78,
+   "distance_err_ly": 150.03,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    4.257,
+    3.831,
+    4.044
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -2653.5901,
+    1872.735,
+    -159.3441
+   ],
+   "seed": 2712025297,
+   "aliases": [
+    "PN G238.0+34.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3958.4
+   }
+  },
+  {
+   "id": "pn-g090.8+06.1",
+   "name": "Pa3",
+   "type": "planetary",
+   "ra_deg": 311.5443,
+   "dec_deg": 52.9515,
+   "distance_ly": 3271.35,
+   "distance_err_ly": 86.43,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.031,
+    0.928,
+    0.979
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1307.1369,
+    -1475.1497,
+    2610.9476
+   ],
+   "seed": 3597440579,
+   "aliases": [
+    "PN G090.8+06.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3518.6
+   }
+  },
+  {
+   "id": "pn-g294.1+43.6",
+   "name": "NGC 4361",
+   "type": "planetary",
+   "ra_deg": 186.12814,
+   "dec_deg": -18.78486,
+   "distance_ly": 3277.87,
+   "distance_err_ly": 127.2,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.859,
+    1.673,
+    1.766
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -3085.5405,
+    -331.282,
+    -1055.5256
+   ],
+   "seed": 3618500266,
+   "aliases": [
+    "PN G294.1+43.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3143.8
+   }
+  },
+  {
+   "id": "pn-g345.2-01.2",
+   "name": "H1-7",
+   "type": "planetary",
+   "ra_deg": 257.61414,
+   "dec_deg": -41.88039,
+   "distance_ly": 3424.64,
+   "distance_err_ly": 318.0,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.159,
+    0.143,
+    0.151
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -546.9139,
+    -2490.4376,
+    -2286.2148
+   ],
+   "seed": 811020703,
+   "aliases": [
+    "PN G345.2-01.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1089.2
+   }
+  },
+  {
+   "id": "pn-g218.9-10.7",
+   "name": "HaWe 7",
+   "type": "planetary",
+   "ra_deg": 95.9048,
+   "dec_deg": -10.2233,
+   "distance_ly": 3427.9,
+   "distance_err_ly": 174.49,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.562,
+    1.406,
+    1.484
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -347.0497,
+    3355.5815,
+    -608.4013
+   ],
+   "seed": 373413361,
+   "aliases": [
+    "PN G218.9-10.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4456.1
+   }
+  },
+  {
+   "id": "pn-g002.4+05.8",
+   "name": "NGC 6369",
+   "type": "planetary",
+   "ra_deg": 262.33517,
+   "dec_deg": -23.75951,
+   "distance_ly": 3434.43,
+   "distance_err_ly": 181.02,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.493,
+    0.444,
+    0.468
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -419.252,
+    -3115.2556,
+    -1383.7257
+   ],
+   "seed": 2850997592,
+   "aliases": [
+    "PN G002.4+05.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1098.9
+   }
+  },
+  {
+   "id": "pn-g315.4-08.4",
+   "name": "PHRJ1510-6754",
+   "type": "planetary",
+   "ra_deg": 227.59175,
+   "dec_deg": -67.90669,
+   "distance_ly": 3529.01,
+   "distance_err_ly": 97.85,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    3.637,
+    3.274,
+    3.456
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -895.1549,
+    -980.0363,
+    -3269.8857
+   ],
+   "seed": 4040685825,
+   "aliases": [
+    "PN G315.4-08.4"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2572.0
+   }
+  },
+  {
+   "id": "pn-g264.5+05.0",
+   "name": "FPJ0911-4051",
+   "type": "planetary",
+   "ra_deg": 137.9401,
+   "dec_deg": -40.8662,
+   "distance_ly": 3564.89,
+   "distance_err_ly": 611.54,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.333,
+    2.1,
+    2.217
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -2001.5648,
+    1806.0096,
+    -2332.4885
+   ],
+   "seed": 641949420,
+   "aliases": [
+    "PN G264.5+05.0"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3888.3
+   }
+  },
+  {
+   "id": "pn-g343.3-00.6",
+   "name": "HaTr5",
+   "type": "planetary",
+   "ra_deg": 255.367,
+   "dec_deg": -43.0987,
+   "distance_ly": 3568.15,
+   "distance_err_ly": 151.66,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.799,
+    1.619,
+    1.709
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -658.1896,
+    -2520.8757,
+    -2437.9647
+   ],
+   "seed": 1699013972,
+   "aliases": [
+    "PN G343.3-00.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1244.8
+   }
+  },
+  {
+   "id": "pn-g048.7-01.5",
+   "name": "DeHt4",
+   "type": "planetary",
+   "ra_deg": 291.6159,
+   "dec_deg": 13.3264,
+   "distance_ly": 3587.72,
+   "distance_err_ly": 181.02,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    1.635,
+    1.472,
+    1.553
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1286.0651,
+    -3245.5978,
+    826.9628
+   ],
+   "seed": 991999980,
+   "aliases": [
+    "PN G048.7-01.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2906.6
+   }
+  },
+  {
+   "id": "pn-g008.0+03.9",
+   "name": "NGC 6445",
+   "type": "planetary",
+   "ra_deg": 267.31363,
+   "dec_deg": -20.00957,
+   "distance_ly": 3656.28,
+   "distance_err_ly": 554.48,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": false,
+   "size_ly": [
+    3.971,
+    3.574,
+    3.772
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    -161.021,
+    -3431.7922,
+    -1251.0943
+   ],
+   "seed": 3586834409,
+   "aliases": [
+    "PN G008.0+03.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1161.0
+   }
+  },
+  {
+   "id": "pn-g244.5+12.5",
+   "name": "Abell 29",
+   "type": "planetary",
+   "ra_deg": 130.07884,
+   "dec_deg": -20.91007,
+   "distance_ly": 3747.54,
+   "distance_err_ly": 479.45,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    7.631,
+    6.868,
+    7.249
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -2253.9142,
+    2678.6163,
+    -1337.5041
+   ],
+   "seed": 247979110,
+   "aliases": [
+    "PN G244.5+12.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4419.1
+   }
+  },
+  {
+   "id": "pn-g047.0+42.4",
+   "name": "Abell 39",
+   "type": "planetary",
+   "ra_deg": 246.89056,
+   "dec_deg": 27.90929,
+   "distance_ly": 3776.89,
+   "distance_err_ly": 172.86,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.966,
+    2.67,
+    2.818
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1309.97,
+    -3069.7802,
+    1767.861
+   ],
+   "seed": 1560791000,
+   "aliases": [
+    "PN G047.0+42.4"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3329.1
+   }
+  },
+  {
+   "id": "pn-g002.7-52.4",
+   "name": "IC 5148/50",
+   "type": "planetary",
+   "ra_deg": 329.89667,
+   "dec_deg": -39.38556,
+   "distance_ly": 3806.24,
+   "distance_err_ly": 215.26,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.403,
+    2.162,
+    2.282
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    2545.0358,
+    -1475.5033,
+    -2415.1985
+   ],
+   "seed": 2064948072,
+   "aliases": [
+    "PN G002.7-52.4"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2474.2
+   }
+  },
+  {
+   "id": "pn-g341.5+12.1",
+   "name": "Sand3",
+   "type": "planetary",
+   "ra_deg": 241.6186,
+   "dec_deg": -35.7535,
+   "distance_ly": 3812.77,
+   "distance_err_ly": 101.11,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    6.655,
+    5.989,
+    6.322
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1470.7962,
+    -2722.2926,
+    -2227.7975
+   ],
+   "seed": 1231836915,
+   "aliases": [
+    "PN G341.5+12.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1950.7
+   }
+  },
+  {
+   "id": "pn-g136.6+61.9",
+   "name": "PNG136.7+61.9",
+   "type": "planetary",
+   "ra_deg": 181.86846,
+   "dec_deg": 54.02478,
+   "distance_ly": 3825.81,
+   "distance_err_ly": 259.29,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    7.189,
+    6.47,
+    6.83
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -2246.2235,
+    -73.2771,
+    3096.1211
+   ],
+   "seed": 218050053,
+   "aliases": [
+    "PN G136.6+61.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4413.2
+   }
+  },
+  {
+   "id": "pn-g037.7-34.5",
+   "name": "NGC 7009",
+   "type": "planetary",
+   "ra_deg": 316.04532,
+   "dec_deg": -11.3634,
+   "distance_ly": 3855.17,
+   "distance_err_ly": 238.09,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.467,
+    0.421,
+    0.444
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    2720.89,
+    -2623.3769,
+    -759.5881
+   ],
+   "seed": 1163986895,
+   "aliases": [
+    "PN G037.7-34.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2540.9
+   }
+  },
+  {
+   "id": "pn-g319.6+15.7",
+   "name": "IC 4406",
+   "type": "planetary",
+   "ra_deg": 215.609,
+   "dec_deg": -44.15067,
+   "distance_ly": 3858.43,
+   "distance_err_ly": 621.33,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.715,
+    0.643,
+    0.679
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -2250.7873,
+    -1611.9402,
+    -2687.5801
+   ],
+   "seed": 1790584051,
+   "aliases": [
+    "PN G319.6+15.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3014.7
+   }
+  },
+  {
+   "id": "pn-g019.8-23.7",
+   "name": "Abell 66",
+   "type": "planetary",
+   "ra_deg": 299.38125,
+   "dec_deg": -21.61286,
+   "distance_ly": 3861.69,
+   "distance_err_ly": 709.39,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    5.223,
+    4.701,
+    4.962
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1761.4145,
+    -3128.4004,
+    -1422.3893
+   ],
+   "seed": 11683195,
+   "aliases": [
+    "PN G019.8-23.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1461.2
+   }
+  },
+  {
+   "id": "pn-g248.7+29.5",
+   "name": "Abell 34",
+   "type": "planetary",
+   "ra_deg": 146.39714,
+   "dec_deg": -13.171,
+   "distance_ly": 3871.48,
+   "distance_err_ly": 314.74,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.387,
+    4.848,
+    5.117
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -3139.7045,
+    2086.2406,
+    -882.1471
+   ],
+   "seed": 3781127690,
+   "aliases": [
+    "PN G248.7+29.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4428.2
+   }
+  },
+  {
+   "id": "pn-g315.7+42.0",
+   "name": "EC13290-1933",
+   "type": "planetary",
+   "ra_deg": 202.9428,
+   "dec_deg": -19.8072,
+   "distance_ly": 3933.45,
+   "distance_err_ly": 156.56,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    12.586,
+    11.328,
+    11.957
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -3407.9875,
+    -1442.5912,
+    -1332.8723
+   ],
+   "seed": 1032447098,
+   "aliases": [
+    "PN G315.7+42.0"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3435.8
+   }
+  },
+  {
+   "id": "pn-g011.1-07.9",
+   "name": "SB 17",
+   "type": "planetary",
+   "ra_deg": 280.08304,
+   "dec_deg": -22.90814,
+   "distance_ly": 4015.06,
+   "distance_err_ly": 748.54,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.385,
+    0.347,
+    0.366
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    647.4964,
+    -3641.2667,
+    -1562.8796
+   ],
+   "seed": 2271293893,
+   "aliases": [
+    "PN G011.1-07.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1027.4
+   }
+  },
+  {
+   "id": "pn-g316.3+08.8",
+   "name": "PHRJ1418-5144",
+   "type": "planetary",
+   "ra_deg": 214.60746,
+   "dec_deg": -51.74423,
+   "distance_ly": 4024.77,
+   "distance_err_ly": 368.56,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    7.602,
+    6.842,
+    7.222
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -2051.0953,
+    -1415.3501,
+    -3160.4688
+   ],
+   "seed": 1092465454,
+   "aliases": [
+    "PN G316.3+08.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3078.7
+   }
+  },
+  {
+   "id": "pn-g314.0+10.6",
+   "name": "MeWe2-4",
+   "type": "planetary",
+   "ra_deg": 210.31438,
+   "dec_deg": -50.66942,
+   "distance_ly": 4034.55,
+   "distance_err_ly": 546.31,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    7.707,
+    6.936,
+    7.321
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -2207.4438,
+    -1290.6693,
+    -3120.7361
+   ],
+   "seed": 2391036891,
+   "aliases": [
+    "PN G314.0+10.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3243.6
+   }
+  },
+  {
+   "id": "pn-g058.8-16.9",
+   "name": "Kn 121",
+   "type": "planetary",
+   "ra_deg": 310.5081,
+   "dec_deg": 13.8542,
+   "distance_ly": 4112.83,
+   "distance_err_ly": 213.63,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    6.879,
+    6.191,
+    6.535
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    2593.7937,
+    -3036.0729,
+    984.8259
+   ],
+   "seed": 682965039,
+   "aliases": [
+    "PN G058.8-16.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3610.8
+   }
+  },
+  {
+   "id": "pn-g136.1+04.9",
+   "name": "Abell 6",
+   "type": "planetary",
+   "ra_deg": 44.67447,
+   "dec_deg": 64.50175,
+   "distance_ly": 4142.19,
+   "distance_err_ly": 701.24,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    3.695,
+    3.326,
+    3.51
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1268.0157,
+    1253.6883,
+    3738.7306
+   ],
+   "seed": 2516374135,
+   "aliases": [
+    "PN G136.1+04.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 5114.1
+   }
+  },
+  {
+   "id": "pn-g083.5+12.7",
+   "name": "NGC 6826",
+   "type": "planetary",
+   "ra_deg": 296.20068,
+   "dec_deg": 50.52509,
+   "distance_ly": 4158.49,
+   "distance_err_ly": 182.65,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.516,
+    0.465,
+    0.49
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1167.2469,
+    -2372.0878,
+    3209.9541
+   ],
+   "seed": 2993040451,
+   "aliases": [
+    "PN G083.5+12.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4209.4
+   }
+  },
+  {
+   "id": "pn-g261.0+32.0",
+   "name": "NGC 3242",
+   "type": "planetary",
+   "ra_deg": 156.19225,
+   "dec_deg": -18.64229,
+   "distance_ly": 4171.54,
+   "distance_err_ly": 203.85,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.631,
+    0.568,
+    0.599
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -3616.3185,
+    1595.5709,
+    -1333.4694
+   ],
+   "seed": 3862601158,
+   "aliases": [
+    "PN G261.0+32.0"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4509.9
+   }
+  },
+  {
+   "id": "pn-g245.1-05.5",
+   "name": "BMPJ0733-3108",
+   "type": "planetary",
+   "ra_deg": 113.3503,
+   "dec_deg": -31.13463,
+   "distance_ly": 4200.89,
+   "distance_err_ly": 655.57,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    12.11,
+    10.899,
+    11.504
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1425.1915,
+    3301.2768,
+    -2172.0755
+   ],
+   "seed": 351103409,
+   "aliases": [
+    "PN G245.1-05.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4857.6
+   }
+  },
+  {
+   "id": "pn-g206.4-40.5",
+   "name": "NGC 1535",
+   "type": "planetary",
+   "ra_deg": 63.56567,
+   "dec_deg": -12.73945,
+   "distance_ly": 4213.94,
+   "distance_err_ly": 282.13,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.666,
+    0.599,
+    0.633
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1829.7476,
+    3680.4638,
+    -929.249
+   ],
+   "seed": 3020168768,
+   "aliases": [
+    "PN G206.4-40.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 5146.2
+   }
+  },
+  {
+   "id": "pn-g358.4+02.7",
+   "name": "PHRJ1731-2850",
+   "type": "planetary",
+   "ra_deg": 262.8095,
+   "dec_deg": -28.8437,
+   "distance_ly": 4220.46,
+   "distance_err_ly": 720.81,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.368,
+    0.331,
+    0.35
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -462.7324,
+    -3667.7944,
+    -2036.044
+   ],
+   "seed": 2173259835,
+   "aliases": [
+    "PN G358.4+02.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1344.9
+   }
+  },
+  {
+   "id": "pn-g099.7-08.8",
+   "name": "HaWe 15",
+   "type": "planetary",
+   "ra_deg": 337.63929,
+   "dec_deg": 47.52314,
+   "distance_ly": 4246.56,
+   "distance_err_ly": 598.5,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    4.892,
+    4.403,
+    4.647
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    2652.0389,
+    -1090.9646,
+    3132.0479
+   ],
+   "seed": 3300169694,
+   "aliases": [
+    "PN G099.7-08.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4622.3
+   }
+  },
+  {
+   "id": "pn-g029.3-01.2",
+   "name": "PHRJ1849-0347",
+   "type": "planetary",
+   "ra_deg": 282.313,
+   "dec_deg": -3.7831,
+   "distance_ly": 4249.82,
+   "distance_err_ly": 319.63,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    1.207,
+    1.087,
+    1.147
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    904.3076,
+    -4143.0125,
+    -280.4012
+   ],
+   "seed": 2668570303,
+   "aliases": [
+    "PN G029.3-01.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2222.8
+   }
+  },
+  {
+   "id": "pn-g319.1+02.1",
+   "name": "Pa63",
+   "type": "planetary",
+   "ra_deg": 223.5388,
+   "dec_deg": -56.8047,
+   "distance_ly": 4253.08,
+   "distance_err_ly": 122.31,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.691,
+    1.522,
+    1.606
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1687.9758,
+    -1604.0031,
+    -3559.0159
+   ],
+   "seed": 1470979,
+   "aliases": [
+    "PN G319.1+02.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2917.0
+   }
+  },
+  {
+   "id": "pn-g215.6+03.6",
+   "name": "NGC 2346",
+   "type": "planetary",
+   "ra_deg": 107.34395,
+   "dec_deg": -0.80638,
+   "distance_ly": 4272.65,
+   "distance_err_ly": 102.74,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    1.897,
+    1.708,
+    1.803
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1273.581,
+    4077.9776,
+    -60.1312
+   ],
+   "seed": 3874278944,
+   "aliases": [
+    "PN G215.6+03.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 5336.2
+   }
+  },
+  {
+   "id": "pn-g096.4+29.9",
+   "name": "NGC 6543",
+   "type": "planetary",
+   "ra_deg": 269.63919,
+   "dec_deg": 66.633,
+   "distance_ly": 4295.48,
+   "distance_err_ly": 159.82,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.508,
+    0.457,
+    0.483
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -10.7285,
+    -1703.636,
+    3943.1781
+   ],
+   "seed": 2372639396,
+   "aliases": [
+    "PN G096.4+29.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4589.3
+   }
+  },
+  {
+   "id": "pn-g215.2-24.2",
+   "name": "IC 418",
+   "type": "planetary",
+   "ra_deg": 81.86752,
+   "dec_deg": -12.69729,
+   "distance_ly": 4308.53,
+   "distance_err_ly": 187.54,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.263,
+    0.237,
+    0.25
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    594.5893,
+    4160.8919,
+    -947.0142
+   ],
+   "seed": 420968671,
+   "aliases": [
+    "PN G215.2-24.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 5305.4
+   }
+  },
+  {
+   "id": "pn-g200.5-13.1",
+   "name": "Kn 63",
+   "type": "planetary",
+   "ra_deg": 85.52796,
+   "dec_deg": 4.71742,
+   "distance_ly": 4318.31,
+   "distance_err_ly": 554.47,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    6.846,
+    6.161,
+    6.504
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    335.5692,
+    4290.5793,
+    355.1444
+   ],
+   "seed": 2313362789,
+   "aliases": [
+    "PN G200.5-13.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 5482.2
+   }
+  },
+  {
+   "id": "pn-g329.0+01.9",
+   "name": "Sp1",
+   "type": "planetary",
+   "ra_deg": 237.92056,
+   "dec_deg": -51.52455,
+   "distance_ly": 4318.31,
+   "distance_err_ly": 75.02,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.507,
+    1.357,
+    1.432
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1426.9253,
+    -2276.5281,
+    -3380.6965
+   ],
+   "seed": 2095488079,
+   "aliases": [
+    "PN G329.0+01.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2427.0
+   }
+  },
+  {
+   "id": "pn-g302.1+00.3",
+   "name": "RCW 69",
+   "type": "planetary",
+   "ra_deg": 191.11425,
+   "dec_deg": -62.52189,
+   "distance_ly": 4344.48,
+   "distance_err_ly": 813.77,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.224,
+    4.701,
+    4.962
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    -1966.988,
+    -386.4158,
+    -3854.3657
+   ],
+   "seed": 3950046332,
+   "aliases": [
+    "PN G302.1+00.3"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3829.0
+   }
+  },
+  {
+   "id": "pn-g341.8+05.4",
+   "name": "NGC 6153",
+   "type": "planetary",
+   "ra_deg": 247.877,
+   "dec_deg": -40.2535,
+   "distance_ly": 4350.93,
+   "distance_err_ly": 267.45,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.54,
+    0.486,
+    0.513
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1250.5238,
+    -3076.1258,
+    -2811.4405
+   ],
+   "seed": 622228233,
+   "aliases": [
+    "PN G341.8+05.4"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1968.5
+   }
+  },
+  {
+   "id": "pn-g100.3+02.8",
+   "name": "Cr1",
+   "type": "planetary",
+   "ra_deg": 327.29871,
+   "dec_deg": 57.45547,
+   "distance_ly": 4367.23,
+   "distance_err_ly": 321.26,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    2.393,
+    2.153,
+    2.273
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1976.9958,
+    -1269.2716,
+    3681.4629
+   ],
+   "seed": 3937411831,
+   "aliases": [
+    "PN G100.3+02.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4752.7
+   }
+  },
+  {
+   "id": "pn-g001.0+01.4",
+   "name": "JaSt2-4",
+   "type": "planetary",
+   "ra_deg": 265.6169,
+   "dec_deg": -27.2255,
+   "distance_ly": 4377.02,
+   "distance_err_ly": 391.39,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.683,
+    0.615,
+    0.649
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -297.4536,
+    -3880.7181,
+    -2002.4585
+   ],
+   "seed": 373452079,
+   "aliases": [
+    "PN G001.0+01.4"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1409.6
+   }
+  },
+  {
+   "id": "pn-g144.8+65.8",
+   "name": "LTNF1",
+   "type": "planetary",
+   "ra_deg": 179.43681,
+   "dec_deg": 48.93844,
+   "distance_ly": 4406.37,
+   "distance_err_ly": 136.99,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    4.755,
+    4.28,
+    4.518
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -2894.2721,
+    28.4502,
+    3322.4238
+   ],
+   "seed": 1097015129,
+   "aliases": [
+    "PN G144.8+65.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4966.1
+   }
+  },
+  {
+   "id": "pn-g130.9-10.5",
+   "name": "NGC 650/1",
+   "type": "planetary",
+   "ra_deg": 25.58312,
+   "dec_deg": 51.57532,
+   "distance_ly": 4432.54,
+   "distance_err_ly": 580.57,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    3.61,
+    3.249,
+    3.43
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    2484.6826,
+    1189.5605,
+    3472.5681
+   ],
+   "seed": 4278087663,
+   "aliases": [
+    "PN G130.9-10.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 5324.3
+   }
+  },
+  {
+   "id": "pn-g020.7-08.0",
+   "name": "MPAJ1858-1430",
+   "type": "planetary",
+   "ra_deg": 284.58033,
+   "dec_deg": -14.50719,
+   "distance_ly": 4448.77,
+   "distance_err_ly": 381.6,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    4.529,
+    4.076,
+    4.303
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1084.214,
+    -4168.2274,
+    -1114.4243
+   ],
+   "seed": 3143396051,
+   "aliases": [
+    "PN G020.7-08.0"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1789.1
+   }
+  },
+  {
+   "id": "pn-g314.4+02.2",
+   "name": "PM1-81",
+   "type": "planetary",
+   "ra_deg": 215.3329,
+   "dec_deg": -58.6394,
+   "distance_ly": 4458.56,
+   "distance_err_ly": 264.19,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.104,
+    0.093,
+    0.099
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1892.9416,
+    -1341.9099,
+    -3807.202
+   ],
+   "seed": 621742645,
+   "aliases": [
+    "PN G314.4+02.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3309.2
+   }
+  },
+  {
+   "id": "pn-g322.4-02.6",
+   "name": "Mz1",
+   "type": "planetary",
+   "ra_deg": 233.56929,
+   "dec_deg": -59.15228,
+   "distance_ly": 4461.82,
+   "distance_err_ly": 743.64,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.917,
+    0.825,
+    0.871
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1358.6307,
+    -1840.7354,
+    -3830.6197
+   ],
+   "seed": 3697920179,
+   "aliases": [
+    "PN G322.4-02.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2779.0
+   }
+  },
+  {
+   "id": "pn-g354.5-03.9",
+   "name": "Sab41",
+   "type": "planetary",
+   "ra_deg": 267.06796,
+   "dec_deg": -35.64194,
+   "distance_ly": 4471.6,
+   "distance_err_ly": 831.7,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    1.292,
+    1.163,
+    1.227
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -185.8821,
+    -3629.201,
+    -2605.6841
+   ],
+   "seed": 3668068945,
+   "aliases": [
+    "PN G354.5-03.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1335.1
+   }
+  },
+  {
+   "id": "pn-g072.0-24.6",
+   "name": "Pa165",
+   "type": "planetary",
+   "ra_deg": 324.7202,
+   "dec_deg": 18.671,
+   "distance_ly": 4481.39,
+   "distance_err_ly": 244.62,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    3.802,
+    3.422,
+    3.612
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    3465.8128,
+    -2452.0983,
+    1434.6427
+   ],
+   "seed": 3540641898,
+   "aliases": [
+    "PN G072.0-24.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4301.4
+   }
+  },
+  {
+   "id": "pn-g224.9+01.0",
+   "name": "We1-6",
+   "type": "planetary",
+   "ra_deg": 109.35779,
+   "dec_deg": -10.17604,
+   "distance_ly": 4487.91,
+   "distance_err_ly": 303.33,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.71,
+    1.539,
+    1.625
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1464.1905,
+    4167.5914,
+    -792.8935
+   ],
+   "seed": 3203357129,
+   "aliases": [
+    "PN G224.9+01.0"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 5444.7
+   }
+  },
+  {
+   "id": "pn-g345.4+00.1",
+   "name": "IC 4637",
+   "type": "planetary",
+   "ra_deg": 256.29376,
+   "dec_deg": -40.88568,
+   "distance_ly": 4514.0,
+   "distance_err_ly": 99.48,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.355,
+    0.319,
+    0.337
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -808.6102,
+    -3315.483,
+    -2954.65
+   ],
+   "seed": 3889784913,
+   "aliases": [
+    "PN G345.4+00.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1757.3
+   }
+  },
+  {
+   "id": "pn-g317.1-05.7",
+   "name": "NGC 5844",
+   "type": "planetary",
+   "ra_deg": 227.66988,
+   "dec_deg": -64.67386,
+   "distance_ly": 4559.67,
+   "distance_err_ly": 575.67,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.003,
+    1.803,
+    1.903
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1313.4622,
+    -1441.9526,
+    -4121.4252
+   ],
+   "seed": 3439176118,
+   "aliases": [
+    "PN G317.1-05.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3099.2
+   }
+  },
+  {
+   "id": "pn-g343.6+01.1",
+   "name": "PHRJ1654-4143",
+   "type": "planetary",
+   "ra_deg": 253.7122,
+   "dec_deg": -41.7306,
+   "distance_ly": 4602.07,
+   "distance_err_ly": 145.14,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.071,
+    0.964,
+    1.017
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -963.2319,
+    -3296.6018,
+    -3063.269
+   ],
+   "seed": 185805231,
+   "aliases": [
+    "PN G343.6+01.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1928.5
+   }
+  },
+  {
+   "id": "pn-g017.3-21.9",
+   "name": "Abell 65",
+   "type": "planetary",
+   "ra_deg": 296.64254,
+   "dec_deg": -23.13697,
+   "distance_ly": 4644.47,
+   "distance_err_ly": 218.52,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    2.68,
+    2.412,
+    2.546
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1915.1708,
+    -3817.4258,
+    -1824.9529
+   ],
+   "seed": 2149912545,
+   "aliases": [
+    "PN G017.3-21.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1847.9
+   }
+  },
+  {
+   "id": "pn-g355.3+03.8",
+   "name": "MPAJ1719-3043",
+   "type": "planetary",
+   "ra_deg": 259.8336,
+   "dec_deg": -30.7279,
+   "distance_ly": 4817.33,
+   "distance_err_ly": 332.68,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.518,
+    1.366,
+    1.442
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -730.9167,
+    -4075.9772,
+    -2461.4703
+   ],
+   "seed": 3311801666,
+   "aliases": [
+    "PN G355.3+03.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1905.4
+   }
+  },
+  {
+   "id": "pn-g354.1-01.1",
+   "name": "MGE354.1474-01.1141",
+   "type": "planetary",
+   "ra_deg": 263.8661,
+   "dec_deg": -34.4886,
+   "distance_ly": 4862.99,
+   "distance_err_ly": 562.62,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.943,
+    0.849,
+    0.896
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -428.2928,
+    -3985.3189,
+    -2753.6313
+   ],
+   "seed": 1722056160,
+   "aliases": [
+    "PN G354.1-01.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1782.1
+   }
+  },
+  {
+   "id": "pn-g332.9-09.9",
+   "name": "Hen 3-1333",
+   "type": "planetary",
+   "ra_deg": 257.25388,
+   "dec_deg": -56.9134,
+   "distance_ly": 4882.65,
+   "distance_err_ly": 350.62,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.076,
+    0.068,
+    0.072
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    -588.0854,
+    -2599.7812,
+    -4090.907
+   ],
+   "seed": 3831736741,
+   "aliases": [
+    "PN G332.9-09.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2425.5
+   }
+  },
+  {
+   "id": "pn-g330.7+02.7",
+   "name": "FPJ1556-4955",
+   "type": "planetary",
+   "ra_deg": 239.1382,
+   "dec_deg": -49.9199,
+   "distance_ly": 4934.75,
+   "distance_err_ly": 707.76,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    17.584,
+    15.826,
+    16.705
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1629.8439,
+    -2727.3957,
+    -3775.7966
+   ],
+   "seed": 1104485468,
+   "aliases": [
+    "PN G330.7+02.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2801.5
+   }
+  },
+  {
+   "id": "pn-g344.9+03.0",
+   "name": "BMP J1651-3930",
+   "type": "planetary",
+   "ra_deg": 252.922,
+   "dec_deg": -39.50758,
+   "distance_ly": 5006.59,
+   "distance_err_ly": 965.44,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    7.525,
+    6.772,
+    7.148
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    -1134.3966,
+    -3692.4581,
+    -3185.092
+   ],
+   "seed": 1498851086,
+   "aliases": [
+    "PN G344.9+03.0"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2273.1
+   }
+  },
+  {
+   "id": "pn-g349.3-01.1",
+   "name": "NGC 6337",
+   "type": "planetary",
+   "ra_deg": 260.56549,
+   "dec_deg": -38.48339,
+   "distance_ly": 5163.06,
+   "distance_err_ly": 332.68,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.176,
+    1.059,
+    1.118
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -662.4966,
+    -3986.9129,
+    -3212.9061
+   ],
+   "seed": 2944595005,
+   "aliases": [
+    "PN G349.3-01.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2154.2
+   }
+  },
+  {
+   "id": "pn-g332.5-16.9",
+   "name": "HaTr7",
+   "type": "planetary",
+   "ra_deg": 268.53942,
+   "dec_deg": -60.83269,
+   "distance_ly": 5260.9,
+   "distance_err_ly": 282.13,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    4.693,
+    4.224,
+    4.458
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -65.3532,
+    -2563.1284,
+    -4593.8214
+   ],
+   "seed": 205675194,
+   "aliases": [
+    "PN G332.5-16.9"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2744.4
+   }
+  },
+  {
+   "id": "pn-g359.7-05.7",
+   "name": "PHRJ1808-3201",
+   "type": "planetary",
+   "ra_deg": 272.0429,
+   "dec_deg": -32.0237,
+   "distance_ly": 5260.9,
+   "distance_err_ly": 495.76,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    5.397,
+    4.857,
+    5.127
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    159.0014,
+    -4457.5098,
+    -2789.6987
+   ],
+   "seed": 3871315368,
+   "aliases": [
+    "PN G359.7-05.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1998.6
+   }
+  },
+  {
+   "id": "pn-g025.4-04.7",
+   "name": "IC 1295",
+   "type": "planetary",
+   "ra_deg": 283.65423,
+   "dec_deg": -8.82732,
+   "distance_ly": 5345.7,
+   "distance_err_ly": 658.84,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.581,
+    2.323,
+    2.452
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1246.9701,
+    -5133.0942,
+    -820.3357
+   ],
+   "seed": 1749762482,
+   "aliases": [
+    "PN G025.4-04.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2786.4
+   }
+  },
+  {
+   "id": "pn-g011.8+03.7",
+   "name": "PHRJ1757-1649",
+   "type": "planetary",
+   "ra_deg": 269.4151,
+   "dec_deg": -16.8221,
+   "distance_ly": 5420.72,
+   "distance_err_ly": 290.28,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.999,
+    0.899,
+    0.949
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -52.9681,
+    -5188.4849,
+    -1568.7617
+   ],
+   "seed": 3907266873,
+   "aliases": [
+    "PN G011.8+03.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2569.5
+   }
+  },
+  {
+   "id": "pn-g357.1-04.7",
+   "name": "H1-43",
+   "type": "planetary",
+   "ra_deg": 269.56012,
+   "dec_deg": -33.79375,
+   "distance_ly": 5427.24,
+   "distance_err_ly": 481.08,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.053,
+    0.05,
+    0.05
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -34.6267,
+    -4510.1503,
+    -3018.659
+   ],
+   "seed": 3743313121,
+   "aliases": [
+    "PN G357.1-04.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2189.3
+   }
+  },
+  {
+   "id": "pn-g349.3-04.2",
+   "name": "Lo16",
+   "type": "planetary",
+   "ra_deg": 263.92416,
+   "dec_deg": -40.19061,
+   "distance_ly": 5727.31,
+   "distance_err_ly": 459.88,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.332,
+    2.099,
+    2.216
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -463.0814,
+    -4350.523,
+    -3696.0167
+   ],
+   "seed": 3855602488,
+   "aliases": [
+    "PN G349.3-04.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2609.7
+   }
+  },
+  {
+   "id": "pn-g017.6-10.2",
+   "name": "Abell 51",
+   "type": "planetary",
+   "ra_deg": 285.25579,
+   "dec_deg": -18.20431,
+   "distance_ly": 5743.61,
+   "distance_err_ly": 331.05,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.648,
+    1.484,
+    1.566
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1435.6665,
+    -5263.8674,
+    -1794.3416
+   ],
+   "seed": 4105572773,
+   "aliases": [
+    "PN G017.6-10.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2756.3
+   }
+  },
+  {
+   "id": "pn-g337.6+00.7",
+   "name": "PHRJ1634-4628",
+   "type": "planetary",
+   "ra_deg": 248.7136,
+   "dec_deg": -46.4746,
+   "distance_ly": 5893.65,
+   "distance_err_ly": 1071.42,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.56,
+    0.504,
+    0.532
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1473.4711,
+    -3781.9102,
+    -4273.3007
+   ],
+   "seed": 763450884,
+   "aliases": [
+    "PN G337.6+00.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3243.8
+   }
+  },
+  {
+   "id": "pn-g013.8-02.8",
+   "name": "SaWe3",
+   "type": "planetary",
+   "ra_deg": 276.51533,
+   "dec_deg": -18.20958,
+   "distance_ly": 6239.37,
+   "distance_err_ly": 877.36,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    2.874,
+    2.586,
+    2.73
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    672.52,
+    -5888.6239,
+    -1949.7646
+   ],
+   "seed": 813582486,
+   "aliases": [
+    "PN G013.8-02.8"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3205.4
+   }
+  },
+  {
+   "id": "pn-g009.4-05.5",
+   "name": "NGC 6629",
+   "type": "planetary",
+   "ra_deg": 276.42688,
+   "dec_deg": -23.20294,
+   "distance_ly": 6337.22,
+   "distance_err_ly": 277.23,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.492,
+    0.442,
+    0.467
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    651.9811,
+    -5788.0285,
+    -2496.7948
+   ],
+   "seed": 1964976733,
+   "aliases": [
+    "PN G009.4-05.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3159.8
+   }
+  },
+  {
+   "id": "pn-g358.5+02.6",
+   "name": "M 3-57",
+   "type": "planetary",
+   "ra_deg": 262.94738,
+   "dec_deg": -28.70072,
+   "distance_ly": 6539.55,
+   "distance_err_ly": 1197.01,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.268,
+    1.141,
+    1.205
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    -704.2831,
+    -5692.6991,
+    -3140.5165
+   ],
+   "seed": 923512075,
+   "aliases": [
+    "PN G358.5+02.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3446.9
+   }
   },
   {
    "id": "antlia-snr",
@@ -2238,7 +7475,11 @@
     "Antlia SNR",
     "SNR G276.5+19.0"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1346.5
+   }
   },
   {
    "id": "vela-snr",
@@ -2268,7 +7509,11 @@
     "Vela SNR",
     "SNR G263.9-03.3"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 1638.7
+   }
   },
   {
    "id": "monogem",
@@ -2298,7 +7543,11 @@
     "Monogem Ring",
     "SNR G203.0+12.0"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2185.8
+   }
   },
   {
    "id": "g119",
@@ -2326,7 +7575,11 @@
    "aliases": [
     "SNR G119.5+10.2"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2379.8
+   }
   },
   {
    "id": "g106",
@@ -2354,7 +7607,11 @@
    "aliases": [
     "SNR G106.3+02.7"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2219.0
+   }
   },
   {
    "id": "lupus-loop",
@@ -2384,7 +7641,665 @@
     "Lupus Loop",
     "SNR G330.0+15.0"
    ],
-   "origin": "curated"
+   "origin": "curated",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 909.4
+   }
+  },
+  {
+   "id": "snr-g114.3+00.3",
+   "name": "SNR G114.3+00.3",
+   "type": "snr",
+   "ra_deg": 354.27,
+   "dec_deg": 61.85,
+   "distance_ly": 1630.78,
+   "distance_err_ly": 1304.63,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    42.696,
+    26.091,
+    33.376
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    765.5285,
+    -76.8147,
+    1437.8857
+   ],
+   "seed": 365787844,
+   "aliases": [],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2428.7
+   }
+  },
+  {
+   "id": "snr-g150.3+04.5",
+   "name": "SNR G150.3+04.5",
+   "type": "snr",
+   "ra_deg": 67.0,
+   "dec_deg": 55.52,
+   "distance_ly": 2283.09,
+   "distance_err_ly": 684.93,
+   "distance_source": "Ranasinghe & Leahy 2022 (Sedov estimates, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    119.57,
+    99.635,
+    109.148
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    505.0208,
+    1189.7545,
+    1882.0094
+   ],
+   "seed": 2523809599,
+   "aliases": [],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3423.3
+   }
+  },
+  {
+   "id": "snr-g160.9+02.6",
+   "name": "HB9",
+   "type": "snr",
+   "ra_deg": 75.25,
+   "dec_deg": 46.67,
+   "distance_ly": 2283.09,
+   "distance_err_ly": 1304.63,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    92.99,
+    79.703,
+    86.091
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    398.8742,
+    1515.0302,
+    1660.754
+   ],
+   "seed": 2440844408,
+   "aliases": [
+    "SNR G160.9+02.6"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3485.2
+   }
+  },
+  {
+   "id": "snr-g266.2-01.2",
+   "name": "RX J0852.0-4622",
+   "type": "snr",
+   "ra_deg": 133.0,
+   "dec_deg": -46.33,
+   "distance_ly": 2283.09,
+   "distance_err_ly": 652.31,
+   "distance_source": "Ranasinghe & Leahy 2022 (MC association, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    79.703,
+    79.703,
+    79.703
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    -1075.1605,
+    1152.9685,
+    -1651.4281
+   ],
+   "seed": 756539150,
+   "aliases": [
+    "SNR G266.2-01.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2673.5
+   }
+  },
+  {
+   "id": "snr-g074.0-08.5",
+   "name": "Cygnus Loop",
+   "type": "snr",
+   "ra_deg": 312.75,
+   "dec_deg": 30.67,
+   "distance_ly": 2397.25,
+   "distance_err_ly": 81.54,
+   "distance_source": "Ranasinghe & Leahy 2022 (Parallax measurement, 2022ApJ...940...63R)",
+   "distance_reliable": true,
+   "size_ly": [
+    160.446,
+    111.593,
+    133.806
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    1399.6334,
+    -1514.1149,
+    1222.8192
+   ],
+   "seed": 3441944167,
+   "aliases": [
+    "SNR G074.0-08.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2382.1
+   }
+  },
+  {
+   "id": "snr-g065.3+05.7",
+   "name": "SNR G065.3+05.7",
+   "type": "snr",
+   "ra_deg": 293.25,
+   "dec_deg": 31.17,
+   "distance_ly": 2511.4,
+   "distance_err_ly": 652.31,
+   "distance_source": "Ranasinghe & Leahy 2022 (Proper motion + v _exp, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    226.62,
+    175.4,
+    199.369
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    848.2438,
+    -1974.341,
+    1299.8502
+   ],
+   "seed": 3538183949,
+   "aliases": [],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 2290.7
+   }
+  },
+  {
+   "id": "snr-g347.3-00.5",
+   "name": "RX J1713.7-3946",
+   "type": "snr",
+   "ra_deg": 258.11,
+   "dec_deg": -39.69,
+   "distance_ly": 2935.41,
+   "distance_err_ly": 1956.94,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    55.504,
+    46.964,
+    51.056
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    -465.3941,
+    -2210.3651,
+    -1874.6496
+   ],
+   "seed": 3777851449,
+   "aliases": [
+    "SNR G347.3-00.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1036.3
+   }
+  },
+  {
+   "id": "snr-g127.1+00.5",
+   "name": "R5",
+   "type": "snr",
+   "ra_deg": 22.08,
+   "dec_deg": 63.17,
+   "distance_ly": 3131.1,
+   "distance_err_ly": 1630.78,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    40.987,
+    40.987,
+    40.987
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    1309.5617,
+    531.2254,
+    2794.037
+   ],
+   "seed": 679238060,
+   "aliases": [
+    "SNR G127.1+00.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4010.7
+   }
+  },
+  {
+   "id": "snr-g159.6+07.3",
+   "name": "SNR G159.6+07.3",
+   "type": "snr",
+   "ra_deg": 80.0,
+   "dec_deg": 50.0,
+   "distance_ly": 3261.56,
+   "distance_err_ly": 978.47,
+   "distance_source": "Ranasinghe & Leahy 2022 (Diameter estimation, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    227.793,
+    170.814,
+    197.254
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    364.0522,
+    2064.6423,
+    2498.5028
+   ],
+   "seed": 3382420137,
+   "aliases": [],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4447.6
+   }
+  },
+  {
+   "id": "snr-g166.0+04.3",
+   "name": "VRO 42.05.01",
+   "type": "snr",
+   "ra_deg": 81.62,
+   "dec_deg": 42.93,
+   "distance_ly": 3261.56,
+   "distance_err_ly": 1304.63,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    52.182,
+    33.207,
+    41.627
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    348.0322,
+    2362.5757,
+    2221.4652
+   ],
+   "seed": 2415938517,
+   "aliases": [
+    "SNR G166.0+04.3"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4482.6
+   }
+  },
+  {
+   "id": "snr-g190.9-02.2",
+   "name": "SNR G190.9-02.2",
+   "type": "snr",
+   "ra_deg": 90.38,
+   "dec_deg": 18.43,
+   "distance_ly": 3378.98,
+   "distance_err_ly": 283.76,
+   "distance_source": "Ranasinghe & Leahy 2022 (MC association, 2022ApJ...940...63R)",
+   "distance_reliable": true,
+   "size_ly": [
+    68.806,
+    58.976,
+    63.701
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    -21.2607,
+    3205.6037,
+    1068.2504
+   ],
+   "seed": 219148339,
+   "aliases": [],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4611.8
+   }
+  },
+  {
+   "id": "snr-g152.4-02.1",
+   "name": "SNR G152.4-02.1",
+   "type": "snr",
+   "ra_deg": 61.73,
+   "dec_deg": 49.25,
+   "distance_ly": 3587.72,
+   "distance_err_ly": 1304.63,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    104.37,
+    99.151,
+    101.727
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    1109.1965,
+    2062.588,
+    2717.9312
+   ],
+   "seed": 4004872030,
+   "aliases": [],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4730.5
+   }
+  },
+  {
+   "id": "snr-g213.0-00.6",
+   "name": "SNR G213.0-00.6",
+   "type": "snr",
+   "ra_deg": 102.67,
+   "dec_deg": -0.51,
+   "distance_ly": 3737.75,
+   "distance_err_ly": 260.93,
+   "distance_source": "Ranasinghe & Leahy 2022 (MC association, 2022ApJ...940...63R)",
+   "distance_reliable": true,
+   "size_ly": [
+    173.994,
+    152.239,
+    162.753
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    -819.7888,
+    3646.5916,
+    -33.27
+   ],
+   "seed": 1794089529,
+   "aliases": [],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4831.5
+   }
+  },
+  {
+   "id": "snr-g205.5+00.5",
+   "name": "Monoceros Nebula",
+   "type": "snr",
+   "ra_deg": 99.68,
+   "dec_deg": 6.5,
+   "distance_ly": 3750.8,
+   "distance_err_ly": 978.47,
+   "distance_source": "Ranasinghe & Leahy 2022 (MC association, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    240.116,
+    240.116,
+    240.116
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    -626.625,
+    3673.6279,
+    424.6024
+   ],
+   "seed": 2301521280,
+   "aliases": [
+    "SNR G205.5+00.5"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4907.2
+   }
+  },
+  {
+   "id": "snr-g343.0-06.0",
+   "name": "RCW 114",
+   "type": "snr",
+   "ra_deg": 261.25,
+   "dec_deg": -46.5,
+   "distance_ly": 3913.88,
+   "distance_err_ly": 652.31,
+   "distance_source": "Ranasinghe & Leahy 2022 (C IV luminosity estimation, 2022ApJ...940...63R)",
+   "distance_reliable": true,
+   "size_ly": [
+    284.751,
+    284.751,
+    284.751
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    -409.8409,
+    -2662.7792,
+    -2839.0257
+   ],
+   "seed": 3867822305,
+   "aliases": [
+    "SNR G343.0-06.0"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 1273.7
+   }
+  },
+  {
+   "id": "snr-g065.7+01.2",
+   "name": "DA 495",
+   "type": "snr",
+   "ra_deg": 298.06,
+   "dec_deg": 29.42,
+   "distance_ly": 4240.03,
+   "distance_err_ly": 1304.63,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    27.134,
+    27.134,
+    27.134
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    1737.289,
+    -3259.1273,
+    2082.7374
+   ],
+   "seed": 1687582742,
+   "aliases": [
+    "SNR G065.7+01.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 3896.3
+   }
+  },
+  {
+   "id": "snr-g093.7-00.2",
+   "name": "CTB 104A, DA 551",
+   "type": "snr",
+   "ra_deg": 322.32,
+   "dec_deg": 50.83,
+   "distance_ly": 4240.03,
+   "distance_err_ly": 652.31,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": true,
+   "size_ly": [
+    98.674,
+    98.674,
+    98.674
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    2119.5506,
+    -1636.9934,
+    3287.1928
+   ],
+   "seed": 49021391,
+   "aliases": [
+    "SNR G093.7-00.2"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4498.1
+   }
+  },
+  {
+   "id": "snr-g116.5+01.1",
+   "name": "SNR G116.5+01.1",
+   "type": "snr",
+   "ra_deg": 358.42,
+   "dec_deg": 63.25,
+   "distance_ly": 4240.03,
+   "distance_err_ly": 1956.94,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": false,
+   "size_ly": [
+    98.674,
+    74.004,
+    85.454
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    1907.7066,
+    -52.6206,
+    3786.2601
+   ],
+   "seed": 1170049316,
+   "aliases": [],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 4926.2
+   }
+  },
+  {
+   "id": "snr-g180.0-01.7",
+   "name": "S147",
+   "type": "snr",
+   "ra_deg": 84.75,
+   "dec_deg": 27.83,
+   "distance_ly": 4347.66,
+   "distance_err_ly": 365.3,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": true,
+   "size_ly": [
+    227.695,
+    227.695,
+    227.695
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    351.8053,
+    3828.6699,
+    2029.7061
+   ],
+   "seed": 2438319975,
+   "aliases": [
+    "SNR G180.0-01.7"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Niva",
+    "distance_ly": 5597.2
+   }
+  },
+  {
+   "id": "snr-g335.2+00.1",
+   "name": "SNR G335.2+00.1",
+   "type": "snr",
+   "ra_deg": 246.94,
+   "dec_deg": -48.78,
+   "distance_ly": 5544.66,
+   "distance_err_ly": 1304.63,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": true,
+   "size_ly": [
+    33.87,
+    33.87,
+    33.87
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    -1431.1215,
+    -3361.7187,
+    -4170.6085
+   ],
+   "seed": 4144804433,
+   "aliases": [],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 3023.9
+   }
+  },
+  {
+   "id": "snr-g006.4-00.1",
+   "name": "W28",
+   "type": "snr",
+   "ra_deg": 270.13,
+   "dec_deg": -23.43,
+   "distance_ly": 5870.81,
+   "distance_err_ly": 978.47,
+   "distance_source": "Ranasinghe & Leahy 2022 (Kinematic distance, 2022ApJ...940...63R)",
+   "distance_reliable": true,
+   "size_ly": [
+    81.973,
+    81.973,
+    81.973
+   ],
+   "size_source": "Green 2019 (VII/284)",
+   "shell": true,
+   "position_ly": [
+    12.2221,
+    -5386.732,
+    -2334.4025
+   ],
+   "seed": 4281099519,
+   "aliases": [
+    "SNR G006.4-00.1"
+   ],
+   "origin": "catalogue",
+   "nearest_homeworld": {
+    "name": "Tal'Ashan",
+    "distance_ly": 2765.3
+   }
   }
  ]
 }

@@ -4,6 +4,16 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- The nebula layer now reaches much further: all nebulae with a published distance within 4,500 light-years of the Sun, within 2,000 light-years of Niva and within 3,500 light-years of Tal'Ashan (Karga Vagga lies inside the Sun's sphere). It grows from 82 to 254 nebulae: 35 emission and 12 reflection nebulae, 21 dark clouds, 159 planetary nebulae and 27 supernova remnants.
+- The big star-forming regions of the Sagittarius arm around Tal'Ashan, at their real size in light-years: the Lagoon (M8), Trifid (M20), Omega (M17) and Eagle (M16) nebulae, the Cat's Paw (NGC 6334), the Lobster (NGC 6357), the Prawn (IC 4628), NGC 6188 and Sh 2-54, plus the Rosette, the Cone, the Elephant's Trunk and the dark clouds Vela C, Circinus, Norma, Ara, LDN 291 and M17 SW.
+- More supernova remnants with measured distances (Ranasinghe & Leahy 2022), such as the Cygnus Loop, S147, W28, RCW 114, the Monoceros Nebula and RX J1713.7-3946, and Sharpless HII regions with spectrophotometric distances (Foster & Brunt 2015).
+- The nebula information panel shows the nearest homeworld (Niva or Tal'Ashan) and the distance to it.
+
+### Changed
+- Nebulae outside the view, or smaller than about a pixel on screen, are no longer raymarched, so the larger catalog costs no frame rate. A selected nebula is always drawn.
+- Planetary nebulae farther than 2,000 light-years are only included when their distance is known to within about ±20 %.
+
 ## [0.6.1] - 2026-12-06 (9)
 
 ### Changed

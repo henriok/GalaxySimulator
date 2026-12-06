@@ -20,12 +20,29 @@ func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCo
         print("Pleiades lights: \(lights[pleiades].count)")
     }
     for (query, expected) in [("Orion", "Orionnebulosan"), ("M 27", "Hantelnebulosan (M27)"), ("helix nebula", "Helixnebulosan"),
-                              ("Kolsacken", "Kolsäcken"), ("Supernovarest", nil)] as [(String, String?)] {
+                              ("Kolsacken", "Kolsäcken"), ("Supernovarest", nil), ("M 8", "Lagunnebulosan (M8)"),
+                              ("Trifid", "Trifidnebulosan (M20)"), ("Omega Nebula", "Omeganebulosan (M17)"),
+                              ("Pipe", "Pipenebulosan")] as [(String, String?)] {
         let hits = NebulaCatalog.search(nebulae, query)
         try require(!hits.isEmpty, "Nebula search: \(query)")
         if let expected { try require(hits.first?.name == expected, "Nebula search \(query) -> \(hits.first?.name ?? "-")") }
     }
     try require(NebulaCatalog.search(nebulae, "Supernovarest").allSatisfy { $0.type == .snr }, "Type search returns that type")
+    try require(nebulae.contains { $0.nearestHomeworld?.name == "Tal'Ashan" && $0.nearestHomeworld!.distanceLy < 1500 },
+                "Nebulae near Tal'Ashan")
+    // Culling: from the default view most of the far catalogue is sub-pixel or off-screen,
+    // but the selected nebula always survives.
+    let overview = OrbitCamera(), drawableSize = CGSize(width: 2560, height: 1600)
+    let culled = visibleNebulae(nebulae, filter: NebulaFilter(), camera: overview, drawable: drawableSize)
+    let all = visibleNebulae(nebulae, filter: NebulaFilter(), camera: overview)
+    print("Nebula culling: \(culled.count) of \(all.count) drawn from the default view")
+    try require(culled.count < all.count && !culled.isEmpty, "Nebula culling")
+    let far = nebulae.indices.max { nebulae[$0].distanceLy < nebulae[$1].distanceLy }!
+    try require(visibleNebulae(nebulae, filter: NebulaFilter(), camera: overview, drawable: drawableSize,
+                               selectedID: nebulae[far].id).contains(far), "Selected nebula is never culled")
+    try require(zip(all.dropLast(), all.dropFirst()).allSatisfy {
+        simd_distance(nebulae[$0].scenePosition, overview.position) >= simd_distance(nebulae[$1].scenePosition, overview.position)
+    }, "Far-to-near order")
     let size = CGSize(width: 512, height: 512)
     for kind in NebulaKind.allCases {
         let nebula = try { () -> Nebula in

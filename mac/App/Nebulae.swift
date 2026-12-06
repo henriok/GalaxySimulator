@@ -42,7 +42,13 @@ struct Nebula: Sendable, Decodable, Identifiable {
     let positionLy: [Double]
     let seed: UInt32
     let aliases: [String]
+    /// Closest Koinon homeworld (Niva or Tal'Ashan) and its distance; absent in older catalogs.
+    let nearestHomeworld: NearestHomeworld?
 
+    struct NearestHomeworld: Sendable, Decodable {
+        let name: String
+        let distanceLy: Double
+    }
     /// Same axis swap as scenePosition(_:) for stars.
     var scenePosition: SIMD3<Double> { SIMD3(positionLy[0], positionLy[2], -positionLy[1]) }
     /// Semi-axes in light-years.
