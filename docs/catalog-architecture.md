@@ -155,9 +155,12 @@ Implementation: `scripts/link_star_names.py` → `builds/CatalogV2/names/name_li
 `build_catalog_v2_probe.py` attaches names via DR4 id or SIMBAD oid.
 
 Result (2026-12-06): 424 `linked`, 75 `linked_no_gaia`, 122
-`name_not_in_simbad`, 47 `review_required` (28 component ambiguity, 8
-component-only Gaia id, 4 DR4 without row/probable match, 2 WGSN table errors,
-2 keys disagree, 2 name on related object, 1 no SIMBAD object). 10 pc probe:
+`name_not_in_simbad`, 45 `linked_reviewed` and 2 `review_deferred`. The 47
+originally queued entries (28 component ambiguity, 8 component-only Gaia id,
+4 DR4 without row/probable match, 2 WGSN table errors, 2 keys disagree,
+2 name on related object, 1 no SIMBAD object) were decided in
+`data/named_star_identity_reviews.json`; Siwarha (no own SIMBAD object) and
+Beehive Proplyd (not a star) remain deferred. 10 pc probe:
 20 named objects, e.g. Proxima Centauri (DR4), Barnard's Star (DR4 via
 neighbour), Ran, Sirius/Procyon/Altair/Rigil Kentaurus/Toliman as literature
 objects.
