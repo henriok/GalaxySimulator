@@ -17,6 +17,7 @@ struct GalaxySimulatorApp: App {
                 Toggle("Visa namn", isOn: $model.labelsEnabled).keyboardShortcut("l")
                 Toggle("Visa nebulosor", isOn: $model.nebulaFilter.enabled).keyboardShortcut("n", modifiers: [.command, .shift])
                 Toggle("Visa Koïnon", isOn: $model.koinonFilter.enabled).keyboardShortcut("k", modifiers: [.command, .shift])
+                Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).keyboardShortcut("l", modifiers: [.command, .shift])
                 Toggle("Visa planetsystem", isOn: $model.showPlanets).keyboardShortcut("p", modifiers: [.command, .shift])
                 Toggle("Visa stjärninformation", isOn: $model.showInspector).keyboardShortcut("i")
             }
@@ -32,7 +33,7 @@ struct ContentView: View {
             ZStack(alignment: .bottomLeading) {
                 MetalScene(model: model)
                 GeometryReader { geometry in
-                    TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !model.labelsEnabled && model.selected == nil && model.selectedNebula == nil && model.selectedKoinon == nil
+                    TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !model.labelsEnabled && !model.koinonFilter.showsNames && model.selected == nil && model.selectedNebula == nil && model.selectedKoinon == nil
                                                       && model.results.isEmpty && model.nebulaResults.isEmpty && model.koinonResults.isEmpty)) { _ in
                         Canvas { context, size in
                             // Planet systems: a small tilted orbit ring around the host; green when a temperate rocky planet is known.
@@ -256,7 +257,8 @@ struct ContentView: View {
                 Divider()
                 VStack(alignment: .leading, spacing: 10) {
                     Toggle("Koïnon", isOn: $model.koinonFilter.enabled).font(.headline)
-                    Toggle("Namn på alla Koïnon-stjärnor", isOn: $model.koinonFilter.allNames).disabled(!model.koinonFilter.enabled)
+                    Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).disabled(!model.koinonFilter.enabled)
+                    Toggle("Namn på alla Koïnon-stjärnor", isOn: $model.koinonFilter.allNames).disabled(!model.koinonFilter.showsNames)
                     let homeworlds = model.koinon.filter(\.homeworld)
                     Text("\(model.koinon.count) stjärnor · \(homeworlds.count) hemvärldar").font(.caption).foregroundStyle(.secondary)
                     ForEach(homeworlds) { star in
@@ -269,7 +271,7 @@ struct ContentView: View {
                             }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                         }.buttonStyle(.plain).disabled(!model.koinonFilter.enabled)
                     }
-                    Text("Fiktiva stjärnor ur Koïnon-kartan. Solen, α Centauri A/B och Tau Ceti är de riktiga katalogstjärnorna. Namn visas när \"Visa namn\" är på.")
+                    Text("Fiktiva stjärnor ur Koïnon-kartan. Solen, α Centauri A/B och Tau Ceti är de riktiga katalogstjärnorna. Koïnon-namnen styrs här, oberoende av \"Visa namn\" (⇧⌘L).")
                         .font(.caption).foregroundStyle(.secondary)
                     if let error = model.koinonError { Text(error).font(.caption).foregroundStyle(.yellow) }
                 }

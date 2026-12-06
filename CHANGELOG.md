@@ -4,6 +4,13 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06 (7)
+
+### Changed
+- The star bubbles around the Koïnon homeworlds are no longer hard 50 light-year spheres. Like the thinned core around the Sun, they are densest at each homeworld and fade smoothly outwards over 150 light-years into the ordinary bright background stars, without a visible edge. All stars Gaia measures stay within 20 light-years; further out only increasingly bright stars remain. Overlapping bubbles (Niva, Ak'dor, Selyx 3, Vitas, Torum's star and Herisson's star) merge into one region. About 10,400 stars in total.
+
+### Added
+- "Visa Koïnon-namn" in the Koïnon section of the sidebar (⇧⌘L): shows the Koïnon names independently of "Visa namn", so they can appear without every other star and nebula name. Turning off the Koïnon layer still hides its names.
 ## [0.4.0] - 2026-12-06 (6)
 
 ### Added

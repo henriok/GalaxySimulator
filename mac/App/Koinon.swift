@@ -76,7 +76,11 @@ enum KoinonCatalog {
 /// Visibility of the Koinon layer.
 struct KoinonFilter: Equatable {
     var enabled = true
+    /// Koinon names, independent of the general "Visa namn" star/nebula labels.
+    var names = true
     /// Show names of all chart stars, not only homeworlds and named colonies.
     var allNames = false
+    /// Koinon labels are drawn only while the layer itself is visible.
+    var showsNames: Bool { enabled && names }
     func includes(_ star: KoinonStar) -> Bool { enabled }
 }

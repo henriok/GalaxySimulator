@@ -18,7 +18,7 @@ func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex:
                  nebulae: [Nebula] = [], nebulaFilter: NebulaFilter = NebulaFilter(), selectedNebula: String? = nil,
                  koinon: [KoinonStar] = [], koinonFilter: KoinonFilter = KoinonFilter(enabled: false), selectedKoinon: String? = nil,
                  planetHosts: [(index: Int, name: String)] = []) -> [SceneLabel] {
-    guard enabled || selectedIndex != nil || selectedNebula != nil || selectedKoinon != nil else { return [] }
+    guard enabled || koinonFilter.showsNames || selectedIndex != nil || selectedNebula != nil || selectedKoinon != nil else { return [] }
     var labels: [SceneLabel] = []
     func place(_ label: SceneLabel) -> Bool {
         guard !labels.contains(where: { $0.rect.intersects(label.rect) }) else { return false }
@@ -36,6 +36,7 @@ func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex:
     // Selected objects first so they always win collisions.
     if let selectedName { placeStar(selectedName) }
     // Koinon names: selected first, then homeworlds, then affiliated colonies, then (optionally) the rest.
+    // They follow the Koinon "names" switch, not the general star/nebula `enabled` flag.
     // Real chart stars are labelled by the star layer, so they are skipped here.
     if koinonFilter.enabled {
         func rank(_ star: KoinonStar) -> Int {
@@ -44,7 +45,7 @@ func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex:
         let order = koinon.indices.filter { index in
             let star = koinon[index]
             guard !star.isReal else { return false }
-            return star.id == selectedKoinon || (enabled && (rank(star) < 3 || koinonFilter.allNames))
+            return star.id == selectedKoinon || (koinonFilter.showsNames && (rank(star) < 3 || koinonFilter.allNames))
         }.sorted { rank(koinon[$0]) != rank(koinon[$1]) ? rank(koinon[$0]) < rank(koinon[$1]) : $0 < $1 }
         var placed = 0
         for index in order where placed < 80 {

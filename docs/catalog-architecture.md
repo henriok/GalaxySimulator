@@ -383,3 +383,49 @@ source_type `gaia_dr4_neighbourhood`).
   about here", not a complete or exact neighbourhood. Gaia reaches roughly
   K and early M dwarfs at these distances; Niva lies towards the Galactic
   Centre, so dust thins its sample further.
+
+## 14. Tapered homeworld bubbles (2026-12-06, v0.5.0)
+
+Replaces the hard 50 ly spheres of section 13 (same layer
+`homeworld_neighbourhood`, source_type `gaia_dr4_neighbourhood`) with a
+density that peaks at each homeworld and fades into the outer luminous field,
+in the same way as the Sun's thinned core ("Jämn täthet", section 12).
+
+- Rule, with d = distance of the bias-corrected position to the NEAREST
+  homeworld (so overlapping bubbles merge and each star is counted once):
+  d <= 20 ly keeps every star with unreliable_astrometry = false and S/N >= 5;
+  for 20 < d <= 150 ly, t = ln(d/20)/ln(150/20), M_G0 <= 16 + (0.5 - 16) t and
+  S/N >= 5 + 5 t. At 150 ly this equals the outer field (M_G0 <= +0.5,
+  S/N >= 10), so there is no boundary. Functions `limits()` and `select()`
+  in `scripts/build_catalog_v2_neighbourhoods.py`, tested in
+  `scripts/test_build_catalog_v2_neighbourhoods.py`.
+- Fetch (`scripts/fetch_dr4_neighbourhoods.py`, output `builds/DR4Bubbles/`):
+  per homeworld, nested cones for spheres of 40, 60, 90, 120 and 150 ly with a
+  raw parallax window and S/N >= 3.8. The 40 ly sphere has no magnitude cut;
+  each larger sphere only asks for stars brighter than the taper limit at the
+  previous radius + 0.6 mag (bias / missing A_G margin), written with
+  `(ag IS NOT NULL AND ...) OR (ag IS NULL AND ...)` because the TAP service
+  rejects COALESCE. ESA async results are capped at 50,000 rows: a capped
+  result is treated like a timeout and the declination band is split.
+  About 150,000 rows in 40 jobs; every job finished within the 60 s limit.
+- Result: 10,401 new objects (Niva 1,067, Selyx 3 1,558, Vitas 1,260, Torum
+  1,733, Herisson 2,514, Karga Vagga 1,319, Tal'Ashan 950; stars are counted for
+  the nearest homeworld). 194 candidates were already in the catalog (dedup on
+  gaia_dr4_id); 0 duplicate ids. Catalog 549,862 objects (was 550,483).
+  Render indices of all stars closer than the nearest bubble (< 700 ly) are
+  unchanged; Koïnon and exoplanet links were rebuilt and are identical.
+- Density (stars per 1000 ly³ in 10 ly shells, all layers): Niva 1.9-2.2
+  within 40 ly, 1.1 at 60-70, 0.37 at 90-100, 0.24 at 140-150 (the cluster
+  neighbours keep this high); Karga Vagga 1.9 -> 1.3 (30-40) -> 0.42 (50-60)
+  -> 0.075 (90-100) -> 0.005 (140-150), where the 50 ly spheres had 0-0.01
+  everywhere. The merged Niva/Selyx/Vitas/Torum/Herisson region: 3.5-3.9
+  within 30 ly, 1.2 at 40-50, 0.09 at 90-100, 0.011 at 140-150. Earth core
+  with Jämn täthet (30 ly): 5.3 within 20 ly, 1.1 at 60-80, 0.08 at 180-200,
+  0.010 at 300-340. The homeworld centres are 2-3 times sparser than the
+  Sun's because Gaia only reaches about M_G0 ~ 8-9 at 800-1400 ly (K/early M
+  dwarfs; no late M dwarfs) and Niva lies towards the Galactic Centre
+  (extinction); Tal'Ashan (3,326 ly) reaches only about 0.5. Herisson's star
+  has the densest centre (6.5).
+- Caveat as before: parallax errors at these distances (about +-50 ly at
+  Niva for S/N 10) blur the profile along the line of sight; the bubbles are
+  "real stars measured to be about here".

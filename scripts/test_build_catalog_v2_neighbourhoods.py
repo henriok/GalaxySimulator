@@ -36,25 +36,70 @@ class ConeTests(unittest.TestCase):
         self.assertAlmostEqual(ra, 266.405, places=2)
         self.assertAlmostEqual(dec, -28.936, places=2)
 
+    def test_shells_cover_taper(self):
+        plan = fetch.shells(150, 20)
+        self.assertEqual(plan[0], (40.0, None))
+        self.assertEqual(plan[-1][0], 150)
+        # Each sphere's server cut is at least as loose as the taper anywhere outside its inner radius.
+        for (inner, _), (outer, limit) in zip(plan, plan[1:]):
+            self.assertGreaterEqual(limit, fetch.taper_limit(inner, 20, 150))
+        self.assertIn("ag IS NULL AND phot_g_mean_mag + 5", fetch.query(fetch.cone(NIVA, 60), limit=11.0))
+
+
+class TaperTests(unittest.TestCase):
+    def test_limits_fade_to_outer_field_rule(self):
+        self.assertEqual(nb.limits(10, 20, 150), (16.0, 5.0))
+        self.assertEqual(nb.limits(20, 20, 150), (16.0, 5.0))
+        mag, snr = nb.limits(150, 20, 150)
+        self.assertAlmostEqual(mag, 0.5)
+        self.assertAlmostEqual(snr, 10.0)
+        self.assertIsNone(nb.limits(150.1, 20, 150))
+        # Logarithmic: halfway in log distance is halfway in magnitude.
+        self.assertAlmostEqual(nb.limits(math.sqrt(20 * 150), 20, 150)[0], 8.25)
+        values = [nb.limits(d, 20, 150)[0] for d in range(20, 151, 5)]
+        self.assertEqual(values, sorted(values, reverse=True))
+
+    def test_profile_shells(self):
+        shells = nb.profile([1, 5, 15, 149.9, 200], 150)
+        self.assertEqual(len(shells), 15)
+        self.assertEqual(shells[0]["stars"], 2)
+        self.assertEqual(shells[-1]["stars"], 1)
+
 
 class SelectionTests(unittest.TestCase):
     centres = {"niva": NIVA}
 
-    def test_inside_sphere_is_kept(self):
-        offset = (NIVA[0] + 20, NIVA[1], NIVA[2])
-        reason, c, position, key = nb.select(row_at(offset), self.centres)
+    def test_inside_full_radius_keeps_faint_star(self):
+        offset = (NIVA[0] + 10, NIVA[1], NIVA[2])
+        reason, c, position, key, distance = nb.select(row_at(offset, g=18.5, snr=6), self.centres)
         self.assertIsNone(reason)
         self.assertEqual(key, "niva")
+        self.assertLess(abs(distance - 10), 0.01)
         self.assertLess(math.dist(position, offset), 0.01)
 
-    def test_outside_sphere_and_low_snr_rejected(self):
-        far = (NIVA[0] * 1.1, NIVA[1] * 1.1, NIVA[2] * 1.1)
-        self.assertEqual(nb.select(row_at(far), self.centres)[0], "outside_spheres")
-        self.assertEqual(nb.select(row_at(NIVA, snr=4), self.centres)[0], "snr_below_min")
+    def test_taper_rejects_faint_star_far_out(self):
+        far = (NIVA[0] + 120, NIVA[1], NIVA[2])
+        # G = 15 at ~1250 ly gives M_G0 ~ +5, fainter than the ~2.2 limit at 120 ly.
+        self.assertEqual(nb.select(row_at(far), self.centres)[0], "fainter_than_taper")
+        self.assertIsNone(nb.select(row_at(far, g=9.0), self.centres)[0])
+        self.assertEqual(nb.select(row_at(far, g=9.0, snr=7), self.centres)[0], "snr_below_taper")
+
+    def test_nearest_homeworld_wins(self):
+        other = (NIVA[0] + 100, NIVA[1], NIVA[2])
+        point = (NIVA[0] + 90, NIVA[1], NIVA[2])
+        reason, _, _, key, distance = nb.select(row_at(point, g=18.5, snr=20), {"niva": NIVA, "other": other})
+        self.assertIsNone(reason)
+        self.assertEqual(key, "other")
+        self.assertLess(abs(distance - 10), 0.05)
+
+    def test_outside_and_low_snr_rejected(self):
+        far = (NIVA[0] * 1.2, NIVA[1] * 1.2, NIVA[2] * 1.2)
+        self.assertEqual(nb.select(row_at(far), self.centres)[0], "outside_bubbles")
+        self.assertEqual(nb.select(row_at(NIVA, snr=4), self.centres)[0], "snr_below_taper")
 
     def test_bias_correction_applied(self):
         # Raw parallax includes the bias; the corrected position must be the true one.
-        reason, c, position, _ = nb.select(row_at(NIVA, bias=0.02), self.centres)
+        reason, c, position, _, _ = nb.select(row_at(NIVA, bias=0.02), self.centres)
         self.assertIsNone(reason)
         self.assertLess(math.dist(position, NIVA), 0.5)
 

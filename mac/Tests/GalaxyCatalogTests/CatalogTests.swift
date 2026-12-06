@@ -23,7 +23,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertTrue(sirius.visibleFromDescription?.hasPrefix("Solen/Jorden") ?? false)
         let homeworldSky = try catalog.search("Gaia DR4").filter { $0.fields["layer"] == "homeworld_sky" }
         for star in homeworldSky { XCTAssertNotNil(star.visibleFromDescription, star.id) }
-        // Dense Gaia bubbles around the Koinon homeworlds (about 11,000 stars within 50 ly).
+        // Tapered Gaia bubbles around the Koinon homeworlds (about 10,400 stars, densest at the centre).
         let bubbleStars = catalog.stars.filter { $0.distance > 700 && ($0.magnitude ?? 0) > 12 }
         XCTAssertGreaterThan(bubbleStars.count, 5_000)
         let sun = try XCTUnwrap(catalog.stars.first { $0.isSun })

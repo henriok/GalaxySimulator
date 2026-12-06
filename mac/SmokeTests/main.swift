@@ -103,6 +103,18 @@ func koinonSmoke(root: URL, catalog: Catalog) throws {
                              size: size, koinon: stars, koinonFilter: filter, selectedKoinon: niva.id)
     try require(labels.first?.hit == .koinon(index), "Selected Koinon star is labelled first")
     try require(labels.allSatisfy { label in label.koinon.map { !stars[$0].isReal } ?? true }, "Real chart stars are labelled by the star layer")
+    // Koinon names are independent of the general label switch.
+    let koinonOnly = sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: false, filter: SceneFilter(), camera: camera,
+                                 size: size, koinon: stars, koinonFilter: filter)
+    try require(koinonOnly.contains { $0.hit == .koinon(index) }, "Koinon names show with general labels off")
+    var noNames = filter; noNames.names = false
+    try require(sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: true, filter: SceneFilter(), camera: camera,
+                            size: size, koinon: stars, koinonFilter: noNames).allSatisfy { $0.koinon == nil },
+                "Koinon names off hides them even with general labels on")
+    var hiddenLayer = filter; hiddenLayer.enabled = false
+    try require(sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: true, filter: SceneFilter(), camera: camera,
+                            size: size, koinon: stars, koinonFilter: hiddenLayer).allSatisfy { $0.koinon == nil },
+                "Hidden Koinon layer has no labels")
     print("PASS: Koinon layer (\(stars.count) stars, \(labels.count) labels around Niva)")
     let ahead = searchMarker(id: "a", position: niva.scenePosition, kind: .koinon, hidden: false, camera: camera, size: size)
     try require(ahead?.onScreen == true && abs(ahead!.point.x - 256) < 1, "Search marker on a visible hit")
