@@ -38,6 +38,10 @@ final class AppModel {
     /// Catalog render index -> Koinon entry for the real stars that appear in the chart.
     var koinonByRenderIndex: [Int: KoinonStar] = [:]
     var koinonError: String?
+    /// The 100 curated planet systems, keyed by catalog render index.
+    var planetSystems: [PlanetSystem] = []
+    var planetByIndex: [Int: PlanetSystem] = [:]
+    var showPlanets = true
     var hoverPoint = CGPoint.zero
     private var hoverIndex: SceneHit?
     private var hoverTask: Task<Void, Never>?
@@ -76,6 +80,10 @@ final class AppModel {
                 koinonByRenderIndex = Dictionary(koinon.compactMap { star in star.catalogLink.map { ($0.renderIndex, star) } },
                                                  uniquingKeysWith: { first, _ in first })
             } catch { koinonError = "Koïnon-katalogen kunde inte laddas: \(error.localizedDescription)" }
+            if let systems = try? PlanetCatalog.load(directory.appendingPathComponent("planets.json")) {
+                planetSystems = systems.filter { stars.indices.contains($0.renderIndex) }
+                planetByIndex = Dictionary(planetSystems.map { ($0.renderIndex, $0) }, uniquingKeysWith: { first, _ in first })
+            }
             catalogMaxDistance = max(100, ceil(stars.map(\.distance).max() ?? 100))
             catalogMaxMagnitude = max(25, ceil(stars.compactMap(\.magnitude).max() ?? 25))
             filter.maxDistance = catalogMaxDistance

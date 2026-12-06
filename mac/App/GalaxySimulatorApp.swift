@@ -17,6 +17,7 @@ struct GalaxySimulatorApp: App {
                 Toggle("Visa namn", isOn: $model.labelsEnabled).keyboardShortcut("l")
                 Toggle("Visa nebulosor", isOn: $model.nebulaFilter.enabled).keyboardShortcut("n", modifiers: [.command, .shift])
                 Toggle("Visa Koïnon", isOn: $model.koinonFilter.enabled).keyboardShortcut("k", modifiers: [.command, .shift])
+                Toggle("Visa planetsystem", isOn: $model.showPlanets).keyboardShortcut("p", modifiers: [.command, .shift])
                 Toggle("Visa stjärninformation", isOn: $model.showInspector).keyboardShortcut("i")
             }
         }
@@ -34,6 +35,12 @@ struct ContentView: View {
                     TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !model.labelsEnabled && model.selected == nil && model.selectedNebula == nil && model.selectedKoinon == nil
                                                       && model.results.isEmpty && model.nebulaResults.isEmpty && model.koinonResults.isEmpty)) { _ in
                         Canvas { context, size in
+                            // Planet systems: a small tilted orbit ring around the host; green when a temperate rocky planet is known.
+                            for (system, point) in planetMarkers(model: model, size: size) {
+                                let ring = Path(ellipseIn: CGRect(x: point.x - 7, y: point.y - 3, width: 14, height: 6))
+                                let color: Color = system.hasTemperateRocky ? Color(red: 0.45, green: 1, blue: 0.6) : Color(red: 0.6, green: 0.8, blue: 1)
+                                context.stroke(ring, with: .color(color.opacity(0.8)), lineWidth: 1)
+                            }
                             // Search hits: rings where they are, edge arrows toward those outside the view.
                             for marker in searchMarkers(model: model, size: size) {
                                 let emphasised = marker.id == model.hoveredResult
@@ -91,6 +98,9 @@ struct ContentView: View {
                             }
                             if hovered.fields["distance_reliable"] == "0" {
                                 Label("Osäkert avstånd", systemImage: "exclamationmark.triangle").foregroundStyle(.yellow)
+                            }
+                            if let system = model.planetByIndex[hovered.index] {
+                                Label(system.summary, systemImage: "circle.dashed").foregroundStyle(Color(red: 0.6, green: 0.85, blue: 1))
                             }
                             Text("Klicka på stjärnan eller namnet för att välja").foregroundStyle(.secondary)
                         }
@@ -289,6 +299,7 @@ struct ContentView: View {
                     }
                 }
                 if metadata.fields["distance_reliable"] == "0" { Label("Osäkert avstånd", systemImage: "exclamationmark.triangle").foregroundStyle(.yellow) }
+                if let system = model.planetByIndex[metadata.index] { planetSection(system) }
                 if let star = model.koinonByRenderIndex[metadata.index] {
                     Divider()
                     Text("Koïnon").font(.headline).foregroundStyle(koinonColor(star.affiliation))
@@ -320,6 +331,30 @@ struct ContentView: View {
                 Text("Fiktiv stjärna i Koïnon-världen. Färgen kommer från spektralklassen.").font(.caption).foregroundStyle(.secondary)
             }.padding(20)
         }.background(.background)
+    }
+
+    @ViewBuilder private func planetSection(_ system: PlanetSystem) -> some View {
+        Divider()
+        HStack {
+            Text("Planeter").font(.headline)
+            Spacer()
+            Text("#\(system.rank) av 100").font(.caption).foregroundStyle(.secondary)
+        }
+        Text(system.reasons.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+        ForEach(system.planets, id: \.name) { planet in
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text(planet.name).font(.callout.bold())
+                    if planet.temperate && planet.rocky {
+                        Text("tempererad stenplanet").font(.caption2).foregroundStyle(Color(red: 0.45, green: 1, blue: 0.6))
+                    } else if planet.temperate {
+                        Text("tempererad").font(.caption2).foregroundStyle(Color(red: 0.6, green: 0.85, blue: 1))
+                    }
+                }
+                Text(planetDetails(planet)).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+            }
+        }
+        Text("Källa: NASA Exoplanet Archive. Urval: de 100 intressantaste systemen inom 100 pc.").font(.caption2).foregroundStyle(.secondary)
     }
 
     /// Koinon world-building fields shared by the Koinon inspector and the real-star inspector.
@@ -427,4 +462,17 @@ func koinonSummary(_ star: KoinonStar) -> String {
     if let affiliation = star.affiliation { parts.append(affiliation) }
     if let spectral = star.spectralClass { parts.append(spectral) }
     return parts.isEmpty ? "Koïnon-stjärna" : parts.joined(separator: " · ")
+}
+
+func planetDetails(_ planet: PlanetSystem.Planet) -> String {
+    let short = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...3))
+    var parts: [String] = []
+    if let r = planet.radiusEarth { parts.append("\(r.formatted(short)) R⊕") }
+    if let m = planet.massEarth { parts.append("\(m.formatted(short)) M⊕") }
+    if let a = planet.semiMajorAxisAu { parts.append("\(a.formatted(short)) AE") }
+    if let p = planet.periodDays { parts.append(p < 1000 ? "\(p.formatted(short)) d" : "\((p / 365.25).formatted(short)) år") }
+    if let s = planet.insolationEarth { parts.append("\(s.formatted(short))× jordens instrålning") }
+    if let t = planet.eqTempK { parts.append("\(Int(t)) K") }
+    parts.append("\(planet.method)\(planet.year.map { ", \($0)" } ?? "")")
+    return parts.joined(separator: " · ")
 }

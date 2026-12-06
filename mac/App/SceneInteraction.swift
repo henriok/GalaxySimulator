@@ -16,7 +16,8 @@ struct SceneLabel {
 func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex: Int?, enabled: Bool,
                  filter: SceneFilter, camera: OrbitCamera, size: CGSize,
                  nebulae: [Nebula] = [], nebulaFilter: NebulaFilter = NebulaFilter(), selectedNebula: String? = nil,
-                 koinon: [KoinonStar] = [], koinonFilter: KoinonFilter = KoinonFilter(enabled: false), selectedKoinon: String? = nil) -> [SceneLabel] {
+                 koinon: [KoinonStar] = [], koinonFilter: KoinonFilter = KoinonFilter(enabled: false), selectedKoinon: String? = nil,
+                 planetHosts: [(index: Int, name: String)] = []) -> [SceneLabel] {
     guard enabled || selectedIndex != nil || selectedNebula != nil || selectedKoinon != nil else { return [] }
     var labels: [SceneLabel] = []
     func place(_ label: SceneLabel) -> Bool {
@@ -72,8 +73,23 @@ func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex:
                           width: measured.width + 6, height: measured.height + 4)
         if place(SceneLabel(index: -1, name: name, rect: rect, nebula: index)) { nebulaCount += 1 }
     }
-    var starCount = labels.filter { $0.nebula == nil }.count
-    for metadata in namedStars where enabled && metadata.index != selectedName?.index {
+    // Planet hosts get their archive name (TRAPPIST-1, GJ 667 C) even when the catalog has no common name.
+    if enabled && !planetHosts.isEmpty {
+        // Catalog names win where they exist (Proxima Centauri rather than the archive's "Proxima Cen").
+        let hosts = Set(planetHosts.map(\.index))
+        let catalogNames = Dictionary(namedStars.filter { hosts.contains($0.index) }.map { ($0.index, $0) }, uniquingKeysWith: { a, _ in a })
+        for host in planetHosts where host.index != selectedIndex && stars.indices.contains(host.index) {
+            let star = stars[host.index]
+            guard filter.includes(star), let point = camera.project(scenePosition(star), size: size) else { continue }
+            let name = catalogNames[host.index].map { filter.names == 2 ? $0.fields["common_name"] ?? $0.name : $0.name } ?? host.name
+            let measured = (name as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 11)])
+            _ = place(SceneLabel(index: host.index, name: name, rect: CGRect(x: point.x + 9, y: point.y - 7,
+                                                                                     width: measured.width + 5, height: measured.height + 4)))
+        }
+    }
+    var starCount = labels.filter { $0.nebula == nil && $0.koinon == nil }.count
+    let placedStars = Set(labels.compactMap { $0.nebula == nil && $0.koinon == nil ? $0.index : nil })
+    for metadata in namedStars where enabled && metadata.index != selectedName?.index && !placedStars.contains(metadata.index) {
         if starCount >= 120 { break }
         let before = labels.count
         placeStar(metadata)
@@ -87,7 +103,8 @@ func sceneLabels(model: AppModel, size: CGSize) -> [SceneLabel] {
     sceneLabels(stars: model.stars, namedStars: model.namedStars, selectedIndex: model.selected?.index,
                 enabled: model.labelsEnabled, filter: model.filter, camera: model.camera, size: size,
                 nebulae: model.nebulae, nebulaFilter: model.nebulaFilter, selectedNebula: model.selectedNebula?.id,
-                koinon: model.koinon, koinonFilter: model.koinonFilter, selectedKoinon: model.selectedKoinon?.id)
+                koinon: model.koinon, koinonFilter: model.koinonFilter, selectedKoinon: model.selectedKoinon?.id,
+                planetHosts: model.showPlanets ? model.planetSystems.map { ($0.renderIndex, $0.host) } : [])
 }
 
 /// Nearest fictional Koinon star within 9 points; real chart stars are picked through the star layer.
@@ -173,4 +190,15 @@ func searchMarkers(model: AppModel, size: CGSize) -> [SearchMarker] {
                                      hidden: !model.koinonFilter.enabled, camera: model.camera, size: size) { markers.append(marker) }
     }
     return markers
+}
+
+/// Screen positions of visible planet-system hosts, for the orbit-ring markers.
+@MainActor
+func planetMarkers(model: AppModel, size: CGSize) -> [(system: PlanetSystem, point: CGPoint)] {
+    guard model.showPlanets else { return [] }
+    return model.planetSystems.compactMap { system in
+        let star = model.stars[system.renderIndex]
+        guard model.filter.includes(star), let point = model.camera.project(scenePosition(star), size: size) else { return nil }
+        return (system, point)
+    }
 }

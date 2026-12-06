@@ -111,6 +111,28 @@ func koinonSmoke(root: URL, catalog: Catalog) throws {
     try require(behind?.onScreen == false && behind!.point.x > 256 && behind!.point.x <= 512, "Edge arrow for a hit behind the camera")
 }
 
+/// Planet systems: 100 linked hosts at the archive distance, few Kepler/K2 systems, labels for hosts.
+func planetSmoke(root: URL, catalog: Catalog) throws {
+    let systems = try PlanetCatalog.load(root.appendingPathComponent("mac/Catalog/planets.json"))
+    try require(systems.count == 100 && Set(systems.map(\.renderIndex)).count == 100, "100 distinct planet hosts")
+    for system in systems {
+        let star = catalog.stars[system.renderIndex]
+        try require(abs(Double(star.distance) - system.distanceLy) < 0.01, "\(system.host) uses the catalog distance")
+    }
+    let kepler = systems.filter { $0.planets.contains { $0.facility.contains("Kepler") || $0.facility.contains("K2") } }.count
+    try require(kepler <= 10, "Kepler field must not dominate (\(kepler))")
+    for host in ["TRAPPIST-1", "Proxima Cen", "tau Cet"] {
+        try require(systems.contains { $0.host == host }, "\(host) is selected")
+    }
+    let trappist = systems.first { $0.host == "TRAPPIST-1" }!
+    var camera = OrbitCamera(); camera.target = scenePosition(catalog.stars[trappist.renderIndex]); camera.radius = 5
+    var filter = SceneFilter(); filter.reliableOnly = false
+    let labels = sceneLabels(stars: catalog.stars, namedStars: [], selectedIndex: nil, enabled: true, filter: filter, camera: camera,
+                             size: CGSize(width: 512, height: 512), planetHosts: systems.map { ($0.renderIndex, $0.host) })
+    try require(labels.contains { $0.index == trappist.renderIndex && $0.name == "TRAPPIST-1" }, "Planet host label")
+    print("PASS: planet systems (\(systems.count) hosts, \(systems.reduce(0) { $0 + $1.planets.count }) planets, \(kepler) Kepler/K2)")
+}
+
 /// Thinned core: CPU counts, smooth density at the 100 pc seam, and GPU agreement on a vertex-only pass.
 func thinningSmoke(catalog: Catalog, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue) throws {
     var filter = SceneFilter(); filter.reliableOnly = false; filter.thinCore = true
@@ -327,6 +349,7 @@ do {
     try nebulaSmoke(root: root, device: device, library: library, queue: queue, stars: catalog.stars)
     try koinonSmoke(root: root, catalog: catalog)
     try thinningSmoke(catalog: catalog, device: device, library: library, queue: queue)
+    try planetSmoke(root: root, catalog: catalog)
     for nameMode in 0...2 {
         for reliable in [false, true] {
             var filter = SceneFilter()
