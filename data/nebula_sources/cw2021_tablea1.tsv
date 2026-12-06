@@ -1,0 +1,71 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-12-06T00:23:10 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-12-06T00:23:10	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F656%2FA110%2Ftablea1&-out.max=unlimited&-out=PNG%2CName%2CRel%2CpnRAdeg%2CpnDEdeg%2CpnRad%2CpnStat%2Crcomb%2Cb_rcomb%2CB_rcomb&rcomb=%3C613	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_36560110
+#Name: J/A+A/656/A110
+#Title: Gaia EDR3 planetary nebula central star distances (Chornay+ 2021)
+#INFO	ivoid=ivo://cds.vizier/j/a+a/656/a110	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/j/a+a/656/a110	    IVOID of underlying data collection
+#INFO	creator=Chornay N.	    First author or institution
+#INFO	cites=bibcode:2021A&A...656A.110C	    Article or Data origin sources
+#INFO	journal=A&A	    Journal name
+#INFO	original_date=2021	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/J/A+A/656/A110	    Dataset landing page
+#INFO	citation=doi:10.26093/cds/vizier.36560110	    Dataset identifier that can be used for citation
+#INFO	publication_date=2024-07-16	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Coosys	H_2016.000:	ICRS
+#Table	J_A_A_656_A110_tablea1:
+#Name: J/A+A/656/A110/tablea1
+#Title: Best matches catalogue
+#Column	PNG	(A11)	PN G identifier (from HASH), except for J16 (Jacoby SMC 16) (1)	[ucd=meta.id;meta.main]
+#Column	Name	(A31)	? PN name (from HASH)	[ucd=meta.id]
+#Column	Rel	(F20.17)	[0/1] Reliability of match (2)	[ucd=meta.code.qual]
+#Column	pnRAdeg	(F15.11)	PN Right ascension (ICRS, J2000) (from HASH)	[ucd=pos.eq.ra]
+#Column	pnDEdeg	(F15.11)	PN Declination (ICRS, J2000) (from HASH)	[ucd=pos.eq.dec]
+#Column	pnRad	(F7.2)	? PN radius (from HASH) (3)	[ucd=phys.angSize;src]
+#Column	pnStat	(A1)	[TLP] PN confirmation status (from HASH) (4)	[ucd=meta.code]
+#Column	rcomb	(F20.14)	? Median of the combined (parallax and statistical) distance posterior	[ucd=pos.distance]
+#Column	b_rcomb	(F20.14)	? 16th percentile of the combined (parallax and statistical) distance posterior	[ucd=pos.distance]
+#Column	B_rcomb	(F20.14)	? 84th percentile of the combined (parallax and statistical) distance posterior	[ucd=pos.distance]
+PNG	Name	Rel	pnRAdeg	pnDEdeg	pnRad	pnStat	rcomb	b_rcomb	B_rcomb
+ 	 	 	deg	deg	arcsec	 	pc	pc	pc
+-----------	-------------------------------	--------------------	---------------	---------------	-------	-	--------------------	--------------------	--------------------
+ 009.8-04.6	                         H 1-67	 0.93977269798301077	276.27072000000	-22.58129000000	   3.50	T	  321.00634473907894	  270.00549557492621	  396.00759350989176
+ 026.9+04.4	                  FP J1824-0319	 0.99967246026907519	276.17041666667	 -3.33305555556	 950.00	T	  194.00423015383589	  192.00419685328089	  196.00426345439089
+ 036.1-57.1	                       NGC 7293	 0.99998648248212596	337.41058000000	-20.83711000000	 485.00	T	  199.00431340522343	  197.00428010466842	  200.00433005550093
+ 041.8-02.9	                       NGC 6781	 0.99937276174594525	289.61703000000	 +6.53869000000	  70.50	T	  501.00934178902992	  484.00905873431219	  518.00962484374747
+ 060.8-03.6	                       NGC 6853	 0.99959462623729212	299.90158000000	+22.72111000000	 237.50	T	  388.00746030767175	  382.00736040600674	  394.00756020933682
+ 080.3-10.4	                          MWP 1	 0.99996202956514557	319.28455000000	+34.20756000000	 420.00	T	  502.00935843930739	  493.00920858680973	  511.00950829180493
+ 084.9-03.4	                       NGC 7027	 0.99694013213964228	316.75733000000	+42.23603000000	   7.80	T	  537.00994119901998	  449.00847597459955	  664.01205578426311
+ 107.0+21.3	                          K 1-6	 0.99916156898865949	301.05950000000	+74.42667000000	  99.00	T	  258.00529577159614	  256.00526247104114	  260.00532907215120
+ 118.8-74.7	                        NGC 246	 0.99999186224683556	 11.76395000000	-11.87196000000	 130.00	T	  560.01032415540260	  536.00992454874256	  585.01074041234028
+ 149.7-03.3	                         IsWe 1	 0.99997612087445442	 57.27453000000	+50.00412000000	 375.00	L	  426.00809301821698	  416.00792651544191	  436.00825952099200
+ 158.6+00.7	                       Sh 2-216	 0.99994533601711244	 70.83862000000	+46.70161000000	3000.00	T	  126.00309793496558	  126.00309793496558	  127.00311458524311
+ 158.8+37.1	                       Abell 28	 0.99999968117784344	130.39819000000	+58.23012000000	 165.00	L	  384.00739370656174	  374.00722720378673	  395.00757685961429
+ 158.9+17.8	                         PuWe 1	 0.99999735589876382	 94.89146000000	+55.61217000000	 620.00	T	  394.00756020933682	  385.00741035683927	  403.00771006183436
+ 165.5-15.2	                       NGC 1514	 0.99896800031600108	 62.32079000000	+30.77597000000	  94.00	T	  453.00854257570955	  449.00847597459955	  457.00860917681956
+ 191.4+33.1	                           TK 1	 0.99999394283464427	126.77313000000	+31.50236000000	1180.00	L	  550.01015765262764	  533.00987459791008	  568.01045735762273
+ 197.4-06.4	                         WeDe 1	 0.99999822996082821	 89.85363000000	+10.69456000000	 510.00	L	  580.01065716095263	  549.01014100235011	  615.01123992066539
+ 200.7+08.4	                       Abell 19	 0.81196511409523497	104.98722000000	+14.60925000000	  37.50	L	  241.00501271687864	  240.00499606660111	  242.00502936715611
+ 205.1+14.2	                       Abell 21	 0.99999402740270182	112.26128000000	+13.24688000000	 375.00	T	  588.01079036317276	  566.01042405706767	  612.01118996983280
+ 215.5-30.8	                        Abell 7	 0.99999947419575286	 75.78133000000	-15.60634000000	 395.00	T	  517.00960819346994	  505.00940839013987	  530.00982464707749
+ 219.1+31.2	                       Abell 31	 0.99999869912331396	133.55482000000	 +8.89806000000	 485.00	T	  542.01002445040763	  526.00975804596749	  558.01029085484765
+ 220.3-53.9	                       NGC 1360	 0.99999772453567193	 53.31102000000	-25.87165000000	 220.00	T	  397.00761016016935	  387.00744365739428	  408.00779331322184
+ 222.1+03.9	                          PFP 1	 0.59598186659340235	110.58446000000	 -6.36556000000	 575.00	T	  536.00992454874256	  515.00957489291488	  558.01029085484765
+ 309.0+00.8	                       Hen 2-96	 0.98547519433967590	205.65062000000	-61.37477000000	   1.40	T	  384.00739370656174	  286.00576197936630	 1827.03142005700079
+ 318.4+41.4	                       Abell 36	 0.99999632061161736	205.17225000000	-19.88203000000	 225.00	T	  419.00797646627439	  408.00779331322184	  430.00815961932699
+ 339.9+88.4	                         LoTr 5	 0.99978600416220798	193.89058000000	+25.89183000000	 262.50	T	  455.00857587626462	  445.00840937348954	  465.00874237903963
+ 353.5-05.0	                         JaFu 2	 0.26729171629420556	267.54501000000	-37.05720000000	   3.00	T	  521.00967479457995	  413.00787656460943	  762.01368751145856
+

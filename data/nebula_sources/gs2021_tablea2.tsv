@@ -1,0 +1,76 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-12-06T00:23:08 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-12-06T00:23:08	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F656%2FA51%2Ftablea2&-out.max=unlimited&-out=PNG%2CPlx%2Ce_Plx%2CDist%2Cb_Dist%2CB_Dist%2CRadang%2CRadphys%2CMorph&Dist=%3C613	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_36560051
+#Name: J/A+A/656/A51
+#Title: Planetary nebulae in Gaia EDR3 (Gonzalez-Santamaria+, 2021)
+#INFO	ivoid=ivo://cds.vizier/j/a+a/656/a51	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/j/a+a/656/a51	    IVOID of underlying data collection
+#INFO	creator=Gonzalez-Santamaria I.	    First author or institution
+#INFO	cites=bibcode:2021A&A...656A..51G	    Article or Data origin sources
+#INFO	journal=A&A	    Journal name
+#INFO	original_date=2021	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/J/A+A/656/A51	    Dataset landing page
+#INFO	citation=doi:10.26093/cds/vizier.36560051	    Dataset identifier that can be used for citation
+#INFO	publication_date=2021-12-07	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Table	J_A_A_656_A51_tablea2:
+#Name: J/A+A/656/A51/tablea2
+#Title: Astrometric parameters of GAPN-EDR3 sample
+#Column	PNG	(A15)	Name given in PNG nomenclature	[ucd=meta.id;meta.main]
+#Column	Plx	(F6.3)	Measured parallax from Gaia EDR3 (1)	[ucd=pos.parallax]
+#Column	e_Plx	(F6.3)	Measured parallax uncertainty form Gaia EDR3 (2)	[ucd=stat.error;pos.parallax]
+#Column	Dist	(I5)	Estimated distance from the Sun (3)	[ucd=pos.distance]
+#Column	b_Dist	(I4)	Estimated low bound of distance (3)	[ucd=pos.distance]
+#Column	B_Dist	(I5)	Estimated high bound of distance (3)	[ucd=pos.distance]
+#Column	Radang	(F6.1)	? Nebular mean angular radius (4)	[ucd=phys.angSize;stat.mean]
+#Column	Radphys	(F6.3)	? Nebular mean physical radius	[ucd=phys.size.radius;stat.mean]
+#Column	Morph	(A1)	Morphological type (4)	[ucd=src.morph.type]
+PNG	Plx	e_Plx	Dist	b_Dist	B_Dist	Radang	Radphys	Morph
+ 	mas	mas	pc	pc	pc	as	pc	
+---------------	------	------	-----	----	-----	------	------	-
+PN G006.9-30.2 	 2.916	 0.048	  342	 337	  346	7650.0	12.691	
+PN G011.7-41.3 	 2.340	 0.048	  428	 420	  437	 600.0	 1.245	
+PN G030.5-18.4 	 7.763	 0.064	  129	 128	  130	1350.0	 0.844	
+PN G030.8+03.4a	 1.921	 0.268	  546	 493	  628	      	      	S
+PN G032.1-06.2 	 8.060	 0.038	  124	 124	  125	 600.0	 0.361	
+PN G036.1-57.1 	 5.036	 0.046	  199	 197	  200	 426.3	 0.410	B
+PN G041.8-02.9 	 2.032	 0.071	  494	 475	  514	  62.5	 0.150	B
+PN G059.1-00.7 	 2.548	 0.047	  393	 386	  399	 121.3	 0.231	E
+PN G060.8-03.6 	 2.579	 0.039	  387	 381	  394	 203.8	 0.382	B
+PN G062.9-25.2 	 1.913	 0.071	  521	 504	  540	 675.0	 1.704	
+PN G080.3-10.4 	 2.010	 0.037	  499	 489	  507	 336.3	 0.813	B
+PN G091.0+20.0 	 9.439	 0.035	  106	 106	  106	1800.0	 0.924	
+PN G098.1-28.5 	 3.956	 0.047	  253	 250	  255	 825.0	 1.011	
+PN G146.1-08.1 	 4.342	 0.041	  230	 228	  233	 800.0	 0.893	
+PN G149.7-03.3 	 2.356	 0.060	  424	 415	  435	 362.5	 0.746	R
+PN G156.3+12.5 	 3.409	 0.070	  294	 289	  300	  83.8	 0.120	
+PN G158.6+00.7 	 7.877	 0.050	  127	 126	  128	2985.0	 1.835	R
+PN G158.8+37.1 	 2.597	 0.075	  386	 374	  398	 161.5	 0.302	R
+PN G158.9+17.8 	 2.547	 0.062	  394	 385	  404	 605.0	 1.156	R
+PN G162.1+47.9 	 3.183	 0.047	  315	 311	  319	1800.0	 2.750	
+PN G165.5-15.2 	 2.237	 0.018	  446	 443	  450	  92.5	 0.200	E
+PN G176.7-33.8 	 6.888	 0.074	  146	 144	  147	 234.0	 0.165	E
+PN G191.4+33.1 	 1.828	 0.061	  552	 536	  569	1012.5	 2.708	
+PN G192.8-24.7 	 2.272	 0.065	  441	 427	  451	1800.0	 3.844	
+PN G197.4-06.4 	 1.711	 0.106	  593	 557	  629	 465.0	 1.338	E
+PN G200.7+08.4 	 4.159	 0.019	  241	 240	  241	  31.8	 0.037	E
+PN G205.1+14.2 	 1.704	 0.072	  584	 563	  608	 316.3	 0.896	E
+PN G215.5-30.8 	 1.951	 0.048	  512	 501	  523	 391.5	 0.972	E
+PN G219.1+31.2 	 1.860	 0.058	  533	 518	  549	 465.0	 1.202	E
+PN G243.0+36.5 	 2.482	 0.164	  405	 381	  428	1800.0	 3.531	
+PN G268.2+03.1 	 2.323	 0.487	  445	 376	  546	  19.0	 0.041	E
+PN G318.4+41.4 	 2.450	 0.064	  408	 399	  416	 191.3	 0.378	B
+PN G337.3+47.4 	 2.992	 0.063	  333	 327	  341	2400.0	 3.875	
+

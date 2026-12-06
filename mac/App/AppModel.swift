@@ -12,6 +12,9 @@ actor CatalogService {
     func details(_ index: Int) throws -> StarMetadata? { try catalog?.metadata(at: index) }
 }
 
+/// What the pointer or a label refers to: a star render index or a nebula array index.
+enum SceneHit: Equatable { case star(Int), nebula(Int) }
+
 @MainActor @Observable
 final class AppModel {
     var stars: [RenderStar] = []
@@ -19,8 +22,13 @@ final class AppModel {
     var results: [StarMetadata] = []
     var selected: StarMetadata?
     var hovered: StarMetadata?
+    var nebulae: [Nebula] = []
+    var nebulaFilter = NebulaFilter()
+    var nebulaResults: [Nebula] = []
+    var selectedNebula: Nebula?
+    var hoveredNebula: Nebula?
     var hoverPoint = CGPoint.zero
-    private var hoverIndex: Int?
+    private var hoverIndex: SceneHit?
     private var hoverTask: Task<Void, Never>?
     var query = ""
     var filter = SceneFilter()
@@ -54,13 +62,18 @@ final class AppModel {
             filter.maxMagnitude = catalogMaxMagnitude
             refreshCount()
         } catch { self.error = error.localizedDescription }
+        // The nebula layer is optional: a missing or invalid file must not block the star map.
+        do { nebulae = try NebulaCatalog.load(directory.appendingPathComponent("nebulae.json")) }
+        catch { nebulaError = "Nebulosakatalogen kunde inte laddas: \(error.localizedDescription)" }
         loading = false
     }
+    var nebulaError: String?
 
     func refreshCount() { hover(nil); visibleCount = stars.reduce(0) { $0 + (filter.includes($1) ? 1 : 0) } }
     func search() {
         searchTask?.cancel()
         let query = query
+        nebulaResults = NebulaCatalog.search(nebulae, query)
         searchTask = Task {
             do {
                 try await Task.sleep(for: .milliseconds(180))
@@ -70,43 +83,66 @@ final class AppModel {
             } catch is CancellationError {} catch { self.error = error.localizedDescription }
         }
     }
-    func hover(_ index: Int?, at point: CGPoint = .zero) {
+    func hover(_ hit: SceneHit?, at point: CGPoint = .zero) {
         hoverPoint = point
-        guard hoverIndex != index else { return }
+        guard hoverIndex != hit else { return }
         hoverTask?.cancel()
-        hoverIndex = index
+        hoverIndex = hit
         hovered = nil
-        guard let index else { return }
+        hoveredNebula = nil
+        guard let hit else { return }
         hoverTask = Task {
             do {
                 try await Task.sleep(for: .milliseconds(250))
-                let metadata = try await service.details(index)
-                guard !Task.isCancelled, hoverIndex == index else { return }
-                hovered = metadata
+                guard !Task.isCancelled, hoverIndex == hit else { return }
+                switch hit {
+                case .star(let index):
+                    let metadata = try await service.details(index)
+                    guard !Task.isCancelled, hoverIndex == hit else { return }
+                    hovered = metadata
+                case .nebula(let index):
+                    hoveredNebula = nebulae.indices.contains(index) ? nebulae[index] : nil
+                }
             } catch { /* Hover must not interrupt exploration with an error panel. */ }
         }
     }
 
-    func pick(_ index: Int) {
-        Task {
-            do { selected = try await service.details(index) }
-            catch { self.error = error.localizedDescription }
+    func pick(_ hit: SceneHit) {
+        switch hit {
+        case .star(let index):
+            Task {
+                do { selected = try await service.details(index); selectedNebula = nil }
+                catch { self.error = error.localizedDescription }
+            }
+        case .nebula(let index):
+            guard nebulae.indices.contains(index) else { return }
+            selectedNebula = nebulae[index]; selected = nil
         }
     }
     func focus(_ metadata: StarMetadata) {
         guard stars.indices.contains(metadata.index) else { return }
         hover(nil)
         selected = metadata
+        selectedNebula = nil
         let star = stars[metadata.index]
         filter.maxDistance = max(filter.maxDistance, ceil(star.distance))
         if let magnitude = star.magnitude { filter.maxMagnitude = max(filter.maxMagnitude, magnitude) }
         if !star.reliableDistance { filter.reliableOnly = false }
         if !star.labelable || (filter.names == 2 && !star.commonName) { filter.names = 0 }
         refreshCount()
+        fly(to: scenePosition(star), radius: max(2.5, min(18, Double(star.distance) * 0.18)))
+    }
+    func focus(_ nebula: Nebula) {
+        hover(nil)
+        selectedNebula = nebula; selected = nil
+        nebulaFilter.enabled = true
+        nebulaFilter.kinds.insert(nebula.type)
+        // Frame the whole object: its largest extent fills about two thirds of the view.
+        fly(to: nebula.scenePosition, radius: max(3, nebula.boundingRadius * 3.2))
+    }
+    private func fly(to end: SIMD3<Double>, radius endRadius: Double) {
         flight?.cancel()
         let start = camera
-        let end = scenePosition(star)
-        let endRadius = max(2.5, min(18, Double(star.distance) * 0.18))
         flight = Task {
             for step in 1...40 {
                 guard !Task.isCancelled else { return }

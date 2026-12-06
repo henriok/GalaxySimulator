@@ -30,11 +30,15 @@ final class StarMetalView: MTKView {
         let point = convert(event.locationInWindow, from: nil)
         return CGPoint(x: point.x, y: bounds.height - point.y)
     }
-    private func hit(at point: CGPoint) -> Int? {
+    private func hit(at point: CGPoint) -> SceneHit? {
         guard let model else { return nil }
         // Use the same layout for drawing and picking names, with labels taking priority.
-        if let label = sceneLabels(model: model, size: bounds.size).first(where: { $0.rect.contains(point) }) { return label.index }
-        return nearestSceneStar(stars: model.stars, filter: model.filter, camera: model.camera, point: point, size: bounds.size)
+        if let label = sceneLabels(model: model, size: bounds.size).first(where: { $0.rect.contains(point) }) { return label.hit }
+        if let star = nearestSceneStar(stars: model.stars, filter: model.filter, camera: model.camera, point: point, size: bounds.size) {
+            return .star(star)
+        }
+        return sceneNebula(nebulae: model.nebulae, filter: model.nebulaFilter, camera: model.camera, point: point, size: bounds.size)
+            .map(SceneHit.nebula)
     }
     override func mouseMoved(with event: NSEvent) {
         let now = Date()
@@ -61,7 +65,7 @@ final class StarMetalView: MTKView {
     override func magnify(with event: NSEvent) { model?.stopFlight(); model?.camera.zoom(-event.magnification * 2) }
     override func mouseUp(with event: NSEvent) {
         guard !dragged, let model else { return }
-        if let index = hit(at: scenePoint(event)) { model.pick(index) }
+        if let hit = hit(at: scenePoint(event)) { model.pick(hit) }
     }
 }
 
@@ -70,6 +74,7 @@ final class StarRenderer: NSObject, MTKViewDelegate {
     private let model: AppModel
     private let queue: MTLCommandQueue
     private let pipeline: MTLRenderPipelineState
+    private let nebulaLayer: NebulaLayer
     private var buffer: MTLBuffer?
     private var starCount = 0
     private var frames = 0
@@ -94,6 +99,7 @@ final class StarRenderer: NSObject, MTKViewDelegate {
         descriptor.colorAttachments[0].sourceAlphaBlendFactor = .one
         descriptor.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
         pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
+        nebulaLayer = try NebulaLayer(device: device, library: library, pixelFormat: view.colorPixelFormat)
         super.init()
         model.gpuName = device.name
     }
@@ -123,6 +129,10 @@ final class StarRenderer: NSObject, MTKViewDelegate {
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: starCount)
+        // Separate layer: emission adds light, dark clouds absorb the stars drawn behind them.
+        if let device = view.device {
+            nebulaLayer.draw(encoder: encoder, device: device, model: model, drawable: view.drawableSize)
+        }
         encoder.endEncoding()
         command.present(drawable); command.commit()
         frames += 1

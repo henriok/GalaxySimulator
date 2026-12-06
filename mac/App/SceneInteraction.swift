@@ -1,26 +1,59 @@
 import AppKit
+import simd
 
 struct SceneLabel {
+    /// Star render index, or -1 for nebula labels.
     let index: Int
     let name: String
     let rect: CGRect
+    /// Index into the nebula array for nebula labels.
+    var nebula: Int? = nil
+    var hit: SceneHit { nebula.map(SceneHit.nebula) ?? .star(index) }
 }
 
 func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex: Int?, enabled: Bool,
-                 filter: SceneFilter, camera: OrbitCamera, size: CGSize) -> [SceneLabel] {
-    guard enabled || selectedIndex != nil else { return [] }
-    let selectedName = namedStars.first { $0.index == selectedIndex }
-    let names = (selectedName.map { [$0] } ?? []) + namedStars.filter { $0.index != selectedName?.index }
+                 filter: SceneFilter, camera: OrbitCamera, size: CGSize,
+                 nebulae: [Nebula] = [], nebulaFilter: NebulaFilter = NebulaFilter(), selectedNebula: String? = nil) -> [SceneLabel] {
+    guard enabled || selectedIndex != nil || selectedNebula != nil else { return [] }
     var labels: [SceneLabel] = []
-    for metadata in names where enabled || metadata.index == selectedIndex {
+    func place(_ label: SceneLabel) -> Bool {
+        guard !labels.contains(where: { $0.rect.intersects(label.rect) }) else { return false }
+        labels.append(label); return true
+    }
+    let selectedName = namedStars.first { $0.index == selectedIndex }
+    func placeStar(_ metadata: StarMetadata) {
         let star = stars[metadata.index]
-        guard filter.includes(star), let point = camera.project(scenePosition(star), size: size) else { continue }
+        guard filter.includes(star), let point = camera.project(scenePosition(star), size: size) else { return }
         let name = filter.names == 2 ? metadata.fields["common_name"] ?? metadata.name : metadata.name
         let measured = (name as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 11)])
         let rect = CGRect(x: point.x + 7, y: point.y - 7, width: measured.width + 5, height: measured.height + 4)
-        guard !labels.contains(where: { $0.rect.intersects(rect) }) else { continue }
-        labels.append(SceneLabel(index: metadata.index, name: name, rect: rect))
-        if labels.count >= 120 { break }
+        _ = place(SceneLabel(index: metadata.index, name: name, rect: rect))
+    }
+    // Selected objects first so they always win collisions.
+    if let selectedName { placeStar(selectedName) }
+    var nebulaOrder = nebulae.indices.filter { nebulaFilter.includes(nebulae[$0]) && (enabled || nebulae[$0].id == selectedNebula) }
+    // Selected nebula first, then by apparent size so large clouds get names before tiny shells.
+    let eye = camera.position
+    nebulaOrder.sort { a, b in
+        if (nebulae[a].id == selectedNebula) != (nebulae[b].id == selectedNebula) { return nebulae[a].id == selectedNebula }
+        return nebulae[a].boundingRadius / simd_distance(nebulae[a].scenePosition, eye)
+            > nebulae[b].boundingRadius / simd_distance(nebulae[b].scenePosition, eye)
+    }
+    var nebulaCount = 0
+    for index in nebulaOrder where nebulaCount < 40 {
+        guard let point = camera.project(nebulae[index].scenePosition, size: size) else { continue }
+        let name = nebulae[index].name
+        let measured = (name as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 11, weight: .medium)])
+        let rect = CGRect(x: point.x - measured.width / 2 - 3, y: point.y - measured.height / 2 - 2,
+                          width: measured.width + 6, height: measured.height + 4)
+        if place(SceneLabel(index: -1, name: name, rect: rect, nebula: index)) { nebulaCount += 1 }
+    }
+    var starCount = labels.filter { $0.nebula == nil }.count
+    for metadata in namedStars where enabled && metadata.index != selectedName?.index {
+        if starCount >= 120 { break }
+        let before = labels.count
+        placeStar(metadata)
+        if labels.count > before { starCount += 1 }
     }
     return labels
 }
@@ -28,7 +61,8 @@ func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex:
 @MainActor
 func sceneLabels(model: AppModel, size: CGSize) -> [SceneLabel] {
     sceneLabels(stars: model.stars, namedStars: model.namedStars, selectedIndex: model.selected?.index,
-                enabled: model.labelsEnabled, filter: model.filter, camera: model.camera, size: size)
+                enabled: model.labelsEnabled, filter: model.filter, camera: model.camera, size: size,
+                nebulae: model.nebulae, nebulaFilter: model.nebulaFilter, selectedNebula: model.selectedNebula?.id)
 }
 
 func nearestSceneStar(stars: [RenderStar], filter: SceneFilter, camera: OrbitCamera, point: CGPoint, size: CGSize) -> Int? {
@@ -37,6 +71,23 @@ func nearestSceneStar(stars: [RenderStar], filter: SceneFilter, camera: OrbitCam
         guard let screen = camera.project(scenePosition(star), size: size) else { continue }
         let distance = hypot(screen.x - point.x, screen.y - point.y)
         if distance < 9 && distance < (best?.1 ?? 9) { best = (Int(star.index), distance) }
+    }
+    return best?.0
+}
+
+/// The nebula whose projected bounding sphere contains the point; the smallest (most specific) wins.
+/// The camera must be outside the object so that clicking anywhere inside a cloud does not select it.
+func sceneNebula(nebulae: [Nebula], filter: NebulaFilter, camera: OrbitCamera, point: CGPoint, size: CGSize) -> Int? {
+    let scale = Double(size.height) / (2 * tan(Double.pi / 6))
+    var best: (Int, Double)?
+    for index in nebulae.indices where filter.includes(nebulae[index]) {
+        let nebula = nebulae[index]
+        let depth = simd_dot(nebula.scenePosition - camera.position, camera.forward)
+        guard depth > nebula.boundingRadius, let center = camera.project(nebula.scenePosition, size: size) else { continue }
+        // Use the mean radius so elongated clouds are not selectable far outside their visible body.
+        let radius = max(8, (nebula.radii.x + nebula.radii.y + nebula.radii.z) / 3 * scale / depth)
+        guard hypot(center.x - point.x, center.y - point.y) <= radius else { continue }
+        if radius < (best?.1 ?? .infinity) { best = (index, radius) }
     }
     return best?.0
 }

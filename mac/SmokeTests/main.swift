@@ -1,6 +1,95 @@
 import Foundation
+import ImageIO
 import Metal
 import simd
+
+/// Nebula layer: catalog, search, picking, labels and an offscreen render of each type.
+func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue) throws {
+    let nebulae = try NebulaCatalog.load(root.appendingPathComponent("mac/Catalog/nebulae.json"))
+    try require(nebulae.count > 50, "Expected nebula catalog")
+    try require(MemoryLayout<GPUNebula>.stride == 80, "Nebula GPU record alignment")
+    try require(MemoryLayout<NebulaUniforms>.stride == 176, "Nebula uniform alignment")
+    for (query, expected) in [("Orion", "Orionnebulosan"), ("M 27", "Hantelnebulosan (M27)"), ("helix nebula", "Helixnebulosan"),
+                              ("Kolsacken", "Kolsäcken"), ("Supernovarest", nil)] as [(String, String?)] {
+        let hits = NebulaCatalog.search(nebulae, query)
+        try require(!hits.isEmpty, "Nebula search: \(query)")
+        if let expected { try require(hits.first?.name == expected, "Nebula search \(query) -> \(hits.first?.name ?? "-")") }
+    }
+    try require(NebulaCatalog.search(nebulae, "Supernovarest").allSatisfy { $0.type == .snr }, "Type search returns that type")
+    let size = CGSize(width: 512, height: 512)
+    for kind in NebulaKind.allCases {
+        let nebula = try { () -> Nebula in
+            guard let found = nebulae.filter({ $0.type == kind }).max(by: { $0.boundingRadius < $1.boundingRadius }) else {
+                throw CatalogError.invalid("Missing type \(kind)")
+            }
+            return found
+        }()
+        var camera = OrbitCamera()
+        camera.target = nebula.scenePosition
+        camera.radius = nebula.boundingRadius * 3.2
+        let center = CGPoint(x: 256, y: 256)
+        var filter = NebulaFilter()
+        let index = nebulae.firstIndex { $0.id == nebula.id }!
+        let picked = sceneNebula(nebulae: nebulae, filter: filter, camera: camera, point: center, size: size)
+        try require(picked.map { nebulae[$0].boundingRadius <= nebula.boundingRadius } == true, "Centered nebula is pickable: \(nebula.name)")
+        let labels = sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: false, filter: SceneFilter(), camera: camera,
+                                 size: size, nebulae: nebulae, nebulaFilter: filter, selectedNebula: nebula.id)
+        try require(labels.count == 1 && labels[0].hit == .nebula(index), "Selected nebula label")
+        filter.kinds.remove(kind)
+        try require(sceneNebula(nebulae: nebulae, filter: filter, camera: camera, point: center, size: size)
+                        .map { nebulae[$0].type != kind } ?? true, "Filtered type not pickable")
+        let lit = try renderNebula(nebula, camera: camera, device: device, library: library, queue: queue, background: kind == .dark ? 200 : 0)
+        print("Nebula \(kind.rawValue) '\(nebula.name)' (\(Int(nebula.sizeLy[0])) ly): \(lit) changed pixels")
+        try require(lit > 500, "Nebula \(nebula.name) should cover pixels, got \(lit)")
+        // Inside the volume the fullscreen path must still render without NaNs washing out the frame.
+        camera.radius = nebula.boundingRadius * 0.2
+        _ = try renderNebula(nebula, camera: camera, device: device, library: library, queue: queue, background: 0)
+    }
+    print("PASS: nebula layer (\(nebulae.count) objects)")
+}
+
+/// Renders one nebula over a uniform background and counts pixels that differ from it.
+func renderNebula(_ nebula: Nebula, camera: OrbitCamera, device: MTLDevice, library: MTLLibrary,
+                  queue: MTLCommandQueue, background: UInt8) throws -> Int {
+    let pipeline = try makeNebulaPipeline(device: device, library: library, pixelFormat: .rgba8Unorm)
+    let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 512, height: 512, mipmapped: false)
+    descriptor.usage = [.renderTarget]; descriptor.storageMode = .shared
+    guard let texture = device.makeTexture(descriptor: descriptor) else { throw CatalogError.invalid("Nebula texture") }
+    let pass = MTLRenderPassDescriptor()
+    pass.colorAttachments[0].texture = texture
+    pass.colorAttachments[0].loadAction = .clear
+    pass.colorAttachments[0].storeAction = .store
+    let value = Double(background) / 255
+    pass.colorAttachments[0].clearColor = MTLClearColor(red: value, green: value, blue: value, alpha: 1)
+    var records = [gpuNebula(nebula, selected: false)]
+    var uniforms = nebulaUniforms(camera: camera, drawable: CGSize(width: 512, height: 512), brightness: 1)
+    guard let command = queue.makeCommandBuffer(), let encoder = command.makeRenderCommandEncoder(descriptor: pass),
+          let buffer = device.makeBuffer(bytes: &records, length: MemoryLayout<GPUNebula>.stride) else {
+        throw CatalogError.invalid("Nebula render pass")
+    }
+    encoder.setRenderPipelineState(pipeline)
+    encoder.setVertexBuffer(buffer, offset: 0, index: 0)
+    encoder.setFragmentBuffer(buffer, offset: 0, index: 0)
+    encoder.setVertexBytes(&uniforms, length: MemoryLayout<NebulaUniforms>.stride, index: 1)
+    encoder.setFragmentBytes(&uniforms, length: MemoryLayout<NebulaUniforms>.stride, index: 1)
+    encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 1)
+    encoder.endEncoding(); command.commit(); command.waitUntilCompleted()
+    if let error = command.error { throw error }
+    var pixels = [UInt8](repeating: 0, count: 512 * 512 * 4)
+    texture.getBytes(&pixels, bytesPerRow: 512 * 4, from: MTLRegionMake2D(0, 0, 512, 512), mipmapLevel: 0)
+    if let directory = ProcessInfo.processInfo.environment["NEBULA_SNAPSHOTS"] {
+        // Optional visual check: write the offscreen render as PNG.
+        let provider = CGDataProvider(data: Data(pixels) as CFData)!
+        let image = CGImage(width: 512, height: 512, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: 512 * 4,
+                            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
+                            provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)!
+        let url = URL(fileURLWithPath: directory).appendingPathComponent("\(nebula.type.rawValue)-\(Int(camera.radius)).png")
+        if let destination = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) {
+            CGImageDestinationAddImage(destination, image, nil); CGImageDestinationFinalize(destination)
+        }
+    }
+    return stride(from: 0, to: pixels.count, by: 4).filter { abs(Int(pixels[$0]) - Int(background)) > 2 || abs(Int(pixels[$0 + 2]) - Int(background)) > 2 }.count
+}
 
 func require(_ condition: @autoclosure () -> Bool, _ message: String) throws {
     if !condition() { throw CatalogError.invalid(message) }
@@ -116,6 +205,7 @@ do {
         }
     }
     print("PASS: \(device.name), \(lit) lit pixels, \(dark) pixels after exclusion; camera and ABI checks passed")
+    try nebulaSmoke(root: root, device: device, library: library, queue: queue)
 } catch {
     print("FAIL: \(error.localizedDescription)")
     exit(1)

@@ -1,0 +1,2390 @@
+{
+ "schemaVersion": 1,
+ "generatedAt": "2026-12-06T00:23:48.347507+00:00",
+ "coordinateSystem": "equatorial-cartesian",
+ "positionUnit": "light_year",
+ "maxDistanceLy": 2000.0,
+ "counts": {
+  "emission": 8,
+  "reflection": 11,
+  "dark": 15,
+  "planetary": 42,
+  "snr": 6
+ },
+ "sources": [
+  {
+   "file": "gs2021_tablea2.tsv",
+   "url": "cache",
+   "sha256": "dcca38354e320561d6384e3c474eebe5210be675051d23fef2bca737f2bb342e",
+   "catalogue": "J/A+A/656/A51/tablea2",
+   "reference": "González-Santamaría et al. 2021, A&A 656, A51"
+  },
+  {
+   "file": "gs2021_tablea1.tsv",
+   "url": "cache",
+   "sha256": "cff99ebdce56d827b0f7baab13950850145e69d7d93296a1f34589129cb8289f",
+   "catalogue": "J/A+A/656/A51/tablea1",
+   "reference": "González-Santamaría et al. 2021, A&A 656, A51"
+  },
+  {
+   "file": "cw2021_tablea1.tsv",
+   "url": "cache",
+   "sha256": "3649f26c859ac7582352f969dfb1bd01ed94861d8d91b367b59d6870f9b34dc9",
+   "catalogue": "J/A+A/656/A110/tablea1",
+   "reference": "Chornay & Walton 2021, A&A 656, A110"
+  },
+  {
+   "file": "simbad_curated.csv",
+   "url": "cache",
+   "sha256": "ddc99cf2e28452123e2d82654a8920afa9eeb1fd4fb0692aa4b5a0a80169813a",
+   "catalogue": "SIMBAD basic/ident",
+   "reference": "Wenger et al. 2000, A&AS 143, 9"
+  },
+  {
+   "file": "data/nebulae_curated.json",
+   "sha256": "55e5585cf3e104250276eb3a685b4eaff7a84398ac0afb6c9b2dc558a2dfffd9",
+   "catalogue": "curated literature list"
+  },
+  {
+   "file": "data/nebulae_curated_extra.json",
+   "sha256": "b3c8b85c5085b1961f7c15b3b5472d64c972a865c783bca045b2b70eed94a8f4",
+   "catalogue": "curated literature list"
+  }
+ ],
+ "objects": [
+  {
+   "id": "sh2-27",
+   "name": "Zeta Ophiuchi-nebulosan",
+   "type": "emission",
+   "ra_deg": 248.98667,
+   "dec_deg": -12.71806,
+   "distance_ly": 440.31,
+   "distance_err_ly": 48.92,
+   "distance_source": "Zeta Oph Hipparcos parallax (van Leeuwen 2007)",
+   "distance_reliable": true,
+   "size_ly": [
+    77.044,
+    77.044,
+    77.044
+   ],
+   "size_source": "Sharpless 1959 (~10 deg)",
+   "shell": false,
+   "position_ly": [
+    -154.0153,
+    -400.9446,
+    -96.9361
+   ],
+   "seed": 1803710551,
+   "aliases": [
+    "SH 2-27",
+    "Sh 2-27"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "m42",
+   "name": "Orionnebulosan",
+   "type": "emission",
+   "ra_deg": 83.8201,
+   "dec_deg": -5.3876,
+   "distance_ly": 1272.01,
+   "distance_err_ly": 6.52,
+   "distance_source": "Kounkel et al. 2017 (VLBA parallax, 2017ApJ...834..142K)",
+   "distance_reliable": true,
+   "size_ly": [
+    24.422,
+    22.201,
+    23.285
+   ],
+   "size_source": "SIMBAD galdim",
+   "shell": false,
+   "position_ly": [
+    136.3277,
+    1259.0313,
+    -119.4326
+   ],
+   "seed": 2846888919,
+   "aliases": [
+    "M 42",
+    "NGC 1976"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "barnards-loop",
+   "name": "Barnards slinga",
+   "type": "emission",
+   "ra_deg": 81.875,
+   "dec_deg": -3.96667,
+   "distance_ly": 1304.63,
+   "distance_err_ly": 163.08,
+   "distance_source": "Ochsendorf et al. 2015 (2015ApJ...808..111O)",
+   "distance_reliable": true,
+   "size_ly": [
+    300.0,
+    200.0,
+    150.0
+   ],
+   "size_source": "Ochsendorf et al. 2015 (~14 deg arc)",
+   "shell": true,
+   "position_ly": [
+    183.9452,
+    1288.4359,
+    -90.2489
+   ],
+   "seed": 1594811273,
+   "aliases": [
+    "Barnard's Loop",
+    "Sh 2-276"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "lambda-ori-ring",
+   "name": "Lambda Orionis-ringen",
+   "type": "emission",
+   "ra_deg": 83.825,
+   "dec_deg": 9.93333,
+   "distance_ly": 1304.63,
+   "distance_err_ly": 32.62,
+   "distance_source": "Zucker et al. 2020 (Orion_Lam, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    228.28,
+    228.28,
+    228.28
+   ],
+   "size_source": "~10 deg ring (Lang et al. 2000)",
+   "shell": true,
+   "position_ly": [
+    138.2291,
+    1277.6121,
+    225.0508
+   ],
+   "seed": 1154243781,
+   "aliases": [
+    "SH 2-264",
+    "Sh 2-264"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "ic434",
+   "name": "IC 434",
+   "type": "emission",
+   "ra_deg": 85.25,
+   "dec_deg": -2.5,
+   "distance_ly": 1304.63,
+   "distance_err_ly": 65.23,
+   "distance_source": "Zucker et al. 2020 (Orion B)",
+   "distance_reliable": true,
+   "size_ly": [
+    22.771,
+    3.795,
+    9.296
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    107.9309,
+    1298.9073,
+    -56.907
+   ],
+   "seed": 2376479044,
+   "aliases": [],
+   "origin": "curated"
+  },
+  {
+   "id": "ngc1499",
+   "name": "Kalifornianebulosan",
+   "type": "emission",
+   "ra_deg": 60.825,
+   "dec_deg": 36.42167,
+   "distance_ly": 1467.7,
+   "distance_err_ly": 65.23,
+   "distance_source": "Zucker et al. 2020 (California cloud, 2020A&A...633A..51Z)",
+   "distance_reliable": true,
+   "size_ly": [
+    61.915,
+    17.078,
+    32.517
+   ],
+   "size_source": "NED/SEDS 145'x40'",
+   "shell": false,
+   "position_ly": [
+    575.7203,
+    1031.1864,
+    871.4098
+   ],
+   "seed": 1346458408,
+   "aliases": [
+    "NGC 1499",
+    "Sh 2-220"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "gum",
+   "name": "Gumnebulosan",
+   "type": "emission",
+   "ra_deg": 115.75,
+   "dec_deg": -42.1,
+   "distance_ly": 1467.7,
+   "distance_err_ly": 326.16,
+   "distance_source": "Purcell et al. 2015 (2015ApJ...804...22P)",
+   "distance_reliable": false,
+   "size_ly": [
+    750.0,
+    650.0,
+    700.0
+   ],
+   "size_source": "~36 deg diameter (Purcell et al. 2015)",
+   "shell": true,
+   "position_ly": [
+    -473.1112,
+    980.861,
+    -983.9876
+   ],
+   "seed": 1044826244,
+   "aliases": [
+    "GUM Nebula",
+    "Gum 12"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "ic5146",
+   "name": "Kokongnebulosan",
+   "type": "emission",
+   "ra_deg": 328.372,
+   "dec_deg": 47.246,
+   "distance_ly": 1956.94,
+   "distance_err_ly": 97.85,
+   "distance_source": "Zucker et al. 2020 (IC5146)",
+   "distance_reliable": true,
+   "size_ly": [
+    6.831,
+    6.831,
+    6.831
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    1131.1546,
+    -696.6532,
+    1436.9311
+   ],
+   "seed": 934512183,
+   "aliases": [
+    "IC 5146",
+    "Caldwell 19"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "merope",
+   "name": "Plejadernas reflexionsnebulosa",
+   "type": "reflection",
+   "ra_deg": 56.5,
+   "dec_deg": 23.9,
+   "distance_ly": 443.57,
+   "distance_err_ly": 3.26,
+   "distance_source": "Gaia DR2 Pleiades (Lodieu et al. 2019)",
+   "distance_reliable": true,
+   "size_ly": [
+    15.485,
+    11.613,
+    13.41
+   ],
+   "size_source": "estimate (Pleiades dust)",
+   "shell": false,
+   "position_ly": [
+    223.8315,
+    338.1724,
+    179.7097
+   ],
+   "seed": 4232228351,
+   "aliases": [
+    "NGC 1435",
+    "vdB 20",
+    "Merope Nebula"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "ic4604",
+   "name": "Rho Ophiuchi-nebulosan",
+   "type": "reflection",
+   "ra_deg": 246.5,
+   "dec_deg": -23.4,
+   "distance_ly": 453.36,
+   "distance_err_ly": 13.05,
+   "distance_source": "Zucker et al. 2020 (Ophiuchus_L1688)",
+   "distance_reliable": true,
+   "size_ly": [
+    7.913,
+    5.275,
+    6.461
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    -165.9079,
+    -381.5619,
+    -180.0499
+   ],
+   "seed": 845471624,
+   "aliases": [
+    "IC 4604"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "ic4592",
+   "name": "Blå hästhuvudnebulosan",
+   "type": "reflection",
+   "ra_deg": 243.25,
+   "dec_deg": -19.3,
+   "distance_ly": 489.23,
+   "distance_err_ly": 65.23,
+   "distance_source": "nu Sco Hipparcos parallax (van Leeuwen 2007)",
+   "distance_reliable": true,
+   "size_ly": [
+    21.35,
+    8.539,
+    13.502
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    -207.8285,
+    -412.3241,
+    -161.6991
+   ],
+   "seed": 146997966,
+   "aliases": [
+    "IC 4592"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "ngc6726",
+   "name": "NGC 6726 (Corona Australis)",
+   "type": "reflection",
+   "ra_deg": 285.40833,
+   "dec_deg": -36.89167,
+   "distance_ly": 489.23,
+   "distance_err_ly": 32.62,
+   "distance_source": "Zucker et al. 2020 (Corona_Australis)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.281,
+    0.996,
+    1.13
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    103.9606,
+    -377.2124,
+    -293.6894
+   ],
+   "seed": 4148176391,
+   "aliases": [
+    "NGC 6726"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "ic4606",
+   "name": "Antaresnebulosan",
+   "type": "reflection",
+   "ra_deg": 247.25,
+   "dec_deg": -26.6,
+   "distance_ly": 554.47,
+   "distance_err_ly": 97.85,
+   "distance_source": "Antares Hipparcos parallax (van Leeuwen 2007)",
+   "distance_reliable": false,
+   "size_ly": [
+    9.678,
+    9.678,
+    9.678
+   ],
+   "size_source": "estimate",
+   "shell": false,
+   "position_ly": [
+    -191.7228,
+    -457.2069,
+    -248.2671
+   ],
+   "seed": 1427045887,
+   "aliases": [
+    "IC 4606"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "ic2118",
+   "name": "Häxhuvudnebulosan",
+   "type": "reflection",
+   "ra_deg": 75.5,
+   "dec_deg": -7.9,
+   "distance_ly": 923.02,
+   "distance_err_ly": 97.85,
+   "distance_source": "Zucker et al. 2020 (IC2118)",
+   "distance_reliable": true,
+   "size_ly": [
+    48.34,
+    16.11,
+    27.907
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    228.9131,
+    885.1411,
+    -126.8644
+   ],
+   "seed": 3820200271,
+   "aliases": [
+    "IC 2118",
+    "NGC 1909"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "ngc1333",
+   "name": "NGC 1333",
+   "type": "reflection",
+   "ra_deg": 52.29708,
+   "dec_deg": 31.31,
+   "distance_ly": 955.64,
+   "distance_err_ly": 71.75,
+   "distance_source": "Ortiz-León et al. 2018 (2018ApJ...865...73O)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.668,
+    0.834,
+    1.179
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    499.3244,
+    645.9823,
+    496.6148
+   ],
+   "seed": 1496004325,
+   "aliases": [],
+   "origin": "curated"
+  },
+  {
+   "id": "ngc7023",
+   "name": "Irisnebulosan",
+   "type": "reflection",
+   "ra_deg": 315.40375,
+   "dec_deg": 68.16333,
+   "distance_ly": 1164.38,
+   "distance_err_ly": 32.62,
+   "distance_source": "HD 200775 Gaia DR3 parallax",
+   "distance_reliable": true,
+   "size_ly": [
+    6.097,
+    6.097,
+    6.097
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    308.4015,
+    -304.0854,
+    1080.8318
+   ],
+   "seed": 3710200021,
+   "aliases": [
+    "NGC 7023",
+    "Caldwell 4"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "ngc1977",
+   "name": "Springande mannen",
+   "type": "reflection",
+   "ra_deg": 83.815,
+   "dec_deg": -4.81889,
+   "distance_ly": 1304.63,
+   "distance_err_ly": 65.23,
+   "distance_source": "Zucker et al. 2020 (Orion A)",
+   "distance_reliable": true,
+   "size_ly": [
+    7.59,
+    3.795,
+    5.367
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    140.0623,
+    1292.4468,
+    -109.5968
+   ],
+   "seed": 3589456275,
+   "aliases": [
+    "NGC 1977"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "ngc2023",
+   "name": "NGC 2023",
+   "type": "reflection",
+   "ra_deg": 85.40788,
+   "dec_deg": -2.26451,
+   "distance_ly": 1304.63,
+   "distance_err_ly": 65.23,
+   "distance_source": "Zucker et al. 2020 (Orion B)",
+   "distance_reliable": true,
+   "size_ly": [
+    3.795,
+    3.795,
+    3.795
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    104.369,
+    1299.422,
+    -51.5495
+   ],
+   "seed": 399225421,
+   "aliases": [],
+   "origin": "curated"
+  },
+  {
+   "id": "m78",
+   "name": "M78",
+   "type": "reflection",
+   "ra_deg": 86.69083,
+   "dec_deg": 0.07917,
+   "distance_ly": 1353.55,
+   "distance_err_ly": 16.31,
+   "distance_source": "Zucker et al. 2020 (Orion B)",
+   "distance_reliable": true,
+   "size_ly": [
+    3.15,
+    2.362,
+    2.728
+   ],
+   "size_source": "SEDS",
+   "shell": false,
+   "position_ly": [
+    78.1318,
+    1351.2908,
+    1.8702
+   ],
+   "seed": 586028997,
+   "aliases": [
+    "M 78",
+    "NGC 2068"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "ophiuchus",
+   "name": "Ophiuchusmolnet",
+   "type": "dark",
+   "ra_deg": 247.025,
+   "dec_deg": -24.54167,
+   "distance_ly": 453.36,
+   "distance_err_ly": 13.05,
+   "distance_source": "Zucker et al. 2020 (Ophiuchus)",
+   "distance_reliable": true,
+   "size_ly": [
+    79.327,
+    63.404,
+    70.92
+   ],
+   "size_source": "SIMBAD galdim",
+   "shell": false,
+   "position_ly": [
+    -160.9722,
+    -379.6872,
+    -188.3042
+   ],
+   "seed": 1594617034,
+   "aliases": [
+    "Ophiuchus Molecular Cloud",
+    "Rho Ophiuchi Cloud",
+    "LDN 1688"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "taurus",
+   "name": "Taurusmolnet",
+   "type": "dark",
+   "ra_deg": 70.25,
+   "dec_deg": 25.86667,
+   "distance_ly": 479.45,
+   "distance_err_ly": 16.31,
+   "distance_source": "Zucker et al. 2020 (Taurus)",
+   "distance_reliable": true,
+   "size_ly": [
+    62.85,
+    41.866,
+    51.296
+   ],
+   "size_source": "SIMBAD galdim",
+   "shell": false,
+   "position_ly": [
+    145.7822,
+    406.0371,
+    209.1736
+   ],
+   "seed": 3276595985,
+   "aliases": [
+    "Taurus Complex",
+    "Taurus Molecular Cloud",
+    "TMC"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "b68",
+   "name": "Barnard 68",
+   "type": "dark",
+   "ra_deg": 260.65917,
+   "dec_deg": -23.82611,
+   "distance_ly": 489.23,
+   "distance_err_ly": 65.23,
+   "distance_source": "Alves et al. 2001",
+   "distance_reliable": true,
+   "size_ly": [
+    0.498,
+    0.498,
+    0.498
+   ],
+   "size_source": "Alves et al. 2001",
+   "shell": false,
+   "position_ly": [
+    -72.6389,
+    -441.6056,
+    -197.6323
+   ],
+   "seed": 1132973372,
+   "aliases": [
+    "LDN 57"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "cra",
+   "name": "Corona Australis-molnet",
+   "type": "dark",
+   "ra_deg": 285.4625,
+   "dec_deg": -36.98167,
+   "distance_ly": 505.54,
+   "distance_err_ly": 16.31,
+   "distance_source": "Zucker et al. 2020 (Corona_Australis)",
+   "distance_reliable": true,
+   "size_ly": [
+    88.458,
+    79.574,
+    83.899
+   ],
+   "size_source": "SIMBAD galdim",
+   "shell": false,
+   "position_ly": [
+    107.6672,
+    -389.2245,
+    -304.1138
+   ],
+   "seed": 2877770085,
+   "aliases": [
+    "Corona Australis Cloud"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "lupus",
+   "name": "Lupusmolnen",
+   "type": "dark",
+   "ra_deg": 240.75,
+   "dec_deg": -38.1,
+   "distance_ly": 547.94,
+   "distance_err_ly": 65.23,
+   "distance_source": "Zucker et al. 2020 (Lupus)",
+   "distance_reliable": true,
+   "size_ly": [
+    105.522,
+    76.632,
+    89.924
+   ],
+   "size_source": "SIMBAD galdim",
+   "shell": false,
+   "position_ly": [
+    -210.6912,
+    -376.2162,
+    -338.1003
+   ],
+   "seed": 1191727382,
+   "aliases": [
+    "Lupus Complex"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "pipe",
+   "name": "Pipenebulosan",
+   "type": "dark",
+   "ra_deg": 262.5,
+   "dec_deg": -25.0,
+   "distance_ly": 587.08,
+   "distance_err_ly": 19.57,
+   "distance_source": "Zucker et al. 2020 (Pipe_B59)",
+   "distance_reliable": true,
+   "size_ly": [
+    71.815,
+    20.495,
+    38.365
+   ],
+   "size_source": "SIMBAD galdim / estimate",
+   "shell": false,
+   "position_ly": [
+    -69.4499,
+    -527.5245,
+    -248.1114
+   ],
+   "seed": 1074276679,
+   "aliases": [
+    "the Pipe Nebula",
+    "Pipe Nebula",
+    "Barnard 59",
+    "Barnard 78"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "chamaeleon",
+   "name": "Chamaeleonmolnen",
+   "type": "dark",
+   "ra_deg": 178.75,
+   "dec_deg": -78.0,
+   "distance_ly": 609.91,
+   "distance_err_ly": 26.09,
+   "distance_source": "Zucker et al. 2020 (Chamaeleon)",
+   "distance_reliable": true,
+   "size_ly": [
+    85.298,
+    74.608,
+    79.774
+   ],
+   "size_source": "SIMBAD galdim",
+   "shell": false,
+   "position_ly": [
+    -126.7777,
+    2.7663,
+    -596.5844
+   ],
+   "seed": 1047152125,
+   "aliases": [
+    "Chamaeleon Region",
+    "Chamaeleon Complex"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "coalsack",
+   "name": "Kolsäcken",
+   "type": "dark",
+   "ra_deg": 187.82917,
+   "dec_deg": -63.74333,
+   "distance_ly": 616.44,
+   "distance_err_ly": 19.57,
+   "distance_source": "Zucker et al. 2020 (Coalsack)",
+   "distance_reliable": true,
+   "size_ly": [
+    75.406,
+    53.828,
+    63.71
+   ],
+   "size_source": "~7x5 deg (SEDS)",
+   "shell": false,
+   "position_ly": [
+    -270.1648,
+    -37.1481,
+    -552.8325
+   ],
+   "seed": 2519553181,
+   "aliases": [
+    "Coalsack Nebula",
+    "Caldwell 99"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "aquila-rift",
+   "name": "Aquilariften",
+   "type": "dark",
+   "ra_deg": 278.0,
+   "dec_deg": -1.0,
+   "distance_ly": 772.99,
+   "distance_err_ly": 19.57,
+   "distance_source": "Zucker et al. 2020 (Aquila_Rift)",
+   "distance_reliable": true,
+   "size_ly": [
+    349.82,
+    148.861,
+    228.198
+   ],
+   "size_source": "SIMBAD galdim",
+   "shell": false,
+   "position_ly": [
+    107.5631,
+    -765.3513,
+    -13.4905
+   ],
+   "seed": 1471713243,
+   "aliases": [
+    "Aql Rift",
+    "Aquila Rift"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "perseus",
+   "name": "Perseusmolnet",
+   "type": "dark",
+   "ra_deg": 53.75,
+   "dec_deg": 31.21667,
+   "distance_ly": 919.76,
+   "distance_err_ly": 52.19,
+   "distance_source": "Zucker et al. 2020 (Perseus)",
+   "distance_reliable": true,
+   "size_ly": [
+    96.405,
+    48.17,
+    68.145
+   ],
+   "size_source": "SIMBAD galdim / estimate",
+   "shell": false,
+   "position_ly": [
+    465.1195,
+    634.3429,
+    476.6899
+   ],
+   "seed": 3872596389,
+   "aliases": [
+    "Perseus Cloud",
+    "Perseus Molecular Cloud"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "cepheus-flare",
+   "name": "Cepheus Flare",
+   "type": "dark",
+   "ra_deg": 339.025,
+   "dec_deg": 75.26667,
+   "distance_ly": 1128.5,
+   "distance_err_ly": 32.62,
+   "distance_source": "Zucker et al. 2020 (Cepheus)",
+   "distance_reliable": true,
+   "size_ly": [
+    237.22,
+    118.284,
+    167.51
+   ],
+   "size_source": "Kirk et al. 2009 (~12x6 deg)",
+   "shell": false,
+   "position_ly": [
+    267.9835,
+    -102.7351,
+    1091.3959
+   ],
+   "seed": 1438989604,
+   "aliases": [
+    "LDN 1251"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "b33",
+   "name": "Hästhuvudnebulosan",
+   "type": "dark",
+   "ra_deg": 85.24583,
+   "dec_deg": -2.45833,
+   "distance_ly": 1363.33,
+   "distance_err_ly": 55.45,
+   "distance_source": "Zucker et al. 2020 (L1630 / Orion B)",
+   "distance_reliable": true,
+   "size_ly": [
+    3.173,
+    2.379,
+    2.748
+   ],
+   "size_source": "SIMBAD galdim",
+   "shell": false,
+   "position_ly": [
+    112.89,
+    1357.3927,
+    -58.4773
+   ],
+   "seed": 222352669,
+   "aliases": [
+    "Horsehead Nebula",
+    "Barnard 33"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "orion-b",
+   "name": "Orion B-molnet",
+   "type": "dark",
+   "ra_deg": 86.375,
+   "dec_deg": -0.98333,
+   "distance_ly": 1363.33,
+   "distance_err_ly": 55.45,
+   "distance_source": "Zucker et al. 2020 (Orion)",
+   "distance_reliable": true,
+   "size_ly": [
+    119.049,
+    47.594,
+    75.273
+   ],
+   "size_source": "estimate",
+   "shell": false,
+   "position_ly": [
+    86.1854,
+    1360.4056,
+    -23.3969
+   ],
+   "seed": 1575725912,
+   "aliases": [
+    "LDN 1630",
+    "Orion B"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "orion-a",
+   "name": "Orion A-molnet",
+   "type": "dark",
+   "ra_deg": 84.75,
+   "dec_deg": -7.0,
+   "distance_ly": 1409.0,
+   "distance_err_ly": 65.23,
+   "distance_source": "Zucker et al. 2020 (Orion)",
+   "distance_reliable": true,
+   "size_ly": [
+    147.685,
+    36.89,
+    73.811
+   ],
+   "size_source": "Großschedl et al. 2018 (~90 pc long)",
+   "shell": false,
+   "position_ly": [
+    127.9644,
+    1392.6263,
+    -171.7134
+   ],
+   "seed": 4090408803,
+   "aliases": [
+    "LDN 1641",
+    "Orion A"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "northern-coalsack",
+   "name": "Norra Kolsäcken",
+   "type": "dark",
+   "ra_deg": 305.25,
+   "dec_deg": 37.0,
+   "distance_ly": 1833.0,
+   "distance_err_ly": 29.35,
+   "distance_source": "Zucker et al. 2020 (Northern_Coalsack)",
+   "distance_reliable": true,
+   "size_ly": [
+    762.529,
+    256.352,
+    442.126
+   ],
+   "size_source": "SIMBAD galdim",
+   "shell": false,
+   "position_ly": [
+    844.8817,
+    -1195.4799,
+    1103.1262
+   ],
+   "seed": 2109621833,
+   "aliases": [
+    "Northern Coalsack"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "pn-g091.0+20.0",
+   "name": "WPS 28",
+   "type": "planetary",
+   "ra_deg": 289.5996,
+   "dec_deg": 59.9982,
+   "distance_ly": 345.73,
+   "distance_err_ly": 0.0,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    6.034,
+    5.431,
+    5.732
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    57.9891,
+    -162.856,
+    299.4019
+   ],
+   "seed": 1343034970,
+   "aliases": [
+    "PN G091.0+20.0"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g032.1-06.2",
+   "name": "FPJ1912-0331",
+   "type": "planetary",
+   "ra_deg": 288.131,
+   "dec_deg": -3.5257,
+   "distance_ly": 404.43,
+   "distance_err_ly": 1.63,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.353,
+    2.118,
+    2.235
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    125.6179,
+    -383.6253,
+    -24.8712
+   ],
+   "seed": 2702498807,
+   "aliases": [
+    "PN G032.1-06.2"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g158.6+00.7",
+   "name": "Sh 2-216",
+   "type": "planetary",
+   "ra_deg": 70.83862,
+   "dec_deg": 46.70161,
+   "distance_ly": 414.22,
+   "distance_err_ly": 3.26,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    11.99,
+    10.791,
+    11.39
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    93.2404,
+    268.3321,
+    301.465
+   ],
+   "seed": 3723122044,
+   "aliases": [
+    "PN G158.6+00.7"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g030.5-18.4",
+   "name": "Fr 2-42",
+   "type": "planetary",
+   "ra_deg": 298.4,
+   "dec_deg": -10.3255,
+   "distance_ly": 420.74,
+   "distance_err_ly": 3.26,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.508,
+    4.957,
+    5.232
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    196.8742,
+    -364.1111,
+    -75.4138
+   ],
+   "seed": 4023532188,
+   "aliases": [
+    "PN G030.5-18.4"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g176.7-33.8",
+   "name": "Alves 3",
+   "type": "planetary",
+   "ra_deg": 55.8099,
+   "dec_deg": 10.4939,
+   "distance_ly": 476.19,
+   "distance_err_ly": 4.89,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.08,
+    0.972,
+    1.026
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    263.1139,
+    387.3042,
+    86.7286
+   ],
+   "seed": 4154712517,
+   "aliases": [
+    "PN G176.7-33.8"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g026.9+04.4",
+   "name": "FP J1824-0319",
+   "type": "planetary",
+   "ra_deg": 276.17042,
+   "dec_deg": -3.33306,
+   "distance_ly": 632.76,
+   "distance_err_ly": 6.52,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.829,
+    5.246,
+    5.537
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    67.8975,
+    -628.0272,
+    -36.7885
+   ],
+   "seed": 1338832717,
+   "aliases": [
+    "PN G026.9+04.4"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g036.1-57.1",
+   "name": "Helixnebulosan",
+   "type": "planetary",
+   "ra_deg": 337.41058,
+   "dec_deg": -20.83711,
+   "distance_ly": 649.05,
+   "distance_err_ly": 4.89,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.683,
+    2.415,
+    2.549
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    560.0626,
+    -233.0102,
+    -230.8755
+   ],
+   "seed": 3338971723,
+   "aliases": [
+    "NGC 7293",
+    "PN G036.1-57.1",
+    "Helix Nebula",
+    "Caldwell 63"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g146.1-08.1",
+   "name": "Fr 2-23",
+   "type": "planetary",
+   "ra_deg": 48.6913,
+   "dec_deg": 48.2016,
+   "distance_ly": 750.16,
+   "distance_err_ly": 8.15,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.819,
+    5.237,
+    5.528
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    330.0514,
+    375.5746,
+    559.24
+   ],
+   "seed": 2421378734,
+   "aliases": [
+    "PN G146.1-08.1"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g200.7+08.4",
+   "name": "Abell 19",
+   "type": "planetary",
+   "ra_deg": 104.98722,
+   "dec_deg": 14.60925,
+   "distance_ly": 786.04,
+   "distance_err_ly": 1.63,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.242,
+    0.218,
+    0.23
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -196.6999,
+    734.7494,
+    198.2586
+   ],
+   "seed": 4122674152,
+   "aliases": [
+    "PN G200.7+08.4"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g098.1-28.5",
+   "name": "Fr 2-18",
+   "type": "planetary",
+   "ra_deg": 347.8671,
+   "dec_deg": 29.4927,
+   "distance_ly": 825.18,
+   "distance_err_ly": 8.15,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    6.601,
+    5.941,
+    6.271
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    702.2044,
+    -150.9614,
+    406.2444
+   ],
+   "seed": 1106785660,
+   "aliases": [
+    "PN G098.1-28.5"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g107.0+21.3",
+   "name": "K 1-6",
+   "type": "planetary",
+   "ra_deg": 301.0595,
+   "dec_deg": 74.42667,
+   "distance_ly": 841.5,
+   "distance_err_ly": 6.52,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.808,
+    0.727,
+    0.767
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    116.5579,
+    -193.5294,
+    810.6072
+   ],
+   "seed": 3881916405,
+   "aliases": [
+    "PN G107.0+21.3"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g156.3+12.5",
+   "name": "HaWe 6",
+   "type": "planetary",
+   "ra_deg": 84.4845,
+   "dec_deg": 55.5376,
+   "distance_ly": 958.9,
+   "distance_err_ly": 17.94,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.779,
+    0.701,
+    0.74
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    52.1528,
+    540.0959,
+    790.6107
+   ],
+   "seed": 1982441734,
+   "aliases": [
+    "PN G156.3+12.5"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g162.1+47.9",
+   "name": "WPS 54",
+   "type": "planetary",
+   "ra_deg": 147.8583,
+   "dec_deg": 53.1585,
+   "distance_ly": 1027.39,
+   "distance_err_ly": 13.05,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    17.932,
+    16.139,
+    17.035
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -521.6125,
+    327.7362,
+    822.2195
+   ],
+   "seed": 2972815171,
+   "aliases": [
+    "PN G162.1+47.9"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g009.8-04.6",
+   "name": "H 1-67",
+   "type": "planetary",
+   "ra_deg": 276.27072,
+   "dec_deg": -22.58129,
+   "distance_ly": 1046.98,
+   "distance_err_ly": 205.48,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    105.5909,
+    -960.9325,
+    -402.0349
+   ],
+   "seed": 3950273254,
+   "aliases": [
+    "PN G009.8-04.6"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g337.3+47.4",
+   "name": "Fr 2-9",
+   "type": "planetary",
+   "ra_deg": 215.668,
+   "dec_deg": -9.2896,
+   "distance_ly": 1086.1,
+   "distance_err_ly": 22.83,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    25.276,
+    22.748,
+    24.012
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -870.7863,
+    -624.9862,
+    -175.3235
+   ],
+   "seed": 3114432508,
+   "aliases": [
+    "PN G337.3+47.4"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g006.9-30.2",
+   "name": "Fr 2-29",
+   "type": "planetary",
+   "ra_deg": 302.4073,
+   "dec_deg": -34.5254,
+   "distance_ly": 1115.45,
+   "distance_err_ly": 14.68,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    82.778,
+    74.501,
+    78.64
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    492.5212,
+    -775.8707,
+    -632.208
+   ],
+   "seed": 2830614801,
+   "aliases": [
+    "PN G006.9-30.2"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g309.0+00.8",
+   "name": "Hen 2-96",
+   "type": "planetary",
+   "ra_deg": 205.65062,
+   "dec_deg": -61.37477,
+   "distance_ly": 1252.46,
+   "distance_err_ly": 2513.08,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    -540.8962,
+    -259.7419,
+    -1099.3785
+   ],
+   "seed": 683646175,
+   "aliases": [
+    "PN G309.0+00.8"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g158.8+37.1",
+   "name": "Abell 28",
+   "type": "planetary",
+   "ra_deg": 130.39819,
+   "dec_deg": 58.23012,
+   "distance_ly": 1258.96,
+   "distance_err_ly": 39.14,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.971,
+    1.774,
+    1.873
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -429.594,
+    504.8035,
+    1070.3326
+   ],
+   "seed": 1373861838,
+   "aliases": [
+    "PN G158.8+37.1"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g060.8-03.6",
+   "name": "Hantelnebulosan (M27)",
+   "type": "planetary",
+   "ra_deg": 299.90158,
+   "dec_deg": 22.72111,
+   "distance_ly": 1262.23,
+   "distance_err_ly": 21.2,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.494,
+    2.245,
+    2.37
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    580.4028,
+    -1009.287,
+    487.5293
+   ],
+   "seed": 2777986434,
+   "aliases": [
+    "NGC 6853",
+    "PN G060.8-03.6",
+    "M 27",
+    "Dumbbell Nebula"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g059.1-00.7",
+   "name": "Kn 9",
+   "type": "planetary",
+   "ra_deg": 296.2464,
+   "dec_deg": 22.7632,
+   "distance_ly": 1281.79,
+   "distance_err_ly": 21.2,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    1.508,
+    1.357,
+    1.432
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    522.7,
+    -1060.0987,
+    495.9563
+   ],
+   "seed": 1153615222,
+   "aliases": [
+    "PN G059.1-00.7"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g158.9+17.8",
+   "name": "PuWe 1",
+   "type": "planetary",
+   "ra_deg": 94.89146,
+   "dec_deg": 55.61217,
+   "distance_ly": 1285.06,
+   "distance_err_ly": 30.98,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    7.538,
+    6.785,
+    7.162
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -61.8869,
+    723.1458,
+    1060.4713
+   ],
+   "seed": 2268194576,
+   "aliases": [
+    "PN G158.9+17.8"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g220.3-53.9",
+   "name": "Robins ägg (NGC 1360)",
+   "type": "planetary",
+   "ra_deg": 53.31102,
+   "dec_deg": -25.87165,
+   "distance_ly": 1294.87,
+   "distance_err_ly": 34.25,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.762,
+    2.486,
+    2.624
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    696.1051,
+    934.2716,
+    -565.0232
+   ],
+   "seed": 2204747408,
+   "aliases": [
+    "NGC 1360",
+    "PN G220.3-53.9"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g243.0+36.5",
+   "name": "WPS 75",
+   "type": "planetary",
+   "ra_deg": 148.5955,
+   "dec_deg": -5.0361,
+   "distance_ly": 1320.93,
+   "distance_err_ly": 76.65,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    23.055,
+    20.75,
+    21.902
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1123.0773,
+    685.6504,
+    -115.956
+   ],
+   "seed": 1915679792,
+   "aliases": [
+    "PN G243.0+36.5"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g318.4+41.4",
+   "name": "Abell 36",
+   "type": "planetary",
+   "ra_deg": 205.17225,
+   "dec_deg": -19.88203,
+   "distance_ly": 1330.72,
+   "distance_err_ly": 27.72,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.468,
+    2.222,
+    2.345
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1132.5588,
+    -532.2719,
+    -452.5567
+   ],
+   "seed": 713488168,
+   "aliases": [
+    "PN G318.4+41.4"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g149.7-03.3",
+   "name": "IsWe 1",
+   "type": "planetary",
+   "ra_deg": 57.27453,
+   "dec_deg": 50.00412,
+   "distance_ly": 1382.9,
+   "distance_err_ly": 32.62,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    4.861,
+    4.375,
+    4.618
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    480.5179,
+    747.7522,
+    1059.4291
+   ],
+   "seed": 79838110,
+   "aliases": [
+    "PN G149.7-03.3"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g011.7-41.3",
+   "name": "Fr 2-46",
+   "type": "planetary",
+   "ra_deg": 316.4484,
+   "dec_deg": -32.8312,
+   "distance_ly": 1395.95,
+   "distance_err_ly": 27.72,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    8.121,
+    7.309,
+    7.715
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    850.1195,
+    -808.1896,
+    -756.836
+   ],
+   "seed": 4083747090,
+   "aliases": [
+    "PN G011.7-41.3"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g192.8-24.7",
+   "name": "WPS 62",
+   "type": "planetary",
+   "ra_deg": 71.7688,
+   "dec_deg": 4.978,
+   "distance_ly": 1438.35,
+   "distance_err_ly": 39.14,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    25.105,
+    22.594,
+    23.849
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    448.2935,
+    1360.9941,
+    124.8102
+   ],
+   "seed": 2918807214,
+   "aliases": [
+    "PN G192.8-24.7"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g268.2+03.1",
+   "name": "PHRJ0918-4454",
+   "type": "planetary",
+   "ra_deg": 139.5058,
+   "dec_deg": -44.9104,
+   "distance_ly": 1451.4,
+   "distance_err_ly": 277.23,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.267,
+    0.241,
+    0.254
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -781.6855,
+    667.4856,
+    -1024.6857
+   ],
+   "seed": 3264985159,
+   "aliases": [
+    "PN G268.2+03.1"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g165.5-15.2",
+   "name": "Kristallbollnebulosan (NGC 1514)",
+   "type": "planetary",
+   "ra_deg": 62.32079,
+   "dec_deg": 30.77597,
+   "distance_ly": 1454.66,
+   "distance_err_ly": 11.42,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    1.305,
+    1.174,
+    1.239
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    580.5602,
+    1106.7798,
+    744.3229
+   ],
+   "seed": 1895810210,
+   "aliases": [
+    "NGC 1514",
+    "PN G165.5-15.2"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g339.9+88.4",
+   "name": "LoTr 5",
+   "type": "planetary",
+   "ra_deg": 193.89058,
+   "dec_deg": 25.89183,
+   "distance_ly": 1484.04,
+   "distance_err_ly": 32.62,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    3.777,
+    3.4,
+    3.588
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    -1296.0288,
+    -320.5086,
+    648.0407
+   ],
+   "seed": 1120019189,
+   "aliases": [
+    "PN G339.9+88.4"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g041.8-02.9",
+   "name": "NGC 6781",
+   "type": "planetary",
+   "ra_deg": 289.61703,
+   "dec_deg": 6.53869,
+   "distance_ly": 1611.21,
+   "distance_err_ly": 63.6,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.976,
+    0.879,
+    0.928
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    537.4162,
+    -1507.8217,
+    183.4754
+   ],
+   "seed": 42131916,
+   "aliases": [
+    "PN G041.8-02.9"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g080.3-10.4",
+   "name": "MWP 1",
+   "type": "planetary",
+   "ra_deg": 319.28455,
+   "dec_deg": 34.20756,
+   "distance_ly": 1627.52,
+   "distance_err_ly": 29.35,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.307,
+    4.776,
+    5.042
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1020.1892,
+    -877.9798,
+    914.9797
+   ],
+   "seed": 2974519692,
+   "aliases": [
+    "PN G080.3-10.4"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g215.5-30.8",
+   "name": "Abell 7",
+   "type": "planetary",
+   "ra_deg": 75.78133,
+   "dec_deg": -15.60634,
+   "distance_ly": 1669.92,
+   "distance_err_ly": 35.88,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    6.339,
+    5.705,
+    6.022
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    395.0495,
+    1559.084,
+    -449.2527
+   ],
+   "seed": 2157635832,
+   "aliases": [
+    "PN G215.5-30.8"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g062.9-25.2",
+   "name": "Fr 2-16",
+   "type": "planetary",
+   "ra_deg": 319.578,
+   "dec_deg": 12.0256,
+   "distance_ly": 1699.27,
+   "distance_err_ly": 58.71,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    11.122,
+    10.01,
+    10.566
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    1265.2504,
+    -1077.6505,
+    354.0417
+   ],
+   "seed": 2284223900,
+   "aliases": [
+    "PN G062.9-25.2"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g219.1+31.2",
+   "name": "Abell 31",
+   "type": "planetary",
+   "ra_deg": 133.55482,
+   "dec_deg": 8.89806,
+   "distance_ly": 1738.41,
+   "distance_err_ly": 50.55,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    7.838,
+    7.054,
+    7.446
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -1183.4348,
+    1244.6929,
+    268.8925
+   ],
+   "seed": 4052674061,
+   "aliases": [
+    "PN G219.1+31.2"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g222.1+03.9",
+   "name": "PFP 1",
+   "type": "planetary",
+   "ra_deg": 110.58446,
+   "dec_deg": -6.36556,
+   "distance_ly": 1748.23,
+   "distance_err_ly": 70.12,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": false,
+   "size_ly": [
+    9.747,
+    8.772,
+    9.26
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    -610.8669,
+    1626.5245,
+    -193.8291
+   ],
+   "seed": 924559284,
+   "aliases": [
+    "PN G222.1+03.9"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g084.9-03.4",
+   "name": "NGC 7027",
+   "type": "planetary",
+   "ra_deg": 316.75733,
+   "dec_deg": 42.23603,
+   "distance_ly": 1751.49,
+   "distance_err_ly": 350.62,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": false,
+   "size_ly": [
+    0.132,
+    0.119,
+    0.126
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    944.6457,
+    -888.4062,
+    1177.3291
+   ],
+   "seed": 320570446,
+   "aliases": [
+    "PN G084.9-03.4"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g030.8+03.4a",
+   "name": "IPHASJ183531.31-001550.0",
+   "type": "planetary",
+   "ra_deg": 278.8805,
+   "dec_deg": -0.264,
+   "distance_ly": 1780.81,
+   "distance_err_ly": 220.16,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": false,
+   "size_ly": [
+    1.0,
+    0.9,
+    0.95
+   ],
+   "size_source": "antagen (vinkelradie saknas)",
+   "shell": true,
+   "position_ly": [
+    274.9087,
+    -1759.4476,
+    -8.2054
+   ],
+   "seed": 778863070,
+   "aliases": [
+    "PN G030.8+03.4a"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g191.4+33.1",
+   "name": "TK 1",
+   "type": "planetary",
+   "ra_deg": 126.77313,
+   "dec_deg": 31.50236,
+   "distance_ly": 1800.38,
+   "distance_err_ly": 53.82,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    17.675,
+    15.908,
+    16.792
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -918.9488,
+    1229.586,
+    940.7609
+   ],
+   "seed": 2460337652,
+   "aliases": [
+    "PN G191.4+33.1"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g118.8-74.7",
+   "name": "Skalbaggenebulosan (NGC 246)",
+   "type": "planetary",
+   "ra_deg": 11.76395,
+   "dec_deg": -11.87196,
+   "distance_ly": 1826.51,
+   "distance_err_ly": 79.91,
+   "distance_source": "Chornay & Walton 2021 (Gaia EDR3 CSPN, 2021A&A...656A.110C)",
+   "distance_reliable": true,
+   "size_ly": [
+    2.302,
+    2.072,
+    2.187
+   ],
+   "size_source": "HASH via Chornay & Walton 2021",
+   "shell": true,
+   "position_ly": [
+    1749.8963,
+    364.4235,
+    -375.7592
+   ],
+   "seed": 845407245,
+   "aliases": [
+    "NGC 246",
+    "PN G118.8-74.7",
+    "Caldwell 56",
+    "Skull Nebula"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g205.1+14.2",
+   "name": "Abell 21",
+   "type": "planetary",
+   "ra_deg": 112.26128,
+   "dec_deg": 13.24688,
+   "distance_ly": 1904.75,
+   "distance_err_ly": 73.39,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    5.842,
+    5.258,
+    5.55
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    -702.3793,
+    1715.8796,
+    436.4692
+   ],
+   "seed": 3777338602,
+   "aliases": [
+    "PN G205.1+14.2"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "pn-g197.4-06.4",
+   "name": "WeDe 1",
+   "type": "planetary",
+   "ra_deg": 89.85363,
+   "dec_deg": 10.69456,
+   "distance_ly": 1934.11,
+   "distance_err_ly": 117.42,
+   "distance_source": "González-Santamaría et al. 2021 (Gaia EDR3 CSPN, 2021A&A...656A..51G)",
+   "distance_reliable": true,
+   "size_ly": [
+    8.72,
+    7.848,
+    8.284
+   ],
+   "size_source": "González-Santamaría et al. 2021 (Radang)",
+   "shell": true,
+   "position_ly": [
+    4.8551,
+    1900.5065,
+    358.9187
+   ],
+   "seed": 3408868326,
+   "aliases": [
+    "PN G197.4-06.4"
+   ],
+   "origin": "catalogue"
+  },
+  {
+   "id": "antlia-snr",
+   "name": "Antlia-supernovaresten",
+   "type": "snr",
+   "ra_deg": 161.0,
+   "dec_deg": -37.2,
+   "distance_ly": 652.31,
+   "distance_err_ly": 456.62,
+   "distance_source": "McCullough et al. 2002 (60-340 pc)",
+   "distance_reliable": false,
+   "size_ly": [
+    277.307,
+    277.307,
+    277.307
+   ],
+   "size_source": "McCullough et al. 2002 (24 deg)",
+   "shell": true,
+   "position_ly": [
+    -491.2788,
+    169.1609,
+    -394.3877
+   ],
+   "seed": 1791230069,
+   "aliases": [
+    "Antlia SNR",
+    "SNR G276.5+19.0"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "vela-snr",
+   "name": "Vela-supernovaresten",
+   "type": "snr",
+   "ra_deg": 128.5,
+   "dec_deg": -45.83333,
+   "distance_ly": 936.07,
+   "distance_err_ly": 61.97,
+   "distance_source": "Dodson et al. 2003 (Vela pulsar VLBI)",
+   "distance_reliable": true,
+   "size_ly": [
+    130.913,
+    130.913,
+    130.913
+   ],
+   "size_source": "Green 2019 (8 deg)",
+   "shell": true,
+   "position_ly": [
+    -406.0065,
+    510.4202,
+    -671.4572
+   ],
+   "seed": 4172291325,
+   "aliases": [
+    "Vela",
+    "Vela SNR",
+    "SNR G263.9-03.3"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "monogem",
+   "name": "Monogemringen",
+   "type": "snr",
+   "ra_deg": 104.70833,
+   "dec_deg": 13.93167,
+   "distance_ly": 978.47,
+   "distance_err_ly": 163.08,
+   "distance_source": "Plucinsky et al. 1996",
+   "distance_reliable": false,
+   "size_ly": [
+    433.843,
+    433.843,
+    433.843
+   ],
+   "size_source": "Plucinsky et al. 1996 (~25 deg)",
+   "shell": true,
+   "position_ly": [
+    -241.124,
+    918.5656,
+    235.5806
+   ],
+   "seed": 3824280471,
+   "aliases": [
+    "MONOGEM SNR",
+    "Monogem Ring",
+    "SNR G203.0+12.0"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "g119",
+   "name": "CTA 1",
+   "type": "snr",
+   "ra_deg": 1.65,
+   "dec_deg": 72.78333,
+   "distance_ly": 1506.84,
+   "distance_err_ly": 13.05,
+   "distance_source": "2025ApJ...988..176C (kinematic)",
+   "distance_reliable": true,
+   "size_ly": [
+    39.451,
+    39.451,
+    39.451
+   ],
+   "size_source": "Green 2019",
+   "shell": true,
+   "position_ly": [
+    445.8192,
+    12.8422,
+    1439.3243
+   ],
+   "seed": 4291516594,
+   "aliases": [
+    "SNR G119.5+10.2"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "g106",
+   "name": "Boomerang (G106.3+2.7)",
+   "type": "snr",
+   "ra_deg": 336.875,
+   "dec_deg": 60.83333,
+   "distance_ly": 1516.63,
+   "distance_err_ly": 163.08,
+   "distance_source": "2025ApJ...988..176C (kinematic)",
+   "distance_reliable": false,
+   "size_ly": [
+    26.471,
+    10.588,
+    16.741
+   ],
+   "size_source": "Green 2019",
+   "shell": true,
+   "position_ly": [
+    679.7419,
+    -290.2851,
+    1324.3276
+   ],
+   "seed": 1108966562,
+   "aliases": [
+    "SNR G106.3+02.7"
+   ],
+   "origin": "curated"
+  },
+  {
+   "id": "lupus-loop",
+   "name": "Lupusslingan",
+   "type": "snr",
+   "ra_deg": 227.5,
+   "dec_deg": -40.0,
+   "distance_ly": 1630.78,
+   "distance_err_ly": 652.31,
+   "distance_source": "Leahy et al. 1991",
+   "distance_reliable": false,
+   "size_ly": [
+    85.407,
+    85.407,
+    85.407
+   ],
+   "size_source": "Green 2019",
+   "shell": true,
+   "position_ly": [
+    -843.982,
+    -921.0447,
+    -1048.2464
+   ],
+   "seed": 2017209529,
+   "aliases": [
+    "Lup Loop",
+    "Lupus Loop",
+    "SNR G330.0+15.0"
+   ],
+   "origin": "curated"
+  }
+ ]
+}
