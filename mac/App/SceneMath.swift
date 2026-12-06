@@ -7,12 +7,39 @@ struct SceneFilter {
     var reliableOnly = true
     var names = 0
     var earthBrightness = false
+    /// Thin the 100 pc core towards the density of the outer luminous field (see keepsInThinnedCore).
+    var thinCore = false
+    /// Inside this radius (ly) every star is kept when the core is thinned.
+    var fullRadius: Float = 30
+
+    /// GPU encoding of the thinning: full radius, or -1 when off.
+    var thinningUniform: Float { thinCore ? fullRadius : -1 }
 
     func includes(_ star: RenderStar) -> Bool {
         star.distance <= maxDistance && (star.magnitude ?? .infinity) <= maxMagnitude
             && (!reliableOnly || star.reliableDistance)
             && (names == 0 || (names == 1 ? star.labelable : star.commonName))
+            && (!thinCore || keepsInThinnedCore(distance: star.distance, magnitude: star.magnitude, named: star.labelable, fullRadius: fullRadius))
     }
+}
+
+/// Core edge (100 pc) and the outer field's absolute-magnitude limit, see docs/catalog-architecture.md.
+let coreEdgeLy: Float = 326.156
+let outerAbsoluteLimit: Float = 0.5
+/// Faintest absolute magnitude kept just outside the full radius (below every catalog M dwarf).
+let thinningFaintLimit: Float = 16
+
+/// Thinned core: everything inside `fullRadius`, named and naked-eye stars everywhere, and otherwise only
+/// stars brighter than a limit that rises logarithmically from M = 16 at `fullRadius` to the outer field's
+/// M = +0.5 at 100 pc, so the density falls smoothly into the outer field. Mirrored in Stars.metal.
+func keepsInThinnedCore(distance: Float, magnitude: Float?, named: Bool, fullRadius: Float) -> Bool {
+    let full = max(fullRadius, 1)
+    if distance <= full || distance >= coreEdgeLy || named { return true }
+    guard let magnitude else { return false }
+    if magnitude <= 6.5 { return true }
+    let absolute = magnitude - 5 * log10(distance / 32.6156)
+    let t = log(distance / full) / log(coreEdgeLy / full)
+    return absolute <= thinningFaintLimit + (outerAbsoluteLimit - thinningFaintLimit) * t
 }
 
 struct OrbitCamera {

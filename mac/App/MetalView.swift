@@ -128,7 +128,7 @@ final class StarRenderer: NSObject, MTKViewDelegate {
         var uniforms = Uniforms(matrix: model.camera.matrix(aspect: Float(view.drawableSize.width / max(view.drawableSize.height, 1))),
                                 originHigh: SIMD4(high, 0), originLow: SIMD4(low, 0),
                                 viewport: SIMD4(Float(view.drawableSize.width), Float(view.drawableSize.height), Float(view.drawableSize.width / max(view.bounds.width, 1)), 0),
-                                filters: SIMD4(model.filter.maxDistance, model.filter.maxMagnitude, 0, 0),
+                                filters: SIMD4(model.filter.maxDistance, model.filter.maxMagnitude, model.filter.thinningUniform, 0),
                                 options: SIMD4(model.filter.reliableOnly ? 1 : 0, UInt32(model.filter.names), model.filter.earthBrightness ? 1 : 0,
                                                model.selected.map { UInt32($0.index) } ?? UInt32.max))
         encoder.setRenderPipelineState(pipeline)
@@ -170,7 +170,7 @@ final class StarRenderer: NSObject, MTKViewDelegate {
         }
         guard let koinonBuffer else { return }
         var uniforms = base
-        uniforms.filters = SIMD4(.infinity, .infinity, 0, 0)
+        uniforms.filters = SIMD4(.infinity, .infinity, -1, 0)
         let selected = model.selectedKoinon.flatMap { star in model.koinon.firstIndex { $0.id == star.id } }
         uniforms.options = SIMD4(0, 0, base.options.z, selected.map(Self.koinonID) ?? UInt32.max)
         encoder.setVertexBuffer(koinonBuffer, offset: 0, index: 0)

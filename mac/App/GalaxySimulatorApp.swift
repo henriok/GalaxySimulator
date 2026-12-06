@@ -149,6 +149,8 @@ struct ContentView: View {
         .onChange(of: model.filter.maxMagnitude) { model.refreshCount() }
         .onChange(of: model.filter.reliableOnly) { model.refreshCount() }
         .onChange(of: model.filter.names) { model.refreshCount() }
+        .onChange(of: model.filter.thinCore) { model.refreshCount() }
+        .onChange(of: model.filter.fullRadius) { model.refreshCount() }
         .onChange(of: model.labelsEnabled) { model.hover(nil) }
         .onChange(of: model.nebulaFilter) { model.hover(nil) }
         .onChange(of: model.koinonFilter) { model.hover(nil); model.search() }
@@ -206,6 +208,13 @@ struct ContentView: View {
                     Slider(value: $model.filter.maxMagnitude, in: -3...model.catalogMaxMagnitude)
                 }
                 VStack(alignment: .leading, spacing: 14) {
+                    Toggle("Jämn täthet (gles kärna)", isOn: $model.filter.thinCore)
+                    if model.filter.thinCore {
+                        Text("Alla stjärnor inom \(Int(model.filter.fullRadius)) ly").font(.caption)
+                        Slider(value: $model.filter.fullRadius, in: 0...150, step: 5)
+                        Text("Utanför: bara allt ljusstarkare stjärnor ut mot 326 ly, där kärnan möter det yttre fältet. Namngivna och blotta-ögat-stjärnor behålls.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     Toggle("Endast pålitliga avstånd", isOn: $model.filter.reliableOnly)
                     Toggle("Jordsynlighet", isOn: $model.filter.earthBrightness)
                     Toggle("Visa namn", isOn: $model.labelsEnabled)

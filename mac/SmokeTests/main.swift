@@ -105,6 +105,63 @@ func koinonSmoke(root: URL, catalog: Catalog) throws {
     try require(behind?.onScreen == false && behind!.point.x > 256 && behind!.point.x <= 512, "Edge arrow for a hit behind the camera")
 }
 
+/// Thinned core: CPU counts, smooth density at the 100 pc seam, and GPU agreement on a vertex-only pass.
+func thinningSmoke(catalog: Catalog, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue) throws {
+    var filter = SceneFilter(); filter.reliableOnly = false; filter.thinCore = true
+    let kept = catalog.stars.filter { filter.includes($0) }
+    let core = kept.filter { $0.distance < coreEdgeLy }.count
+    try require(kept.contains { $0.isSun } && kept.contains { $0.index == 42 }, "Sun and Tau Ceti stay")
+    try require(core > 3000 && core < 40000, "Thinned core keeps \(core) stars")
+    // Shell densities (per ly^3) just inside and outside the core edge should be within a factor 3.
+    func density(_ a: Float, _ b: Float) -> Double {
+        let n = kept.filter { $0.distance >= a && $0.distance < b }.count
+        return Double(n) / (4.0 / 3.0 * .pi * (pow(Double(b), 3) - pow(Double(a), 3)))
+    }
+    let inside = density(260, 326), outside = density(326, 450)
+    try require(inside / outside < 3 && outside / inside < 3, "Density seam \(inside) vs \(outside)")
+    print("PASS: thinned core keeps \(core) stars; seam density \(String(format: "%.2e / %.2e", inside, outside))")
+    // The GPU mirror: count vertices that survive the filter using a tiny sample through a point pipeline.
+    struct Probe { var high: SIMD4<Float>; var low: SIMD4<Float>; var info: SIMD4<UInt32> }
+    let sample = Array(catalog.stars.filter { $0.distance < 326 }.prefix(20000))
+    let cpu = sample.filter { filter.includes($0) }.count
+    let gpu = sample.map { star in
+        Probe(high: SIMD4(0, 0, 0, star.magnitude ?? .infinity), low: SIMD4(0, 0, 0, star.distance),
+              info: SIMD4(star.index, star.flags, 0xFFFFFFFF, 0))
+    }
+    // Every probe sits at the camera target, so each visible star lights the centre pixel; draw one at a time is too slow,
+    // so compare against the CPU through additive alpha: each kept star adds exactly one unit to an r32Float target.
+    let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1, mipmapped: false)
+    descriptor.usage = [.renderTarget]; descriptor.storageMode = .shared
+    guard let texture = device.makeTexture(descriptor: descriptor),
+          let buffer = gpu.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count) }) else {
+        throw CatalogError.invalid("Cannot allocate thinning probe")
+    }
+    let pipelineDescriptor = MTLRenderPipelineDescriptor()
+    pipelineDescriptor.vertexFunction = library.makeFunction(name: "starThinningProbe")
+    pipelineDescriptor.fragmentFunction = library.makeFunction(name: "starThinningCount")
+    pipelineDescriptor.colorAttachments[0].pixelFormat = .r32Float
+    pipelineDescriptor.colorAttachments[0].isBlendingEnabled = true
+    pipelineDescriptor.colorAttachments[0].sourceRGBBlendFactor = .one
+    pipelineDescriptor.colorAttachments[0].destinationRGBBlendFactor = .one
+    let pipeline = try device.makeRenderPipelineState(descriptor: pipelineDescriptor)
+    let pass = MTLRenderPassDescriptor()
+    pass.colorAttachments[0].texture = texture; pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
+    guard let command = queue.makeCommandBuffer(), let encoder = command.makeRenderCommandEncoder(descriptor: pass) else {
+        throw CatalogError.invalid("Cannot create thinning pass")
+    }
+    var radius = filter.thinningUniform
+    encoder.setRenderPipelineState(pipeline)
+    encoder.setVertexBuffer(buffer, offset: 0, index: 0)
+    encoder.setVertexBytes(&radius, length: 4, index: 1)
+    encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: gpu.count)
+    encoder.endEncoding(); command.commit(); command.waitUntilCompleted()
+    var value: Float = 0
+    texture.getBytes(&value, bytesPerRow: 4, from: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0)
+    // Fast-math log10/log on the GPU flips a few stars sitting exactly on the limit.
+    try require(abs(Int(value) - cpu) <= max(5, cpu / 200), "GPU thinning keeps \(Int(value)), CPU \(cpu)")
+    print("PASS: GPU thinning matches CPU (\(cpu) of \(sample.count))")
+}
+
 /// Renders one nebula over a uniform background and counts pixels that differ from it.
 func renderNebula(_ nebula: Nebula, camera: OrbitCamera, device: MTLDevice, library: MTLLibrary,
                   queue: MTLCommandQueue, background: UInt8, lights: [NebulaLight] = []) throws -> Int {
@@ -237,7 +294,7 @@ do {
             throw CatalogError.invalid("Cannot create smoke render pass")
         }
         var uniforms = SmokeUniforms(matrix: camera.matrix(aspect: 1), originHigh: .zero, originLow: .zero,
-                                     viewport: SIMD4(512, 512, 1, 0), filters: SIMD4(70000, maxMagnitude, 0, 0), options: SIMD4(1, 0, 0, .max))
+                                     viewport: SIMD4(512, 512, 1, 0), filters: SIMD4(70000, maxMagnitude, -1, 0), options: SIMD4(1, 0, 0, .max))
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<SmokeUniforms>.stride, index: 1)
@@ -254,6 +311,7 @@ do {
     try require(dark == 0, "GPU magnitude filter failed")
     try nebulaSmoke(root: root, device: device, library: library, queue: queue, stars: catalog.stars)
     try koinonSmoke(root: root, catalog: catalog)
+    try thinningSmoke(catalog: catalog, device: device, library: library, queue: queue)
     for nameMode in 0...2 {
         for reliable in [false, true] {
             var filter = SceneFilter()

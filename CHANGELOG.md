@@ -9,6 +9,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - The nine species homeworlds are listed in the sidebar and fly-to with one click.
 - The Sun, α Centauri A and B and Tau Ceti are the real catalog stars, not duplicates; their information panel shows the Koïnon details too.
 - Search hits are marked in the map before you click: rings where they are, arrows at the edge for hits outside the view, dashed when filters hide the star; the hit under the pointer in the list is highlighted.
+- "Jämn täthet" switch: thins the dense 100 pc core so its density falls smoothly into the outer field instead of ending in a visible bubble. Every star within an adjustable radius (default 30 light-years) stays, as do named and naked-eye stars; the rest of the catalog is only hidden, never removed.
 - Fictional star colours come from the spectral class (blackbody temperature), so they match the real stars next to them.
 
 ### Changed
