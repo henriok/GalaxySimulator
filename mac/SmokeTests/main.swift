@@ -59,6 +59,47 @@ func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCo
     print("PASS: nebula layer (\(nebulae.count) objects)")
 }
 
+/// Koinon layer: catalog, links to real stars, search, labels and picking.
+func koinonSmoke(root: URL, catalog: Catalog) throws {
+    let stars = try KoinonCatalog.load(root.appendingPathComponent("mac/Catalog/koinon.json"))
+    try require(stars.count == 356, "Expected 356 Koinon stars, got \(stars.count)")
+    try require(stars.filter(\.homeworld).count == 9, "Expected nine homeworlds")
+    try require(Set(stars.map(\.id)).count == stars.count, "Koinon ids are unique")
+    let real = stars.filter(\.isReal)
+    try require(real.count == 4, "Four real chart stars are linked")
+    for star in real {
+        let link = star.catalogLink!
+        let catalogStar = catalog.stars[link.renderIndex]
+        let offset = simd_distance(scenePosition(catalogStar), star.scenePosition)
+        try require(offset < 0.5, "\(star.name) lies on its catalog star (\(offset) ly)")
+        let linkedID = try catalog.metadata(at: link.renderIndex)?.id
+        try require(linkedID == link.id, "\(star.name) link id matches catalog")
+    }
+    let niva = try { () -> KoinonStar in
+        guard let found = stars.first(where: { $0.name == "Niva" }) else { throw CatalogError.invalid("Niva missing") }
+        return found
+    }()
+    try require(abs(niva.distanceLy - 1250) < 0.1 && niva.distanceFromNivaLy == 0, "Niva is 1250 ly from the Sun")
+    for (query, expected) in [("niva", "Niva"), ("tal'ashan", "Tal'Ashan"), ("karga", "Karga Vagga"), ("Rukhan", "Karga Vagga")] {
+        try require(KoinonCatalog.search(stars, query).first?.name == expected, "Koinon search \(query)")
+    }
+    try require(KoinonCatalog.search(stars, "Kyrosin").allSatisfy { $0.affiliation?.contains("Kyrosin") == true }, "Affiliation search")
+    var camera = OrbitCamera()
+    camera.target = niva.scenePosition; camera.radius = 30
+    let size = CGSize(width: 512, height: 512)
+    let filter = KoinonFilter()
+    let index = stars.firstIndex { $0.id == niva.id }!
+    try require(nearestKoinonStar(stars, filter: filter, camera: camera, point: CGPoint(x: 256, y: 256), size: size) == index,
+                "Centered Niva is pickable")
+    try require(nearestKoinonStar(stars, filter: KoinonFilter(enabled: false), camera: camera, point: CGPoint(x: 256, y: 256), size: size) == nil,
+                "Hidden layer is not pickable")
+    let labels = sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: true, filter: SceneFilter(), camera: camera,
+                             size: size, koinon: stars, koinonFilter: filter, selectedKoinon: niva.id)
+    try require(labels.first?.hit == .koinon(index), "Selected Koinon star is labelled first")
+    try require(labels.allSatisfy { label in label.koinon.map { !stars[$0].isReal } ?? true }, "Real chart stars are labelled by the star layer")
+    print("PASS: Koinon layer (\(stars.count) stars, \(labels.count) labels around Niva)")
+}
+
 /// Renders one nebula over a uniform background and counts pixels that differ from it.
 func renderNebula(_ nebula: Nebula, camera: OrbitCamera, device: MTLDevice, library: MTLLibrary,
                   queue: MTLCommandQueue, background: UInt8, lights: [NebulaLight] = []) throws -> Int {
@@ -207,6 +248,7 @@ do {
     try require(lit > 100, "Expected rendered stars, got \(lit) lit pixels")
     try require(dark == 0, "GPU magnitude filter failed")
     try nebulaSmoke(root: root, device: device, library: library, queue: queue, stars: catalog.stars)
+    try koinonSmoke(root: root, catalog: catalog)
     for nameMode in 0...2 {
         for reliable in [false, true] {
             var filter = SceneFilter()

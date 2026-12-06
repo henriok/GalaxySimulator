@@ -1,0 +1,82 @@
+import Foundation
+import simd
+
+/// One star of the Koinon world-building chart (data/koinon/star_chart.json).
+/// Fictional stars are drawn by the Koinon layer; the four real stars link to catalog objects
+/// via `catalogLink` and are drawn only once, by the star layer.
+struct KoinonStar: Sendable, Decodable, Identifiable {
+    struct Link: Sendable, Decodable { let id: String; let renderIndex: Int; let offsetLy: Double }
+    let id: String
+    let name: String
+    let chartIndex: Int
+    let chartLy: [Double]
+    let distanceFromNivaLy: Double
+    let positionLy: [Double]
+    let distanceLy: Double
+    let spectralClass: String?
+    let teffK: Double?
+    let colorHex: String
+    let massSolar: Double?
+    let luminositySolar: Double?
+    let absMagV: Double?
+    let apparentMagFromSun: Double?
+    let colonyClass: String?
+    let affiliation: String?
+    let description: String?
+    let homeworld: Bool
+    let catalogDesignation: String?
+    let catalogLink: Link?
+
+    /// Same axis swap as scenePosition(_:) for catalog stars.
+    var scenePosition: SIMD3<Double> { SIMD3(positionLy[0], positionLy[2], -positionLy[1]) }
+    var isReal: Bool { catalogLink != nil }
+    /// Packed R, G, B, A bytes like the catalog render records.
+    var rgba: UInt32 {
+        let hex = UInt32(colorHex.dropFirst(), radix: 16) ?? 0xFFFFFF
+        return ((hex >> 16) & 255) | (((hex >> 8) & 255) << 8) | ((hex & 255) << 16) | (255 << 24)
+    }
+}
+
+struct KoinonCatalogFile: Decodable {
+    let schemaVersion: Int
+    let stars: [KoinonStar]
+}
+
+enum KoinonCatalog {
+    static func load(_ url: URL) throws -> [KoinonStar] {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let file = try decoder.decode(KoinonCatalogFile.self, from: Data(contentsOf: url))
+        guard file.schemaVersion == 1 else { throw CatalogError.invalid("Okänd Koïnon-schemaversion \(file.schemaVersion)") }
+        return file.stars
+    }
+
+    /// Name, affiliation, colony class and catalog designation; homeworlds rank first on equal match quality.
+    static func search(_ stars: [KoinonStar], _ text: String, limit: Int = 12) -> [KoinonStar] {
+        let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return [] }
+        let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
+        func score(_ star: KoinonStar) -> Int? {
+            if star.name.compare(query, options: options) == .orderedSame { return 0 }
+            if star.name.range(of: query, options: options.union(.anchored)) != nil { return 1 }
+            if star.name.range(of: query, options: options) != nil { return 2 }
+            let other = [star.affiliation, star.colonyClass, star.catalogDesignation, "Koïnon"].compactMap { $0 }
+            return other.contains { $0.range(of: query, options: options) != nil } ? 3 : nil
+        }
+        var scored: [(rank: Int, star: KoinonStar)] = []
+        for star in stars {
+            guard let match = score(star) else { continue }
+            scored.append((match * 2 + (star.homeworld ? 0 : 1), star))
+        }
+        scored.sort { a, b in a.rank != b.rank ? a.rank < b.rank : a.star.distanceFromNivaLy < b.star.distanceFromNivaLy }
+        return scored.prefix(limit).map { $0.star }
+    }
+}
+
+/// Visibility of the Koinon layer.
+struct KoinonFilter: Equatable {
+    var enabled = true
+    /// Show names of all chart stars, not only homeworlds and named colonies.
+    var allNames = false
+    func includes(_ star: KoinonStar) -> Bool { enabled }
+}

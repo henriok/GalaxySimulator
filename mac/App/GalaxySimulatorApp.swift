@@ -16,6 +16,7 @@ struct GalaxySimulatorApp: App {
                 Button("Återställ kamera") { model.reset() }.keyboardShortcut("0")
                 Toggle("Visa namn", isOn: $model.labelsEnabled).keyboardShortcut("l")
                 Toggle("Visa nebulosor", isOn: $model.nebulaFilter.enabled).keyboardShortcut("n", modifiers: [.command, .shift])
+                Toggle("Visa Koïnon", isOn: $model.koinonFilter.enabled).keyboardShortcut("k", modifiers: [.command, .shift])
                 Toggle("Visa stjärninformation", isOn: $model.showInspector).keyboardShortcut("i")
             }
         }
@@ -30,9 +31,19 @@ struct ContentView: View {
             ZStack(alignment: .bottomLeading) {
                 MetalScene(model: model)
                 GeometryReader { geometry in
-                    TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !model.labelsEnabled && model.selected == nil && model.selectedNebula == nil)) { _ in
+                    TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !model.labelsEnabled && model.selected == nil && model.selectedNebula == nil && model.selectedKoinon == nil)) { _ in
                         Canvas { context, size in
                             for label in sceneLabels(model: model, size: size) {
+                                if let index = label.koinon {
+                                    // Koinon labels: tinted by affiliation, homeworlds bold.
+                                    let star = model.koinon[index]
+                                    let selected = star.id == model.selectedKoinon?.id
+                                    let text = Text(label.name)
+                                        .font(.system(size: star.homeworld ? 12 : 11, weight: star.homeworld ? .semibold : .regular))
+                                        .foregroundStyle(selected ? Color.yellow : koinonColor(star.affiliation))
+                                    context.draw(context.resolve(text), at: label.rect.origin, anchor: .topLeading)
+                                    continue
+                                }
                                 if let index = label.nebula {
                                     // Nebula labels: italic, tinted by type, centered on the object.
                                     let nebula = model.nebulae[index]
@@ -65,6 +76,18 @@ struct ContentView: View {
                         .position(x: min(max(140, model.hoverPoint.x + 150), max(140, geometry.size.width - 140)),
                                   y: min(max(65, model.hoverPoint.y + 75), max(65, geometry.size.height - 65)))
                     }
+                    if let star = model.hoveredKoinon, model.koinonFilter.enabled {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(star.name).font(.callout.bold()).lineLimit(2)
+                            Text(koinonSummary(star)).foregroundStyle(koinonColor(star.affiliation))
+                            Text("\(star.distanceFromNivaLy.formatted(.number.precision(.fractionLength(0)))) ljusår från Niva · \(star.distanceLy.formatted(.number.precision(.fractionLength(0)))) från solen")
+                            Text("Klicka på stjärnan eller namnet för att välja").foregroundStyle(.secondary)
+                        }
+                        .font(.caption).padding(10).frame(width: 260, alignment: .leading)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                        .position(x: min(max(140, model.hoverPoint.x + 150), max(140, geometry.size.width - 140)),
+                                  y: min(max(65, model.hoverPoint.y + 75), max(65, geometry.size.height - 65)))
+                    }
                     if let nebula = model.hoveredNebula, model.nebulaFilter.includes(nebula) {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(nebula.name).font(.callout.bold()).lineLimit(2)
@@ -83,7 +106,7 @@ struct ContentView: View {
                     }
                 }.allowsHitTesting(false)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("\(model.visibleCount.formatted()) stjärnor · \(model.visibleNebulaCount) nebulosor · \(Int(model.fps)) fps").monospacedDigit()
+                    Text("\(model.visibleCount.formatted()) stjärnor · \(model.visibleNebulaCount) nebulosor\(model.koinonFilter.enabled ? " · \(model.koinon.count) Koïnon" : "") · \(Int(model.fps)) fps").monospacedDigit()
                     Text("Dra: rotera · Skift-dra: panorera · Rulla/nyp: zooma · Klicka: välj")
                         .foregroundStyle(.secondary)
                 }.font(.caption).padding(12).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8)).padding(16)
@@ -95,6 +118,7 @@ struct ContentView: View {
                 }
             }
             if model.showInspector, let selected = model.selected { inspector(selected).frame(width: 300) }
+            else if model.showInspector, let star = model.selectedKoinon { koinonInspector(star).frame(width: 300) }
             else if model.showInspector, let nebula = model.selectedNebula { nebulaInspector(nebula).frame(width: 300) }
         }
         .onChange(of: model.query) { model.search() }
@@ -104,6 +128,7 @@ struct ContentView: View {
         .onChange(of: model.filter.names) { model.refreshCount() }
         .onChange(of: model.labelsEnabled) { model.hover(nil) }
         .onChange(of: model.nebulaFilter) { model.hover(nil) }
+        .onChange(of: model.koinonFilter) { model.hover(nil); model.search() }
     }
 
     private var sidebar: some View {
@@ -114,11 +139,20 @@ struct ContentView: View {
                     Text("Gaia DR3 · lokal stjärnkarta").font(.caption).foregroundStyle(.secondary)
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    TextField("Sök namn, HIP, HD, Gaia, nebulosa…", text: $model.query)
+                    TextField("Sök namn, HIP, HD, Gaia, nebulosa, Koïnon…", text: $model.query)
                         .textFieldStyle(.roundedBorder).onSubmit {
-                            if let nebula = model.nebulaResults.first { model.focus(nebula) }
+                            if let star = model.koinonResults.first { model.focus(star) }
+                            else if let nebula = model.nebulaResults.first { model.focus(nebula) }
                             else if let first = model.results.first { model.focus(first) }
                         }
+                    ForEach(model.koinonResults) { star in
+                        Button { model.focus(star) } label: {
+                            VStack(alignment: .leading) {
+                                Text(star.name).lineLimit(2)
+                                Text("Koïnon · \(koinonSummary(star))").font(.caption).foregroundStyle(koinonColor(star.affiliation))
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }.buttonStyle(.plain).padding(.vertical, 4)
+                    }
                     ForEach(model.nebulaResults) { nebula in
                         Button { model.focus(nebula) } label: {
                             VStack(alignment: .leading) {
@@ -175,6 +209,26 @@ struct ContentView: View {
                     if let error = model.nebulaError { Text(error).font(.caption).foregroundStyle(.yellow) }
                 }
                 Divider()
+                VStack(alignment: .leading, spacing: 10) {
+                    Toggle("Koïnon", isOn: $model.koinonFilter.enabled).font(.headline)
+                    Toggle("Namn på alla Koïnon-stjärnor", isOn: $model.koinonFilter.allNames).disabled(!model.koinonFilter.enabled)
+                    let homeworlds = model.koinon.filter(\.homeworld)
+                    Text("\(model.koinon.count) stjärnor · \(homeworlds.count) hemvärldar").font(.caption).foregroundStyle(.secondary)
+                    ForEach(homeworlds) { star in
+                        Button { model.focus(star) } label: {
+                            HStack(spacing: 6) {
+                                Circle().fill(koinonColor(star.affiliation)).frame(width: 8, height: 8)
+                                Text(star.name)
+                                Spacer()
+                                Text(star.affiliation ?? "").font(.caption).foregroundStyle(.secondary)
+                            }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                        }.buttonStyle(.plain).disabled(!model.koinonFilter.enabled)
+                    }
+                    Text("Fiktiva stjärnor ur Koïnon-kartan. Solen, α Centauri A/B och Tau Ceti är de riktiga katalogstjärnorna. Namn visas när \"Visa namn\" är på.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if let error = model.koinonError { Text(error).font(.caption).foregroundStyle(.yellow) }
+                }
+                Divider()
                 Text("\(model.stars.count.formatted()) katalogposter\n\(model.gpuName)\nMetal-rendering · lokal katalog")
                     .font(.caption).foregroundStyle(.secondary)
                 Text("Jordsynlighet använder katalogens magnitud från jorden, inte ljusstyrka från kamerans position.")
@@ -200,10 +254,55 @@ struct ContentView: View {
                     }
                 }
                 if metadata.fields["distance_reliable"] == "0" { Label("Osäkert avstånd", systemImage: "exclamationmark.triangle").foregroundStyle(.yellow) }
+                if let star = model.koinonByRenderIndex[metadata.index] {
+                    Divider()
+                    Text("Koïnon").font(.headline).foregroundStyle(koinonColor(star.affiliation))
+                    koinonRows(star)
+                }
                 Text("Alias").font(.caption).foregroundStyle(.secondary)
                 Text(metadata.aliases.prefix(20).joined(separator: "\n")).font(.caption).textSelection(.enabled)
             }.padding(20)
         }.background(.background)
+    }
+
+    private func koinonInspector(_ star: KoinonStar) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack { Text(star.name).font(.title3.bold()); Spacer(); Button { model.selectedKoinon = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain) }
+                Text(koinonSummary(star)).foregroundStyle(koinonColor(star.affiliation))
+                Button("Flyg till stjärnan") { model.focus(star) }
+                koinonRows(star)
+                let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
+                ForEach([("Avstånd från solen (ly)", star.distanceLy.formatted(format)),
+                         ("Magnitud från jorden", star.apparentMagFromSun.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "Okänd"),
+                         ("Kartkoordinater x, y, z (ly)", star.chartLy.map { $0.formatted(.number.precision(.fractionLength(2))) }.joined(separator: ", ")),
+                         ("Kart-id", "#\(star.chartIndex)")], id: \.0) { title, value in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(title).font(.caption).foregroundStyle(.secondary)
+                        Text(value).font(.callout).textSelection(.enabled)
+                    }
+                }
+                Text("Fiktiv stjärna i Koïnon-världen. Färgen kommer från spektralklassen.").font(.caption).foregroundStyle(.secondary)
+            }.padding(20)
+        }.background(.background)
+    }
+
+    /// Koinon world-building fields shared by the Koinon inspector and the real-star inspector.
+    @ViewBuilder private func koinonRows(_ star: KoinonStar) -> some View {
+        let format = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...4))
+        let rows: [(String, String?)] = [
+            ("Hemvärld", star.homeworld ? "Ja" : nil),
+            ("Tillhörighet", star.affiliation), ("Kolonityp", star.colonyClass.map(koinonColonyTitle)),
+            ("Beskrivning", star.description), ("Spektralklass", star.spectralClass),
+            ("Avstånd från Niva (ly)", star.distanceFromNivaLy.formatted(.number.precision(.fractionLength(1)))),
+            ("Massa (solmassor)", star.massSolar?.formatted(format)), ("Luminositet (solluminositeter)", star.luminositySolar?.formatted(format)),
+            ("Absolut magnitud (Mv)", star.absMagV?.formatted(.number.precision(.fractionLength(2))))]
+        ForEach(rows.compactMap { row in row.1.map { (row.0, $0) } }, id: \.0) { title, value in
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.caption).foregroundStyle(.secondary)
+                Text(value).font(.callout).textSelection(.enabled)
+            }
+        }
     }
 
     private func nebulaInspector(_ nebula: Nebula) -> some View {
@@ -256,4 +355,41 @@ extension Nebula {
 
 extension AppModel {
     var visibleNebulaCount: Int { nebulae.reduce(0) { $0 + (nebulaFilter.includes($1) ? 1 : 0) } }
+}
+
+/// Stable label colour per Koinon affiliation; unaffiliated chart stars are a muted gold.
+func koinonColor(_ affiliation: String?) -> Color {
+    switch affiliation?.split(separator: "/").first.map(String.init) {
+    case "Velari": Color(red: 0.55, green: 0.8, blue: 1.0)
+    case "Kyrosin": Color(red: 1.0, green: 0.62, blue: 0.35)
+    case "Nym": Color(red: 0.75, green: 0.6, blue: 1.0)
+    case "Mesan": Color(red: 0.5, green: 0.95, blue: 0.6)
+    case "Solborna": Color(red: 1.0, green: 0.9, blue: 0.45)
+    case "Torum": Color(red: 0.95, green: 0.5, blue: 0.7)
+    case "Herisson": Color(red: 0.45, green: 0.9, blue: 0.95)
+    case "Rukhan": Color(red: 1.0, green: 0.45, blue: 0.4)
+    case "Sayim": Color(red: 0.8, green: 0.95, blue: 0.4)
+    case .some: Color(red: 0.85, green: 0.85, blue: 0.85)
+    case nil: Color(red: 0.85, green: 0.75, blue: 0.5)
+    }
+}
+
+func koinonColonyTitle(_ colony: String) -> String {
+    switch colony {
+    case "Core world": "Kärnvärld"
+    case "I-planet": "I-planet (mogen koloni)"
+    case "U-colony": "U-koloni (utvinning)"
+    case "Arkopol": "Arkopol (rymdkoloni)"
+    case "Outpost": "Utpost"
+    case "Base": "Bas"
+    default: colony
+    }
+}
+
+func koinonSummary(_ star: KoinonStar) -> String {
+    var parts: [String] = []
+    if star.homeworld { parts.append("Hemvärld") } else if let colony = star.colonyClass { parts.append(koinonColonyTitle(colony)) }
+    if let affiliation = star.affiliation { parts.append(affiliation) }
+    if let spectral = star.spectralClass { parts.append(spectral) }
+    return parts.isEmpty ? "Koïnon-stjärna" : parts.joined(separator: " · ")
 }

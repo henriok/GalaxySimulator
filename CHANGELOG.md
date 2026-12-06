@@ -4,6 +4,14 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Koïnon layer with its own toggle (⇧⌘K): the 356 stars of the Koïnon world-building chart placed in the real map, with labels tinted by affiliation, bold homeworlds, hover card, information panel and search by name, affiliation or colony type.
+- The nine species homeworlds are listed in the sidebar and fly-to with one click.
+- The Sun, α Centauri A and B and Tau Ceti are the real catalog stars, not duplicates; their information panel shows the Koïnon details too.
+- Fictional star colours come from the spectral class (blackbody temperature), so they match the real stars next to them.
+
+### Changed
+- Nebula look: softer default gain, dark clouds only dim the stars behind them, ragged edges and filaments, and emission and reflection nebulae lit by nearby catalog stars.
 ## [0.3.0] - 2026-12-06 (3)
 
 ### Changed

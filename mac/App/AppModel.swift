@@ -13,7 +13,8 @@ actor CatalogService {
 }
 
 /// What the pointer or a label refers to: a star render index or a nebula array index.
-enum SceneHit: Equatable { case star(Int), nebula(Int) }
+/// Koinon hits index the Koinon star array.
+enum SceneHit: Equatable { case star(Int), nebula(Int), koinon(Int) }
 
 @MainActor @Observable
 final class AppModel {
@@ -27,6 +28,14 @@ final class AppModel {
     var nebulaResults: [Nebula] = []
     var selectedNebula: Nebula?
     var hoveredNebula: Nebula?
+    var koinon: [KoinonStar] = []
+    var koinonFilter = KoinonFilter()
+    var koinonResults: [KoinonStar] = []
+    var selectedKoinon: KoinonStar?
+    var hoveredKoinon: KoinonStar?
+    /// Catalog render index -> Koinon entry for the real stars that appear in the chart.
+    var koinonByRenderIndex: [Int: KoinonStar] = [:]
+    var koinonError: String?
     var hoverPoint = CGPoint.zero
     private var hoverIndex: SceneHit?
     private var hoverTask: Task<Void, Never>?
@@ -59,6 +68,12 @@ final class AppModel {
             namedStars = names.sorted {
                 (stars[$0.index].magnitude ?? 100) < (stars[$1.index].magnitude ?? 100)
             }
+            // The Koinon layer is optional. It is drawn independently of the star filters.
+            do {
+                koinon = try KoinonCatalog.load(directory.appendingPathComponent("koinon.json"))
+                koinonByRenderIndex = Dictionary(koinon.compactMap { star in star.catalogLink.map { ($0.renderIndex, star) } },
+                                                 uniquingKeysWith: { first, _ in first })
+            } catch { koinonError = "Koïnon-katalogen kunde inte laddas: \(error.localizedDescription)" }
             catalogMaxDistance = max(100, ceil(stars.map(\.distance).max() ?? 100))
             catalogMaxMagnitude = max(25, ceil(stars.compactMap(\.magnitude).max() ?? 25))
             filter.maxDistance = catalogMaxDistance
@@ -77,6 +92,7 @@ final class AppModel {
         searchTask?.cancel()
         let query = query
         nebulaResults = NebulaCatalog.search(nebulae, query)
+        koinonResults = koinonFilter.enabled ? KoinonCatalog.search(koinon, query) : []
         searchTask = Task {
             do {
                 try await Task.sleep(for: .milliseconds(180))
@@ -93,6 +109,7 @@ final class AppModel {
         hoverIndex = hit
         hovered = nil
         hoveredNebula = nil
+        hoveredKoinon = nil
         guard let hit else { return }
         hoverTask = Task {
             do {
@@ -105,6 +122,8 @@ final class AppModel {
                     hovered = metadata
                 case .nebula(let index):
                     hoveredNebula = nebulae.indices.contains(index) ? nebulae[index] : nil
+                case .koinon(let index):
+                    hoveredKoinon = koinon.indices.contains(index) ? koinon[index] : nil
                 }
             } catch { /* Hover must not interrupt exploration with an error panel. */ }
         }
@@ -114,12 +133,17 @@ final class AppModel {
         switch hit {
         case .star(let index):
             Task {
-                do { selected = try await service.details(index); selectedNebula = nil }
+                do { selected = try await service.details(index); selectedNebula = nil; selectedKoinon = nil }
                 catch { self.error = error.localizedDescription }
             }
         case .nebula(let index):
             guard nebulae.indices.contains(index) else { return }
-            selectedNebula = nebulae[index]; selected = nil
+            selectedNebula = nebulae[index]; selected = nil; selectedKoinon = nil
+        case .koinon(let index):
+            guard koinon.indices.contains(index) else { return }
+            // Real chart stars are catalog objects: select the catalog star, which shows the Koinon fields too.
+            if let link = koinon[index].catalogLink { pick(.star(link.renderIndex)); return }
+            selectedKoinon = koinon[index]; selected = nil; selectedNebula = nil
         }
     }
     func focus(_ metadata: StarMetadata) {
@@ -127,6 +151,7 @@ final class AppModel {
         hover(nil)
         selected = metadata
         selectedNebula = nil
+        selectedKoinon = nil
         let star = stars[metadata.index]
         filter.maxDistance = max(filter.maxDistance, ceil(star.distance))
         if let magnitude = star.magnitude { filter.maxMagnitude = max(filter.maxMagnitude, magnitude) }
@@ -137,11 +162,24 @@ final class AppModel {
     }
     func focus(_ nebula: Nebula) {
         hover(nil)
-        selectedNebula = nebula; selected = nil
+        selectedNebula = nebula; selected = nil; selectedKoinon = nil
         nebulaFilter.enabled = true
         nebulaFilter.kinds.insert(nebula.type)
         // Frame the whole object: its largest extent fills about two thirds of the view.
         fly(to: nebula.scenePosition, radius: max(3, nebula.boundingRadius * 3.2))
+    }
+    func focus(_ star: KoinonStar) {
+        hover(nil)
+        if let link = star.catalogLink {
+            Task {
+                do { if let metadata = try await service.details(link.renderIndex) { focus(metadata) } }
+                catch { self.error = error.localizedDescription }
+            }
+            return
+        }
+        selectedKoinon = star; selected = nil; selectedNebula = nil
+        koinonFilter.enabled = true
+        fly(to: star.scenePosition, radius: 18)
     }
     private func fly(to end: SIMD3<Double>, radius endRadius: Double) {
         flight?.cancel()

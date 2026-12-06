@@ -8,13 +8,16 @@ struct SceneLabel {
     let rect: CGRect
     /// Index into the nebula array for nebula labels.
     var nebula: Int? = nil
-    var hit: SceneHit { nebula.map(SceneHit.nebula) ?? .star(index) }
+    /// Index into the Koinon array for Koinon labels.
+    var koinon: Int? = nil
+    var hit: SceneHit { koinon.map(SceneHit.koinon) ?? nebula.map(SceneHit.nebula) ?? .star(index) }
 }
 
 func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex: Int?, enabled: Bool,
                  filter: SceneFilter, camera: OrbitCamera, size: CGSize,
-                 nebulae: [Nebula] = [], nebulaFilter: NebulaFilter = NebulaFilter(), selectedNebula: String? = nil) -> [SceneLabel] {
-    guard enabled || selectedIndex != nil || selectedNebula != nil else { return [] }
+                 nebulae: [Nebula] = [], nebulaFilter: NebulaFilter = NebulaFilter(), selectedNebula: String? = nil,
+                 koinon: [KoinonStar] = [], koinonFilter: KoinonFilter = KoinonFilter(enabled: false), selectedKoinon: String? = nil) -> [SceneLabel] {
+    guard enabled || selectedIndex != nil || selectedNebula != nil || selectedKoinon != nil else { return [] }
     var labels: [SceneLabel] = []
     func place(_ label: SceneLabel) -> Bool {
         guard !labels.contains(where: { $0.rect.intersects(label.rect) }) else { return false }
@@ -31,6 +34,27 @@ func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex:
     }
     // Selected objects first so they always win collisions.
     if let selectedName { placeStar(selectedName) }
+    // Koinon names: selected first, then homeworlds, then affiliated colonies, then (optionally) the rest.
+    // Real chart stars are labelled by the star layer, so they are skipped here.
+    if koinonFilter.enabled {
+        func rank(_ star: KoinonStar) -> Int {
+            star.id == selectedKoinon ? 0 : star.homeworld ? 1 : star.affiliation != nil ? 2 : 3
+        }
+        let order = koinon.indices.filter { index in
+            let star = koinon[index]
+            guard !star.isReal else { return false }
+            return star.id == selectedKoinon || (enabled && (rank(star) < 3 || koinonFilter.allNames))
+        }.sorted { rank(koinon[$0]) != rank(koinon[$1]) ? rank(koinon[$0]) < rank(koinon[$1]) : $0 < $1 }
+        var placed = 0
+        for index in order where placed < 80 {
+            guard let point = camera.project(koinon[index].scenePosition, size: size) else { continue }
+            let star = koinon[index]
+            let font = star.homeworld ? NSFont.systemFont(ofSize: 12, weight: .semibold) : NSFont.systemFont(ofSize: 11)
+            let measured = (star.name as NSString).size(withAttributes: [.font: font])
+            let rect = CGRect(x: point.x + 8, y: point.y - 8, width: measured.width + 5, height: measured.height + 4)
+            if place(SceneLabel(index: -1, name: star.name, rect: rect, koinon: index)) { placed += 1 }
+        }
+    }
     var nebulaOrder = nebulae.indices.filter { nebulaFilter.includes(nebulae[$0]) && (enabled || nebulae[$0].id == selectedNebula) }
     // Selected nebula first, then by apparent size so large clouds get names before tiny shells.
     let eye = camera.position
@@ -62,7 +86,20 @@ func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex:
 func sceneLabels(model: AppModel, size: CGSize) -> [SceneLabel] {
     sceneLabels(stars: model.stars, namedStars: model.namedStars, selectedIndex: model.selected?.index,
                 enabled: model.labelsEnabled, filter: model.filter, camera: model.camera, size: size,
-                nebulae: model.nebulae, nebulaFilter: model.nebulaFilter, selectedNebula: model.selectedNebula?.id)
+                nebulae: model.nebulae, nebulaFilter: model.nebulaFilter, selectedNebula: model.selectedNebula?.id,
+                koinon: model.koinon, koinonFilter: model.koinonFilter, selectedKoinon: model.selectedKoinon?.id)
+}
+
+/// Nearest fictional Koinon star within 9 points; real chart stars are picked through the star layer.
+func nearestKoinonStar(_ stars: [KoinonStar], filter: KoinonFilter, camera: OrbitCamera, point: CGPoint, size: CGSize) -> Int? {
+    guard filter.enabled else { return nil }
+    var best: (Int, Double)?
+    for index in stars.indices where !stars[index].isReal {
+        guard let screen = camera.project(stars[index].scenePosition, size: size) else { continue }
+        let distance = hypot(screen.x - point.x, screen.y - point.y)
+        if distance < 9 && distance < (best?.1 ?? 9) { best = (index, distance) }
+    }
+    return best?.0
 }
 
 func nearestSceneStar(stars: [RenderStar], filter: SceneFilter, camera: OrbitCamera, point: CGPoint, size: CGSize) -> Int? {
