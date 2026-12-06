@@ -4,6 +4,11 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-06 (9)
+
+### Changed
+- The large sphere of bright background stars around the Sun no longer ends in a sharp edge about 3,000 light-years out. From about 2,000 light-years (600 parsecs) outwards the stars thin out gradually and fade away by about 4,600 light-years (1,400 parsecs). The fainter stars go first, and a random share of every brightness is dropped too, so the outskirts look like the rest of the field rather than only giants. Named stars and every star that is visible to the naked eye from Earth or a Koïnon homeworld are always kept. The catalog shrinks to about 522,000 stars, the app gets a little smaller, and it loads slightly faster.
+
 ## [0.6.0] - 2026-12-06 (8)
 
 ### Changed

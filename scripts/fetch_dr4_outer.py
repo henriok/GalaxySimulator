@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Resumable, partitioned ESA TAP fetch for the sparse outer luminous field.
 
-Outer field (docs/catalog-architecture.md section 11): 100 pc < d <= ~920 pc,
+Outer field (docs/catalog-architecture.md sections 11 and 15): 100 pc < d <= 1400 pc,
 unreliable_astrometry = false, parallax S/N >= 10 and an extinction-corrected
-absolute magnitude cut. The server-side cut is deliberately loose (parallax
+absolute magnitude cut that tapers brighter beyond 600 pc. The main fetch
+(parallax >= 1.0 mas) goes to builds/DR4Outer/; --tail fetches the tapered tail
+(0.70-1.0 mas, bright stars only) into builds/DR4OuterTail/. The server-side cut is deliberately loose (parallax
 >= 1.0 mas, S/N >= 9.5, M_G0 < threshold + 0.25 with raw parallax) so the
 builder can apply the exact bias-corrected cut locally. NSS and DR3
 neighbourhood rows are fetched with a join restricted to the same selection,
-so no id lists have to be shipped. Writes only under builds/DR4Outer/.
+so no id lists have to be shipped. Writes only under builds/DR4Outer*/.
 """
 from __future__ import annotations
 
@@ -70,6 +72,49 @@ def configure(threshold: float) -> None:
                               "neighbourhood": 64, "neighbourhood_nss_acc": 16, "neighbourhood_nss_orb": 16})
 
 
+EXTENSION = ROOT / "builds/DR4OuterTail"
+# Tapered tail beyond the main fetch (raw parallax >= 1.0 mas; docs section 15): raw parallax
+# 0.70-1.0 mas (1000-1430 pc) in two slices, each asking only for stars brighter than the taper
+# limit at the slice's NEAR edge + ~0.28 mag (bias margin). Taper limits
+# (build_catalog_v2_full.taper_limit): -1.13 at 1000 pc, -1.54 at 1111 pc.
+TAIL_SLICES = ((0.90, 1.0, -0.85), (0.70, 0.90, -1.25))
+
+
+def tail_cut(plx: str, ag_term: str) -> str:
+    """OR of the parallax slices; ag_term is the M_G0 expression without the limit."""
+    return " OR ".join(f"({plx} >= {lo} AND {plx} < {hi} AND {ag_term} < {limit + 10.0})"
+                       for lo, hi, limit in TAIL_SLICES)
+
+
+def configure_tail() -> None:
+    """Datasets of the outer tail; same tables and joins as the main outer fetch."""
+    gaia_m = "g.phot_g_mean_mag - g.ag + 5*LOG10(ABS(g.parallax) + 0.000001)"
+    cut = ("g.parallax >= 0.70 AND g.parallax < 1.0 AND g.parallax_over_error >= 9.5 "
+           "AND g.unreliable_astrometry = 'false' AND g.ag IS NOT NULL AND (" + tail_cut("g.parallax", gaia_m) + ")")
+    nss_m_ag = "g.phot_g_mean_mag - g.ag + 5*LOG10(ABS(n.parallax) + 0.000001)"
+    nss_m_no = "g.phot_g_mean_mag + 5*LOG10(ABS(n.parallax) + 0.000001)"
+    nss_cut = ("n.parallax >= 0.70 AND n.parallax < 1.0 AND n.parallax >= 9.5 * n.parallax_error "
+               "AND n.parallax_error > 0 AND ((g.ag IS NOT NULL AND (" + tail_cut("n.parallax", nss_m_ag) + ")) "
+               "OR (g.ag IS NULL AND (" + tail_cut("n.parallax", nss_m_no) + ")))")
+    gaia = GAIA.split(" WHERE ")[0] + " WHERE {range} AND (" + cut + ")"
+    nss = NSS.split(" WHERE ")[0] + " WHERE {range} AND (" + nss_cut + ")"
+    nb_nss = NEIGHBOURS_NSS.split(" WHERE ")[0] + " WHERE {range} AND g.parallax IS NULL AND (" + nss_cut + ")"
+    nb = NEIGHBOURS.split(" WHERE ")[0] + " WHERE {range} AND (" + cut + ")"
+    stage.DATASETS.clear()
+    stage.DATASETS.update({
+        "gaia": gaia,
+        "nss_acc": nss.replace("{table}", "nss_acceleration_astro"),
+        "nss_orb": nss.replace("{table}", "nss_two_body_orbit"),
+        "nss_mult": nss.replace("{table}", "nss_multiple_orbits"),
+        "neighbourhood": nb,
+        "neighbourhood_nss_acc": nb_nss.replace("{table}", "nss_acceleration_astro"),
+        "neighbourhood_nss_orb": nb_nss.replace("{table}", "nss_two_body_orbit"),
+    })
+    stage.START_PARTS.clear()
+    stage.START_PARTS.update({"gaia": 32, "nss_acc": 16, "nss_orb": 16, "nss_mult": 4,
+                              "neighbourhood": 32, "neighbourhood_nss_acc": 16, "neighbourhood_nss_orb": 16})
+
+
 class Fetcher(stage.Fetcher):
     def query(self, lo: int, hi: int) -> str:
         column = "n.source_id" if self.dataset.startswith(("nss_", "neighbourhood_nss")) else "g.source_id"
@@ -82,8 +127,15 @@ def main() -> None:
     parser.add_argument("--threshold", type=float, default=0.75, help="server-side cut (builder applies 0.5); keep >= builder threshold")
     parser.add_argument("--stage", type=Path, default=OUTER)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--tail", action="store_true",
+                        help="fetch the tapered tail (0.70-1.0 mas) into builds/DR4OuterTail/")
     args = parser.parse_args()
-    configure(args.threshold)
+    if args.tail:
+        configure_tail()
+        if args.stage == OUTER:
+            args.stage = EXTENSION
+    else:
+        configure(args.threshold)
     status = {}
     for dataset in args.datasets or list(stage.DATASETS):
         fetcher = Fetcher(dataset, args.stage)

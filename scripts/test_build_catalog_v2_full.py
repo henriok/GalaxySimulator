@@ -39,7 +39,7 @@ class OuterSelectionTests(unittest.TestCase):
     def test_shell_and_threshold(self):
         near = full.outer_candidate(gaia_row(parallax="10.5", phot_g_mean_mag="0"))
         self.assertEqual(full.select_outer(near, 0.75), "outside_shell")
-        far = full.outer_candidate(gaia_row(parallax="1.0", parallax_error="0.01", tentative_parallax_bias="0.0"))
+        far = full.outer_candidate(gaia_row(parallax="0.7", parallax_error="0.01", tentative_parallax_bias="0.0"))
         self.assertEqual(full.select_outer(far, 0.75), "outside_shell")
         faint = full.outer_candidate(gaia_row(phot_g_mean_mag="10.0"))
         self.assertEqual(full.select_outer(faint, 0.75), "fainter_than_threshold")
@@ -48,6 +48,76 @@ class OuterSelectionTests(unittest.TestCase):
 
     def test_unreliable_rejected(self):
         self.assertIsNone(full.outer_candidate(gaia_row(unreliable_astrometry="true")))
+
+    def test_taper_fraction_is_smooth_and_bounded(self):
+        self.assertEqual(full.taper_fraction(300), 0.0)
+        self.assertEqual(full.taper_fraction(full.TAPER_START_PC), 0.0)
+        self.assertAlmostEqual(full.taper_fraction(full.OUTER_PC), 1.0)
+        self.assertIsNone(full.taper_fraction(full.OUTER_PC + 1))
+        mid = math.sqrt(full.TAPER_START_PC * full.OUTER_PC)  # x = 0.5 -> smoothstep 0.5
+        self.assertAlmostEqual(full.taper_fraction(mid), 0.5)
+        values = [full.taper_fraction(pc) for pc in range(600, 1401, 10)]
+        self.assertEqual(values, sorted(values))
+        # Smoothstep: zero slope at both ends (no kink where the taper starts)
+        self.assertLess(full.taper_fraction(full.TAPER_START_PC * 1.01), 0.001)
+
+    def test_taper_limit_runs_from_threshold_to_end_limit(self):
+        self.assertEqual(full.taper_limit(500), full.THRESHOLD)
+        self.assertAlmostEqual(full.taper_limit(full.OUTER_PC), full.TAPER_END_LIMIT)
+        self.assertAlmostEqual(full.taper_limit(1000), 0.5 - 2.5 * full.taper_fraction(1000))
+        self.assertIsNone(full.taper_limit(2000))
+
+    def test_tail_fetch_margin_covers_taper(self):
+        # Each tail slice (cut on RAW parallax) must contain everything the taper can keep in it.
+        # DR4 bias is -0.04...-0.08 mas at these distances, so corrected = raw + b; the raw-parallax
+        # M_G0 is brighter than the corrected one by 5 log10((raw + b)/raw).
+        import fetch_dr4_outer as fetch
+        for lo, hi, limit in fetch.TAIL_SLICES:
+            for raw in (lo, (lo + hi) / 2, hi):
+                for b in (0.03, 0.05, 0.08):
+                    need = full.taper_limit(1000 / (raw + b)) - 5 * math.log10((raw + b) / raw)
+                    self.assertGreaterEqual(limit, need + 0.05, (lo, hi, raw, b))
+
+    def test_keep_hash_is_deterministic_and_uniform(self):
+        self.assertEqual(full.keep_hash("4472832130942575872"), full.keep_hash(4472832130942575872))
+        values = [full.keep_hash(i) for i in range(20000)]
+        self.assertTrue(all(0 <= v < 1 for v in values))
+        self.assertAlmostEqual(sum(values) / len(values), 0.5, delta=0.01)
+        self.assertAlmostEqual(sum(v < 0.25 for v in values) / len(values), 0.25, delta=0.01)
+
+    def test_taper_keeps_probability(self):
+        self.assertTrue(all(full.taper_keeps(i, 550) for i in range(1000)))
+        self.assertFalse(any(full.taper_keeps(i, full.OUTER_PC + 1) for i in range(1000)))
+        s = full.taper_fraction(1000)
+        kept = sum(full.taper_keeps(i, 1000) for i in range(20000)) / 20000
+        self.assertAlmostEqual(kept, 1 - s, delta=0.015)
+
+    def test_named_and_naked_eye_bypass_taper(self):
+        c = {"g": 6.0, "ag": 0.0, "used": 1.0, "ra": 10.0, "dec": 20.0}
+        self.assertEqual(full.protection("7", c, frozenset({"7"})), "named")
+        self.assertEqual(full.protection("8", c), "naked_eye")
+        faint = dict(c, g=8.0)  # M_G0 = -2 at 1 kpc
+        self.assertIsNone(full.protection("8", faint, observers={"far": (1e6, 0.0, 0.0)}))
+        position = full.rules.cartesian(10.0, 20.0, 1000 * full.rules.LY_PER_PC)
+        near = {"home": tuple(p * 0.9 for p in position)}  # 100 pc away -> m = 3
+        self.assertEqual(full.protection("8", faint, observers=near), "naked_eye_observer")
+
+    def test_select_outer_taper(self):
+        # 1000 pc (corrected parallax 1.0): limit ~ -0.80 -> M_G0 -0.5 rejected, -1.5 kept unless thinned
+        def at_kpc(m_g0):
+            g = m_g0 + 10.0 + 0.5  # distance modulus 10 at 1 kpc, ag 0.5
+            return full.outer_candidate(gaia_row(parallax="1.0", parallax_error="0.02",
+                                                 tentative_parallax_bias="0.0", phot_g_mean_mag=str(g)))
+        self.assertEqual(full.select_outer(at_kpc(-0.5), 0.5), "fainter_than_taper")
+        self.assertIsNone(full.select_outer(at_kpc(-1.5), 0.5))  # no source_id: magnitude part only
+        s = full.taper_fraction(1000)
+        ids = range(4000)
+        reasons = [full.select_outer(at_kpc(-1.5), 0.5, source_id=i) for i in ids]
+        self.assertTrue(set(reasons) <= {None, "taper_thinned"})
+        self.assertAlmostEqual(reasons.count(None) / len(ids), 1 - s, delta=0.03)
+        # Inside the taper start the base rule applies unchanged
+        inside = full.outer_candidate(gaia_row(phot_g_mean_mag="10.0"))
+        self.assertEqual(full.select_outer(inside, 0.5, source_id=1), "fainter_than_threshold")
 
     def test_nss_fallback_when_gaia_parallax_null(self):
         row = gaia_row(parallax="", parallax_error="", astrometry_origin="nss_two_body_orbit")

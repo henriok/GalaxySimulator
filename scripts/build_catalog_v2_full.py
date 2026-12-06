@@ -4,7 +4,8 @@
 Layers (docs/catalog-architecture.md section 11):
   core_100pc      every object of the <=100 pc staging build (faint stars kept)
   outer_luminous  100 pc < d <= OUTER_PC, unreliable_astrometry = false,
-                  bias-corrected parallax S/N >= 10, M_G0 <= threshold
+                  bias-corrected parallax S/N >= 10, M_G0 <= threshold, with a
+                  tapered edge beyond TAPER_START_PC (see taper_limit/taper_keeps)
 Reviewed literature objects (too bright for DR4) get the layer of their
 distance and selection 'reviewed_literature'. Writes builds/CatalogV2/full/.
 """
@@ -23,8 +24,74 @@ import build_catalog_v2_stage as stage
 ROOT = Path(__file__).resolve().parents[1]
 OUTER = ROOT / "builds/DR4Outer"
 OUT = ROOT / "builds/CatalogV2/full"
-OUTER_PC = 920.6  # ~3000 ly
+OUTER_PC = 1400.0  # end of the tapered tail (docs section 15)
 THRESHOLD = 0.5
+# Tapered outer edge (docs section 15): the full +0.5 limit out to TAPER_START_PC, then with
+# x = ln(d/start)/ln(end/start) and s = smoothstep(x): M_G0 <= 0.5 + (TAPER_END_LIMIT - 0.5) s
+# and a deterministic keep probability 1 - s (hash of source_id), so the shell density falls
+# to 0 at OUTER_PC without a visible edge and the tail is not only the most luminous giants.
+TAPER_START_PC = 600.0
+TAPER_END_LIMIT = -2.0
+TAIL = ROOT / "builds/DR4OuterTail"
+NAKED_EYE_G = 6.5
+
+
+def taper_fraction(pc, start_pc=TAPER_START_PC, end_pc=OUTER_PC):
+    """s in [0, 1]: 0 inside start_pc, smoothstep of the log distance, 1 at end_pc (None beyond)."""
+    if pc > end_pc:
+        return None
+    if pc <= start_pc:
+        return 0.0
+    x = math.log(pc / start_pc) / math.log(end_pc / start_pc)
+    return x * x * (3 - 2 * x)
+
+
+def taper_limit(pc, threshold=THRESHOLD, start_pc=TAPER_START_PC, end_pc=OUTER_PC, end_limit=TAPER_END_LIMIT):
+    """M_G0 limit at distance pc (None beyond end_pc)."""
+    s = taper_fraction(pc, start_pc, end_pc)
+    return None if s is None else threshold + (end_limit - threshold) * s
+
+
+def keep_hash(source_id) -> float:
+    """Deterministic uniform value in [0, 1) from a DR4 source_id (splitmix64 finaliser)."""
+    z = (int(source_id) + 0x9E3779B97F4A7C15) & 0xFFFFFFFFFFFFFFFF
+    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & 0xFFFFFFFFFFFFFFFF
+    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & 0xFFFFFFFFFFFFFFFF
+    return ((z ^ (z >> 31)) >> 11) / float(1 << 53)
+
+
+def taper_keeps(source_id, pc, start_pc=TAPER_START_PC, end_pc=OUTER_PC) -> bool:
+    """Probabilistic part of the taper: keep with probability 1 - s."""
+    s = taper_fraction(pc, start_pc, end_pc)
+    return s is not None and keep_hash(source_id) >= s
+
+
+def observer_positions() -> dict:
+    """All naked-eye observers (ICRS ly, Sun included); expected positions if the chart is unavailable."""
+    import homeworlds
+    try:
+        return homeworlds.observers()
+    except Exception:
+        return dict(zip((k for k, *_ in homeworlds.OBSERVERS), homeworlds.expected_positions()))
+
+
+def protection(source_id, c, named=frozenset(), observers=None):
+    """Why a star bypasses the taper: 'named', 'naked_eye' (observed G <= 6.5 from Earth),
+    'naked_eye_observer' (M_G0 + 5 log10(d_k/10 pc) <= 6.5 from the Sun or a homeworld, the
+    visible_from rule of the homeworld-sky layer), else None."""
+    if source_id in named:
+        return "named"
+    if c["g"] is not None and c["g"] <= NAKED_EYE_G:
+        return "naked_eye"
+    mg = absolute_g(c["g"], c["used"], c["ag"])
+    if mg is None or not observers:
+        return None
+    position = rules.cartesian(c["ra"], c["dec"], 1000 / c["used"] * rules.LY_PER_PC)
+    for observer in observers.values():
+        d_pc = max(math.dist(position, observer) / rules.LY_PER_PC, 1e-6)
+        if mg + 5 * math.log10(d_pc / 10) <= NAKED_EYE_G:
+            return "naked_eye_observer"
+    return None
 
 
 def absolute_g(g, parallax_mas, ag):
@@ -57,8 +124,9 @@ def outer_candidate(row, nss_row=None):
             "ruwe": rules.num(base.get("ruwe"))}
 
 
-def select_outer(c, threshold, outer_pc=OUTER_PC):
-    """Exact outer cut on bias-corrected astrometry; returns a rejection reason or None."""
+def select_outer(c, threshold, outer_pc=OUTER_PC, source_id=None, start_pc=TAPER_START_PC,
+                 end_limit=TAPER_END_LIMIT):
+    """Exact outer cut on bias-corrected astrometry with the tapered edge; returns a rejection reason or None."""
     if c is None or None in (c["ra"], c["dec"], c["used"], c["err"]) or c["err"] <= 0:
         return "no_astrometry"
     if c["used"] / c["err"] < 10:
@@ -69,23 +137,33 @@ def select_outer(c, threshold, outer_pc=OUTER_PC):
     mg = absolute_g(c["g"], c["used"], c["ag"])
     if mg is None:
         return "no_photometry"
-    if mg > threshold:
-        return "fainter_than_threshold"
+    if mg > taper_limit(pc, threshold, start_pc, outer_pc, end_limit):
+        return "fainter_than_threshold" if pc <= start_pc else "fainter_than_taper"
+    if source_id is not None and not taper_keeps(source_id, pc, start_pc, outer_pc):
+        return "taper_thinned"
     return None
 
 
-def load_outer(outer: Path):
+def load_outer(outer: Path, tail: Path | None = None):
     gaia = {}
+    folders = (outer,) + ((tail,) if tail and tail.exists() else ())
     # gaia_no_ag (sources without DR4 extinction) is not used: the ag IS NULL scan
     # does not finish within the TAP limit and covers only ~0.01 % of the selection.
-    for dataset in ("gaia",):
-        for r in stage.rows(outer, dataset):
+    for folder in folders:
+        for r in stage.rows(folder, "gaia"):
             gaia.setdefault(r["source_id"], r)
-    nss = {t: {r["source_id"]: r for r in stage.rows(outer, t)} for t in stage.NSS_ORDER}
+    nss = {t: {} for t in stage.NSS_ORDER}
     neighbours = defaultdict(list)
-    for dataset in ("neighbourhood", "neighbourhood_nss_acc", "neighbourhood_nss_orb"):
-        for r in stage.rows(outer, dataset):
-            neighbours[r["source_id"]].append(r)
+    # NSS: last row per source_id wins (as before the tail existed); the main fetch overrides the tail.
+    for folder in reversed(folders):
+        for t in stage.NSS_ORDER:
+            for r in stage.rows(folder, t):
+                nss[t][r["source_id"]] = r
+    for folder in folders:
+        for dataset in ("neighbourhood", "neighbourhood_nss_acc", "neighbourhood_nss_orb"):
+            for r in stage.rows(folder, dataset):
+                if r not in neighbours[r["source_id"]]:
+                    neighbours[r["source_id"]].append(r)
     return gaia, nss, neighbours
 
 
@@ -99,8 +177,12 @@ def dr3_for(dr4_id, rows):
     return None, "unresolved_multiple" if probable else "unresolved_none"
 
 
-def outer_objects(outer: Path, threshold: float, exclude: set, outer_pc: float = OUTER_PC):
-    gaia, nss, neighbours = load_outer(outer)
+def outer_objects(outer: Path, threshold: float, exclude: set, outer_pc: float = OUTER_PC,
+                  tail: Path | None = None, protected: frozenset = frozenset()):
+    """protected: DR4 ids (named stars) that bypass the taper; stars naked-eye (m <= 6.5)
+    from Earth or any homeworld observer bypass it too. All still need the base +0.5 cut and S/N."""
+    gaia, nss, neighbours = load_outer(outer, tail)
+    observers = observer_positions()
     stats, objects, identifiers = Counter(), [], []
     candidates = set(gaia) | {s for t in nss.values() for s in t}
     dr3_owner = {}
@@ -119,7 +201,12 @@ def outer_objects(outer: Path, threshold: float, exclude: set, outer_pc: float =
             c = outer_candidate(row)
         else:
             c = outer_candidate(None, nss_row)
-        reason = select_outer(c, threshold, outer_pc)
+        reason = select_outer(c, threshold, outer_pc, source_id)
+        if reason in ("fainter_than_taper", "taper_thinned"):
+            why = protection(source_id, c, protected, observers)
+            if why:
+                stats["outer_taper_protected_" + why] += 1
+                reason = select_outer(c, threshold, outer_pc, None, start_pc=outer_pc)
         if reason:
             stats["outer_rejected_" + reason] += 1
             continue
@@ -158,7 +245,7 @@ OUTER_COLUMNS = stage.COLUMNS + ("ag_mag", "abs_g_mag")
 
 
 def build(core: Path, outer: Path, out: Path, threshold: float = THRESHOLD, outer_pc: float = OUTER_PC,
-          name_links: Path | None = None, supplements_db: Path | None = None) -> dict:
+          name_links: Path | None = None, supplements_db: Path | None = None, tail: Path | None = TAIL) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     target = out / "catalog.sqlite"
     target.unlink(missing_ok=True)
@@ -178,9 +265,14 @@ def build(core: Path, outer: Path, out: Path, threshold: float = THRESHOLD, oute
         db.execute("INSERT INTO pairs SELECT * FROM core.pairs")
         core_ids = {r[0] for r in db.execute("SELECT gaia_dr4_id FROM objects WHERE gaia_dr4_id IS NOT NULL")}
         stats["core_objects"] = len(core_ids)
-        objects, identifiers, outer_stats = outer_objects(outer, threshold, core_ids, outer_pc)
+        protected = frozenset()
+        if name_links and name_links.exists():
+            protected = frozenset(link["gaia_dr4"] for link in json.loads(name_links.read_text())["links"]
+                                  if link["gaia_dr4"] and link["status"] in ("linked", "linked_reviewed"))
+        objects, identifiers, outer_stats = outer_objects(outer, threshold, core_ids, outer_pc, tail, protected)
         stats.update(outer_stats)
-        selection = f"luminous_mg0_le_{threshold:g}_snr10_unreliable_false"
+        selection = (f"luminous_mg0_le_{threshold:g}_taper_{TAPER_START_PC:g}-{outer_pc:g}pc_"
+                     f"to_{TAPER_END_LIMIT:g}_snr10_unreliable_false")
         db.executemany(f"INSERT INTO objects ({','.join(OUTER_COLUMNS)}, layer, selection) VALUES "
                        f"({','.join('?' * (len(OUTER_COLUMNS) + 2))})",
                        [(*o, "outer_luminous", selection) for o in objects])
@@ -215,7 +307,8 @@ def build(core: Path, outer: Path, out: Path, threshold: float = THRESHOLD, oute
             "SELECT COUNT(*) FROM (SELECT value FROM identifiers WHERE scheme='wgsn_name' "
             "GROUP BY 1 HAVING COUNT(*) > 1)").fetchone()[0]
         stats["outer_partitions_complete"] = {
-            name: stage.complete(outer, name) for name in
+            f"{folder.name}/{name}": stage.complete(folder, name)
+            for folder in ((outer, tail) if tail and tail.exists() else (outer,)) for name in
             ("gaia", "nss_acc", "nss_orb", "nss_mult", "neighbourhood",
              "neighbourhood_nss_acc", "neighbourhood_nss_orb")}
         db.executemany("INSERT INTO provenance VALUES (?,?)", [
@@ -223,7 +316,11 @@ def build(core: Path, outer: Path, out: Path, threshold: float = THRESHOLD, oute
                                 "not re-applied to nearest_stars_dynamics"),
             ("layers", "core_100pc: all <=100 pc objects of the staging build; outer_luminous: "
                        f"100 < d <= {outer_pc} pc, unreliable_astrometry=false, parallax S/N >= 10 after bias "
-                       f"correction, M_G0 = G + 5 log10(plx/100) - ag <= {threshold} (ag=0 when DR4 has none)"),
+                       f"correction, M_G0 = G + 5 log10(plx/100) - ag <= {threshold} (ag=0 when DR4 has none); "
+                       f"tapered edge beyond {TAPER_START_PC:g} pc: smoothstep s of ln(d/start)/ln(end/start), "
+                       f"M_G0 <= {threshold} + ({TAPER_END_LIMIT} - {threshold}) s and keep probability 1 - s "
+                       "(splitmix64 hash of source_id); named and G <= 6.5 stars bypass the taper"),
+            ("outer_taper_start_pc", str(TAPER_START_PC)), ("outer_taper_end_limit", str(TAPER_END_LIMIT)),
             ("outer_threshold_mg0", str(threshold)), ("outer_max_pc", str(outer_pc)),
             ("partitions_complete", json.dumps(stats["outer_partitions_complete"]))])
         total = db.execute("SELECT COUNT(*) FROM objects").fetchone()[0]
@@ -265,6 +362,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--core", type=Path, default=ROOT / "builds/CatalogV2/stage100/catalog.sqlite")
     parser.add_argument("--outer", type=Path, default=OUTER)
+    parser.add_argument("--tail", type=Path, default=TAIL)
     parser.add_argument("--output", type=Path, default=OUT)
     parser.add_argument("--threshold", type=float, default=THRESHOLD)
     parser.add_argument("--max-pc", type=float, default=OUTER_PC)
@@ -272,7 +370,7 @@ def main():
     parser.add_argument("--supplements", type=Path, default=ROOT / "data/stars.sqlite")
     args = parser.parse_args()
     report = build(args.core, args.outer, args.output, args.threshold, args.max_pc, args.name_links,
-                   args.supplements)
+                   args.supplements, args.tail)
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
 

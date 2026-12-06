@@ -497,3 +497,63 @@ field rule, so there is still no seam.
   overlap with its own.
 - Sizes (Release, Apple M1): stars.bin 28.5 MB (+2.6), metadata.sqlite
   596 MB (+48), app 616 MB; catalog load 1.44 s for 593,397 records, footprint 239 MB.
+
+## 15. Tapered outer edge (2026-12-06, v0.6.1)
+
+The outer luminous field (section 11) ended abruptly at 920.6 pc: shell density
+54 stars per 10⁶ pc³ at 800–900 pc, 10 at 900–1000 pc (only the inner 20 pc
+of that shell), then 0, a visible spherical wall about 3000 ly from the Sun.
+The edge now fades out between 600 and 1400 pc.
+
+- Rule (`taper_fraction`, `taper_limit`, `taper_keeps` in
+  `scripts/build_catalog_v2_full.py`; tests in
+  `scripts/test_build_catalog_v2_full.py`): for d ≤ 600 pc unchanged
+  (M_G0 ≤ +0.5). For 600 < d ≤ 1400 pc, x = ln(d/600)/ln(1400/600),
+  s = smoothstep(x) = x²(3 − 2x), and a star is kept when
+  M_G0 ≤ 0.5 + (−2.0 − 0.5)·s **and** h(source_id) ≥ s, where h is a
+  splitmix64 hash of the DR4 source_id mapped to [0, 1). Nothing beyond 1400 pc.
+  S/N ≥ 10 and unreliable_astrometry = false as before.
+- Why both parts: a magnitude fade alone (physically, "you only see the
+  brighter stars further out") changes the population at the edge to
+  only the most luminous giants and OB stars, and makes the fall-off steep
+  where the luminosity function is steep. The hash-based thinning removes
+  stars of every luminosity at the same rate, so the outer tail keeps the
+  mix of the inner field while the brightening limit stays physically
+  motivated. The hash is deterministic, so rebuilds are reproducible.
+  Smoothstep gives zero slope at both ends (no kink at 600 or 1400 pc).
+- Always kept (bypass the taper, still need M_G0 ≤ +0.5 and S/N ≥ 10): linked
+  named stars (2), stars with G ≤ 6.5 (150), and stars naked-eye
+  (M_G0 + 5 log10(d_k/10 pc) ≤ 6.5, the `visible_from` rule of section 12) from
+  the Sun or a homeworld observer (6,300). Every object that had a
+  `visible_from` tag in v0.6.0 is still in the catalog with the tag. The
+  homeworld_sky and homeworld_neighbourhood layers are separate builds and are
+  not thinned; dedup on gaia_dr4_id across layers as before (0 duplicates).
+- Tail fetch (`scripts/fetch_dr4_outer.py --tail`, `builds/DR4OuterTail/`):
+  same tables and joins as the main outer fetch, raw parallax 0.70–1.0 mas in
+  two slices with server cuts M_G0 < −0.85 (0.90–1.0 mas) and < −1.25
+  (0.70–0.90 mas): the taper limit at each slice's near edge plus a margin
+  for the parallax bias (−0.04…−0.08 mas, tested). 7 datasets, 78,502 rows,
+  about 20 minutes; all partitions complete. `fetch_dr4_stage.Fetcher` now
+  splits a partition whose result reaches the 50,000-row async cap.
+- Result: outer_luminous 137,810 (was 207,793); 9,445 new stars beyond
+  920 pc, 80,517 removed between 606 and 920 pc. homeworld_sky 5,096 (was
+  6,114: 1,018 stars that the main fetch did not reach are now in the outer
+  layer because the tail fetch covers them), homeworld_neighbourhood 53,866
+  (70 stars now belong to the outer layer). Catalog 522,326 objects (was
+  593,397). Render indices unchanged below 1,978 ly (first changed index
+  447,337; every star closer than 606 pc keeps its index). Koïnon (4 links) and
+  exoplanet (100 systems) outputs are byte-identical.
+- Density, all layers, stars per 10⁶ pc³ in 100 pc shells from the Sun
+  (before → after): 500–600 70.2 → 70.2, 600–700 64.0 → 52.6, 700–800 58.3 →
+  22.8, 800–900 54.2 → 10.7, 900–1000 11.6 → 6.2, 1000–1100 4.2 → 6.0,
+  1100–1200 0.16 → 1.16, 1200–1300 0.10 → 0.77, 1300–1400 0.08 → 0.21,
+  1400–1500 0.08 → 0.08. The 1000–1100 pc shell is raised by the Niva cluster
+  and Tal'Ashan bubbles (5,580 stars) in both versions. The outer layer alone:
+  52.6, 22.8, 10.7, 4.8, 2.0, 1.1, 0.8, 0.2, 0.
+- Visible from (m ≤ 6.5): Sun 16,899, Niva 15,127, Karga Vagga 13,560,
+  Tal'Ashan 12,016 (was 7,116). The tail fetch adds stars 1000–1400 pc that are
+  naked-eye from Tal'Ashan but were neither in the old outer field nor in the
+  homeworld-sky fetch.
+- Sizes and performance (Release, Apple M1): stars.bin 25.1 MB (−3.4),
+  metadata.sqlite 528 MB (−68), app 532 MB; catalog load 1.13 s for 522,326
+  records, footprint 207 MB (peak 227 MB).

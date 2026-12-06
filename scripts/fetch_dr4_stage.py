@@ -21,6 +21,7 @@ STAGE = ROOT / "builds/DR4Stage100"
 HELPER = ROOT / "builds/DR4Probe/async_query.py"
 MAX_ID = 6917529027641081856
 MIN_PLX = 9.9  # 1% margin around 100 pc; the builder applies the exact cut.
+ROW_CAP = 50000  # ESA TAP async result limit
 
 DATASETS = {
     "gaia": ("SELECT source_id, ra, dec, parallax, parallax_error, tentative_parallax_bias, pmra, pmdec, ruwe, "
@@ -108,8 +109,12 @@ class Fetcher:
         result = subprocess.run([sys.executable, str(HELPER), str(name), self.query(lo, hi)],
                                 capture_output=True, text=True, timeout=900)
         csv_path = name.with_suffix(".csv")
-        if result.returncode == 0 and csv_path.exists():
-            self.manifest[key] = {"rows": csv_path.read_text().count("\n") - 1, "sha256": sha256(csv_path),
+        rows = csv_path.read_text().count("\n") - 1 if result.returncode == 0 and csv_path.exists() else -1
+        if rows >= ROW_CAP:  # ESA async results silently truncate at 50,000 rows: split instead
+            csv_path.rename(csv_path.with_suffix(".capped"))
+            rows = -1
+        if rows >= 0:
+            self.manifest[key] = {"rows": rows, "sha256": sha256(csv_path),
                                   "query": self.query(lo, hi)}
             return [key]
         if depth >= 12 or hi - lo < 2:
