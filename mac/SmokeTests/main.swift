@@ -4,11 +4,21 @@ import Metal
 import simd
 
 /// Nebula layer: catalog, search, picking, labels and an offscreen render of each type.
-func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue) throws {
+func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue, stars: [RenderStar]) throws {
     let nebulae = try NebulaCatalog.load(root.appendingPathComponent("mac/Catalog/nebulae.json"))
     try require(nebulae.count > 50, "Expected nebula catalog")
     try require(MemoryLayout<GPUNebula>.stride == 80, "Nebula GPU record alignment")
     try require(MemoryLayout<NebulaUniforms>.stride == 176, "Nebula uniform alignment")
+    try require(MemoryLayout<NebulaLight>.stride == 32, "Nebula light alignment")
+    let started = Date()
+    let lights = nebulaLights(nebulae: nebulae, stars: stars)
+    let litCount = lights.filter { !$0.isEmpty }.count
+    print("Nebula lights: \(litCount) lit nebulae, \(lights.map(\.count).reduce(0, +)) lights in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
+    try require(litCount > 0, "Some nebulae should be lit by catalog stars")
+    try require(zip(nebulae, lights).allSatisfy { !($0.shell || $0.type == .dark) || $1.isEmpty }, "Shells and dark clouds are unlit")
+    if let pleiades = nebulae.firstIndex(where: { $0.aliases.contains { $0.contains("M 45") } || $0.name.contains("Plejad") }) {
+        print("Pleiades lights: \(lights[pleiades].count)")
+    }
     for (query, expected) in [("Orion", "Orionnebulosan"), ("M 27", "Hantelnebulosan (M27)"), ("helix nebula", "Helixnebulosan"),
                               ("Kolsacken", "Kolsäcken"), ("Supernovarest", nil)] as [(String, String?)] {
         let hits = NebulaCatalog.search(nebulae, query)
@@ -38,7 +48,8 @@ func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCo
         filter.kinds.remove(kind)
         try require(sceneNebula(nebulae: nebulae, filter: filter, camera: camera, point: center, size: size)
                         .map { nebulae[$0].type != kind } ?? true, "Filtered type not pickable")
-        let lit = try renderNebula(nebula, camera: camera, device: device, library: library, queue: queue, background: kind == .dark ? 200 : 0)
+        let lit = try renderNebula(nebula, camera: camera, device: device, library: library, queue: queue,
+                                   background: kind == .dark ? 200 : 0, lights: lights[index])
         print("Nebula \(kind.rawValue) '\(nebula.name)' (\(Int(nebula.sizeLy[0])) ly): \(lit) changed pixels")
         try require(lit > 500, "Nebula \(nebula.name) should cover pixels, got \(lit)")
         // Inside the volume the fullscreen path must still render without NaNs washing out the frame.
@@ -50,7 +61,7 @@ func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCo
 
 /// Renders one nebula over a uniform background and counts pixels that differ from it.
 func renderNebula(_ nebula: Nebula, camera: OrbitCamera, device: MTLDevice, library: MTLLibrary,
-                  queue: MTLCommandQueue, background: UInt8) throws -> Int {
+                  queue: MTLCommandQueue, background: UInt8, lights: [NebulaLight] = []) throws -> Int {
     let pipeline = try makeNebulaPipeline(device: device, library: library, pixelFormat: .rgba8Unorm)
     let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 512, height: 512, mipmapped: false)
     descriptor.usage = [.renderTarget]; descriptor.storageMode = .shared
@@ -61,15 +72,18 @@ func renderNebula(_ nebula: Nebula, camera: OrbitCamera, device: MTLDevice, libr
     pass.colorAttachments[0].storeAction = .store
     let value = Double(background) / 255
     pass.colorAttachments[0].clearColor = MTLClearColor(red: value, green: value, blue: value, alpha: 1)
-    var records = [gpuNebula(nebula, selected: false)]
+    var records = [gpuNebula(nebula, selected: false, lightCount: lights.count)]
+    var packed = lights + Array(repeating: NebulaLight(position: .zero, color: .zero), count: nebulaMaxLights - lights.count)
     var uniforms = nebulaUniforms(camera: camera, drawable: CGSize(width: 512, height: 512), brightness: 1)
     guard let command = queue.makeCommandBuffer(), let encoder = command.makeRenderCommandEncoder(descriptor: pass),
-          let buffer = device.makeBuffer(bytes: &records, length: MemoryLayout<GPUNebula>.stride) else {
+          let buffer = device.makeBuffer(bytes: &records, length: MemoryLayout<GPUNebula>.stride),
+          let lightBuffer = device.makeBuffer(bytes: &packed, length: MemoryLayout<NebulaLight>.stride * nebulaMaxLights) else {
         throw CatalogError.invalid("Nebula render pass")
     }
     encoder.setRenderPipelineState(pipeline)
     encoder.setVertexBuffer(buffer, offset: 0, index: 0)
     encoder.setFragmentBuffer(buffer, offset: 0, index: 0)
+    encoder.setFragmentBuffer(lightBuffer, offset: 0, index: 2)
     encoder.setVertexBytes(&uniforms, length: MemoryLayout<NebulaUniforms>.stride, index: 1)
     encoder.setFragmentBytes(&uniforms, length: MemoryLayout<NebulaUniforms>.stride, index: 1)
     encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 1)
@@ -192,6 +206,7 @@ do {
     let dark = try render(maxMagnitude: -100)
     try require(lit > 100, "Expected rendered stars, got \(lit) lit pixels")
     try require(dark == 0, "GPU magnitude filter failed")
+    try nebulaSmoke(root: root, device: device, library: library, queue: queue, stars: catalog.stars)
     for nameMode in 0...2 {
         for reliable in [false, true] {
             var filter = SceneFilter()
@@ -205,7 +220,6 @@ do {
         }
     }
     print("PASS: \(device.name), \(lit) lit pixels, \(dark) pixels after exclusion; camera and ABI checks passed")
-    try nebulaSmoke(root: root, device: device, library: library, queue: queue)
 } catch {
     print("FAIL: \(error.localizedDescription)")
     exit(1)

@@ -33,13 +33,54 @@ func nebulaRotation(seed: UInt32) -> simd_quatf {
     return simd_quatf(vector: SIMD4(a * sin(u2), a * cos(u2), b * sin(u3), b * cos(u3))).normalized
 }
 
-func gpuNebula(_ nebula: Nebula, selected: Bool) -> GPUNebula {
+func gpuNebula(_ nebula: Nebula, selected: Bool, lightCount: Int = 0) -> GPUNebula {
     let position = nebula.scenePosition, high = SIMD3<Float>(position)
     let low = SIMD3<Float>(position - SIMD3<Double>(high))
     let radii = SIMD3<Float>(nebula.radii)
     return GPUNebula(high: SIMD4(high, Float(nebula.boundingRadius)), low: SIMD4(low, Float(nebula.type.index)),
                      radii: SIMD4(radii, nebula.shell ? 1 : 0), rotation: nebulaRotation(seed: nebula.seed).vector,
-                     params: SIMD4(Float(nebula.seed % 100_000), selected ? 1 : 0, 0, 0))
+                     params: SIMD4(Float(nebula.seed % 100_000), selected ? 1 : 0, Float(lightCount), 0))
+}
+
+/// One illuminating star, position relative to the nebula center in scene light-years.
+struct NebulaLight: Equatable {
+    var position: SIMD4<Float>
+    var color: SIMD4<Float>
+}
+let nebulaMaxLights = 4
+
+/// The brightest real stars in and around each irregular nebula, ranked by the flux they deliver
+/// to the cloud center. Intensity 1 corresponds to absolute magnitude -2 (a typical B star).
+/// Shells (PN, SNR) and dark clouds are not lit. Computed once per catalog, O(nebulae × stars).
+func nebulaLights(nebulae: [Nebula], stars: [RenderStar]) -> [[NebulaLight]] {
+    var result = Array(repeating: [NebulaLight](), count: nebulae.count)
+    let targets = nebulae.indices.filter { !nebulae[$0].shell && nebulae[$0].type != .dark }
+    guard !targets.isEmpty else { return result }
+    let centers = targets.map { nebulae[$0].scenePosition }
+    let reach = targets.map { max(nebulae[$0].boundingRadius * 2.5, 5) }
+    let softening = targets.map { max(nebulae[$0].boundingRadius * 0.35, 0.3) }
+    var candidates = Array(repeating: [(score: Double, light: NebulaLight)](), count: targets.count)
+    for star in stars where !star.isSun {
+        guard let magnitude = star.magnitude, star.distance > 0 else { continue }
+        let position = scenePosition(star)
+        for t in targets.indices {
+            let delta = position - centers[t]
+            guard abs(delta.x) < reach[t], abs(delta.y) < reach[t], abs(delta.z) < reach[t] else { continue }
+            let squared = simd_length_squared(delta)
+            guard squared < reach[t] * reach[t] else { continue }
+            let absolute = Double(magnitude) - 5 * log10(Double(star.distance) / 3.26156 / 10)
+            let intensity = min(pow(10, -0.4 * (absolute + 2)), 4)
+            let score = intensity / (1 + squared / (softening[t] * softening[t]))
+            guard score > 0.005 else { continue }
+            let srgb = SIMD3<Float>(Float(star.rgba & 255), Float((star.rgba >> 8) & 255), Float((star.rgba >> 16) & 255)) / 255
+            let linear = SIMD3<Float>(pow(srgb.x, 2.2), pow(srgb.y, 2.2), pow(srgb.z, 2.2))
+            candidates[t].append((score, NebulaLight(position: SIMD4(SIMD3<Float>(delta), 0), color: SIMD4(linear, Float(intensity)))))
+        }
+    }
+    for t in targets.indices {
+        result[targets[t]] = candidates[t].sorted { $0.score > $1.score }.prefix(nebulaMaxLights).map(\.light)
+    }
+    return result
 }
 
 func nebulaUniforms(camera: OrbitCamera, drawable: CGSize, brightness: Float) -> NebulaUniforms {
@@ -77,6 +118,9 @@ func visibleNebulae(_ nebulae: [Nebula], filter: NebulaFilter, camera: OrbitCame
 final class NebulaLayer {
     private let pipeline: MTLRenderPipelineState
     private var buffer: MTLBuffer?
+    private var lightBuffer: MTLBuffer?
+    private var lights: [[NebulaLight]] = []
+    private var lightStarCount = -1
     private var signature: [Int] = []
     private var selectedID: String?
 
@@ -87,17 +131,25 @@ final class NebulaLayer {
     func draw(encoder: MTLRenderCommandEncoder, device: MTLDevice, model: AppModel, drawable: CGSize) {
         let order = visibleNebulae(model.nebulae, filter: model.nebulaFilter, camera: model.camera)
         guard !order.isEmpty else { return }
+        if lightStarCount != model.stars.count || lights.count != model.nebulae.count {
+            lights = nebulaLights(nebulae: model.nebulae, stars: model.stars)
+            lightStarCount = model.stars.count; signature = []
+        }
         let selected = model.selectedNebula?.id
         if order != signature || selected != selectedID || buffer == nil {
-            let records = order.map { gpuNebula(model.nebulae[$0], selected: model.nebulae[$0].id == selected) }
+            let records = order.map { gpuNebula(model.nebulae[$0], selected: model.nebulae[$0].id == selected, lightCount: lights[$0].count) }
             buffer = records.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
+            let empty = NebulaLight(position: .zero, color: .zero)
+            let packed = order.flatMap { lights[$0] + Array(repeating: empty, count: nebulaMaxLights - lights[$0].count) }
+            lightBuffer = packed.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
             signature = order; selectedID = selected
         }
-        guard let buffer else { return }
+        guard let buffer, let lightBuffer else { return }
         var uniforms = nebulaUniforms(camera: model.camera, drawable: drawable, brightness: model.nebulaFilter.brightness)
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
         encoder.setFragmentBuffer(buffer, offset: 0, index: 0)
+        encoder.setFragmentBuffer(lightBuffer, offset: 0, index: 2)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<NebulaUniforms>.stride, index: 1)
         encoder.setFragmentBytes(&uniforms, length: MemoryLayout<NebulaUniforms>.stride, index: 1)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: order.count)

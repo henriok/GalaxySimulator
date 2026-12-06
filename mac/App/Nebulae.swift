@@ -98,6 +98,6 @@ enum NebulaCatalog {
 struct NebulaFilter: Equatable {
     var enabled = true
     var kinds = Set(NebulaKind.allCases)
-    var brightness: Float = 1
+    var brightness: Float = 0.1
     func includes(_ nebula: Nebula) -> Bool { enabled && kinds.contains(nebula.type) }
 }

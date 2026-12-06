@@ -168,8 +168,8 @@ struct ContentView: View {
                             }
                         }
                     }.disabled(!model.nebulaFilter.enabled)
-                    Text("Förstärkning: \(model.nebulaFilter.brightness.formatted(.number.precision(.fractionLength(1))))×")
-                    Slider(value: $model.nebulaFilter.brightness, in: 0.1...4).disabled(!model.nebulaFilter.enabled)
+                    Text("Förstärkning: \(model.nebulaFilter.brightness.formatted(.number.precision(.fractionLength(2))))×")
+                    Slider(value: $model.nebulaFilter.brightness, in: 0.02...1).disabled(!model.nebulaFilter.enabled)
                     Text("Nebulosor är kraftigt förstärkta för att synas. Storlek och form är fysiska (ljusår), men inre struktur och orientering är påhittade.")
                         .font(.caption).foregroundStyle(.secondary)
                     if let error = model.nebulaError { Text(error).font(.caption).foregroundStyle(.yellow) }

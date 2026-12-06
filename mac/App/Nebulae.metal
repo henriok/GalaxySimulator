@@ -7,7 +7,13 @@ struct NebulaGPU {
     float4 low;       // xyz: low float part, w: type index
     float4 radii;     // xyz: ellipsoid semi-axes (ly), w: shell flag
     float4 rotation;  // unit quaternion, deterministic per object
-    float4 params;    // x: seed, y: selected flag, z: unused, w: unused
+    float4 params;    // x: seed, y: selected flag, z: light count, w: catalog index (into the light buffer)
+};
+// Up to kMaxLights illuminating stars per nebula, see NebulaRenderer.swift.
+constant int kMaxLights = 4;
+struct NebulaLight {
+    float4 position;  // xyz: star position relative to the nebula center (ly), w: unused
+    float4 color;     // rgb: linear star color, a: intensity (1 = absolute magnitude -2)
 };
 struct NebulaUniforms {
     float4x4 matrix;
@@ -36,6 +42,11 @@ static float noise3(float3 x) {
                mix(mix(hash3(i + float3(0,0,1)), hash3(i + float3(1,0,1)), f.x), mix(hash3(i + float3(0,1,1)), hash3(i + float3(1,1,1)), f.x), f.y), f.z);
 }
 static float fbm(float3 p) { float v = 0, a = 0.5f; for (int i = 0; i < 4; i++) { v += a * noise3(p); p = p * 2.03f + 7.1f; a *= 0.5f; } return v; }
+// Ridged noise: thin bright ridges where the noise crosses 0.5, giving thread-like filaments.
+static float ridged(float3 p) {
+    float a = 1 - abs(2 * noise3(p) - 1), b = 1 - abs(2 * noise3(p * 2.1f + 3.3f) - 1);
+    return pow(a, 5.0f) * 0.7f + pow(b, 7.0f) * 0.3f;
+}
 
 vertex NebulaOut nebulaVertex(uint vertexID [[vertex_id]], uint instanceID [[instance_id]],
                               constant NebulaGPU *nebulae [[buffer(0)]], constant NebulaUniforms &u [[buffer(1)]]) {
@@ -71,7 +82,7 @@ static float2 sphereHit(float3 origin, float3 direction) {
 }
 
 fragment float4 nebulaFragment(NebulaOut in [[stage_in]], constant NebulaGPU *nebulae [[buffer(0)]],
-                               constant NebulaUniforms &u [[buffer(1)]]) {
+                               constant NebulaUniforms &u [[buffer(1)]], constant NebulaLight *lights [[buffer(2)]]) {
     NebulaGPU n = nebulae[in.instance];
     // Build the view ray from the camera basis; unprojecting near the tiny near plane loses float precision.
     float2 ndc = float2(in.position.x / u.viewport.x * 2 - 1, 1 - in.position.y / u.viewport.y * 2);
@@ -91,6 +102,8 @@ fragment float4 nebulaFragment(NebulaOut in [[stage_in]], constant NebulaGPU *ne
     bool shell = n.radii.w > 0.5f;
     float seed = n.params.x;
     float3 offset = float3(fract(seed * 0.000123f), fract(seed * 0.000371f), fract(seed * 0.000713f)) * 50;
+    int lightCount = min(int(n.params.z), kMaxLights);
+    float lightSoftening = max(n.high.w * 0.35f, 0.3f);
     const int steps = 28;
     float stepLength = (hit.y - hit.x) / steps;
     float3 emission = 0;
@@ -107,10 +120,16 @@ fragment float4 nebulaFragment(NebulaOut in [[stage_in]], constant NebulaGPU *ne
             // Limb-brightened spherical shell: density only near r = 1 - thickness / 2, so path length
             // through the shell is longest at the projected edge and a ring appears from any direction.
             float shellRadius = 1 - thickness;
+            if (type == 4) {
+                // SNR: the shock front is torn and uneven, so the shell radius itself wanders with
+                // (single-octave, cheap) noise. Large SNRs fill the screen, so keep this light.
+                shellRadius -= (noise3(p * 2.5f + offset + 41) - 0.5f) * 0.25f;
+            }
             float d = abs(r - shellRadius) / thickness;
-            density = exp(-d * d * 3);
+            density = exp(-d * d * (type == 4 ? 1.5f : 3.0f));
+            if (density < 0.01f) continue;
             float filament = fbm(p * (type == 4 ? 6.0f : 3.0f) + offset);
-            density *= type == 4 ? smoothstep(0.35f, 0.75f, filament) * 2.5f : 0.5f + filament;
+            density *= type == 4 ? (smoothstep(0.35f, 0.75f, filament) + pow(1 - abs(2 * filament - 1), 6.0f) * 1.5f) * 2.0f : 0.5f + filament;
             if (type == 3) {
                 // PN: teal [O III] interior, red H-alpha / [N II] rim.
                 float inner = exp(-r * r * 4) * 0.35f;
@@ -122,19 +141,39 @@ fragment float4 nebulaFragment(NebulaOut in [[stage_in]], constant NebulaGPU *ne
                 color = mix(float3(1.0f, 0.22f, 0.25f), float3(0.3f, 0.55f, 1.0f), smoothstep(0.35f, 0.65f, hue));
             }
         } else {
-            // Irregular cloud: soft ellipsoid modulated by domain-warped fbm.
-            float3 warp = p + 0.6f * float3(fbm(p * 1.5f + offset), fbm(p * 1.5f + offset + 5), fbm(p * 1.5f + offset + 9));
+            // Irregular cloud. The boundary radius is displaced by noise so the edge is ragged and soft,
+            // the body mixes broad domain-warped fbm with ridged filaments that reach past the bulk.
+            float3 w = float3(fbm(p * 1.5f + offset), fbm(p * 1.5f + offset + 5), fbm(p * 1.5f + offset + 9));
+            float3 warp = p + 0.7f * w;
             float noise = fbm(warp * 2.2f + offset);
-            float falloff = saturate(1 - r * r);
-            density = falloff * smoothstep(0.3f, 0.8f, noise + falloff * 0.35f) * 1.6f;
+            // Reuse the warp noise to displace the boundary (no extra fbm per sample).
+            float edge = r + (w.x + w.y - 1.0f) * 0.6f;
+            float body = smoothstep(0.95f, 0.15f, edge);
+            float reach = smoothstep(1.0f, 0.55f, r);
+            float gate = smoothstep(0.3f, 0.6f, noise) * reach;
+            float filament = gate > 0.01f ? ridged(warp * 3.2f + offset + 31) : 0.0f;
+            density = body * body * smoothstep(0.35f, 0.9f, noise + body * 0.25f) * 1.3f + gate * filament * 1.6f;
             if (type == 0) {
                 // Emission: pink-red H-alpha with teal [O III] in the hot core.
                 color = mix(float3(0.25f, 0.85f, 0.8f), float3(1.0f, 0.28f, 0.42f), smoothstep(0.0f, 0.55f, r + noise * 0.3f));
             } else if (type == 1) {
                 color = float3(0.35f, 0.55f, 1.0f);
             } else {
-                // Dark: absorbing dust with a faint brown scattering rim for findability.
-                color = float3(0.45f, 0.3f, 0.18f) * (0.15f + 0.6f * smoothstep(0.5f, 1.0f, r));
+                // Dark: pure absorber, no own light.
+                color = 0;
+            }
+            if (lightCount > 0 && type != 2) {
+                // Illumination by nearby catalog stars (inverse-square, softened by the cloud size).
+                float3 world = rotate(n.rotation, p * radii);
+                float3 lit = 0;
+                for (int k = 0; k < lightCount; k++) {
+                    NebulaLight light = lights[in.instance * kMaxLights + k];
+                    float3 delta = light.position.xyz - world;
+                    float falloff = 1 / (1 + dot(delta, delta) / (lightSoftening * lightSoftening));
+                    // Reflection nebulae take the star's color; emission gas keeps its line colors.
+                    lit += (type == 1 ? light.color.rgb : float3(1)) * light.color.a * falloff;
+                }
+                color *= 0.3f + 1.7f * (1 - exp(-lit));
             }
         }
         float worldStep = stepLength * worldPerLocal;
@@ -152,8 +191,9 @@ fragment float4 nebulaFragment(NebulaOut in [[stage_in]], constant NebulaGPU *ne
     float3 rgb = 1 - exp(-emission * scale * brightness * nearFade * 3.5f);
     if (type == 2) {
         // Premultiplied output: alpha darkens what is behind (stars), rgb adds the dusty rim.
-        float alpha = saturate((1 - exp(-opticalDepth * scale * 9.0f)) * min(brightness, 1.5f) * nearFade);
-        return float4(rgb * 0.5f, alpha * 0.9f);
+        // Pure absorber: no emitted light, only dims what is behind it. Not tied to the emission gain.
+        float alpha = saturate((1 - exp(-opticalDepth * scale * 9.0f)) * nearFade);
+        return float4(0, 0, 0, alpha * 0.9f);
     }
     return float4(rgb, 0);
 }
