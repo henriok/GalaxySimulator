@@ -137,6 +137,8 @@ final class StarRenderer: NSObject, MTKViewDelegate {
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         var centres = thinningCentres(model.filter.homeworldCentres)
         encoder.setVertexBytes(&centres, length: MemoryLayout<SIMD4<Float>>.stride * thinningMaxCentres, index: 2)
+        var focus = focusUniform(model.focusPoint)
+        encoder.setVertexBytes(&focus, length: MemoryLayout<SIMD4<Float>>.stride, index: 3)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: starCount)
         drawKoinon(encoder: encoder, device: view.device, uniforms: uniforms)
         // Separate layer: emission adds light, dark clouds absorb the stars drawn behind them.

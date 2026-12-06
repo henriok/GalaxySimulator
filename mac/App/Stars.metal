@@ -28,7 +28,7 @@ static bool keepsInThinnedCore(float distance, float3 position, float magnitude,
 
 vertex VertexOut starVertex(uint vertexID [[vertex_id]], uint instanceID [[instance_id]],
                             constant Star *stars [[buffer(0)]], constant Uniforms &u [[buffer(1)]],
-                            constant float4 *centres [[buffer(2)]]) {
+                            constant float4 *centres [[buffer(2)]], constant float4 &focus [[buffer(3)]]) {
     Star star = stars[instanceID];
     uint flags = star.info.y;
     // Filters run per frame on the GPU: distance, magnitude, reliable distance and name mode.
@@ -45,7 +45,18 @@ vertex VertexOut starVertex(uint vertexID [[vertex_id]], uint instanceID [[insta
     if (!visible || clip.w <= 0 || clip.z < 0) {
         out.position = float4(2,2,2,1); out.uv = corner; out.color = 0; out.alpha = 0; return out;
     }
-    float brightness = u.options.z ? clamp((8 - star.high.w) / 12, 0.08f, 1.0f) : 1.0f;
+    float brightness = 1.0f;
+    if (u.options.z) {
+        // "Jordsynlighet": apparent magnitude from the focus point (w = 1) or the Sun. M_G0 is recovered from the
+        // Earth magnitude, distance and Earth-line extinction; no extinction is applied along the focus line.
+        float magnitude = star.high.w;
+        if (focus.w > 0 && !isinf(magnitude)) {
+            float absolute = star.low.w < 0.001f ? 4.83f : magnitude - 5 * log10(star.low.w / 32.6156f) - as_type<float>(star.info.w);
+            float3 position = star.high.xyz + star.low.xyz;
+            magnitude = absolute + 5 * log10(max(length(position - focus.xyz), 1e-4f) / 32.6156f);
+        }
+        brightness = clamp((8 - magnitude) / 12, 0.08f, 1.0f);
+    }
     float radius = clamp(90.0f / clip.w, 1.2f, 7.0f) * u.viewport.z;
     if (star.info.x == u.options.w) radius = max(radius, 5.0f * u.viewport.z);
     clip.xy += corner * radius * 2 / u.viewport.xy * clip.w;

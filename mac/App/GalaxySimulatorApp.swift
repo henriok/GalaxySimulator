@@ -94,8 +94,17 @@ struct ContentView: View {
                     if let hovered = model.hovered, model.filter.includes(model.stars[hovered.index]) {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(hovered.name).font(.callout.bold()).lineLimit(2)
+                            if let star = model.koinonByRenderIndex[hovered.index] {
+                                Text("Koïnon · \(koinonSummary(star))").foregroundStyle(koinonColor(star.affiliation))
+                            }
                             if let distance = Double(hovered.fields["distance_ly"] ?? "") {
-                                Text("\(distance.formatted(.number.precision(.fractionLength(1)))) ljusår från solen")
+                                if !model.focusPoint.isSun, let focus = model.focusDistance(hovered.index) {
+                                    Text(focus < 0.01 ? "Fokuspunkt" : "\(focus.formatted(.number.precision(.fractionLength(1)))) ljusår \(model.focusPoint.fromText)")
+                                }
+                                if !(hovered.fields["id"] == "sun") {
+                                    Text("\(distance.formatted(.number.precision(.fractionLength(1)))) ljusår från Solen")
+                                        .foregroundStyle(model.focusPoint.isSun ? .primary : .secondary)
+                                }
                             }
                             if hovered.fields["distance_reliable"] == "0" {
                                 Label("Osäkert avstånd", systemImage: "exclamationmark.triangle").foregroundStyle(.yellow)
@@ -114,7 +123,10 @@ struct ContentView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(star.name).font(.callout.bold()).lineLimit(2)
                             Text(koinonSummary(star)).foregroundStyle(koinonColor(star.affiliation))
-                            Text("\(star.distanceFromNivaLy.formatted(.number.precision(.fractionLength(0)))) ljusår från Niva · \(star.distanceLy.formatted(.number.precision(.fractionLength(0)))) från solen")
+                            Text("\(star.distanceFromNivaLy.formatted(.number.precision(.fractionLength(0)))) ljusår från Niva · \(star.distanceLy.formatted(.number.precision(.fractionLength(0)))) från Solen")
+                            if !model.focusPoint.isSun, model.focusPoint.name != "Niva" {
+                                Text("\(model.focusDistance(star).formatted(.number.precision(.fractionLength(1)))) ljusår \(model.focusPoint.fromText)")
+                            }
                             Text("Klicka på stjärnan eller namnet för att välja").foregroundStyle(.secondary)
                         }
                         .font(.caption).padding(10).frame(width: 260, alignment: .leading)
@@ -126,7 +138,10 @@ struct ContentView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(nebula.name).font(.callout.bold()).lineLimit(2)
                             Text(nebula.type.title).foregroundStyle(nebula.type.labelColor)
-                            Text("\(nebula.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår från solen")
+                            Text("\(nebula.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår från Solen")
+                            if !model.focusPoint.isSun {
+                                Text("\(model.focusDistance(nebula).formatted(.number.precision(.fractionLength(0)))) ljusår \(model.focusPoint.fromText)")
+                            }
                             Text("Storlek: \(nebula.sizeDescription)")
                             if !nebula.distanceReliable {
                                 Label("Osäkert avstånd", systemImage: "exclamationmark.triangle").foregroundStyle(.yellow)
@@ -227,7 +242,7 @@ struct ContentView: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Toggle("Endast pålitliga avstånd", isOn: $model.filter.reliableOnly)
-                    Toggle("Jordsynlighet", isOn: $model.filter.earthBrightness)
+                    Toggle(model.focusPoint.isSun ? "Jordsynlighet" : "Synlighet \(model.focusPoint.fromText)", isOn: $model.filter.earthBrightness)
                     Toggle("Visa namn", isOn: $model.labelsEnabled)
                     Picker("Urval", selection: $model.filter.names) {
                         Text("Alla stjärnor").tag(0)
@@ -236,6 +251,12 @@ struct ContentView: View {
                     }
                 }
                 Button("Återställ kamera") { model.reset() }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Fokuspunkt: \(model.focusPoint.name)").font(.callout.bold()).foregroundStyle(model.focusPoint.isSun ? Color.primary : Color.orange)
+                    Text("Avstånd och synlighet räknas \(model.focusPoint.fromText). \"Flyg till stjärnan\" flyttar fokuspunkten.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if !model.focusPoint.isSun { Button("Fokus på Solen") { model.resetFocus() } }
+                }
                 Divider()
                 VStack(alignment: .leading, spacing: 10) {
                     Toggle("Nebulosor", isOn: $model.nebulaFilter.enabled).font(.headline)
@@ -287,7 +308,7 @@ struct ContentView: View {
                 Divider()
                 Text("\(model.stars.count.formatted()) katalogposter\n\(model.gpuName)\nMetal-rendering · lokal katalog")
                     .font(.caption).foregroundStyle(.secondary)
-                Text("Jordsynlighet använder katalogens magnitud från jorden, inte ljusstyrka från kamerans position.")
+                Text("Jordsynlighet använder katalogens magnitud från Jorden, eller från fokuspunkten när en annan stjärna är vald (M_G0 + 5 log10(d/10 pc), utan extinktion längs den linjen), inte ljusstyrka från kamerans position.")
                     .font(.caption).foregroundStyle(.secondary)
             }.padding(20)
         }.background(.background)
@@ -298,9 +319,10 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack { Text(metadata.name).font(.title3.bold()); Spacer(); Button { model.selected = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain) }
                 Button("Flyg till stjärnan") { model.focus(metadata) }
+                focusRows(metadata)
                 ForEach([("catalog_name", "Katalog"), ("source_type", "Källa"), ("layer", "Lager"), ("spectral_class", "Spektralklass"),
-                         ("constellation", "Stjärnbild"), ("distance_ly", "Avstånd (ly)"), ("distance_quality", "Avståndskvalitet"),
-                         ("distance_source", "Avståndskälla"), ("apparent_magnitude", "Magnitud från jorden"),
+                         ("constellation", "Stjärnbild"), ("distance_ly", "Avstånd från Solen (ly)"), ("distance_quality", "Avståndskvalitet"),
+                         ("distance_source", "Avståndskälla"), ("apparent_magnitude", "Magnitud från Jorden"),
                          ("mass_solar", "Massa (solmassor)"), ("mass_source", "Massakälla"),
                          ("luminosity_solar", "Luminositet (solluminositeter)"), ("luminosity_source", "Luminositetskälla"),
                          ("spectral_class_source", "Spektralkälla")], id: \.0) { key, title in
@@ -333,10 +355,19 @@ struct ContentView: View {
                 HStack { Text(star.name).font(.title3.bold()); Spacer(); Button { model.selectedKoinon = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain) }
                 Text(koinonSummary(star)).foregroundStyle(koinonColor(star.affiliation))
                 Button("Flyg till stjärnan") { model.focus(star) }
+                if !model.focusPoint.isSun {
+                    let distance = model.focusDistance(star)
+                    focusRow("Avstånd \(model.focusPoint.fromText) (ly)", distance < 0.01 ? "Fokuspunkt" : distance.formatted(.number.precision(.fractionLength(1))))
+                    if let absolute = star.absMagV {
+                        let position = SIMD3(star.positionLy[0], star.positionLy[1], star.positionLy[2])
+                        focusRow("Synlighet \(model.focusPoint.fromText)",
+                                 apparentMagnitude(absolute: absolute, positionLy: position, focus: model.focusPoint).map(visibilityDescription) ?? "Fokuspunkt (avstånd 0)")
+                    }
+                }
                 koinonRows(star)
                 let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
-                ForEach([("Avstånd från solen (ly)", star.distanceLy.formatted(format)),
-                         ("Magnitud från jorden", star.apparentMagFromSun.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "Okänd"),
+                ForEach([("Avstånd från Solen (ly)", star.distanceLy.formatted(format)),
+                         ("Magnitud från Jorden", star.apparentMagFromSun.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "Okänd"),
                          ("Kartkoordinater x, y, z (ly)", star.chartLy.map { $0.formatted(.number.precision(.fractionLength(2))) }.joined(separator: ", ")),
                          ("Kart-id", "#\(star.chartIndex)")], id: \.0) { title, value in
                     VStack(alignment: .leading, spacing: 3) {
@@ -373,6 +404,22 @@ struct ContentView: View {
         Text("Källa: NASA Exoplanet Archive. Urval: de 100 intressantaste systemen inom 100 pc.").font(.caption2).foregroundStyle(.secondary)
     }
 
+    /// Distance and visibility from the focus point; only shown when the focus is not the Sun.
+    @ViewBuilder private func focusRows(_ metadata: StarMetadata) -> some View {
+        let focus = model.focusPoint
+        if !focus.isSun, let distance = model.focusDistance(metadata.index) {
+            focusRow("Avstånd \(focus.fromText) (ly)", distance < 0.01 ? "Fokuspunkt" : distance.formatted(.number.precision(.fractionLength(2))))
+            focusRow("Synlighet \(focus.fromText)", distance < 0.01 ? "Fokuspunkt (avstånd 0)" : model.focusMagnitude(metadata).map(visibilityDescription) ?? "Okänd")
+        }
+    }
+
+    private func focusRow(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title).font(.caption).foregroundStyle(.orange)
+            Text(value).font(.callout).textSelection(.enabled)
+        }
+    }
+
     /// Koinon world-building fields shared by the Koinon inspector and the real-star inspector.
     @ViewBuilder private func koinonRows(_ star: KoinonStar) -> some View {
         let format = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...4))
@@ -396,11 +443,14 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack { Text(nebula.name).font(.title3.bold()); Spacer(); Button { model.selectedNebula = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain) }
                 Button("Flyg till nebulosan") { model.focus(nebula) }
+                if !model.focusPoint.isSun {
+                    focusRow("Avstånd \(model.focusPoint.fromText) (ly)", model.focusDistance(nebula).formatted(.number.precision(.fractionLength(0))))
+                }
                 let rows: [(String, String)] = [
                     ("Typ", nebula.type.title + (nebula.shell ? " (sfäriskt skal)" : "")),
-                    ("Avstånd (ly)", "\(nebula.distanceLy.formatted(.number.precision(.fractionLength(0)))) ± \(nebula.distanceErrLy.formatted(.number.precision(.fractionLength(0))))"),
+                    ("Avstånd från Solen (ly)", "\(nebula.distanceLy.formatted(.number.precision(.fractionLength(0)))) ± \(nebula.distanceErrLy.formatted(.number.precision(.fractionLength(0))))"),
                     ("Avståndskälla", nebula.distanceSource),
-                ] + (nebula.nearestHomeworld.map { [("Närmaste hemvärld", "\($0.name), \($0.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår")] } ?? []) + [
+                ] + (model.nearestHomeworld(nebula).map { [("Närmaste hemvärld", "\($0.name), \($0.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår")] } ?? []) + [
                     ("Storlek (ly)", nebula.sizeDescription),
                     ("Storlekskälla", nebula.sizeSource),
                     ("Rektascension / deklination", "\(nebula.raDeg.formatted(.number.precision(.fractionLength(3))))° / \(nebula.decDeg.formatted(.number.precision(.fractionLength(3))))°"),
@@ -488,7 +538,7 @@ func planetDetails(_ planet: PlanetSystem.Planet) -> String {
     if let m = planet.massEarth { parts.append("\(m.formatted(short)) M⊕") }
     if let a = planet.semiMajorAxisAu { parts.append("\(a.formatted(short)) AE") }
     if let p = planet.periodDays { parts.append(p < 1000 ? "\(p.formatted(short)) d" : "\((p / 365.25).formatted(short)) år") }
-    if let s = planet.insolationEarth { parts.append("\(s.formatted(short))× jordens instrålning") }
+    if let s = planet.insolationEarth { parts.append("\(s.formatted(short))× Jordens instrålning") }
     if let t = planet.eqTempK { parts.append("\(Int(t)) K") }
     parts.append("\(planet.method)\(planet.year.map { ", \($0)" } ?? "")")
     return parts.joined(separator: " · ")

@@ -48,6 +48,8 @@ final class AppModel {
     var query = ""
     var filter = SceneFilter()
     var camera = OrbitCamera()
+    /// Reference point for distances and "Jordsynlighet": the Sun, or the star last flown to.
+    var focusPoint = FocusPoint.sun
     var labelsEnabled = false
     var loading = true
     var error: String?
@@ -135,7 +137,14 @@ final class AppModel {
                 case .nebula(let index):
                     hoveredNebula = nebulae.indices.contains(index) ? nebulae[index] : nil
                 case .koinon(let index):
-                    hoveredKoinon = koinon.indices.contains(index) ? koinon[index] : nil
+                    // Real chart stars (the Sun's homeworld label) show the catalog star's card, with its Koinon line.
+                    if koinon.indices.contains(index), let link = koinon[index].catalogLink {
+                        let metadata = try await service.details(link.renderIndex)
+                        guard !Task.isCancelled, hoverIndex == hit else { return }
+                        hovered = metadata
+                    } else {
+                        hoveredKoinon = koinon.indices.contains(index) ? koinon[index] : nil
+                    }
                 }
             } catch { /* Hover must not interrupt exploration with an error panel. */ }
         }
@@ -170,6 +179,7 @@ final class AppModel {
         if !star.reliableDistance { filter.reliableOnly = false }
         if !star.labelable || (filter.names == 2 && !star.commonName) { filter.names = 0 }
         refreshCount()
+        focusPoint = star.isSun ? .sun : FocusPoint(id: metadata.id, name: metadata.name, positionLy: star.position)
         fly(to: scenePosition(star), radius: max(2.5, min(18, Double(star.distance) * 0.18)))
     }
     func focus(_ nebula: Nebula) {
@@ -191,6 +201,7 @@ final class AppModel {
         }
         selectedKoinon = star; selected = nil; selectedNebula = nil
         koinonFilter.enabled = true
+        focusPoint = FocusPoint(id: star.id, name: star.name, positionLy: SIMD3(star.positionLy[0], star.positionLy[1], star.positionLy[2]))
         fly(to: star.scenePosition, radius: 18)
     }
     private func fly(to end: SIMD3<Double>, radius endRadius: Double) {
@@ -208,5 +219,31 @@ final class AppModel {
         }
     }
     func stopFlight() { flight?.cancel(); hover(nil) }
-    func reset() { stopFlight(); camera = OrbitCamera() }
+    func reset() { stopFlight(); camera = OrbitCamera(); focusPoint = .sun }
+    /// Distances and visibility from the Sun again; the camera stays where it is.
+    func resetFocus() { focusPoint = .sun }
+    /// Distance (ly) from the focus point to a catalog star.
+    func focusDistance(_ index: Int) -> Double? {
+        stars.indices.contains(index) ? focusPoint.distanceLy(to: stars[index].position) : nil
+    }
+    func focusDistance(_ star: KoinonStar) -> Double {
+        focusPoint.distanceLy(to: SIMD3(star.positionLy[0], star.positionLy[1], star.positionLy[2]))
+    }
+    func focusDistance(_ nebula: Nebula) -> Double {
+        focusPoint.distanceLy(to: SIMD3(nebula.positionLy[0], nebula.positionLy[1], nebula.positionLy[2]))
+    }
+    /// Nearest homeworld among all Koinon homeworlds (the Sun included); falls back to the catalog field.
+    func nearestHomeworld(_ nebula: Nebula) -> (name: String, distanceLy: Double)? {
+        let position = SIMD3(nebula.positionLy[0], nebula.positionLy[1], nebula.positionLy[2])
+        return nearestKoinonHomeworld(koinon, to: position) ?? nebula.nearestHomeworld.map { ($0.name, $0.distanceLy) }
+    }
+    /// Apparent magnitude of a catalog star from the focus point (M_G0 from apparent_mag_sun); nil for the focus itself.
+    func focusMagnitude(_ metadata: StarMetadata) -> Double? {
+        guard stars.indices.contains(metadata.index) else { return nil }
+        let star = stars[metadata.index]
+        guard let fromSun = Double(metadata.fields["apparent_mag_sun"] ?? metadata.fields["apparent_magnitude"] ?? "") ?? (star.isSun ? -26.74 : nil)
+        else { return nil }
+        let absolute = absoluteMagnitude(apparentFromSun: fromSun, distanceLy: Double(star.distance), isSun: star.isSun)
+        return apparentMagnitude(absolute: absolute, positionLy: star.position, focus: focusPoint)
+    }
 }

@@ -113,6 +113,54 @@ struct OrbitCamera {
     }
 }
 
+/// Reference point for distances and visibility: the Sun by default, or the star the camera last flew to.
+/// `positionLy` is catalog ICRS light-years (like RenderStar.position), not scene coordinates.
+struct FocusPoint: Equatable {
+    var id: String
+    var name: String
+    var positionLy: SIMD3<Double>
+    static let sun = FocusPoint(id: "sun", name: "Solen", positionLy: .zero)
+    var isSun: Bool { id == FocusPoint.sun.id }
+    /// "från Solen", "från Niva".
+    var fromText: String { "från \(name)" }
+    func distanceLy(to positionLy: SIMD3<Double>) -> Double { simd_distance(self.positionLy, positionLy) }
+}
+
+/// The Sun's absolute magnitude (V and G alike at this precision).
+let sunAbsoluteMagnitude = 4.83
+let lyPerParsec = 3.261563777
+/// Naked-eye limit used by the homeworld-sky catalog layer.
+let nakedEyeLimit = 6.5
+
+/// m = M + 5 log10(d / 10 pc), like scripts/homeworlds.apparent_from (no extinction along the observer line).
+func apparentMagnitude(absolute: Double, distanceLy: Double) -> Double {
+    absolute + 5 * log10(max(distanceLy / lyPerParsec, 1e-6) / 10)
+}
+
+/// Extinction-free absolute magnitude M_G0 of a catalog star from its pipeline magnitude seen from the Sun
+/// (apparent_mag_sun = M_G0 + 5 log10(d/10 pc)). The Sun itself uses its absolute magnitude.
+func absoluteMagnitude(apparentFromSun: Double, distanceLy: Double, isSun: Bool) -> Double {
+    isSun || distanceLy <= 0 ? sunAbsoluteMagnitude : apparentFromSun - 5 * log10(max(distanceLy / lyPerParsec, 1e-6) / 10)
+}
+
+/// Apparent magnitude from `focus`, or nil for the focus star itself (distance below 0.01 ly).
+func apparentMagnitude(absolute: Double, positionLy: SIMD3<Double>, focus: FocusPoint) -> Double? {
+    let distance = focus.distanceLy(to: positionLy)
+    return distance < 0.01 ? nil : apparentMagnitude(absolute: absolute, distanceLy: distance)
+}
+
+/// "4,2 mag · synlig med blotta ögat" / "9,8 mag · inte synlig med blotta ögat".
+func visibilityDescription(_ magnitude: Double) -> String {
+    let value = magnitude.formatted(.number.precision(.fractionLength(1)))
+    return magnitude <= nakedEyeLimit ? "\(value) mag · synlig med blotta ögat" : "\(value) mag · inte synlig med blotta ögat"
+}
+
+/// GPU focus for the brightness option: scene xyz, w = 1 when the focus is not the Sun.
+func focusUniform(_ focus: FocusPoint) -> SIMD4<Float> {
+    let p = focus.positionLy
+    return focus.isSun ? .zero : SIMD4(Float(p.x), Float(p.z), Float(-p.y), 1)
+}
+
 func scenePosition(_ star: RenderStar) -> SIMD3<Double> {
     SIMD3(star.position.x, star.position.z, -star.position.y)
 }

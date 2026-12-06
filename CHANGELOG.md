@@ -4,6 +4,18 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06 (11)
+
+### Added
+- A focus point. "Flyg till stjärnan" (also for Koïnon stars and from search) makes that star the focus point, shown in the sidebar as "Fokuspunkt: <name>" with a "Fokus på Solen" button; "Återställ kamera" also returns the focus to the Sun.
+- With a focus other than the Sun, the information panels and hover cards for stars, Koïnon stars and nebulae show "Avstånd från <focus>" in orange, and the distance from the Sun stays as a separate row.
+- Stars and Koïnon stars show "Synlighet från <focus>": the apparent magnitude from the focus point and whether it is visible to the naked eye (6.5 mag or brighter). It uses the same formula as the homeworld skies, M_G0 + 5 log10(d/10 pc), without extinction along the focus line; the Sun uses M = 4.83. The focus star itself is marked "Fokuspunkt".
+- The "Jordsynlighet" switch becomes "Synlighet från <focus>" and dims the stars as seen from the focus point.
+
+### Fixed
+- The Sun is treated as a Koïnon homeworld everywhere: it gets its Koïnon homeworld label at the catalog Sun (no duplicate marker), its hover card shows the Koïnon affiliation, Koïnon search marks it, and "Närmaste hemvärld" for nebulae now considers all nine homeworlds, the Sun included (previously only Niva and Tal'Ashan).
+- "Solen" and "Jorden" are always written with a capital letter in the app ("från Solen", "Magnitud från Jorden", "Jordens instrålning").
+
 ## [0.6.2] - 2026-12-06 (10)
 
 ### Fixed

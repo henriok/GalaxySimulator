@@ -85,6 +85,13 @@ struct KoinonFilter: Equatable {
     func includes(_ star: KoinonStar) -> Bool { enabled }
 }
 
+/// Nearest Koinon homeworld (the Sun included) to an ICRS ly position.
+func nearestKoinonHomeworld(_ stars: [KoinonStar], to positionLy: SIMD3<Double>) -> (name: String, distanceLy: Double)? {
+    stars.filter { $0.homeworld && $0.positionLy.count == 3 }
+        .map { ($0.name, simd_distance(SIMD3($0.positionLy[0], $0.positionLy[1], $0.positionLy[2]), positionLy)) }
+        .min { $0.1 < $1.1 }
+}
+
 /// ICRS positions of the Koinon homeworlds other than the Sun, used as "Jämn täthet" centres.
 func homeworldThinningCentres(_ stars: [KoinonStar]) -> [SIMD3<Double>] {
     stars.filter { $0.homeworld && $0.distanceLy > 1 && $0.positionLy.count == 3 }

@@ -37,14 +37,15 @@ func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex:
     if let selectedName { placeStar(selectedName) }
     // Koinon names: selected first, then homeworlds, then affiliated colonies, then (optionally) the rest.
     // They follow the Koinon "names" switch, not the general star/nebula `enabled` flag.
-    // Real chart stars are labelled by the star layer, so they are skipped here.
+    // Fictional stars only; real chart stars are labelled by the star layer, except real homeworlds (the Sun),
+    // which get their Koinon homeworld label at the catalog star unless the star layer already labels it as selected.
     if koinonFilter.enabled {
         func rank(_ star: KoinonStar) -> Int {
             star.id == selectedKoinon ? 0 : star.homeworld ? 1 : star.affiliation != nil ? 2 : 3
         }
         let order = koinon.indices.filter { index in
             let star = koinon[index]
-            guard !star.isReal else { return false }
+            if let link = star.catalogLink, !star.homeworld || link.renderIndex == selectedIndex { return false }
             return star.id == selectedKoinon || (koinonFilter.showsNames && (rank(star) < 3 || koinonFilter.allNames))
         }.sorted { rank(koinon[$0]) != rank(koinon[$1]) ? rank(koinon[$0]) < rank(koinon[$1]) : $0 < $1 }
         var placed = 0
@@ -90,6 +91,7 @@ func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex:
     }
     var starCount = labels.filter { $0.nebula == nil && $0.koinon == nil }.count
     let placedStars = Set(labels.compactMap { $0.nebula == nil && $0.koinon == nil ? $0.index : nil })
+        .union(labels.compactMap { $0.koinon.flatMap { koinon[$0].catalogLink?.renderIndex } })
     for metadata in namedStars where enabled && metadata.index != selectedName?.index && !placedStars.contains(metadata.index) {
         if starCount >= 120 { break }
         let before = labels.count
@@ -186,7 +188,9 @@ func searchMarkers(model: AppModel, size: CGSize) -> [SearchMarker] {
         if let marker = searchMarker(id: nebula.id, position: nebula.scenePosition, kind: .nebula,
                                      hidden: !model.nebulaFilter.includes(nebula), camera: model.camera, size: size) { markers.append(marker) }
     }
-    for star in model.koinonResults where !star.isReal {
+    // Real chart stars sit on their catalog star; skip those already marked as catalog search hits.
+    let starHits = Set(model.results.map(\.index))
+    for star in model.koinonResults where star.catalogLink.map({ !starHits.contains($0.renderIndex) }) ?? true {
         if let marker = searchMarker(id: star.id, position: star.scenePosition, kind: .koinon,
                                      hidden: !model.koinonFilter.enabled, camera: model.camera, size: size) { markers.append(marker) }
     }

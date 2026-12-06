@@ -119,7 +119,22 @@ func koinonSmoke(root: URL, catalog: Catalog) throws {
     let labels = sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: true, filter: SceneFilter(), camera: camera,
                              size: size, koinon: stars, koinonFilter: filter, selectedKoinon: niva.id)
     try require(labels.first?.hit == .koinon(index), "Selected Koinon star is labelled first")
-    try require(labels.allSatisfy { label in label.koinon.map { !stars[$0].isReal } ?? true }, "Real chart stars are labelled by the star layer")
+    try require(labels.allSatisfy { label in label.koinon.map { !stars[$0].isReal || stars[$0].homeworld } ?? true },
+                "Only real homeworlds (the Sun) get a Koinon label on a catalog star")
+    // The Sun is a Koinon homeworld: listed, searchable, labelled at the origin and the nearest homeworld near the Sun.
+    let sunIndex = try { () -> Int in
+        guard let found = stars.firstIndex(where: { $0.name == "Solen" && $0.homeworld && $0.catalogLink?.id == "sun" }) else {
+            throw CatalogError.invalid("The Sun must be a linked Koinon homeworld")
+        }
+        return found
+    }()
+    try require(stars.filter(\.homeworld).contains { $0.id == stars[sunIndex].id }, "The Sun is in the homeworld list")
+    try require(KoinonCatalog.search(stars, "Solen").first?.id == stars[sunIndex].id, "Koinon search finds the Sun")
+    let sunLabels = sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: false, filter: SceneFilter(), camera: OrbitCamera(),
+                                size: size, koinon: stars, koinonFilter: filter)
+    try require(sunLabels.contains { $0.hit == .koinon(sunIndex) }, "The Sun gets its Koinon homeworld label")
+    try require(nearestKoinonHomeworld(stars, to: SIMD3(10, 20, 30))?.name == "Solen", "Nearest homeworld near the Sun is the Sun")
+    try require(nearestKoinonHomeworld(stars, to: SIMD3(452, -2690, -1900))?.name == "Tal'Ashan", "Nearest homeworld near Tal'Ashan")
     // Koinon names are independent of the general label switch.
     let koinonOnly = sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: false, filter: SceneFilter(), camera: camera,
                                  size: size, koinon: stars, koinonFilter: filter)
@@ -138,6 +153,38 @@ func koinonSmoke(root: URL, catalog: Catalog) throws {
     let behind = searchMarker(id: "b", position: camera.position - camera.forward * 100 + camera.right * 10, kind: .star,
                               hidden: false, camera: camera, size: size)
     try require(behind?.onScreen == false && behind!.point.x > 256 && behind!.point.x <= 512, "Edge arrow for a hit behind the camera")
+}
+
+/// Focus point: distances and apparent magnitudes relative to the star last flown to.
+func focusSmoke(catalog: Catalog) throws {
+    let sirius = try { () -> (RenderStar, StarMetadata) in
+        for star in catalog.stars where star.labelable && star.distance > 8 && star.distance < 9 {
+            if let metadata = try catalog.metadata(at: Int(star.index)), metadata.name.contains("Sirius") { return (star, metadata) }
+        }
+        throw CatalogError.invalid("Sirius missing")
+    }()
+    let fromSun = Double(sirius.1.fields["apparent_mag_sun"]!)!
+    let absolute = absoluteMagnitude(apparentFromSun: fromSun, distanceLy: Double(sirius.0.distance), isSun: false)
+    // From the Sun the focus formula reproduces the catalog value.
+    let sunView = apparentMagnitude(absolute: absolute, positionLy: sirius.0.position, focus: .sun)!
+    try require(abs(sunView - fromSun) < 0.01, "Sun focus reproduces apparent_mag_sun (\(sunView) vs \(fromSun))")
+    // From Niva the formula reproduces the pipeline's apparent_mag_niva.
+    let niva = FocusPoint(id: "koinon-000", name: "Niva", positionLy: SIMD3(-68.59, -1091.80, -604.79))
+    let fromNiva = apparentMagnitude(absolute: absolute, positionLy: sirius.0.position, focus: niva)!
+    let catalogNiva = Double(sirius.1.fields["apparent_mag_niva"]!)!
+    try require(abs(fromNiva - catalogNiva) < 0.05, "Niva focus matches apparent_mag_niva (\(fromNiva) vs \(catalogNiva))")
+    try require(abs(niva.distanceLy(to: .zero) - 1250) < 0.5, "Sun is 1250 ly from Niva")
+    // The Sun as a target from Niva: M_V = 4.83 at 1250 ly ≈ 12.75 mag. The catalog's apparent_mag_niva (12.59) uses the
+    // pipeline's G-band M_G0 ≈ 4.67, so the two differ by the V-G offset only.
+    let sunFromNiva = apparentMagnitude(absolute: absoluteMagnitude(apparentFromSun: -26.74, distanceLy: 0, isSun: true),
+                                        positionLy: .zero, focus: niva)!
+    try require(abs(sunFromNiva - 12.747) < 0.01, "Sun seen from Niva \(sunFromNiva)")
+    // The focus star itself has no apparent magnitude.
+    let self_ = FocusPoint(id: sirius.1.id, name: sirius.1.name, positionLy: sirius.0.position)
+    try require(apparentMagnitude(absolute: absolute, positionLy: sirius.0.position, focus: self_) == nil, "Focus star itself")
+    try require(!visibilityDescription(1.0).contains("inte") && visibilityDescription(7).contains("inte synlig"), "Visibility wording")
+    try require(focusUniform(.sun) == .zero && focusUniform(niva).w == 1, "GPU focus uniform")
+    print("PASS: focus point (Sirius \(String(format: "%.2f", fromSun)) from the Sun, \(String(format: "%.2f", fromNiva)) from Niva)")
 }
 
 /// Planet systems: 100 linked hosts at the archive distance, few Kepler/K2 systems, labels for hosts.
@@ -382,6 +429,8 @@ do {
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<SmokeUniforms>.stride, index: 1)
         var centres = thinningCentres([])
         encoder.setVertexBytes(&centres, length: MemoryLayout<SIMD4<Float>>.stride * thinningMaxCentres, index: 2)
+        var focus = SIMD4<Float>.zero
+        encoder.setVertexBytes(&focus, length: MemoryLayout<SIMD4<Float>>.stride, index: 3)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: gpu.count)
         encoder.endEncoding(); command.commit(); command.waitUntilCompleted()
         if let error = command.error { throw error }
@@ -395,6 +444,7 @@ do {
     try require(dark == 0, "GPU magnitude filter failed")
     try nebulaSmoke(root: root, device: device, library: library, queue: queue, stars: catalog.stars)
     try koinonSmoke(root: root, catalog: catalog)
+    try focusSmoke(catalog: catalog)
     try thinningSmoke(root: root, catalog: catalog, device: device, library: library, queue: queue)
     try planetSmoke(root: root, catalog: catalog)
     for nameMode in 0...2 {
