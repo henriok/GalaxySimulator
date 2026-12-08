@@ -1,4 +1,4 @@
-import { Button, Callout, Grid, H1, H2, Pill, Row, Select, Stack, Stat, Text, TextInput, Toggle, useCanvasState, useHostTheme, useMemo, useRef, useState } from "cursor/canvas";
+import { Button, Callout, Grid, H1, H2, Pill, Row, Select, Stack, Stat, Text, TextInput, Toggle, useCanvasState, useEffect, useHostTheme, useMemo, useRef, useState } from "cursor/canvas";
 
 type StarRow = [number, number, number, number, number, number, string | null, string | null];
 type KoinonRow = [string, number, number, number, number, number, boolean, string | null];
@@ -99,40 +99,46 @@ function mwSample(ra: number, dec: number): number {
 }
 
 const SKY_BG = "rgb(6,8,14)";
-const SIZE: Record<View, [number, number]> = { north: [720, 720], south: [720, 720], all: [1040, 520] };
+// Map pixel size for a given available area: square for polar maps, 2:1 for the whole sky.
+function mapSize(view: View, availW: number, availH: number): [number, number] {
+  const W = Math.max(320, Math.floor(availW)), H = Math.max(240, Math.floor(availH));
+  if (view === "all") { const w = Math.min(W, 2 * H); return [w, Math.round(w / 2)]; }
+  const side = Math.min(W, H);
+  return [side, side];
+}
 
 type Projected = { s: Star; x: number; y: number };
 
-function toScreen(view: View, ra: number, dec: number): [number, number] | null {
+function toScreen(view: View, ra: number, dec: number, w: number, h: number): [number, number] | null {
   const p = project(view, ra, dec);
   if (!p) return null;
-  const [w, h] = SIZE[view];
-  return view === "all" ? [w / 2 + p[0] * (w / 2 - 6), h / 2 - p[1] * (h / 2 - 6)] : [w / 2 + p[0] * (w / 2 - 6), h / 2 - p[1] * (h / 2 - 6)];
+  return [w / 2 + p[0] * (w / 2 - 6), h / 2 - p[1] * (h / 2 - 6)];
 }
 
-function SkyCanvas({ view, magLimit, showMw, showGrid, showKoinon, constellations, pending, selected, onPick }: {
-  view: View; magLimit: number; showMw: boolean; showGrid: boolean; showKoinon: boolean;
+function SkyCanvas({ view, w, h, magLimit, showMw, showGrid, showKoinon, constellations, pending, selected, onPick }: {
+  view: View; w: number; h: number; magLimit: number; showMw: boolean; showGrid: boolean; showKoinon: boolean;
   constellations: Constellation[]; pending: string | null; selected: string | null; onPick: (key: string) => void;
 }) {
   const theme = useHostTheme();
   const ref = useRef<HTMLCanvasElement | null>(null);
-  const [w, h] = SIZE[view];
-  const scale = view === "all" ? 0.8 : 1;
+  // Stars and labels grow gently with the map, so a full-screen map is not just a sparse blow-up.
+  const zoom = Math.sqrt(Math.max(1, (view === "all" ? h : w) / (view === "all" ? 520 : 720)));
+  const scale = (view === "all" ? 0.8 : 1) * zoom;
 
   const projected = useMemo(() => {
     const out: Projected[] = [];
     for (const s of [...STARS, ...KSTARS]) {
       if (!s.koinon && s.m > magLimit) continue;
       if (s.koinon && !showKoinon) continue;
-      const p = toScreen(view, s.ra, s.dec);
+      const p = toScreen(view, s.ra, s.dec, w, h);
       if (p) out.push({ s, x: p[0], y: p[1] });
     }
     return out;
-  }, [view, magLimit, showKoinon]);
+  }, [view, magLimit, showKoinon, w, h]);
 
   const mwImage = useMemo(() => {
     if (typeof document === "undefined") return null;
-    const step = 3;
+    const step = Math.max(3, Math.round(Math.max(w, h) / 300));
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
     const ctx = c.getContext("2d")!;
@@ -161,13 +167,13 @@ function SkyCanvas({ view, magLimit, showMw, showGrid, showKoinon, constellation
     if (view === "all") ctx.ellipse(w / 2, h / 2, w / 2 - 6, h / 2 - 6, 0, 0, 2 * Math.PI);
     else ctx.arc(w / 2, h / 2, w / 2 - 6, 0, 2 * Math.PI);
     ctx.fillStyle = SKY_BG; ctx.fill(); ctx.clip();
-    if (showMw && mwImage) { ctx.filter = "blur(4px)"; ctx.drawImage(mwImage, 0, 0); ctx.filter = "none"; }
+    if (showMw && mwImage) { ctx.filter = `blur(${Math.round(4 * zoom)}px)`; ctx.drawImage(mwImage, 0, 0); ctx.filter = "none"; }
 
     const line = (pts: [number, number][], color: string, dash: number[] = []) => {
       ctx.strokeStyle = color; ctx.setLineDash(dash); ctx.lineWidth = 1; ctx.beginPath();
       let prev: [number, number] | null = null;
       for (const [ra, dec] of pts) {
-        const p = toScreen(view, ra, dec);
+        const p = toScreen(view, ra, dec, w, h);
         if (p && prev && Math.hypot(p[0] - prev[0], p[1] - prev[1]) < w / 4) ctx.lineTo(p[0], p[1]);
         else if (p) ctx.moveTo(p[0], p[1]);
         prev = p;
@@ -187,7 +193,7 @@ function SkyCanvas({ view, magLimit, showMw, showGrid, showKoinon, constellation
       for (const [a, b] of con.lines) {
         const sa = BY_KEY.get(a), sb = BY_KEY.get(b);
         if (!sa || !sb) continue;
-        const pa = toScreen(view, sa.ra, sa.dec), pb = toScreen(view, sb.ra, sb.dec);
+        const pa = toScreen(view, sa.ra, sa.dec, w, h), pb = toScreen(view, sb.ra, sb.dec, w, h);
         if (!pa || !pb || Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) > w / 3) continue;
         ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
       }
@@ -205,7 +211,7 @@ function SkyCanvas({ view, magLimit, showMw, showGrid, showKoinon, constellation
       if (s.koinon) { ctx.strokeStyle = "rgba(255,200,120,0.9)"; ctx.beginPath(); ctx.arc(x, y, starRadius(s.m, scale) + 2.5, 0, 2 * Math.PI); ctx.stroke(); }
     }
     // Labels: homeworlds and the brightest named stars.
-    ctx.font = "11px -apple-system, system-ui, sans-serif";
+    ctx.font = `${Math.round(11 * zoom)}px -apple-system, system-ui, sans-serif`;
     for (const { s, x, y } of projected) {
       const label = s.koinon ? (s.hw || s.m < 4.5 ? s.name : null) : s.m < 1.5 && s.name ? s.name : null;
       if (!label) continue;
@@ -213,17 +219,17 @@ function SkyCanvas({ view, magLimit, showMw, showGrid, showKoinon, constellation
       ctx.fillText(label, x + starRadius(s.m, scale) + 4, y + 4);
     }
     // Galactic centre marker.
-    const gc = toScreen(view, DATA.gc[0], DATA.gc[1]);
+    const gc = toScreen(view, DATA.gc[0], DATA.gc[1], w, h);
     if (gc) { ctx.strokeStyle = "rgba(190,150,255,0.8)"; ctx.beginPath(); ctx.moveTo(gc[0] - 6, gc[1]); ctx.lineTo(gc[0] + 6, gc[1]); ctx.moveTo(gc[0], gc[1] - 6); ctx.lineTo(gc[0], gc[1] + 6); ctx.stroke(); ctx.fillStyle = "rgba(190,150,255,0.9)"; ctx.fillText("Galaxcentrum", gc[0] + 8, gc[1] - 6); }
     const mark = (key: string | null, color: string) => {
       const s = key ? BY_KEY.get(key) : null;
-      const p = s ? toScreen(view, s.ra, s.dec) : null;
+      const p = s ? toScreen(view, s.ra, s.dec, w, h) : null;
       if (s && p) { ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], starRadius(s.m, scale) + 5, 0, 2 * Math.PI); ctx.stroke(); }
     };
     mark(pending, "rgba(120,220,255,1)");
     ctx.restore();
   };
-  useMemo(() => { if (typeof window !== "undefined") requestAnimationFrame(draw); }, [projected, mwImage, showMw, showGrid, constellations, pending, selected, theme.bg.editor]);
+  useMemo(() => { if (typeof window !== "undefined") requestAnimationFrame(draw); }, [projected, mwImage, showMw, showGrid, constellations, pending, selected, theme.bg.editor, w, h]);
 
   const onClick = (e: { clientX: number; clientY: number; currentTarget: HTMLCanvasElement }) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -237,7 +243,7 @@ function SkyCanvas({ view, magLimit, showMw, showGrid, showKoinon, constellation
   };
 
   return <canvas ref={(el: HTMLCanvasElement | null) => { ref.current = el; if (el) requestAnimationFrame(draw); }} onClick={onClick}
-    style={{ width: "100%", maxWidth: w, aspectRatio: `${w} / ${h}`, cursor: "crosshair", display: "block" }} />;
+    style={{ width: w, height: h, cursor: "crosshair", display: "block" }} />;
 }
 
 function fmtRa(ra: number) { const h = ra / 15; return `${Math.floor(h)}h ${String(Math.floor((h % 1) * 60)).padStart(2, "0")}m`; }
@@ -285,39 +291,57 @@ export default function RilaniStarMap() {
     constellations: cons.map((c) => ({ name: c.name, note: c.note, lines: c.lines, stars: [...new Set(c.lines.flat())].map((k) => { const st = BY_KEY.get(k)!; return { key: k, name: st.name, ra: st.ra, dec: st.dec, mag: st.m }; }) })),
   }, null, 1);
 
-  return (
-    <Stack gap={18} style={{ padding: 24, maxWidth: 1180 }}>
-      <Stack gap={4}>
-        <H1>Rilanis himmel</H1>
-        <Text tone="secondary">Stjärnkarta sedd från Rilani vid Niva. Rilanis ekvatorialsystem: norra polen vid l 120°, b +55°, RA 0 vid l 210°, b 0°. Riktiga stjärnor ur Galaxy Simulator 0.8.0 (Gaia DR4 + SIMBAD) och Koïnons stjärnor.</Text>
-      </Stack>
+  // Full-screen / fill-window mode and measured map area.
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const areaRef = useRef<HTMLDivElement | null>(null);
+  const [big, setBig] = useState(false);
+  const [area, setArea] = useState<[number, number]>([820, 720]);
+  const [panelOpen, setPanelOpen] = useCanvasState("panelOpen", true);
 
-      <Grid columns={4} gap={12}>
-        <Stat value={visibleCount.toLocaleString("sv-SE")} label={`Stjärnor ljusare än mag ${magLimit.toFixed(1)}`} />
-        <Stat value="−2,2" label="Ak'dor, klaraste stjärnan" />
-        <Stat value={`${DATA.gc[1].toFixed(1)}°`} label="Galaxcentrums deklination" />
-        <Stat value={cons.length} label="Egna stjärnbilder" tone={cons.length ? "success" : undefined} />
-      </Grid>
+  useEffect(() => {
+    const el = areaRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setArea([e.contentRect.width, e.contentRect.height]));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [big]);
 
-      <Row gap={10} align="center" wrap>
-        <Select value={view} onChange={(v) => setView(v as View)} options={[
-          { value: "north", label: "Norra himlen (polkarta)" }, { value: "south", label: "Södra himlen (polkarta)" }, { value: "all", label: "Hela himlen (Hammer)" },
-        ]} />
-        <Select value={String(magLimit)} onChange={(v) => setMagLimit(Number(v))} options={[4, 4.5, 5, 5.5, 6, 6.5].map((m) => ({ value: String(m), label: `Ner till mag ${m.toFixed(1)}` }))} />
-        <Row gap={6} align="center"><Toggle checked={showMw} onChange={setShowMw} /><Text size="small">Vintergatan</Text></Row>
-        <Row gap={6} align="center"><Toggle checked={showGrid} onChange={setShowGrid} /><Text size="small">Koordinatnät</Text></Row>
-        <Row gap={6} align="center"><Toggle checked={showKoinon} onChange={setShowKoinon} /><Text size="small">Koïnon</Text></Row>
-      </Row>
+  useEffect(() => {
+    const onFs = () => { if (!document.fullscreenElement) setBig(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setBig(false); };
+    document.addEventListener("fullscreenchange", onFs);
+    window.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("fullscreenchange", onFs); window.removeEventListener("keydown", onKey); };
+  }, []);
 
-      <Grid columns="minmax(0, 1fr) 300px" gap={20} align="start">
-        <Stack gap={6}>
-          <SkyCanvas view={view} magLimit={magLimit} showMw={showMw} showGrid={showGrid} showKoinon={showKoinon}
-            constellations={cons} pending={drawing ? pending : null} selected={selected} onPick={onPick} />
-          <Text size="small" tone="tertiary">
-            Blå heldragen linje: Rilanis himmelsekvator. Orange streckad: ekliptikan (Nivas skenbara bana, 2,5° lutning). Lila prickad: galaxplanet. Polkartorna når ut till deklination ∓10°, RA räknas moturs i norr. Ringar: Koïnon-stjärnor, orange = hemvärld.
-          </Text>
-        </Stack>
+  const toggleBig = () => {
+    if (big) {
+      setBig(false);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      return;
+    }
+    setBig(true);
+    // True full screen when the host allows it; otherwise the map still fills the whole canvas pane.
+    const el = rootRef.current;
+    if (el && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  };
 
+  // In normal mode the map area is a fixed height; in big mode it is whatever is left of the screen.
+  const availH = big ? area[1] : Math.min(area[0], view === "all" ? area[0] / 2 : 760);
+  const [mw, mh] = mapSize(view, area[0], availH);
+
+  const mapBlock = (
+    <div ref={areaRef} style={{ flex: 1, minWidth: 0, minHeight: big ? 0 : undefined, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+      <SkyCanvas view={view} w={mw} h={mh} magLimit={magLimit} showMw={showMw} showGrid={showGrid} showKoinon={showKoinon}
+        constellations={cons} pending={drawing ? pending : null} selected={selected} onPick={onPick} />
+    </div>
+  );
+  const legend = (
+    <Text size="small" tone="tertiary">
+      Blå heldragen linje: Rilanis himmelsekvator. Orange streckad: ekliptikan (Nivas skenbara bana, 2,5° lutning). Lila prickad: galaxplanet. Polkartorna når ut till deklination ∓10°, RA räknas moturs i norr. Ringar: Koïnon-stjärnor, orange = hemvärld.
+    </Text>
+  );
+  const sidePanel = (
         <Stack gap={14}>
           <Stack gap={8}>
             <Row gap={8} align="center"><H2>Stjärnbilder</H2><div style={{ flex: 1 }} /><Button onClick={newConstellation}>Ny</Button></Row>
@@ -353,7 +377,69 @@ export default function RilaniStarMap() {
             </Stack>
           )}
         </Stack>
+  );
+
+  if (big) {
+    return (
+      <div ref={rootRef} style={{ position: "fixed", inset: 0, zIndex: 1000, background: theme.bg.editor, display: "flex", flexDirection: "column", padding: 12, gap: 10 }}>
+        <Row gap={10} align="center" wrap>
+          <Select value={view} onChange={(v) => setView(v as View)} options={[
+          { value: "north", label: "Norra himlen (polkarta)" }, { value: "south", label: "Södra himlen (polkarta)" }, { value: "all", label: "Hela himlen (Hammer)" },
+        ]} />
+          <Select value={String(magLimit)} onChange={(v) => setMagLimit(Number(v))} options={[4, 4.5, 5, 5.5, 6, 6.5].map((m) => ({ value: String(m), label: `Ner till mag ${m.toFixed(1)}` }))} />
+          <Row gap={6} align="center"><Toggle checked={showMw} onChange={setShowMw} /><Text size="small">Vintergatan</Text></Row>
+          <Row gap={6} align="center"><Toggle checked={showGrid} onChange={setShowGrid} /><Text size="small">Koordinatnät</Text></Row>
+          <Row gap={6} align="center"><Toggle checked={showKoinon} onChange={setShowKoinon} /><Text size="small">Koïnon</Text></Row>
+          <div style={{ flex: 1 }} />
+          <Button variant={big ? "primary" : "secondary"} onClick={toggleBig}>{big ? "Avsluta helskärm (Esc)" : "Helskärm"}</Button>
+      </Row>
+        <div style={{ flex: 1, minHeight: 0, display: "flex", gap: 14 }}>
+          {mapBlock}
+          {panelOpen && <div style={{ width: 300, flexShrink: 0, overflowY: "auto" }}>{sidePanel}</div>}
+        </div>
+        <Row gap={10} align="center">
+          {legend}
+          <div style={{ flex: 1 }} />
+          <Button variant="ghost" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? "Dölj sidopanel" : "Visa sidopanel"}</Button>
+        </Row>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef}>
+    <Stack gap={18} style={{ padding: 24 }}>
+      <Stack gap={4}>
+        <H1>Rilanis himmel</H1>
+        <Text tone="secondary">Stjärnkarta sedd från Rilani vid Niva. Rilanis ekvatorialsystem: norra polen vid l 120°, b +55°, RA 0 vid l 210°, b 0°. Riktiga stjärnor ur Galaxy Simulator 0.8.0 (Gaia DR4 + SIMBAD) och Koïnons stjärnor.</Text>
+      </Stack>
+
+      <Grid columns={4} gap={12}>
+        <Stat value={visibleCount.toLocaleString("sv-SE")} label={`Stjärnor ljusare än mag ${magLimit.toFixed(1)}`} />
+        <Stat value="−2,2" label="Ak'dor, klaraste stjärnan" />
+        <Stat value={`${DATA.gc[1].toFixed(1)}°`} label="Galaxcentrums deklination" />
+        <Stat value={cons.length} label="Egna stjärnbilder" tone={cons.length ? "success" : undefined} />
       </Grid>
+
+      <Row gap={10} align="center" wrap>
+        <Select value={view} onChange={(v) => setView(v as View)} options={[
+          { value: "north", label: "Norra himlen (polkarta)" }, { value: "south", label: "Södra himlen (polkarta)" }, { value: "all", label: "Hela himlen (Hammer)" },
+        ]} />
+        <Select value={String(magLimit)} onChange={(v) => setMagLimit(Number(v))} options={[4, 4.5, 5, 5.5, 6, 6.5].map((m) => ({ value: String(m), label: `Ner till mag ${m.toFixed(1)}` }))} />
+        <Row gap={6} align="center"><Toggle checked={showMw} onChange={setShowMw} /><Text size="small">Vintergatan</Text></Row>
+        <Row gap={6} align="center"><Toggle checked={showGrid} onChange={setShowGrid} /><Text size="small">Koordinatnät</Text></Row>
+        <Row gap={6} align="center"><Toggle checked={showKoinon} onChange={setShowKoinon} /><Text size="small">Koïnon</Text></Row>
+        <div style={{ flex: 1 }} />
+        <Button variant={big ? "primary" : "secondary"} onClick={toggleBig}>{big ? "Avsluta helskärm (Esc)" : "Helskärm"}</Button>
+      </Row>
+
+      <div style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
+        <Stack gap={6} style={{ flex: 1, minWidth: 0 }}>
+          {mapBlock}
+          {legend}
+        </Stack>
+        <div style={{ width: 300, flexShrink: 0 }}>{sidePanel}</div>
+      </div>
 
       {showExport && <pre style={{ fontSize: 11, maxHeight: 300, overflow: "auto", padding: 12, background: theme.fill.quaternary, borderRadius: 6, whiteSpace: "pre-wrap" }}>{exportJson}</pre>}
 
@@ -361,5 +447,6 @@ export default function RilaniStarMap() {
         Skenbar magnitud räknas från Niva som M_G + 5 log10(d/10 pc), med Gaias stoftkorrigering begränsad till rimliga värden. Stoft mellan Niva och stjärnorna är inte omräknat, så ljusstyrkan är ungefärlig mot galaxplanet. Vintergatan är en modell (skiva, bulge och dammskikt) integrerad längs synlinjen från Niva, inte en bild.
       </Callout>
     </Stack>
+    </div>
   );
 }
