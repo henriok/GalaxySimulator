@@ -27,6 +27,8 @@ public struct RenderStar: Sendable {
     public var labelable: Bool { flags & 2 != 0 }
     public var commonName: Bool { flags & 4 != 0 }
     public var isSun: Bool { flags & 8 != 0 }
+    /// Exoplanet host, Koinon link or corridor member: never removed by "Jämn täthet" (v0.8.0).
+    public var alwaysKept: Bool { flags & 16 != 0 }
 }
 
 public struct StarMetadata: Sendable {
@@ -106,7 +108,7 @@ public final class Catalog {
                 let extinction = Float(bitPattern: u32(offset + 44))
                 guard position.x.isFinite, position.y.isFinite, position.z.isFinite,
                       distance.isFinite, distance >= 0, magnitude.isFinite || magnitude.isNaN,
-                      u32(offset + 40) == UInt32(index), extinction.isFinite, extinction >= 0, extinction < 50, flags & ~15 == 0 else {
+                      u32(offset + 40) == UInt32(index), extinction.isFinite, extinction >= 0, extinction < 50, flags & ~31 == 0 else {
                     throw CatalogError.invalid("Invalid render record: \(index)")
                 }
                 result.append(RenderStar(position: position, distance: distance,

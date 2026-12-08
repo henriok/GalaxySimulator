@@ -8,7 +8,7 @@
   {
    "rank": 1,
    "host": "TRAPPIST-1",
-   "render_index": 1020,
+   "render_index": 858,
    "star_id": "gaia-dr4-2635476908753563008",
    "linked_by": "gaia",
    "distance_ly": 40.64,
@@ -387,7 +387,7 @@
   {
    "rank": 6,
    "host": "L 98-59",
-   "render_index": 698,
+   "render_index": 624,
    "star_id": "gaia-dr4-5271055243163629056",
    "linked_by": "gaia",
    "distance_ly": 34.59,
@@ -682,7 +682,7 @@
   {
    "rank": 11,
    "host": "bet Pic",
-   "render_index": 3197,
+   "render_index": 2219,
    "star_id": "gaia-dr4-4792774797545800832",
    "linked_by": "gaia",
    "distance_ly": 63.52,
@@ -831,7 +831,7 @@
   {
    "rank": 14,
    "host": "55 Cnc",
-   "render_index": 1051,
+   "render_index": 878,
    "star_id": "gaia-dr4-704967037090946688",
    "linked_by": "gaia",
    "distance_ly": 41.03,
@@ -1023,7 +1023,7 @@
   {
    "rank": 18,
    "host": "Wolf 1069",
-   "render_index": 534,
+   "render_index": 519,
    "star_id": "gaia-dr4-2188318517720321664",
    "linked_by": "gaia",
    "distance_ly": 31.23,
@@ -1053,7 +1053,7 @@
   {
    "rank": 19,
    "host": "TOI-700",
-   "render_index": 11496,
+   "render_index": 4998,
    "star_id": "gaia-dr4-5284517766615850752",
    "linked_by": "gaia",
    "distance_ly": 101.45,
@@ -1126,7 +1126,7 @@
   {
    "rank": 20,
    "host": "G 261-6",
-   "render_index": 703,
+   "render_index": 629,
    "star_id": "gaia-dr4-2289304297045379456",
    "linked_by": "gaia",
    "distance_ly": 34.66,
@@ -1156,7 +1156,7 @@
   {
    "rank": 21,
    "host": "HD 160691",
-   "render_index": 1808,
+   "render_index": 1381,
    "star_id": "gaia-dr4-5945941905576552064",
    "linked_by": "gaia",
    "distance_ly": 50.82,
@@ -1230,7 +1230,7 @@
   {
    "rank": 22,
    "host": "Gliese 12",
-   "render_index": 963,
+   "render_index": 824,
    "star_id": "gaia-dr4-2768048564768256512",
    "linked_by": "gaia",
    "distance_ly": 39.67,
@@ -1260,7 +1260,7 @@
   {
    "rank": 23,
    "host": "HD 69830",
-   "render_index": 1048,
+   "render_index": 877,
    "star_id": "gaia-dr4-5726982995343100928",
    "linked_by": "gaia",
    "distance_ly": 40.98,
@@ -1393,7 +1393,7 @@
   {
    "rank": 25,
    "host": "ups And",
-   "render_index": 1235,
+   "render_index": 1002,
    "star_id": "gaia-dr4-348020482735930112",
    "linked_by": "gaia",
    "distance_ly": 43.91,
@@ -1453,7 +1453,7 @@
   {
    "rank": 26,
    "host": "47 UMa",
-   "render_index": 1313,
+   "render_index": 1059,
    "star_id": "gaia-dr4-777254360337133312",
    "linked_by": "gaia",
    "distance_ly": 45.21,
@@ -1513,7 +1513,7 @@
   {
    "rank": 27,
    "host": "K2-72",
-   "render_index": 99851,
+   "render_index": 13075,
    "star_id": "gaia-dr4-2615653023342995584",
    "linked_by": "gaia",
    "distance_ly": 216.32,
@@ -1586,7 +1586,7 @@
   {
    "rank": 28,
    "host": "Kepler-138",
-   "render_index": 102524,
+   "render_index": 13177,
    "star_id": "gaia-dr4-2102053446751282944",
    "linked_by": "gaia",
    "distance_ly": 218.33,
@@ -1659,7 +1659,7 @@
   {
    "rank": 29,
    "host": "K2-133",
-   "render_index": 144424,
+   "render_index": 14470,
    "star_id": "gaia-dr4-148080473682357376",
    "linked_by": "gaia",
    "distance_ly": 245.98,
@@ -1732,7 +1732,7 @@
   {
    "rank": 30,
    "host": "LHS 1140",
-   "render_index": 1600,
+   "render_index": 1244,
    "star_id": "gaia-dr4-2371032916186181760",
    "linked_by": "gaia",
    "distance_ly": 48.71,
@@ -1849,7 +1849,7 @@
   {
    "rank": 32,
    "host": "TOI-1266",
-   "render_index": 17395,
+   "render_index": 6146,
    "star_id": "gaia-dr4-1678074272650459008",
    "linked_by": "gaia",
    "distance_ly": 117.73,
@@ -1953,7 +1953,7 @@
   {
    "rank": 34,
    "host": "K2-3",
-   "render_index": 30790,
+   "render_index": 8213,
    "star_id": "gaia-dr4-3796690380302214272",
    "linked_by": "gaia",
    "distance_ly": 143.49,
@@ -2113,7 +2113,7 @@
   {
    "rank": 36,
    "host": "HD 147513",
-   "render_index": 1115,
+   "render_index": 918,
    "star_id": "gaia-dr4-6018047019138644480",
    "linked_by": "gaia",
    "distance_ly": 42.06,
@@ -2144,7 +2144,7 @@
   {
    "rank": 37,
    "host": "HD 40307",
-   "render_index": 1131,
+   "render_index": 932,
    "star_id": "gaia-dr4-4758877919212831104",
    "linked_by": "gaia",
    "distance_ly": 42.19,
@@ -2231,7 +2231,7 @@
   {
    "rank": 38,
    "host": "TOI-1452",
-   "render_index": 10835,
+   "render_index": 4838,
    "star_id": "gaia-dr4-2264839957167921024",
    "linked_by": "gaia",
    "distance_ly": 99.34,
@@ -2261,7 +2261,7 @@
   {
    "rank": 39,
    "host": "TOI-6002",
-   "render_index": 12466,
+   "render_index": 5208,
    "star_id": "gaia-dr4-2034047656176989952",
    "linked_by": "gaia",
    "distance_ly": 104.5,
@@ -2291,7 +2291,7 @@
   {
    "rank": 40,
    "host": "LP 890-9",
-   "render_index": 12770,
+   "render_index": 5276,
    "star_id": "gaia-dr4-4886243456388510720",
    "linked_by": "gaia",
    "distance_ly": 105.48,
@@ -2335,7 +2335,7 @@
   {
    "rank": 41,
    "host": "HD 10647",
-   "render_index": 2377,
+   "render_index": 1748,
    "star_id": "gaia-dr4-4912580642524184960",
    "linked_by": "gaia",
    "distance_ly": 56.63,
@@ -2366,7 +2366,7 @@
   {
    "rank": 42,
    "host": "TOI-2095",
-   "render_index": 26672,
+   "render_index": 7664,
    "star_id": "gaia-dr4-2268372099615724288",
    "linked_by": "gaia",
    "distance_ly": 136.61,
@@ -2410,7 +2410,7 @@
   {
    "rank": 43,
    "host": "TOI-715",
-   "render_index": 27759,
+   "render_index": 7816,
    "star_id": "gaia-dr4-5262666416118954368",
    "linked_by": "gaia",
    "distance_ly": 138.55,
@@ -2499,7 +2499,7 @@
   {
    "rank": 45,
    "host": "GJ 357",
-   "render_index": 512,
+   "render_index": 503,
    "star_id": "gaia-dr4-5664814198431308288",
    "linked_by": "gaia",
    "distance_ly": 30.77,
@@ -2558,7 +2558,7 @@
   {
    "rank": 46,
    "host": "Kepler-1649",
-   "render_index": 263069,
+   "render_index": 16797,
    "star_id": "gaia-dr4-2125699062780742016",
    "linked_by": "gaia",
    "distance_ly": 302.95,
@@ -2602,7 +2602,7 @@
   {
    "rank": 47,
    "host": "16 Cyg B",
-   "render_index": 4005,
+   "render_index": 2641,
    "star_id": "gaia-dr4-2135550755683407232",
    "linked_by": "gaia",
    "distance_ly": 68.9,
@@ -2721,7 +2721,7 @@
   {
    "rank": 50,
    "host": "HD 134060",
-   "render_index": 5769,
+   "render_index": 3376,
    "star_id": "gaia-dr4-5876112300125320448",
    "linked_by": "gaia",
    "distance_ly": 78.33,
@@ -2766,7 +2766,7 @@
   {
    "rank": 51,
    "host": "GJ 180",
-   "render_index": 918,
+   "render_index": 791,
    "star_id": "gaia-dr4-2979590513145784192",
    "linked_by": "gaia",
    "distance_ly": 38.96,
@@ -2825,7 +2825,7 @@
   {
    "rank": 52,
    "host": "HD 10180",
-   "render_index": 21627,
+   "render_index": 6877,
    "star_id": "gaia-dr4-4716158250340258944",
    "linked_by": "gaia",
    "distance_ly": 127.02,
@@ -2926,7 +2926,7 @@
   {
    "rank": 53,
    "host": "HR 8799",
-   "render_index": 24732,
+   "render_index": 7351,
    "star_id": "gaia-dr4-2832463659640297472",
    "linked_by": "gaia",
    "distance_ly": 133.06,
@@ -3000,7 +3000,7 @@
   {
    "rank": 54,
    "host": "HD 30562",
-   "render_index": 7163,
+   "render_index": 3848,
    "star_id": "gaia-dr4-3188395880157173120",
    "linked_by": "gaia",
    "distance_ly": 85.15,
@@ -3061,7 +3061,7 @@
   {
    "rank": 56,
    "host": "HD 34445",
-   "render_index": 34695,
+   "render_index": 8704,
    "star_id": "gaia-dr4-3241295308714904960",
    "linked_by": "gaia",
    "distance_ly": 149.45,
@@ -3162,7 +3162,7 @@
   {
    "rank": 57,
    "host": "HD 216437",
-   "render_index": 7566,
+   "render_index": 3956,
    "star_id": "gaia-dr4-6384510877400590336",
    "linked_by": "gaia",
    "distance_ly": 86.99,
@@ -3193,7 +3193,7 @@
   {
    "rank": 58,
    "host": "HD 134606",
-   "render_index": 7658,
+   "render_index": 3985,
    "star_id": "gaia-dr4-5798962867668048768",
    "linked_by": "gaia",
    "distance_ly": 87.39,
@@ -3310,7 +3310,7 @@
   {
    "rank": 60,
    "host": "HD 191939",
-   "render_index": 53952,
+   "render_index": 10537,
    "star_id": "gaia-dr4-2248126315275354496",
    "linked_by": "gaia",
    "distance_ly": 174.23,
@@ -3411,7 +3411,7 @@
   {
    "rank": 61,
    "host": "TOI-178",
-   "render_index": 85140,
+   "render_index": 12436,
    "star_id": "gaia-dr4-2318295979126499200",
    "linked_by": "gaia",
    "distance_ly": 204.63,
@@ -3512,7 +3512,7 @@
   {
    "rank": 62,
    "host": "GJ 3293",
-   "render_index": 3513,
+   "render_index": 2379,
    "star_id": "gaia-dr4-4893118771316702720",
    "linked_by": "gaia",
    "distance_ly": 65.88,
@@ -3585,7 +3585,7 @@
   {
    "rank": 63,
    "host": "kap CrB",
-   "render_index": 10263,
+   "render_index": 4700,
    "star_id": "gaia-dr4-1372702716380418688",
    "linked_by": "gaia",
    "distance_ly": 97.48,
@@ -3616,7 +3616,7 @@
   {
    "rank": 64,
    "host": "GJ 163",
-   "render_index": 1667,
+   "render_index": 1286,
    "star_id": "gaia-dr4-4780294722094459904",
    "linked_by": "gaia",
    "distance_ly": 49.35,
@@ -3675,7 +3675,7 @@
   {
    "rank": 65,
    "host": "HD 216435",
-   "render_index": 13670,
+   "render_index": 5435,
    "star_id": "gaia-dr4-6515731817739456256",
    "linked_by": "gaia",
    "distance_ly": 108.15,
@@ -3706,7 +3706,7 @@
   {
    "rank": 66,
    "host": "HD 10697",
-   "render_index": 13550,
+   "render_index": 5419,
    "star_id": "gaia-dr4-95652018353917056",
    "linked_by": "gaia",
    "distance_ly": 107.78,
@@ -3737,7 +3737,7 @@
   {
    "rank": 67,
    "host": "HD 111998",
-   "render_index": 13734,
+   "render_index": 5458,
    "star_id": "gaia-dr4-3679242575447826432",
    "linked_by": "gaia",
    "distance_ly": 108.36,
@@ -3768,7 +3768,7 @@
   {
    "rank": 68,
    "host": "HD 11964",
-   "render_index": 14049,
+   "render_index": 5527,
    "star_id": "gaia-dr4-2462426800883134336",
    "linked_by": "gaia",
    "distance_ly": 109.28,
@@ -3813,7 +3813,7 @@
   {
    "rank": 69,
    "host": "HD 196885 A",
-   "render_index": 14827,
+   "render_index": 5680,
    "star_id": "gaia-dr4-1754430373040023168",
    "linked_by": "gaia",
    "distance_ly": 111.3,
@@ -3874,7 +3874,7 @@
   {
    "rank": 71,
    "host": "HD 169830",
-   "render_index": 19304,
+   "render_index": 6496,
    "star_id": "gaia-dr4-4048037707717866880",
    "linked_by": "gaia",
    "distance_ly": 122.1,
@@ -3919,7 +3919,7 @@
   {
    "rank": 72,
    "host": "HD 8673",
-   "render_index": 19917,
+   "render_index": 6605,
    "star_id": "gaia-dr4-317350357498173312",
    "linked_by": "gaia",
    "distance_ly": 123.43,
@@ -3950,7 +3950,7 @@
   {
    "rank": 73,
    "host": "HD 48948",
-   "render_index": 2198,
+   "render_index": 1631,
    "star_id": "gaia-dr4-1003351437484254464",
    "linked_by": "gaia",
    "distance_ly": 54.89,
@@ -4068,7 +4068,7 @@
   {
    "rank": 75,
    "host": "HD 206893",
-   "render_index": 24883,
+   "render_index": 7382,
    "star_id": "gaia-dr4-6843672087120107264",
    "linked_by": "gaia",
    "distance_ly": 133.33,
@@ -4113,7 +4113,7 @@
   {
    "rank": 76,
    "host": "GJ 504",
-   "render_index": 2416,
+   "render_index": 1776,
    "star_id": "gaia-dr4-3732539683617410816",
    "linked_by": "gaia",
    "distance_ly": 57.07,
@@ -4144,7 +4144,7 @@
   {
    "rank": 77,
    "host": "HD 38529",
-   "render_index": 27442,
+   "render_index": 7779,
    "star_id": "gaia-dr4-3219847066672970368",
    "linked_by": "gaia",
    "distance_ly": 137.98,
@@ -4219,7 +4219,7 @@
   {
    "rank": 79,
    "host": "HN Peg",
-   "render_index": 2665,
+   "render_index": 1909,
    "star_id": "gaia-dr4-1772187382746856320",
    "linked_by": "gaia",
    "distance_ly": 58.99,
@@ -4250,7 +4250,7 @@
   {
    "rank": 80,
    "host": "GJ 3998",
-   "render_index": 2685,
+   "render_index": 1924,
    "star_id": "gaia-dr4-4540061704989418240",
    "linked_by": "gaia",
    "distance_ly": 59.18,
@@ -4339,7 +4339,7 @@
   {
    "rank": 82,
    "host": "HD 4732",
-   "render_index": 58762,
+   "render_index": 10925,
    "star_id": "gaia-dr4-2345744256120965504",
    "linked_by": "gaia",
    "distance_ly": 179.44,
@@ -4384,7 +4384,7 @@
   {
    "rank": 83,
    "host": "HIP 67851",
-   "render_index": 88564,
+   "render_index": 12606,
    "star_id": "gaia-dr4-6169943210465504384",
    "linked_by": "gaia",
    "distance_ly": 207.51,
@@ -4501,7 +4501,7 @@
   {
    "rank": 85,
    "host": "GJ 536",
-   "render_index": 653,
+   "render_index": 595,
    "star_id": "gaia-dr4-3657653114880309248",
    "linked_by": "gaia",
    "distance_ly": 33.99,
@@ -4545,7 +4545,7 @@
   {
    "rank": 86,
    "host": "HD 147379",
-   "render_index": 715,
+   "render_index": 639,
    "star_id": "gaia-dr4-1642641410934267008",
    "linked_by": "gaia",
    "distance_ly": 35.1,
@@ -4575,7 +4575,7 @@
   {
    "rank": 87,
    "host": "GJ 1148",
-   "render_index": 760,
+   "render_index": 675,
    "star_id": "gaia-dr4-772430527947893632",
    "linked_by": "gaia",
    "distance_ly": 35.96,
@@ -4619,7 +4619,7 @@
   {
    "rank": 88,
    "host": "Ross 508",
-   "render_index": 789,
+   "render_index": 697,
    "star_id": "gaia-dr4-1208695640675619584",
    "linked_by": "gaia",
    "distance_ly": 36.54,
@@ -4649,7 +4649,7 @@
   {
    "rank": 89,
    "host": "HD 141399",
-   "render_index": 18639,
+   "render_index": 6371,
    "star_id": "gaia-dr4-1398218223733415552",
    "linked_by": "gaia",
    "distance_ly": 120.68,
@@ -4722,7 +4722,7 @@
   {
    "rank": 90,
    "host": "GJ 96",
-   "render_index": 922,
+   "render_index": 795,
    "star_id": "gaia-dr4-354077348697687424",
    "linked_by": "gaia",
    "distance_ly": 39.0,
@@ -4752,7 +4752,7 @@
   {
    "rank": 91,
    "host": "55 Cnc B",
-   "render_index": 1046,
+   "render_index": 876,
    "star_id": "gaia-dr4-704966762213039488",
    "linked_by": "gaia",
    "distance_ly": 40.95,
@@ -4796,7 +4796,7 @@
   {
    "rank": 92,
    "host": "GJ 422",
-   "render_index": 1062,
+   "render_index": 886,
    "star_id": "gaia-dr4-5339892367684811520",
    "linked_by": "gaia",
    "distance_ly": 41.33,
@@ -4826,7 +4826,7 @@
   {
    "rank": 93,
    "host": "AF Lep",
-   "render_index": 7686,
+   "render_index": 3994,
    "star_id": "gaia-dr4-3009908378049913216",
    "linked_by": "gaia",
    "distance_ly": 87.52,
@@ -4857,7 +4857,7 @@
   {
    "rank": 94,
    "host": "HD 158259",
-   "render_index": 7830,
+   "render_index": 4046,
    "star_id": "gaia-dr4-1416050859226670848",
    "linked_by": "gaia",
    "distance_ly": 88.09,
@@ -4944,7 +4944,7 @@
   {
    "rank": 95,
    "host": "51 Eri",
-   "render_index": 10339,
+   "render_index": 4726,
    "star_id": "gaia-dr4-3205095125321700480",
    "linked_by": "gaia",
    "distance_ly": 97.75,
@@ -4975,7 +4975,7 @@
   {
    "rank": 96,
    "host": "HIP 79431",
-   "render_index": 1497,
+   "render_index": 1180,
    "star_id": "gaia-dr4-6245870673116518784",
    "linked_by": "gaia",
    "distance_ly": 47.59,
@@ -5005,7 +5005,7 @@
   {
    "rank": 97,
    "host": "HD 136352",
-   "render_index": 1536,
+   "render_index": 1205,
    "star_id": "gaia-dr4-5902750168276592256",
    "linked_by": "gaia",
    "distance_ly": 47.98,
@@ -5064,7 +5064,7 @@
   {
    "rank": 98,
    "host": "HD 50554",
-   "render_index": 11443,
+   "render_index": 4987,
    "star_id": "gaia-dr4-3380479015342121600",
    "linked_by": "gaia",
    "distance_ly": 101.3,
@@ -5123,7 +5123,7 @@
   {
    "rank": 99,
    "host": "HD 37124",
-   "render_index": 12017,
+   "render_index": 5114,
    "star_id": "gaia-dr4-3402798414192387328",
    "linked_by": "gaia",
    "distance_ly": 103.05,
@@ -5182,7 +5182,7 @@
   {
    "rank": 100,
    "host": "HR 2562",
-   "render_index": 14581,
+   "render_index": 5615,
    "star_id": "gaia-dr4-5480006192386819456",
    "linked_by": "gaia",
    "distance_ly": 110.69,

@@ -632,3 +632,102 @@ objects moved slightly between fetches; a deterministic rule was tried but would
 move ≈ 330 existing outer stars, so it was not adopted. Koïnon (4 links) and
 exoplanet (100 systems) outputs are byte-identical. Extinction along the
 observer path is still not modelled (section 12).
+
+## 17. Baked core, trade corridors and the Niva sphere (2026-12-07, v0.8.0)
+
+### 17.1 Core bake
+
+The faint stars around Earth are removed from the catalog. The app's
+"Jämn täthet" rule at its 30 ly default is applied at build time
+(`core_keeps` in `scripts/build_catalog_v2_corridors.py`, Sun-centred,
+A_G = 0 inside 100 pc): every core star within 30 ly is kept; for
+30 < d < 326.156 ly, t = ln(d/30)/ln(326.156/30) and a star is kept when
+M_G = G − 5 log10(d/10 pc) ≤ 16 + (0.5 − 16) t. Always kept: G ≤ 6.5, named
+stars (WGSN, common/Bayer names, HIP/Gliese/SIMBAD identifiers), every NASA
+Exoplanet Archive host within 100 pc (DR3 id or HIP, plus the current
+planets.json ids), Koïnon real-star links, and stars that pass the corridor
+rule (17.2), so the corridors keep their red dwarfs near the Sun.
+Non-named protected stars get render flag bit 16 ("always kept"); the app
+treats it like a named star in `keepsInThinnedCore` (CPU and GPU).
+
+App slider: the toggle is now "Jämn täthet (extra gles kärna)" with a
+0–30 ly slider (was 0–150). At 30 ly it removes almost nothing (the
+catalog is already baked); smaller radii thin further. Switching it off no
+longer brings back the removed stars.
+
+### 17.2 Trade corridors (layer `corridor`)
+
+Lanes are data in `scripts/corridors.py` (`LANES`: hub a, hub b, width
+factor; hubs are `homeworlds.OBSERVERS` keys): Sun–Niva, Karga Vagga–Niva,
+Tal'Ashan–Niva at factor 1.0, Karga Vagga–Sun at 0.5. Per star:
+
+- d, f = capsule distance to the lane segment and fraction along it (clamped
+  to [0, 1], so the ends are hemispheres that blend into the hub bubbles).
+- Local width w(f) = SIGMA_LY · factor · (1 + Σ a_k sin(2π n_k f + φ_k)),
+  WAVES = (0.20, 1.0), (0.12, 2.3), (0.06, 4.1) (±38 % at most), phases φ_k
+  from an FNV hash of the lane key, so each lane swells differently.
+- u = d / w, s = 1 − exp(−u²/2) (gaussian-like, no flat core, no edge).
+  Keep when M_G0 ≤ 16 + (0.5 − 16) s, S/N ≥ 5 + 5 s and
+  h(source_id) ≥ s² (the splitmix64 hash of section 15). At s → 1 this is
+  the outer field rule; the hash term makes the edges ragged.
+  Nothing is evaluated beyond REACH_SIGMA = 3 w (s = 0.989 there).
+  The smallest s over all lanes is used.
+- SIGMA_LY = 60 ly: full lanes fall to the outer-field level by about
+  150–220 ly from the axis, the Karga Vagga–Sun lane by about 75–110 ly.
+
+Fetch (`scripts/fetch_dr4_corridors.py`, `builds/DR4Corridors/`): axis
+points every 1.5 nominal widths; around each, nested spheres of 1.25, 2 and
+3 local widths, sky cone + raw parallax window (capped at 10.3 mas: the
+core is already complete), S/N ≥ 3.8, unreliable_astrometry = false; each
+outer sphere only asks for M_G0 below the corridor limit at the previous
+radius (reduced by half the point spacing) + 0.6 mag. Timeouts and the
+50,000-row cap split the declination band (`fetch_dr4_neighbourhoods.fetch`).
+
+### 17.3 Niva sphere
+
+Niva is a "wide" observer (`WIDE_OBSERVERS` in
+`scripts/build_catalog_v2_full.py`): in `observer_fraction` it gets the
+Sun's own taper, full (M_G0 ≤ +0.5) to 600 pc from Niva and the smoothstep
+magnitude + hash fade to 0 at 1400 pc from Niva, instead of 200 → 800 pc.
+Tal'Ashan and Karga Vagga keep 200 → 800 pc. S/N ≥ 10 and
+unreliable_astrometry = false as before.
+
+Fetch (`fetch_dr4_outer.py --niva`, `builds/DR4OuterNiva/`): the observer
+tail already holds M_G0 < +0.75 within 900 pc of Niva; this adds raw parallax
+0.40–1.0 mas, 850–1500 pc from Niva (Cartesian ADQL distance),
+M_G0 < −0.15 (raw parallax; taper limit −0.42 at 850 pc + margin), same
+tables and joins as the outer fetch.
+
+### 17.4 Result (v0.8.0 build)
+
+| Layer | v0.7.0 | v0.8.0 |
+|---|---:|---:|
+| core_100pc | 325,553 | 17,825 |
+| corridor | – | 83,555 |
+| homeworld_neighbourhood | 47,878 | 47,878 |
+| homeworld_sky | 14,415 | 14,091 |
+| outer_luminous | 150,557 | 200,324 |
+| total | 538,403 | 363,673 |
+
+Core bake: 307,728 removed; kept beyond the rule: 65 named, 468 exoplanet
+hosts, 4,408 (Sun–Niva) and 961 (Karga Vagga–Sun) corridor stars.
+Corridor additions per lane: Sun–Niva 29,975, Karga Vagga–Niva 18,470,
+Tal'Ashan–Niva 32,962, Karga Vagga–Sun 2,148; 22,743 candidates were already
+in another layer (no duplicate gaia_dr4_id). homeworld_sky lost 324 rows
+because the wider Niva taper now takes them into outer_luminous first.
+
+Density (`scripts/catalog_density.py --corridors`, `builds/density_after_v080.txt`,
+images `builds/corridors-after-v080.png`, `builds/galactic-after-v080.png`,
+before: `*-before-v070.png`), stars per 10⁶ pc³:
+
+- Across Sun–Niva (>400 ly from hubs): 101k at 0–20 ly, 64k at 40–60,
+  8k at 80–100, 0.7k at 120–140, ~200–250 (outer-field level) from
+  160 ly. Karga Vagga–Niva and Tal'Ashan–Niva fall the same way; Karga
+  Vagga–Sun is ~2.5k at 40–60 ly and at field level from ~60 ly. Monotonic,
+  no step.
+- Along the axis (within 30 ly), the Gaia completeness gradient shows:
+  Sun–Niva 90k–127k, Karga Vagga–Niva 60k rising to 170k toward Niva,
+  Tal'Ashan–Niva ~20k at the Tal'Ashan end rising to ~200k near Niva.
+- Niva shells (pc): 13.4k (0–100), 1.3k, 430, 250, 120, 95, 80 (600–700),
+  39, 24, 14, 6.7, 2.8, 1.2, 0.5 (1300–1400), 0.2 beyond; v0.7.0 had a
+  bump at 300–500 pc (the Sun's core) and ~52 at 500–700 pc.

@@ -35,7 +35,7 @@ vertex VertexOut starVertex(uint vertexID [[vertex_id]], uint instanceID [[insta
     bool visible = star.low.w <= u.filters.x && star.high.w <= u.filters.y
         && (!u.options.x || (flags & 1))
         && (!u.options.y || (u.options.y == 1 ? (flags & 2) : (flags & 4)))
-        && keepsInThinnedCore(star.low.w, star.high.xyz + star.low.xyz, star.high.w, as_type<float>(star.info.w), flags & 2, u.filters.z, centres, uint(u.filters.w));
+        && keepsInThinnedCore(star.low.w, star.high.xyz + star.low.xyz, star.high.w, as_type<float>(star.info.w), flags & 18, u.filters.z, centres, uint(u.filters.w));
     // High/low float pairs keep precision relative to the double-precision camera target.
     float3 relative = (star.high.xyz - u.originHigh.xyz) + (star.low.xyz - u.originLow.xyz);
     float4 clip = u.matrix * float4(relative, 1);
@@ -79,7 +79,7 @@ struct ProbeOut { float4 position [[position]]; float size [[point_size]]; };
 vertex ProbeOut starThinningProbe(uint id [[vertex_id]], constant Star *stars [[buffer(0)]], constant float &fullRadius [[buffer(1)]],
                                   constant float4 *centres [[buffer(2)]], constant uint &count [[buffer(3)]]) {
     Star star = stars[id];
-    bool kept = keepsInThinnedCore(star.low.w, star.high.xyz + star.low.xyz, star.high.w, as_type<float>(star.info.w), star.info.y & 2, fullRadius, centres, count);
+    bool kept = keepsInThinnedCore(star.low.w, star.high.xyz + star.low.xyz, star.high.w, as_type<float>(star.info.w), star.info.y & 18, fullRadius, centres, count);
     ProbeOut out; out.position = kept ? float4(0, 0, 0.5f, 1) : float4(2, 2, 2, 1); out.size = 1; return out;
 }
 fragment float4 starThinningCount() { return float4(1, 0, 0, 1); }

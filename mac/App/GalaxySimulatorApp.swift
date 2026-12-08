@@ -234,11 +234,11 @@ struct ContentView: View {
                     Slider(value: $model.filter.maxMagnitude, in: -3...model.catalogMaxMagnitude)
                 }
                 VStack(alignment: .leading, spacing: 14) {
-                    Toggle("Jämn täthet (gles kärna)", isOn: $model.filter.thinCore)
+                    Toggle("Jämn täthet (extra gles kärna)", isOn: $model.filter.thinCore)
                     if model.filter.thinCore {
                         Text("Alla stjärnor inom \(Int(model.filter.fullRadius)) ly").font(.caption)
-                        Slider(value: $model.filter.fullRadius, in: 0...150, step: 5)
-                        Text("Utanför: bara allt ljusstarkare stjärnor ut mot 326 ly, där kärnan möter det yttre fältet. Namngivna och blotta-ögat-stjärnor behålls. Gäller även bubblorna runt kärnvärldarna, som i katalogen är fulla inom 30 ly.")
+                        Slider(value: $model.filter.fullRadius, in: 0...30, step: 5)
+                        Text("Katalogen är redan glesad: alla stjärnor inom 30 ly från Solen och kärnvärldarna, sedan bara allt ljusstarkare ut mot 326 ly. Här kan du gallra ännu mer genom att minska radien. Namngivna stjärnor, blotta-ögat-stjärnor, exoplanetvärdar, Koïnon-stjärnor och stjärnor i handelsstråken behålls.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Toggle("Endast pålitliga avstånd", isOn: $model.filter.reliableOnly)

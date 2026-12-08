@@ -4,6 +4,16 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-07 (12)
+
+### Added
+- Trade corridors, a new star layer: diffuse trade lanes Sun–Niva, Karga Vagga–Niva and Tal'Ashan–Niva, and a narrower, less established lane Karga Vagga–Sun. Each lane is densest along its axis and fades softly and raggedly outward (no tube, no hard edge), and its width swells and narrows along the way. About 83,600 new stars, including red dwarfs along the lanes. Lanes are defined as data in `scripts/corridors.py`.
+- A 1,000 pc sphere of bright stars around Niva, built the same way as around the Sun: full to 600 pc from Niva, fading out to 1,400 pc. About 50,000 more bright background stars.
+
+### Changed
+- The faint stars around Earth are removed from the catalog: the "Jämn täthet" rule at 30 ly is now built in (about 308,000 faint dwarfs between 30 and 326 ly removed). Everything within 30 ly, named stars, naked-eye stars, all exoplanet hosts, Koïnon stars and the stars of the trade corridors are kept. The catalog has about 364,000 stars (was 538,000).
+- "Jämn täthet" is now "Jämn täthet (extra gles kärna)" with a 0–30 ly slider; smaller values thin the core further. Turning it off no longer brings back the removed stars.
+
 ## [0.7.0] - 2026-12-06 (11)
 
 ### Added

@@ -164,6 +164,52 @@ def configure_observers() -> None:
                               "neighbourhood": 64, "neighbourhood_nss_acc": 16, "neighbourhood_nss_orb": 16})
 
 
+NIVA_TAIL = ROOT / "builds/DR4OuterNiva"
+# Niva sphere (docs section 17.3, v0.8.0): Niva gets the Sun's 600 -> 1400 pc taper. The observer
+# tail already holds M_G0 < +0.75 within 900 pc of Niva (0.45-1.0 mas); this adds 850-1500 pc from
+# Niva, raw parallax 0.40-1.0 mas, M_G0 < taper limit at 850 pc (-0.55) + 0.25 margin.
+NIVA_REACH_PC = (850.0, 1500.0)
+NIVA_PLX = (0.40, 1.0)
+NIVA_LIMIT = 9.85  # M_G0 < -0.15 with raw parallax (taper -0.42 at 850 pc + margin)
+
+
+def configure_niva() -> None:
+    """Datasets of the Niva sphere tail; same tables and joins as the main outer fetch."""
+    import fetch_dr4_homeworlds as hw
+    import homeworlds
+    niva = dict(zip((k for k, *_ in homeworlds.OBSERVERS), (o[3] for o in homeworlds.OBSERVERS)))["niva"]
+    lo, hi = NIVA_PLX
+    near, far = NIVA_REACH_PC
+
+    def shell(alias):
+        d2 = hw.distance2_pc(alias, niva)
+        return f"{d2} >= {near ** 2:.0f} AND {d2} < {far ** 2:.0f}"
+    cut = (f"g.parallax >= {lo} AND g.parallax < {hi} AND g.parallax_over_error >= 9.5 "
+           "AND g.unreliable_astrometry = 'false' AND g.ag IS NOT NULL "
+           f"AND g.phot_g_mean_mag - g.ag + 5*LOG10(ABS(g.parallax) + 0.000001) < {NIVA_LIMIT} AND {shell('g')}")
+    nss_cut = (f"n.parallax >= {lo} AND n.parallax < {hi} AND n.parallax >= 9.5 * n.parallax_error "
+               "AND n.parallax_error > 0 AND ((g.ag IS NOT NULL "
+               f"AND g.phot_g_mean_mag - g.ag + 5*LOG10(ABS(n.parallax) + 0.000001) < {NIVA_LIMIT}) OR (g.ag IS NULL "
+               f"AND g.phot_g_mean_mag + 5*LOG10(ABS(n.parallax) + 0.000001) < {NIVA_LIMIT})) AND {shell('n')}")
+    gaia = GAIA.split(" WHERE ")[0] + " WHERE {range} AND (" + cut + ")"
+    nss = NSS.split(" WHERE ")[0] + " WHERE {range} AND (" + nss_cut + ")"
+    nb_nss = NEIGHBOURS_NSS.split(" WHERE ")[0] + " WHERE {range} AND g.parallax IS NULL AND (" + nss_cut + ")"
+    nb = NEIGHBOURS.split(" WHERE ")[0] + " WHERE {range} AND (" + cut + ")"
+    stage.DATASETS.clear()
+    stage.DATASETS.update({
+        "gaia": gaia,
+        "nss_acc": nss.replace("{table}", "nss_acceleration_astro"),
+        "nss_orb": nss.replace("{table}", "nss_two_body_orbit"),
+        "nss_mult": nss.replace("{table}", "nss_multiple_orbits"),
+        "neighbourhood": nb,
+        "neighbourhood_nss_acc": nb_nss.replace("{table}", "nss_acceleration_astro"),
+        "neighbourhood_nss_orb": nb_nss.replace("{table}", "nss_two_body_orbit"),
+    })
+    stage.START_PARTS.clear()
+    stage.START_PARTS.update({"gaia": 64, "nss_acc": 16, "nss_orb": 16, "nss_mult": 4,
+                              "neighbourhood": 64, "neighbourhood_nss_acc": 16, "neighbourhood_nss_orb": 16})
+
+
 class Fetcher(stage.Fetcher):
     def query(self, lo: int, hi: int) -> str:
         column = "n.source_id" if self.dataset.startswith(("nss_", "neighbourhood_nss")) else "g.source_id"
@@ -180,8 +226,14 @@ def main() -> None:
                         help="fetch the tapered tail (0.70-1.0 mas) into builds/DR4OuterTail/")
     parser.add_argument("--observers", action="store_true",
                         help="fetch the observer tail (0.45-1.0 mas near homeworlds) into builds/DR4OuterObservers/")
+    parser.add_argument("--niva", action="store_true",
+                        help="fetch the Niva sphere tail (850-1500 pc from Niva) into builds/DR4OuterNiva/")
     args = parser.parse_args()
-    if args.observers:
+    if args.niva:
+        configure_niva()
+        if args.stage == OUTER:
+            args.stage = NIVA_TAIL
+    elif args.observers:
         configure_observers()
         if args.stage == OUTER:
             args.stage = OBSERVER_TAIL

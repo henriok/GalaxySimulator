@@ -24,7 +24,7 @@ struct SceneFilter {
             && (names == 0 || (names == 1 ? star.labelable : star.commonName))
             && (!thinCore || keepsInThinnedCore(distance: star.distance, centreDistance: thinningDistance(star),
                                                 magnitude: star.magnitude, extinction: star.extinction,
-                                                named: star.labelable, fullRadius: fullRadius))
+                                                named: star.labelable || star.alwaysKept, fullRadius: fullRadius))
     }
 
     /// Distance (ly) to the nearest thinning centre: the Sun or a homeworld.

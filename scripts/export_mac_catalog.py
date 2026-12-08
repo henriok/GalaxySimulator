@@ -75,12 +75,14 @@ def export_catalog(source: Path, output: Path) -> dict:
                 if len(color) != 7 or not color.startswith("#"):
                     raise ValueError(f"Invalid color: {row['id']}")
                 rgb = int(color[1:], 16)
-                # Color bytes are R, G, B, A; flags: reliable, labelable, common name, Sun.
+                # Color bytes are R, G, B, A; flags: reliable, labelable, common name, Sun, always kept by
+                # 'Jämn täthet' (exoplanet host, Koinon link or corridor member; v0.8.0).
                 rgba = ((rgb >> 16) & 255) | (((rgb >> 8) & 255) << 8) | ((rgb & 255) << 16) | (255 << 24)
                 flags = (int(bool(row["distance_reliable"]))
                          | (int(bool(row["common_name"] or row["constellation_name"])) << 1)
                          | (int(bool(row["common_name"])) << 2)
-                         | (int(row["id"] == "sun") << 3))
+                         | (int(row["id"] == "sun") << 3)
+                         | (int("_keep_" in (row["selection"] or "") if "selection" in row.keys() else 0) << 4))
                 extinction = row["extinction_ag_mag"] if "extinction_ag_mag" in row.keys() else None
                 if extinction is None or not math.isfinite(extinction) or extinction < 0:
                     extinction = 0.0

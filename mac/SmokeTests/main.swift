@@ -235,9 +235,18 @@ func thinningSmoke(root: URL, catalog: Catalog, device: MTLDevice, library: MTLL
     let inside = density(260, 326), outside = density(326, 450)
     try require(inside / outside < 3 && outside / inside < 3, "Density seam \(inside) vs \(outside)")
     print("PASS: thinned core keeps \(core) stars; seam density \(String(format: "%.2e / %.2e", inside, outside))")
+    // v0.8.0: the catalog core is already baked at 30 ly, so the default slider removes (almost) nothing,
+    // and always-kept stars (exoplanet hosts, corridor members) survive even the 5 ly setting.
+    let catalogCore = catalog.stars.filter { $0.distance < coreEdgeLy }.count
+    try require(catalogCore - core < max(200, catalogCore / 100), "Baked core: \(core) of \(catalogCore) kept at 30 ly")
+    let flagged = catalog.stars.filter { $0.alwaysKept }
+    var tiny = filter; tiny.fullRadius = 5
+    try require(flagged.count > 50 && flagged.allSatisfy { tiny.includes($0) }, "Always-kept stars survive (\(flagged.count))")
+    print("PASS: baked core \(catalogCore) stars, \(flagged.count) always kept")
     // The GPU mirror: count vertices that survive the filter using a tiny sample through a point pipeline.
     struct Probe { var high: SIMD4<Float>; var low: SIMD4<Float>; var info: SIMD4<UInt32> }
     let sample = Array(catalog.stars.filter { $0.distance < 326 }.prefix(20000)) + bubble
+        + catalog.stars.filter { $0.alwaysKept && $0.distance > 50 }
     let cpu = sample.filter { filter.includes($0) }.count
     let gpu = sample.map { star in
         // Real scene positions (high/low split) so the homeworld distances are evaluated on the GPU.

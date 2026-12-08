@@ -26,14 +26,15 @@ from fetch_gaia_dr3 import (color_for_spectral_class, estimate_luminosity, estim
                             estimate_spectral_class)
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "builds/CatalogV2/neighbourhoods/catalog.sqlite"
+SOURCE = ROOT / "builds/CatalogV2/corridors/catalog.sqlite"
 LEGACY = ROOT / "data/stars.sqlite"
 REQUIRED_NAMES = ("Sirius", "Canopus", "Rigel", "Deneb", "Betelgeuse", "Polaris", "Vega",
                   "Proxima Centauri", "Barnard's Star", "Mizar", "Castor", "Acrux")
 LY_PER_PC = 3.261563777
 OBSERVER_KEYS = tuple(key for key, _, _, _ in OBSERVERS)
 SOURCE_TYPES = {"core_100pc": "gaia_dr4_core", "outer_luminous": "gaia_dr4_outer",
-                "homeworld_sky": "gaia_dr4_homeworld", "homeworld_neighbourhood": "gaia_dr4_neighbourhood"}
+                "homeworld_sky": "gaia_dr4_homeworld", "homeworld_neighbourhood": "gaia_dr4_neighbourhood",
+                "corridor": "gaia_dr4_corridor"}
 
 
 def constellations(coords):
@@ -200,7 +201,7 @@ def validate(directory: Path, expected: int) -> dict:
         x, y, z, distance, magnitude, _, flags, render, extinction = exporter.RECORD.unpack_from(
             data, exporter.HEADER.size + index * exporter.RECORD.size)
         if (not all(map(math.isfinite, (x, y, z, distance, extinction))) or render != index
-                or not 0 <= extinction < 50 or flags & ~15):
+                or not 0 <= extinction < 50 or flags & ~31):
             problems.append(f"record {index}")
             break
     with sqlite3.connect(f"{(directory / 'metadata.sqlite').resolve().as_uri()}?mode=ro", uri=True) as db:

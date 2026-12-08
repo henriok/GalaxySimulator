@@ -37,6 +37,9 @@ TAPER_END_LIMIT = -2.0
 # HW_TAPER_END_PC; the effective s is the minimum over the Sun and all homeworlds.
 HW_TAPER_START_PC = 200.0
 HW_TAPER_END_PC = 800.0
+# Homeworlds with the Sun's full 600 -> 1400 pc sphere (docs section 17.3, v0.8.0).
+WIDE_OBSERVERS = ("niva",)
+NIVA_TAIL = ROOT / "builds/DR4OuterNiva"
 OBSERVER_TAIL = ROOT / "builds/DR4OuterObservers"
 TAIL = ROOT / "builds/DR4OuterTail"
 NAKED_EYE_G = 6.5
@@ -131,22 +134,25 @@ def outer_candidate(row, nss_row=None):
 
 
 def observer_fraction(pc, position_pc, observers_pc, start_pc=TAPER_START_PC, end_pc=OUTER_PC,
-                      hw_start_pc=None, hw_end_pc=None):
+                      hw_start_pc=None, hw_end_pc=None, wide_pc=()):
     """Nearest-observer taper (docs section 16): s = min of the Sun's taper_fraction(d_sun) and
     taper_fraction(d_k, HW_TAPER_START_PC, HW_TAPER_END_PC) for every homeworld k; None when no
-    observer reaches the star. The field surrounds every observer and fades smoothly."""
+    observer reaches the star. The field surrounds every observer and fades smoothly.
+    wide_pc: homeworlds with the Sun's own start_pc -> end_pc profile (Niva since v0.8.0, section 17.3)."""
     hw_start_pc = HW_TAPER_START_PC if hw_start_pc is None else hw_start_pc
     hw_end_pc = HW_TAPER_END_PC if hw_end_pc is None else hw_end_pc
     fractions = [taper_fraction(pc, start_pc, end_pc)]
     for observer in observers_pc:
         if any(observer):
             fractions.append(taper_fraction(math.dist(position_pc, observer), hw_start_pc, hw_end_pc))
+    for observer in wide_pc:
+        fractions.append(taper_fraction(math.dist(position_pc, observer), start_pc, end_pc))
     fractions = [f for f in fractions if f is not None]
     return min(fractions) if fractions else None
 
 
 def select_outer(c, threshold, outer_pc=OUTER_PC, source_id=None, start_pc=TAPER_START_PC,
-                 end_limit=TAPER_END_LIMIT, observers_pc=()):
+                 end_limit=TAPER_END_LIMIT, observers_pc=(), wide_pc=()):
     """Exact outer cut on bias-corrected astrometry with the tapered edge; returns a rejection reason or None.
     observers_pc: homeworld positions (pc) for the nearest-observer taper; empty = Sun only."""
     if c is None or None in (c["ra"], c["dec"], c["used"], c["err"]) or c["err"] <= 0:
@@ -157,7 +163,7 @@ def select_outer(c, threshold, outer_pc=OUTER_PC, source_id=None, start_pc=TAPER
     if pc <= 100:
         return "outside_shell"
     position = rules.cartesian(c["ra"], c["dec"], pc) if observers_pc else None
-    s = observer_fraction(pc, position, observers_pc, start_pc, outer_pc) if observers_pc else \
+    s = observer_fraction(pc, position, observers_pc, start_pc, outer_pc, wide_pc=wide_pc) if observers_pc else \
         taper_fraction(pc, start_pc, outer_pc)
     if s is None:
         return "outside_shell"
@@ -173,7 +179,8 @@ def select_outer(c, threshold, outer_pc=OUTER_PC, source_id=None, start_pc=TAPER
 
 def load_outer(outer: Path, tail: Path | None = None):
     gaia = {}
-    folders = (outer,) + tuple(f for f in (tail, OBSERVER_TAIL if tail else None) if f and f.exists())
+    folders = (outer,) + tuple(f for f in (tail, OBSERVER_TAIL if tail else None, NIVA_TAIL if tail else None)
+                               if f and f.exists())
     # gaia_no_ag (sources without DR4 extinction) is not used: the ag IS NULL scan
     # does not finish within the TAP limit and covers only ~0.01 % of the selection.
     for folder in folders:
@@ -214,6 +221,7 @@ def outer_objects(outer: Path, threshold: float, exclude: set, outer_pc: float =
     gaia, nss, neighbours = load_outer(outer, tail)
     observers = observer_positions()
     homeworlds_pc = tuple(tuple(v / rules.LY_PER_PC for v in p) for p in observers.values() if any(p))
+    wide_pc = tuple(tuple(v / rules.LY_PER_PC for v in observers[k]) for k in WIDE_OBSERVERS if k in observers)
     stats, objects, identifiers = Counter(), [], []
     candidates = set(gaia) | {s for t in nss.values() for s in t}
     dr3_owner = {}
@@ -232,7 +240,7 @@ def outer_objects(outer: Path, threshold: float, exclude: set, outer_pc: float =
             c = outer_candidate(row)
         else:
             c = outer_candidate(None, nss_row)
-        reason = select_outer(c, threshold, outer_pc, source_id, observers_pc=homeworlds_pc)
+        reason = select_outer(c, threshold, outer_pc, source_id, observers_pc=homeworlds_pc, wide_pc=wide_pc)
         if reason in ("fainter_than_taper", "taper_thinned"):
             why = protection(source_id, c, protected, observers)
             if why:
@@ -304,7 +312,7 @@ def build(core: Path, outer: Path, out: Path, threshold: float = THRESHOLD, oute
         objects, identifiers, outer_stats = outer_objects(outer, threshold, core_ids, outer_pc, tail, protected)
         stats.update(outer_stats)
         selection = (f"luminous_mg0_le_{threshold:g}_taper_{TAPER_START_PC:g}-{outer_pc:g}pc_"
-                     f"hw_{HW_TAPER_START_PC:g}-{HW_TAPER_END_PC:g}pc_"
+                     f"hw_{HW_TAPER_START_PC:g}-{HW_TAPER_END_PC:g}pc_wide_{'+'.join(WIDE_OBSERVERS)}_"
                      f"to_{TAPER_END_LIMIT:g}_snr10_unreliable_false")
         db.executemany(f"INSERT INTO objects ({','.join(OUTER_COLUMNS)}, layer, selection) VALUES "
                        f"({','.join('?' * (len(OUTER_COLUMNS) + 2))})",
@@ -341,7 +349,8 @@ def build(core: Path, outer: Path, out: Path, threshold: float = THRESHOLD, oute
             "GROUP BY 1 HAVING COUNT(*) > 1)").fetchone()[0]
         stats["outer_partitions_complete"] = {
             f"{folder.name}/{name}": stage.complete(folder, name)
-            for folder in (outer,) + tuple(f for f in (tail, OBSERVER_TAIL if tail else None) if f and f.exists())
+            for folder in (outer,) + tuple(f for f in (tail, OBSERVER_TAIL if tail else None,
+                                                       NIVA_TAIL if tail else None) if f and f.exists())
             for name in
             ("gaia", "nss_acc", "nss_orb", "nss_mult", "neighbourhood",
              "neighbourhood_nss_acc", "neighbourhood_nss_orb")}
