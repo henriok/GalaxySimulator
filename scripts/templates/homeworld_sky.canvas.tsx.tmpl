@@ -1,0 +1,112 @@
+import { BarChart, Callout, Grid, H1, H2, Pill, Row, Select, Stack, Stat, Table, Text, TextInput, useHostTheme, useMemo, useState } from "cursor/canvas";
+
+type Star = {
+  rank: number; name: string; ri: number; d_ly: number; m: number; M: number; spec: string | null;
+  type: string; lc: string; teff: number | null; lum: number | null; d_sun: number; con: string | null;
+  planets: number; koinon: string | null; score: number; why: string[];
+};
+type World = { name: string; spectral_class: string; affiliation: string | null; description: string | null; position_ly: number[]; distance_ly: number };
+
+const DATA: { world: World; stars: Star[] } = /*__DATA__*/null as any;
+
+const LC_LABEL: Record<string, string> = { V: "huvudserie", IV: "underjätte", III: "jätte", II: "ljusstark jätte", I: "superjätte", WD: "vit dvärg", "?": "okänd" };
+const SORTS = [
+  { value: "score", label: "Viktighet" },
+  { value: "m", label: "Skenbar ljusstyrka" },
+  { value: "d_ly", label: "Avstånd" },
+  { value: "type", label: "Spektralklass" },
+];
+const TYPE_ORDER = "OBAFGKMD?";
+
+export default function HomeworldSky() {
+  const theme = useHostTheme();
+  const { world, stars } = DATA;
+  const [sort, setSort] = useState("score");
+  const [filter, setFilter] = useState("all");
+  const [query, setQuery] = useState("");
+
+  const rows = useMemo(() => {
+    let s = stars.filter((x) => filter === "all" || (filter === "ms" ? x.lc === "V" : filter === "hab" ? x.lc === "V" && "FGKM".includes(x.type) : x.lc !== "V"));
+    if (query) s = s.filter((x) => (x.name + " " + (x.con ?? "")).toLowerCase().includes(query.toLowerCase()));
+    const key = (x: Star) => sort === "score" ? -x.score : sort === "type" ? TYPE_ORDER.indexOf(x.type) * 100 + (x.teff ? -x.teff / 1000 : 0) : (x as any)[sort];
+    return [...s].sort((a, b) => key(a) - key(b));
+  }, [stars, sort, filter, query]);
+
+  const top = useMemo(() => [...stars].sort((a, b) => b.score - a.score).slice(0, 6), [stars]);
+  const types = TYPE_ORDER.split("").filter((t) => stars.some((s) => s.type === t));
+  const near = stars.filter((s) => s.d_ly < 50).length;
+
+  return (
+    <Stack gap={20} style={{ padding: 24, maxWidth: 1180 }}>
+      <Stack gap={4}>
+        <H1>Himlen från {world.name}</H1>
+        <Text tone="secondary">
+          {world.spectral_class} · {world.affiliation ?? "–"} · {world.distance_ly.toFixed(0)} ly från Solen. De {stars.length} ljusstarkaste riktiga stjärnorna i katalogen sedda härifrån.
+        </Text>
+      </Stack>
+
+      <Grid columns={4} gap={12}>
+        <Stat value={stars[0].name} label={`Klaraste stjärna (m ${stars[0].m.toFixed(1)})`} />
+        <Stat value={stars[stars.length - 1].m.toFixed(1)} label="Svagaste i listan (mag)" />
+        <Stat value={near} label="Inom 50 ly" />
+        <Stat value={stars.filter((s) => s.score >= 6).length} label="Viktighet ≥ 6" tone="success" />
+      </Grid>
+
+      <Grid columns="1.4fr 1fr" gap={24}>
+        <Stack gap={8}>
+          <H2>Mest intressanta för Koïnon</H2>
+          {top.map((s) => (
+            <Stack key={s.ri} gap={2} style={{ paddingBottom: 8, borderBottom: `1px solid ${theme.stroke.tertiary}` }}>
+              <Row gap={8} align="center">
+                <Text weight="semibold">{s.name}</Text>
+                <Pill size="sm" tone="success">{s.score.toFixed(1)}</Pill>
+                <Text size="small" tone="tertiary">{s.spec ?? s.type} · {s.d_ly} ly · m {s.m.toFixed(1)}</Text>
+              </Row>
+              <Text size="small" tone="secondary">{s.why.join(" · ")}</Text>
+            </Stack>
+          ))}
+        </Stack>
+        <Stack gap={8}>
+          <H2>Spektralklasser i listan</H2>
+          <BarChart
+            categories={types}
+            series={[
+              { name: "Huvudserie", data: types.map((t) => stars.filter((s) => s.type === t && s.lc === "V").length) },
+              { name: "Jättar och övriga", data: types.map((t) => stars.filter((s) => s.type === t && s.lc !== "V").length) },
+            ]}
+            stacked height={220}
+          />
+          <Text size="small" tone="tertiary">Antal stjärnor per spektralklass (x) och luminositetsklass. Källa: Galaxy Simulator 0.8.0, Gaia DR4 + SIMBAD.</Text>
+        </Stack>
+      </Grid>
+
+      <Stack gap={10}>
+        <Row gap={10} align="center" wrap>
+          <H2>Alla {stars.length} stjärnor</H2>
+          <div style={{ flex: 1 }} />
+          <TextInput value={query} onChange={setQuery} placeholder="Sök namn eller stjärnbild" style={{ width: 220 }} />
+          <Select value={filter} onChange={setFilter} options={[
+            { value: "all", label: "Alla" }, { value: "hab", label: "F–M huvudserie" },
+            { value: "ms", label: "Huvudserie" }, { value: "evolved", label: "Jättar och rester" },
+          ]} />
+          <Select value={sort} onChange={setSort} options={SORTS} />
+        </Row>
+        <Table
+          stickyHeader striped
+          headers={["#", "Stjärna", "Viktighet", "m", "Avstånd (ly)", "Spektrum", "Typ", "L (L☉)", "Från Solen (ly)", "Motivering"]}
+          columnAlign={["right", "left", "right", "right", "right", "left", "left", "right", "right", "left"]}
+          rowTone={rows.map((s) => (s.score >= 6 ? "success" : s.score >= 4 ? "info" : undefined))}
+          rows={rows.map((s) => [
+            s.rank, s.name + (s.con ? ` (${s.con})` : ""), s.score.toFixed(1), s.m.toFixed(2), s.d_ly.toFixed(1),
+            s.spec ?? s.type, LC_LABEL[s.lc] ?? s.lc, s.lum ?? "–", s.d_sun.toFixed(0),
+            <Text size="small" tone="secondary">{s.why.join(" · ")}</Text>,
+          ])}
+        />
+      </Stack>
+
+      <Callout tone="neutral">
+        Viktighet 0–10 = 0,55 × beboelighet (spektral- och luminositetsklass) + 0,35 × nåbarhet (e^(−d/87 ly)) + upp till 1 för de klaraste fyrarna, +1,5 för kända exoplaneter och +0,5 för stjärnor redan i Koïnon. Skenbar magnitud räknas från {world.name} utan att stoft läggs på igen. Spektralklassen är ofta uppskattad från Gaias temperatur, och luminositetsklassen härledd från absolutmagnituden när SIMBAD saknar den.
+      </Callout>
+    </Stack>
+  );
+}
