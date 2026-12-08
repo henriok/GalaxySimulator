@@ -66,6 +66,12 @@
                     "blobs": [[0, 112, 4], [-4, 122, 3], [-6, 140, 5]]},
                    {"name": "Japan och Brittiska öarna", "elevation": 0.25, "note": "Små öar vid den stora landmassans båda kuster.",
                     "blobs": [[37, 138, 4], [54, -3, 4]]},
+                   {"name": "Medelhavet", "elevation": -1, "note": "Ett långsmalt innanhav skiljer den nordliga massan från den södra kontinenten.",
+                    "blobs": [[37, 2, 4], [36, 15, 5], [34, 25, 4], [43, 34, 3.5], [42, 50, 3.5]]},
+                   {"name": "Hudson Bay", "elevation": -1, "note": "En stor, grund bukt skär in i den västra landmassans norra del.",
+                    "blobs": [[60, -86, 6]]},
+                   {"name": "Arabiska havet och Bengaliska viken", "elevation": -1, "note": "Två havsvikar på var sida om en triangelformad halvö.",
+                    "blobs": [[15, 65, 7], [14, 88, 5], [20, 38, 2.5]]},
                    {"name": "Madagaskar", "elevation": 0.25, "note": "En långsmal ö öster om den södra kontinenten.",
                     "blobs": [[-19, 47, 4]]}
                  ],
