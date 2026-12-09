@@ -4,6 +4,17 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09 (13)
+
+### Added
+- Four nested views with smooth zoom transitions: Galax › stjärnsystem › planet › Ytan. Double-click a star that has a system (or choose "Visa stjärnsystemet" in the star panel, ⇧⌘S for Solsystemet). Click or double-click a planet to zoom in, then double-click a point on the globe (or choose "Stå på ytan") to stand there. Esc, ⌘↑, scrolling out or the breadcrumb goes back up one level.
+- Star system view: the star with a glowing corona, the planets on animated elliptical orbits with orbit lines, moons, names, and controls for time speed (1 min/s to 1 år/s). Distances are logarithmically compressed and sizes greatly enlarged, and the view is labelled "Ej skalenligt". Click a planet for a Swedish info panel.
+- Planet view in 3D with no textures. Geography is built from a description, a "rymdskeppets kartläggning" with continents as soft blobs, mountain ranges as polylines, biome regions, ice caps and craters, plus seeded noise, all shaded and lit in Metal. It has a cloud shell, an atmosphere rim, an ocean glint, a night side, gas giants with procedural bands and storms (Stora röda fläcken), and Saturnus' rings with the planet's shadow on them.
+- Surface view: stand on the planet (Jorden: Göteborg by default) and look at the real catalog stars from that system, with apparent magnitudes from its star. The sky turns from day through twilight to night with the star's altitude, the planet turns with its axial tilt (Jordens pole at dec +90), and a faint Milky Way is shown. Drag to look around, scroll to change the field of view, and the compass and the Sun's altitude are shown.
+- `data/systems/sol.json`: Solen and Merkurius–Neptunus with the Moon and major moons. Jorden is a coarse narrative survey with Swedish notes per feature. `scripts/validate_systems.py` checks the schema.
+- Schematic systems generated automatically for the 100 exoplanet hosts (e.g. TRAPPIST-1), deterministic from the archive values.
+- Hidden launch arguments `-GSInitialView system:sol | planet:sol/earth | surface:sol/earth` and `-GSInitialDays` for screenshots and tests. See `docs/views-architecture.md`.
+
 ## [0.8.0] - 2026-12-07 (12)
 
 ### Added
