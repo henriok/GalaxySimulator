@@ -187,6 +187,57 @@ func focusSmoke(catalog: Catalog) throws {
     print("PASS: focus point (Sirius \(String(format: "%.2f", fromSun)) from the Sun, \(String(format: "%.2f", fromNiva)) from Niva)")
 }
 
+/// World views: system files decode, terrain is deterministic and recognisable, coordinate frames are sane.
+func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) throws {
+    let systems = try StarSystemCatalog.load(root.appendingPathComponent("mac/Catalog/systems"))
+    guard let sol = systems.first(where: { $0.id == "sol" }) else { try require(false, "Solsystemet missing"); return }
+    try require(sol.star.name == "Solen" && sol.planets.count == 8, "Solen with eight planets")
+    try require(sol.planets.map(\.semiMajorAxisAu) == sol.planets.map(\.semiMajorAxisAu).sorted(), "Planets sorted outwards")
+    guard let earth = sol.planets.first(where: { $0.id == "earth" }), let surface = earth.surface else { try require(false, "Jorden survey missing"); return }
+    try require(earth.name == "Jorden" && surface.continents.count >= 6 && !surface.ranges.isEmpty, "Jorden survey features")
+    try require(sol.planets.first { $0.id == "saturn" }?.rings != nil, "Saturnus rings")
+    // Terrain: deterministic, Eurasia is land, the mid-Pacific is ocean, roughly 60-80 % ocean.
+    let terrain = TerrainModel(surface), again = TerrainModel(surface)
+    let probe = unitVector(latDeg: 48, lonDeg: 40)
+    try require(terrain.height(probe) == again.height(probe), "Deterministic height")
+    try require(terrain.height(unitVector(latDeg: 55, lonDeg: 80)) > 0, "Siberia is land")
+    try require(terrain.height(unitVector(latDeg: 0, lonDeg: -150)) < 0, "Pacific is ocean")
+    var ocean = 0, samples = 0
+    for lat in stride(from: -80.0, through: 80, by: 5) {
+        for lon in stride(from: -180.0, to: 180, by: 5) {
+            samples += 1
+            if terrain.height(unitVector(latDeg: lat, lonDeg: lon)) < 0 { ocean += 1 }
+        }
+    }
+    let fraction = Double(ocean) / Double(samples)
+    try require(fraction > 0.5 && fraction < 0.85, "Ocean fraction \(fraction)")
+    let mesh = buildPlanetMesh(terrain: terrain, subdivisions: 4, relief: 0.02)
+    try require(!mesh.indices.isEmpty && mesh.indices.allSatisfy { Int($0) < mesh.vertices.count }, "Planet mesh indices")
+    // Coordinates: lat/lon round trip; Jorden's pole at dec +90 puts Polaris (dec 89.3) at ~57.7° altitude from Göteborg.
+    let ll = latLon(unitVector(latDeg: 57.7, lonDeg: 12))
+    try require(abs(ll.lat - 57.7) < 1e-3 && abs(ll.lon - 12) < 1e-3, "lat/lon round trip")
+    for angle in [0.0, 1.3, 4.0] {
+        let m = horizonMatrix(pole: SIMD3(0, 0, 1), rotationAngle: angle, latDeg: 57.7, lonDeg: 12)
+        let polaris = m * icrsVector(raDeg: 37.95, decDeg: 89.26)
+        try require(abs(asin(polaris.y) * 180 / .pi - 57.7) < 1.0 && polaris.z > 0, "Polaris altitude and north")
+    }
+    try require(daylightFactor(sunAltitude: 0.5) == 1 && daylightFactor(sunAltitude: -0.4) == 0, "Daylight factor")
+    let p = keplerPosition(meanAnomaly: 0, eccentricity: 0.5)
+    try require(abs(p.x - 0.5) < 1e-9 && abs(p.y) < 1e-9, "Kepler perihelion")
+    try require(WorldLevel(argument: "surface:sol/earth") == .surface("sol", "earth") && WorldLevel(argument: "system:sol") == .system("sol"),
+                "Launch argument parsing")
+    // Generated exoplanet systems: one per host, deterministic.
+    let generated = planetSystems.map { StarSystem.generated(from: $0, starColor: nil, luminosity: nil) }
+    try require(generated.count == planetSystems.count && generated.allSatisfy { !$0.planets.isEmpty }, "Generated systems")
+    let first = StarSystem.generated(from: planetSystems[0], starColor: nil, luminosity: nil)
+    try require(first.planets.map(\.radiusEarth) == generated[0].planets.map(\.radiusEarth), "Generated systems deterministic")
+    for name in ["planetVertex", "planetFragment", "cloudFragment", "atmosphereFragment", "ringVertex", "ringFragment",
+                 "skyVertex", "skyFragment", "skyStarVertex", "skyStarFragment", "lineVertex", "glowVertex"] {
+        try require(library.makeFunction(name: name) != nil, "World shader \(name)")
+    }
+    print("PASS: world views (\(systems.count) system files, Jorden \(Int(fraction * 100)) % ocean, \(generated.count) generated systems)")
+}
+
 /// Planet systems: 100 linked hosts at the archive distance, few Kepler/K2 systems, labels for hosts.
 func planetSmoke(root: URL, catalog: Catalog) throws {
     let systems = try PlanetCatalog.load(root.appendingPathComponent("mac/Catalog/planets.json"))
@@ -456,6 +507,8 @@ do {
     try focusSmoke(catalog: catalog)
     try thinningSmoke(root: root, catalog: catalog, device: device, library: library, queue: queue)
     try planetSmoke(root: root, catalog: catalog)
+    try worldSmoke(root: root, library: library,
+                   planetSystems: try PlanetCatalog.load(root.appendingPathComponent("mac/Catalog/planets.json")))
     for nameMode in 0...2 {
         for reliable in [false, true] {
             var filter = SceneFilter()
