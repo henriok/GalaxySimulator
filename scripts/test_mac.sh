@@ -28,6 +28,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/Planets.swift" \
     "$ROOT/mac/App/NebulaRenderer.swift" \
     "$ROOT/mac/App/AppModel.swift" \
+    "$ROOT/mac/App/StarPhysics.swift" \
     "$ROOT/mac/App/StarSystems.swift" \
     "$ROOT/mac/App/GeneratedSystems.swift" \
     "$ROOT/mac/App/PlanetNoise.swift" \
@@ -36,5 +37,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/WorldMath.swift" \
     "$ROOT/mac/App/WorldCamera.swift" \
     "$ROOT/mac/App/WorldState.swift" \
+    "$ROOT/mac/App/WorldSky.swift" \
+    "$ROOT/mac/SmokeTests/SkySmoke.swift" \
     "$ROOT/mac/SmokeTests/main.swift" -o "$SMOKE/metal-smoke"
 "$SMOKE/metal-smoke" "$ROOT" "$SMOKE/Stars.metallib"

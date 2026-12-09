@@ -227,12 +227,14 @@ func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) t
     try require(WorldLevel(argument: "surface:sol/earth") == .surface("sol", "earth") && WorldLevel(argument: "system:sol") == .system("sol"),
                 "Launch argument parsing")
     // Generated exoplanet systems: one per host, deterministic.
-    let generated = planetSystems.map { StarSystem.generated(from: $0, starColor: nil, luminosity: nil) }
+    let generated = planetSystems.map { StarSystem.generated(from: $0, stellar: .derive(teffK: nil, spectralClass: nil, luminositySolar: nil, massSolar: nil, absoluteMagnitude: nil)) }
     try require(generated.count == planetSystems.count && generated.allSatisfy { !$0.planets.isEmpty }, "Generated systems")
-    let first = StarSystem.generated(from: planetSystems[0], starColor: nil, luminosity: nil)
+    let first = StarSystem.generated(from: planetSystems[0], stellar: .derive(teffK: nil, spectralClass: nil, luminositySolar: nil, massSolar: nil, absoluteMagnitude: nil))
     try require(first.planets.map(\.radiusEarth) == generated[0].planets.map(\.radiusEarth), "Generated systems deterministic")
+    try require(!generated.flatMap(\.planets).contains { $0.description?.contains("mininepunus") == true }, "mini-Neptunus spelling")
     for name in ["planetVertex", "planetFragment", "cloudFragment", "atmosphereFragment", "ringVertex", "ringFragment",
-                 "skyVertex", "skyFragment", "skyStarVertex", "skyStarFragment", "lineVertex", "glowVertex"] {
+                 "skyVertex", "skyFragment", "skyStarVertex", "skyStarFragment", "lineVertex", "glowVertex",
+                 "skyNebulaVertex", "skyNebulaFragment"] {
         try require(library.makeFunction(name: name) != nil, "World shader \(name)")
     }
     print("PASS: world views (\(systems.count) system files, Jorden \(Int(fraction * 100)) % ocean, \(generated.count) generated systems)")
@@ -507,6 +509,7 @@ do {
     try focusSmoke(catalog: catalog)
     try thinningSmoke(root: root, catalog: catalog, device: device, library: library, queue: queue)
     try planetSmoke(root: root, catalog: catalog)
+    try skySmoke(root: root, catalog: catalog)
     try worldSmoke(root: root, library: library,
                    planetSystems: try PlanetCatalog.load(root.appendingPathComponent("mac/Catalog/planets.json")))
     for nameMode in 0...2 {
