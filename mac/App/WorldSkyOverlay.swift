@@ -5,8 +5,11 @@ import simd
 struct WorldSkyLabels: View {
     let model: AppModel
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20)) { _ in
+        TimelineView(.animation(minimumInterval: 1.0 / 20)) { timeline in
+            // The projection is not observed (written every frame); the date makes the canvas redraw each tick.
+            let tick = timeline.date
             Canvas { context, size in
+                _ = tick
                 let world = model.world
                 guard let projection = world.skyProjection else { return }
                 if world.showSkyNames || model.koinonFilter.showsNames {
@@ -34,7 +37,8 @@ extension AppModel {
     var skyStarNames: [Int: String] {
         if let cached = skyNameCache { return cached }
         var names: [Int: String] = [:]
-        for star in namedStars {
+        // Proper names only (Sirius, Polaris); designations like "28 Monocerotis" would clutter the sky.
+        for star in namedStars where stars[star.index].commonName {
             names[star.index] = star.fields["common_name"].flatMap { $0.isEmpty ? nil : $0 } ?? star.name
         }
         skyNameCache = names

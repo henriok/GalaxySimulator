@@ -112,6 +112,11 @@ final class AppModel {
             // Optional simulation clock offset in days (e.g. 0.5 for local night), for screenshots.
             world.days += UserDefaults.standard.double(forKey: "GSInitialDays")
             if let level = await resolveLaunchLevel(argument) { jump(to: level) }
+            // -GSSkyNames YES: "Visa stjärnnamn"; -GSSelectSky <render index>: open that background star's card.
+            world.showSkyNames = UserDefaults.standard.bool(forKey: "GSSkyNames")
+            if let index = UserDefaults.standard.object(forKey: "GSSelectSky") as? String, let value = Int(index) { world.selectedSky = .star(value) }
+            if let yaw = UserDefaults.standard.object(forKey: "GSLookYaw") as? String, let value = Double(yaw) { world.lookYaw = value * .pi / 180 }
+            world.lookAtStarOnce = UserDefaults.standard.bool(forKey: "GSLookAtStar")
         }
     }
 

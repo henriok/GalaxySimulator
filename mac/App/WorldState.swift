@@ -29,6 +29,7 @@ final class WorldState {
     /// The star's altitude and azimuth (degrees) in the surface view, written by the renderer.
     var sunAltitudeDeg = 0.0
     var sunAzimuthDeg = 0.0
+    @ObservationIgnored var lookAtStarOnce = false
     /// Planet local frame -> world rotation, updated by the renderer each frame (for picking surface points).
     var planetOrientation = matrix_identity_double3x3
 

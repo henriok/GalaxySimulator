@@ -82,5 +82,11 @@ extension WorldRenderer {
         publishSkyProjection(f, viewProjection: viewProjection, frame: float4x4(frame), horizon: true, limit: limit)
         world.sunAltitudeDeg = altitude * 180 / .pi
         world.sunAzimuthDeg = (atan2(-sun.x, sun.z) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360)
+        // -GSLookAtStar YES (screenshots): face the star once it is drawn.
+        if world.lookAtStarOnce {
+            world.lookAtStarOnce = false
+            world.lookYaw = world.sunAzimuthDeg * .pi / 180
+            world.lookPitch = min(1.4, max(-0.5, altitude))
+        }
     }
 }

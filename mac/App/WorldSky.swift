@@ -151,7 +151,7 @@ func skyLabels(stars: [SkyStar], names: [Int: String], koinonNames: [Int: String
     var occupied: [CGRect] = []
     let candidates = stars.filter { names[$0.renderIndex] != nil || koinonNames[$0.renderIndex] != nil }
         .sorted { $0.magnitude < $1.magnitude }
-    for star in candidates where star.magnitude <= min(projection.magnitudeLimit, 4.5) || koinonNames[star.renderIndex] != nil {
+    for star in candidates where star.magnitude <= min(projection.magnitudeLimit, 3.5) || koinonNames[star.renderIndex] != nil {
         guard labels.count < maxLabels, let p = projection.project(star.direction) else { continue }
         let koinon = names[star.renderIndex] == nil
         let text = names[star.renderIndex] ?? koinonNames[star.renderIndex]!

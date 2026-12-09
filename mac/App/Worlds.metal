@@ -319,14 +319,18 @@ fragment float4 skyFragment(SkyOut in [[stage_in]], constant SkyUniforms &s [[bu
     if (altitude >= 0) {
         float t = pow(1 - altitude, 4.0f);
         color = mix(s.zenithColor.rgb, s.horizonColor.rgb, t);
-        // Mie-like glow around the sun and a warm horizon band toward it at twilight.
+        // Mie-like glow around the sun and a warm horizon band toward it at twilight. The aureole scales with
+        // the disc's angular radius so the disc keeps its true size; the wide glow is unchanged.
         float cosAngle = dot(dir, sun);
-        color += s.sunColor.rgb * (pow(max(cosAngle, 0.0f), 600.0f) * 3 + pow(max(cosAngle, 0.0f), 12.0f) * 0.25f) * smoothstep(-0.15f, 0.05f, sun.y);
+        float angle = acos(clamp(cosAngle, -1.0f, 1.0f));
+        float aureole = exp(-pow(angle / 0.025f, 2.0f)) * 0.3f + exp(-angle / 0.1f) * 0.15f;
+        color += s.sunColor.rgb * (aureole + pow(max(cosAngle, 0.0f), 12.0f) * 0.25f) * smoothstep(-0.15f, 0.05f, sun.y);
         float twilight = (1 - smoothstep(0.0f, 0.25f, abs(sun.y + 0.03f))) * t;
         color += float3(0.9f, 0.4f, 0.15f) * twilight * pow(max(cosAngle * 0.5f + 0.5f, 0.0f), 3.0f) * 0.6f;
-        // Sun disk.
-        float disk = smoothstep(cos(s.sunDirection.w * 1.2f), cos(s.sunDirection.w * 0.9f), cosAngle);
-        color = mix(color, s.sunColor.rgb * 8, disk);
+        // Sun disk: bright but hue-preserving (a red dwarf stays red instead of clipping to yellow-white).
+        float disk = smoothstep(cos(s.sunDirection.w * 1.08f), cos(s.sunDirection.w * 0.92f), cosAngle);
+        float3 diskColor = s.sunColor.rgb / max(max(s.sunColor.r, max(s.sunColor.g, s.sunColor.b)), 1e-4f);
+        color = mix(color, diskColor, disk);
         color += milky * smoothstep(0.0f, 0.2f, altitude) * (1 - smoothstep(0.0f, 0.4f, daylight));
     } else {
         // Ground: procedural, gently varied terrain colour, lit by the sky; darker towards the nadir.
@@ -355,7 +359,9 @@ vertex SkyStarOut skyStarVertex(uint id [[vertex_id]], uint instance [[instance_
     float4 clip = viewProjection * float4(direction, 1);
     // frame[3].x > 0 means a horizon: stars below it are hidden by the ground.
     bool belowHorizon = frame[3].x > 0 && direction.y < -0.02f;
-    if (magnitude > limit || belowHorizon || clip.w <= 0) {
+    // Hidden behind the star's disc (surface view: sunDirection is in the same frame).
+    bool behindSun = frame[3].x > 0 && dot(direction, normalize(s.sunDirection.xyz)) > cos(s.sunDirection.w * 1.1f);
+    if (magnitude > limit || belowHorizon || behindSun || clip.w <= 0) {
         out.position = float4(2, 2, 2, 1); out.uv = c; out.color = 0; return out;
     }
     // Flux relative to the limit; bright stars grow a little instead of saturating.
