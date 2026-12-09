@@ -377,3 +377,56 @@ fragment float4 skyStarFragment(SkyStarOut in [[stage_in]]) {
     float profile = exp(-r * r * 4.5f);
     return float4(in.color.rgb * profile * in.color.a, 0);
 }
+
+// ---------- Background nebulae: billboards at infinity with their true angular size ----------
+
+struct SkyNebulaSprite { float4 direction; float4 color; float4 shape; };  // direction.w = angular radius (rad); color.w = strength; shape: seed, type, aspect, angle
+struct SkyNebulaOut { float4 position [[position]]; float2 uv; float4 color; float4 shape; };
+
+vertex SkyNebulaOut skyNebulaVertex(uint id [[vertex_id]], uint instance [[instance_id]], constant SkyNebulaSprite *sprites [[buffer(0)]],
+                                    constant float4x4 &viewProjection [[buffer(1)]], constant SkyUniforms &s [[buffer(2)]],
+                                    constant float4x4 &frame [[buffer(3)]]) {
+    const float2 corners[] = {float2(-1,-1), float2(1,-1), float2(-1,1), float2(-1,1), float2(1,-1), float2(1,1)};
+    SkyNebulaSprite n = sprites[instance];
+    float2 c = corners[id];
+    float3 forward = normalize((frame * float4(n.direction.xyz, 0)).xyz);
+    float3 right = normalize(cross(abs(forward.y) > 0.99f ? float3(1,0,0) : float3(0,1,0), forward));
+    float3 up = cross(forward, right);
+    // Rotated, elongated quad; the half-width is the tangent of the angular radius (quad at distance 1).
+    float angle = n.shape.w;
+    float2 axes = float2(1, n.shape.z) * tan(min(n.direction.w, 1.2f)) * 1.15f;
+    float2 rc = float2(c.x * cos(angle) - c.y * sin(angle), c.x * sin(angle) + c.y * cos(angle));
+    float2 e = float2(rc.x * axes.x, rc.y * axes.y);
+    float3 p = forward + right * e.x + up * e.y;
+    SkyNebulaOut out;
+    float4 clip = viewProjection * float4(p, 1);
+    bool below = frame[3].x > 0 && forward.y < -0.05f;
+    out.position = below ? float4(2, 2, 2, 1) : float4(clip.xy, clip.w * 0.99998f, clip.w);
+    out.uv = c;
+    out.color = n.color;
+    out.shape = n.shape;
+    return out;
+}
+
+fragment float4 skyNebulaFragment(SkyNebulaOut in [[stage_in]]) {
+    float r = length(in.uv);
+    if (r > 1) discard_fragment();
+    float seed = in.shape.x;
+    int type = int(in.shape.y + 0.5f);
+    float3 q = float3(in.uv * 2.2f, seed * 0.37f);
+    float noise = fbm(q + float3(seed * 0.013f, seed * 0.029f, 0), 5) * 0.5f + 0.5f;
+    float wisps = fbm(q * 2.3f + 7, 4) * 0.5f + 0.5f;
+    float density;
+    if (type == 3) {
+        // Planetary nebula: a bright ring with a faint centre.
+        density = exp(-pow((r - 0.55f) / 0.18f, 2.0f)) * (0.7f + 0.5f * noise) + exp(-r * r * 12) * 0.25f;
+    } else if (type == 4) {
+        // Supernova remnant: filamentary shell.
+        density = exp(-pow((r - 0.75f) / 0.12f, 2.0f)) * smoothstep(0.45f, 0.75f, wisps) * 1.4f;
+    } else {
+        density = smoothstep(0.35f, 0.85f, noise) * (1 - smoothstep(0.35f, 1.0f, r)) * (0.6f + 0.6f * wisps);
+    }
+    density = clamp(density, 0.0f, 1.0f) * in.color.w;
+    // Dark nebulae absorb: black with alpha. Others glow: colour with alpha (alpha blending).
+    return type == 2 ? float4(0, 0, 0, density * 0.8f) : float4(in.color.rgb, density);
+}

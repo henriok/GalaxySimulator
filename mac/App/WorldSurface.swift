@@ -48,20 +48,26 @@ extension WorldRenderer {
         let fov = Float(world.surfaceFieldOfView * .pi / 180)
         var viewProjection = perspective(aspect: Float(f.size.width / max(f.size.height, 1)), near: 0.1, far: 10, fov: fov) * view
         var sky = SkyUniforms()
-        let pole = SIMD3<Float>(frame * galacticNorthPole), centre = SIMD3<Float>(frame * galacticCentre)
+        let pole = SIMD3<Float>(frame * galacticNorthPole), centre = SIMD3<Float>(frame * world.skyGalacticCentre)
         sky.milkyPole = SIMD4(pole, 0.16)
         sky.milkyCenter = SIMD4(centre, 1)
         sky.inverseViewProjection = viewProjection.inverse
-        // Star angular radius from the schematic setup is meaningless; use a pleasant ~0.5° disk scaled by star radius.
-        sky.sunDirection = SIMD4(SIMD3<Float>(sun), Float(0.0047 * max(system.star.radiusSolar, 0.3) / max(planet.semiMajorAxisAu, 0.05).squareRoot()))
-        let airColor = color3(atmosphere?.color, SIMD3(0.35, 0.6, 1))
+        // Physical angular radius: atan(R * R☉ / a). Solen from Jorden 0.267°; a 0.02° floor keeps tiny discs drawable.
+        let angular = stellarAngularRadius(radiusSolar: system.star.radiusSolar, distanceAu: planet.semiMajorAxisAu)
+        sky.sunDirection = SIMD4(SIMD3<Float>(sun), Float(max(angular, 0.02 * .pi / 180)))
+        // Daylight follows the insolation (L / a²) and the star's blackbody colour: a red dwarf gives a dimmer, redder sky.
+        let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu)
+        let starColor = system.star.lightColor
+        let brightness = Float(min(max(pow(flux, 0.25), 0.3), 1.4))
+        let airColor = color3(atmosphere?.color, SIMD3(0.35, 0.6, 1)) * simd_mix(SIMD3(repeating: 1), starColor, SIMD3(repeating: 0.6)) * brightness
         let d = Float(daylight)
         sky.zenithColor = SIMD4(airColor * 0.45 * d * d + SIMD3(0.002, 0.003, 0.008), d)
-        sky.horizonColor = SIMD4(simd_mix(airColor, SIMD3(repeating: 1), SIMD3(repeating: 0.45)) * 0.8 * d + SIMD3(0.006, 0.008, 0.015),
+        sky.horizonColor = SIMD4(simd_mix(airColor, starColor * brightness, SIMD3(repeating: 0.45)) * 0.8 * d + SIMD3(0.006, 0.008, 0.015),
                                  Float(hasAir ? 1 - 0.85 * daylight : 1))
         let ground = planet.surface.map { color3($0.palette.low, SIMD3(0.3, 0.35, 0.2)) } ?? SIMD3(0.35, 0.3, 0.25)
-        sky.groundColor = SIMD4(ground, 1)
-        sky.sunColor = SIMD4(color3(system.star.color, SIMD3(1, 0.95, 0.85)), Float(skyMagnitudeLimit(daylight: daylight, hasAtmosphere: hasAir)))
+        sky.groundColor = SIMD4(ground * simd_mix(SIMD3(repeating: 1), starColor, SIMD3(repeating: 0.5)), 1)
+        let limit = skyMagnitudeLimit(daylight: daylight, hasAtmosphere: hasAir)
+        sky.sunColor = SIMD4(starColor * brightness, Float(limit))
         sky.viewport = SIMD4(Float(f.size.width) * f.scale, Float(f.size.height) * f.scale, f.scale, f.time)
         f.encoder.setDepthStencilState(pipelines.depthOff)
         f.encoder.setCullMode(.none)
@@ -70,7 +76,10 @@ extension WorldRenderer {
         f.encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         var starFrame = float4x4(frame)
         starFrame.columns.3.x = 1  // horizon on (read by skyStarVertex)
+        // Nebulae only once the sky is dark enough to show them.
+        if daylight < 0.35 { drawSkyNebulae(f, viewProjection: &viewProjection, sky: &sky, frame: starFrame) }
         drawSkyStars(f, viewProjection: &viewProjection, sky: &sky, frame: starFrame)
+        publishSkyProjection(f, viewProjection: viewProjection, frame: float4x4(frame), horizon: true, limit: limit)
         world.sunAltitudeDeg = altitude * 180 / .pi
         world.sunAzimuthDeg = (atan2(-sun.x, sun.z) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360)
     }

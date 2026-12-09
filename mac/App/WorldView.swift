@@ -74,14 +74,32 @@ final class WorldMetalView: MTKView {
         world.camera.pan(dx: event.deltaX, dy: event.deltaY)
     }
     override func mouseUp(with event: NSEvent) {
-        guard !dragged, event.clickCount == 1, let world, case .system = world.level else { return }
-        world.selectedPlanet = pickPlanet(at: point(event))
+        guard !dragged, event.clickCount == 1, let world else { return }
+        let p = point(event)
+        if case .system = world.level, let planet = pickPlanet(at: p) {
+            world.selectedPlanet = planet; world.selectedSky = nil; return
+        }
+        if let pick = pickSkyObject(at: p) { world.selectedSky = pick; return }
+        world.selectedSky = nil
+        if case .system = world.level { world.selectedPlanet = nil }
+    }
+    /// Background star or nebula under a point (not when a planet, or the planet view's globe, is in front).
+    func pickSkyObject(at point: CGPoint) -> SkyPick? {
+        guard let world, let projection = world.skyProjection else { return nil }
+        if case .planet = world.level {
+            let ray = world.camera.ray(point, size: bounds.size)
+            if raySphere(origin: world.camera.position, ray: ray, center: .zero, radius: 1.03) != nil { return nil }
+        }
+        let nebulae = (model?.nebulaFilter.enabled ?? false) && world.showSkyNebulae ? world.skyNebulae : []
+        return pickSky(point, stars: world.sky, nebulae: nebulae, projection: projection)
     }
     override func mouseMoved(with event: NSEvent) {
         guard let world else { return }
         world.hoverPoint = point(event)
         let hit = pickPlanet(at: world.hoverPoint)
         if world.hoveredPlanet != hit { world.hoveredPlanet = hit }
+        let sky = hit == nil ? pickSkyObject(at: world.hoverPoint) : nil
+        if world.hoveredSky != sky { world.hoveredSky = sky }
     }
     override func scrollWheel(with event: NSEvent) {
         zoom(event.scrollingDeltaY * (event.hasPreciseScrollingDeltas ? 0.008 : 0.08))

@@ -12,7 +12,10 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     var ringBuffer: MTLBuffer?
     var skyBuffer: MTLBuffer?
     var skyCount = 0
-    private var skyStarSource = -1
+    private var skyStarSource = ""
+    var nebulaBuffer: MTLBuffer?
+    var nebulaCount = 0
+    private var nebulaFilterKey: NebulaFilter?
     private var startTime = Date()
 
     init(view: MTKView, model: AppModel, world: WorldState) throws {
@@ -29,34 +32,40 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
-    /// Naked-eye-ish catalog stars as ICRS directions from the system's star (the Sun: the origin).
-    private func updateSkyStars(device: MTLDevice, systemStar: Int?) {
-        let source = systemStar ?? 0
-        guard skyStarSource != source || skyBuffer == nil, !model.stars.isEmpty else { return }
-        skyStarSource = source
-        let origin = model.stars.indices.contains(source) ? model.stars[source].position : .zero
-        let originDistance = model.stars.indices.contains(source) ? Double(model.stars[source].distance) : 0
-        var records: [SkyStarRecord] = []
-        records.reserveCapacity(12_000)
-        for star in model.stars where Int(star.index) != source {
-            guard let fromSun = star.magnitude else { continue }
-            let offset = star.position - origin
-            let distance = simd_length(offset)
-            guard distance > 1e-3 else { continue }
-            var magnitude = Double(fromSun)
-            if originDistance > 0.01 {
-                let absolute = absoluteMagnitude(apparentFromSun: Double(fromSun), distanceLy: Double(star.distance), isSun: star.isSun)
-                    - Double(star.extinction)
-                magnitude = apparentMagnitude(absolute: absolute, distanceLy: distance)
-            }
-            guard magnitude <= 7.0 else { continue }
-            let rgba = star.rgba
-            let color = SIMD3<Float>(Float(rgba & 255), Float((rgba >> 8) & 255), Float((rgba >> 16) & 255)) / 255
-            records.append(SkyStarRecord(direction: SIMD4(SIMD3<Float>(offset / distance), Float(magnitude)),
-                                         color: SIMD4(color * color, 1)))
+    /// Catalog stars (the Sun included) as ICRS directions and magnitudes from the displayed system's position.
+    private func updateSkyStars(device: MTLDevice, system: StarSystem) {
+        guard skyStarSource != system.id || skyBuffer == nil, !model.stars.isEmpty else { return }
+        skyStarSource = system.id
+        let stars = skyStars(model.stars, originLy: system.originLy) + koinonSkyStars(model.koinon, originLy: system.originLy)
+        world.sky = stars
+        world.skyNebulae = skyNebulae(model.nebulae, originLy: system.originLy) { _ in true }
+        world.skyGalacticCentre = galacticDirections(originLy: system.originLy).centre
+        let records = stars.map { star in
+            SkyStarRecord(direction: SIMD4(SIMD3<Float>(star.direction), Float(star.magnitude)), color: SIMD4(star.color, 1))
         }
         skyCount = records.count
         skyBuffer = records.isEmpty ? nil : records.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
+        updateNebulaSprites(device: device)
+    }
+
+    /// Billboards for the background nebulae, rebuilt when the system or the nebula filter changes.
+    func updateNebulaSprites(device: MTLDevice) {
+        var filter = model.nebulaFilter
+        if !world.showSkyNebulae { filter.enabled = false }
+        nebulaFilterKey = filter
+        let sprites: [SkyNebulaSprite] = world.skyNebulae.compactMap { item in
+            let nebula = model.nebulae[item.index]
+            guard filter.includes(nebula) else { return nil }
+            let radii = nebula.radii
+            let aspect = Float(max(radii.min() / max(radii.max(), 1e-6), 0.35))
+            let strength: Float = nebula.type == .dark ? 0.7 : 0.5
+            return SkyNebulaSprite(direction: SIMD4(SIMD3<Float>(item.direction), Float(item.angularRadius)),
+                                   color: SIMD4(skyNebulaColor(nebula.type), strength),
+                                   shape: SIMD4(Float(nebula.seed % 10_000), Float(nebula.type.index), aspect,
+                                                Float(nebula.seed % 628) / 100))
+        }
+        nebulaCount = sprites.count
+        nebulaBuffer = sprites.isEmpty ? nil : sprites.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
     }
 
     func draw(in view: MTKView) {
@@ -66,7 +75,10 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }
         let system = world.system(world.displayed.systemID)
-        updateSkyStars(device: device, systemStar: system?.star.renderIndex)
+        if let system { updateSkyStars(device: device, system: system) }
+        var filter = model.nebulaFilter
+        if !world.showSkyNebulae { filter.enabled = false }
+        if filter != nebulaFilterKey { updateNebulaSprites(device: device) }
         let frame = WorldFrame(encoder: encoder, size: view.bounds.size, scale: Float(view.drawableSize.width / max(view.bounds.width, 1)),
                                time: Float(Date().timeIntervalSince(startTime)))
         encoder.setFrontFacing(.counterClockwise)
@@ -96,13 +108,19 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         return simd_float4x4(columns: (SIMD4(m.columns.0, 0), SIMD4(m.columns.1, 0), SIMD4(m.columns.2, 0), SIMD4(0, 0, 0, 1)))
     }()
 
-    func worldUniforms(_ f: WorldFrame, camera: WorldCamera, light: SIMD3<Float>, lightRadius: Float, star: StarSystem.Star,
+    func worldUniforms(_ f: WorldFrame, camera: WorldCamera, light: SIMD3<Float>, lightRadius: Float, lightColor: SIMD3<Float>,
                        ambient: Float, exposure: Float) -> WorldUniforms {
         WorldUniforms(viewProjection: camera.matrix(aspect: Float(f.size.width / max(f.size.height, 1))),
                       cameraPosition: SIMD4(SIMD3<Float>(camera.position), f.time),
                       lightPosition: SIMD4(light, lightRadius),
-                      lightColor: SIMD4(color3(star.color, SIMD3(1, 0.95, 0.88)) * 1.25, ambient),
+                      lightColor: SIMD4(lightColor * 1.25, ambient),
                       viewport: SIMD4(Float(f.size.width) * f.scale, Float(f.size.height) * f.scale, f.scale, exposure))
+    }
+
+    /// Schematic star radius in the system view (world units): relative to the radius, compressed
+    /// (Solen 1, a late M dwarf ~0.55, a giant up to 3). Labelled "ej skalenligt".
+    static func schematicStarRadius(_ star: StarSystem.Star) -> Float {
+        Float(min(max(pow(max(star.radiusSolar, 0.01), 0.25), 0.45), 3))
     }
 
     // MARK: System view
@@ -110,7 +128,8 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     func drawSystem(_ f: WorldFrame, system: StarSystem) {
         let camera = world.camera
         drawSpaceBackdrop(f, camera: camera, frame: Self.eclipticFrame, exposure: 1)
-        var uniforms = worldUniforms(f, camera: camera, light: .zero, lightRadius: 1, star: system.star, ambient: 0.025, exposure: 1)
+        let starColor = system.star.lightColor
+        var uniforms = worldUniforms(f, camera: camera, light: .zero, lightRadius: 1, lightColor: starColor, ambient: 0.025, exposure: 1)
         setWorld(f, &uniforms)
         // Orbits.
         f.encoder.setRenderPipelineState(pipelines.line)
@@ -128,10 +147,11 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         }
         f.encoder.setDepthStencilState(pipelines.depthOn)
         f.encoder.setCullMode(.back)
-        // The star.
+        // The star: blackbody colour, schematic size by radius.
+        let starRadius = Self.schematicStarRadius(system.star)
         var star = ObjectUniforms()
-        star.model = scaling(1); star.center = SIMD4(0, 0, 0, 1)
-        star.color0 = SIMD4(color3(system.star.color, SIMD3(1, 0.93, 0.8)) * 1.3, 3)
+        star.model = scaling(starRadius); star.center = SIMD4(0, 0, 0, starRadius)
+        star.color0 = SIMD4(starColor * 1.3, 3)
         star.params.w = 1.6
         drawMesh(f, meshes.sphere, object: &star, pipeline: pipelines.planet)
         // Planets with their tilt, spin, rings and moons.
@@ -141,7 +161,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
             drawBody(f, planet: planet, systemID: system.id, center: center, radius: radius, detail: 5, uniforms: &uniforms, moons: true)
         }
         f.encoder.setCullMode(.none)
-        drawGlows(f, [GlowInstance(center: SIMD4(0, 0, 0, 4.2), color: SIMD4(color3(system.star.color, SIMD3(1, 0.9, 0.7)), 0.9))], camera: camera)
+        drawGlows(f, [GlowInstance(center: SIMD4(0, 0, 0, 4.2 * starRadius), color: SIMD4(starColor, 0.9))], camera: camera)
     }
 
     func orbitPoint(_ planet: Planet, innermost: Double, fraction: Double) -> SIMD3<Double> {

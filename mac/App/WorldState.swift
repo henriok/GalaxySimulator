@@ -32,6 +32,23 @@ final class WorldState {
     /// Planet local frame -> world rotation, updated by the renderer each frame (for picking surface points).
     var planetOrientation = matrix_identity_double3x3
 
+    // MARK: Background sky (written by the renderer when the displayed system changes)
+
+    /// Background stars and nebulae seen from the displayed system (ICRS directions).
+    var sky: [SkyStar] = []
+    var skyNebulae: [SkyNebula] = []
+    var skyGalacticCentre = galacticCentre
+    /// "Visa stjärnnamn" in the world views.
+    var showSkyNames = false
+    /// "Visa nebulosor" in the world views (also needs the galaxy view's nebula layer on).
+    var showSkyNebulae = true
+    /// The background object under the pointer and the clicked one (its card is shown).
+    var hoveredSky: SkyPick?
+    var selectedSky: SkyPick?
+    /// ICRS -> screen projection of the current view, written each frame for picking and labels
+    /// (not observed: the overlay redraws on its own timeline).
+    @ObservationIgnored var skyProjection: SkyProjection?
+
     /// Planetocentric lat/lon under a world-space direction from the planet centre.
     func surfacePoint(worldDirection: SIMD3<Double>) -> (lat: Double, lon: Double) {
         let local = planetOrientation.transpose * simd_normalize(worldDirection)
@@ -54,19 +71,29 @@ final class WorldState {
     var currentPlanet: Planet? { currentSystem?.planets.first { $0.id == level.planetID } }
     var isTransitioning: Bool { transition != nil }
 
-    func load(directory: URL, planetSystems: [PlanetSystem], stars: [RenderStar]) {
+    func load(directory: URL, planetSystems: [PlanetSystem], stars: [RenderStar], hosts: [Int: StellarParameters]) {
         var loaded: [StarSystem] = []
         do { loaded = try StarSystemCatalog.load(directory.appendingPathComponent("systems")) }
         catch { self.error = "Stjärnsystemen kunde inte laddas: \(error.localizedDescription)" }
+        // The sky origin of a survey file is its catalog star.
+        for index in loaded.indices {
+            if let p = loaded[index].star.positionLy, p.count == 3 { loaded[index].originLy = SIMD3(p[0], p[1], p[2]) }
+            else if let r = loaded[index].star.renderIndex, stars.indices.contains(r) { loaded[index].originLy = stars[r].position }
+        }
         // Schematic systems for the curated exoplanet hosts that have no survey file.
         let surveyed = Set(loaded.compactMap(\.star.renderIndex))
         for system in planetSystems where !surveyed.contains(system.renderIndex) && stars.indices.contains(system.renderIndex) {
-            let rgba = stars[system.renderIndex].rgba
-            let color = [Float(rgba & 255), Float((rgba >> 8) & 255), Float((rgba >> 16) & 255)].map { $0 / 255 }
-            loaded.append(.generated(from: system, starColor: color, luminosity: nil))
+            let stellar = hosts[system.renderIndex] ?? .derive(teffK: nil, spectralClass: nil, luminositySolar: nil, massSolar: nil, absoluteMagnitude: nil)
+            loaded.append(.generated(from: system, stellar: stellar, positionLy: stars[system.renderIndex].position))
         }
         systems = loaded
         systemByRenderIndex = Dictionary(loaded.compactMap { s in s.star.renderIndex.map { ($0, s.id) } }, uniquingKeysWith: { a, _ in a })
+    }
+    /// Adds a system generated on demand (a star without known planets) and indexes it.
+    func add(_ system: StarSystem) {
+        guard self.system(system.id) == nil else { return }
+        systems.append(system)
+        if let index = system.star.renderIndex { systemByRenderIndex[index] = system.id }
     }
 
     /// Advances simulated time; called once per frame by the renderer.
@@ -125,6 +152,7 @@ final class WorldState {
             // 2. Switch renderer under the cover of the fade.
             self.level = target
             self.displayed = target
+            self.selectedSky = nil; self.hoveredSky = nil
             self.speed = Self.defaultSpeed(target)
             self.prepareIncoming(target, from: from, deeper: deeper, app: app)
             // 3. Incoming: settle the new camera and fade in.
@@ -142,9 +170,8 @@ final class WorldState {
             destination = schematicPlanetPosition(planet, innermost: system.innermostAu, days: days)
         }
         let galaxyTarget: SIMD3<Double>? = {
-            guard deeper, from == .galaxy, let system = system(target.systemID), let index = system.star.renderIndex,
-                  app.stars.indices.contains(index) else { return nil }
-            return scenePosition(app.stars[index])
+            guard deeper, from == .galaxy, let system = system(target.systemID) else { return nil }
+            return system.scenePosition
         }()
         for step in 1...steps {
             guard !Task.isCancelled else { return }
@@ -182,8 +209,8 @@ final class WorldState {
     private func prepareIncoming(_ target: WorldLevel, from: WorldLevel, deeper: Bool, app: AppModel) {
         switch target {
         case .galaxy:
-            if let system = system(from.systemID), let index = system.star.renderIndex, app.stars.indices.contains(index) {
-                app.camera.target = scenePosition(app.stars[index])
+            if let system = system(from.systemID) {
+                app.camera.target = system.scenePosition
                 app.camera.radius = 0.06
             }
         case .system(let id):

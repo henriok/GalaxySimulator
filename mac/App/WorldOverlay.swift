@@ -38,6 +38,7 @@ struct WorldOverlay: View {
         let world = model.world
         GeometryReader { geometry in
             ZStack(alignment: .topLeading) {
+                WorldSkyLabels(model: model).allowsHitTesting(false)
                 if case .system = world.displayed { systemLabels(size: geometry.size).allowsHitTesting(false) }
                 VStack(alignment: .leading, spacing: 10) {
                     WorldBreadcrumb(model: model)
@@ -46,6 +47,7 @@ struct WorldOverlay: View {
                             .font(.caption).padding(.horizontal, 10).padding(.vertical, 5)
                             .background(.ultraThinMaterial, in: Capsule())
                     }
+                    skyToggles
                 }.padding(16)
                 VStack(alignment: .leading, spacing: 6) {
                     timeControls
@@ -63,11 +65,25 @@ struct WorldOverlay: View {
         }
     }
 
+    /// "Visa stjärnnamn", "Visa Koïnon-namn" and "Visa nebulosor" for the background sky.
+    private var skyToggles: some View {
+        let world = model.world
+        return HStack(spacing: 12) {
+            Toggle("Visa stjärnnamn", isOn: Binding(get: { world.showSkyNames }, set: { world.showSkyNames = $0 }))
+            Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).disabled(!model.koinonFilter.enabled)
+            Toggle("Visa nebulosor", isOn: Binding(get: { world.showSkyNebulae && model.nebulaFilter.enabled },
+                                                   set: { world.showSkyNebulae = $0; if $0 { model.nebulaFilter.enabled = true } }))
+        }
+        .toggleStyle(.checkbox).font(.caption)
+        .padding(.horizontal, 10).padding(.vertical, 5)
+        .background(.ultraThinMaterial, in: Capsule())
+    }
+
     private var helpText: String {
         switch model.world.level {
-        case .system: "Dra: rotera · Skift-dra: panorera · Rulla: zooma · Klicka: välj planet · Dubbelklicka: åk dit · Esc: tillbaka"
-        case .planet: "Dra: rotera · Rulla: zooma (in till ytan) · Dubbelklicka: landa där · Esc: tillbaka"
-        case .surface: "Dra: titta runt · Rulla: synfält (ut: lämna ytan) · Esc: tillbaka"
+        case .system: "Dra: rotera · Skift-dra: panorera · Rulla: zooma · Klicka: välj planet eller stjärna · Dubbelklicka: åk dit · Esc: tillbaka"
+        case .planet: "Dra: rotera · Rulla: zooma (in till ytan) · Klicka på en stjärna: info · Dubbelklicka: landa där · Esc: tillbaka"
+        case .surface: "Dra: titta runt · Rulla: synfält (ut: lämna ytan) · Klicka på en stjärna: info · Esc: tillbaka"
         case .galaxy: ""
         }
     }
@@ -109,7 +125,7 @@ struct WorldOverlay: View {
                     context.draw(context.resolve(text), at: CGPoint(x: point.x, y: point.y + r + 6), anchor: .top)
                 }
                 if let point = world.camera.project(.zero, size: size) {
-                    let r = world.camera.projectedRadius(.zero, radius: 1, size: size)
+                    let r = world.camera.projectedRadius(.zero, radius: Double(WorldRenderer.schematicStarRadius(system.star)), size: size)
                     context.draw(context.resolve(Text(system.star.name).font(.system(size: 12, weight: .semibold)).foregroundStyle(.orange)),
                                  at: CGPoint(x: point.x, y: point.y + r + 8), anchor: .top)
                 }
@@ -119,6 +135,7 @@ struct WorldOverlay: View {
 
     private var infoPanel: AnyView? {
         let world = model.world
+        if let pick = world.selectedSky { return AnyView(SkyObjectCard(model: model, pick: pick)) }
         switch world.level {
         case .system:
             guard let system = world.currentSystem else { return nil }

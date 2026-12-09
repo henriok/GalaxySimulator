@@ -18,7 +18,7 @@ extension WorldRenderer {
         let projection = perspective(aspect: Float(f.size.width / max(f.size.height, 1)), near: 0.1, far: 10)
         var viewProjection = projection * rotationOnly
         var sky = SkyUniforms()
-        let pole = frame * SIMD4(SIMD3<Float>(galacticNorthPole), 0), centre = frame * SIMD4(SIMD3<Float>(galacticCentre), 0)
+        let pole = frame * SIMD4(SIMD3<Float>(galacticNorthPole), 0), centre = frame * SIMD4(SIMD3<Float>(world.skyGalacticCentre), 0)
         sky.milkyPole = SIMD4(pole.x, pole.y, pole.z, 0.07)
         sky.milkyCenter = SIMD4(centre.x, centre.y, centre.z, 0)
         sky.inverseViewProjection = viewProjection.inverse
@@ -30,7 +30,27 @@ extension WorldRenderer {
         f.encoder.setRenderPipelineState(pipelines.sky)
         f.encoder.setFragmentBytes(&sky, length: MemoryLayout<SkyUniforms>.stride, index: 0)
         f.encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        drawSkyNebulae(f, viewProjection: &viewProjection, sky: &sky, frame: frame)
         drawSkyStars(f, viewProjection: &viewProjection, sky: &sky, frame: frame)
+        publishSkyProjection(f, viewProjection: viewProjection, frame: frame, horizon: false, limit: 6.5)
+    }
+
+    /// Stores the ICRS -> screen mapping for picking and labels (main actor, read by the view and overlay).
+    func publishSkyProjection(_ f: WorldFrame, viewProjection: simd_float4x4, frame: simd_float4x4, horizon: Bool, limit: Double) {
+        let m = simd_double3x3(frame)
+        world.skyProjection = SkyProjection(frame: m, viewProjection: simd_double4x4(viewProjection), size: f.size,
+                                            hidesBelowHorizon: horizon, magnitudeLimit: limit)
+    }
+
+    func drawSkyNebulae(_ f: WorldFrame, viewProjection: inout simd_float4x4, sky: inout SkyUniforms, frame: simd_float4x4) {
+        guard let nebulaBuffer, nebulaCount > 0 else { return }
+        var frame = frame
+        f.encoder.setRenderPipelineState(pipelines.skyNebula)
+        f.encoder.setVertexBuffer(nebulaBuffer, offset: 0, index: 0)
+        f.encoder.setVertexBytes(&viewProjection, length: MemoryLayout<simd_float4x4>.stride, index: 1)
+        f.encoder.setVertexBytes(&sky, length: MemoryLayout<SkyUniforms>.stride, index: 2)
+        f.encoder.setVertexBytes(&frame, length: MemoryLayout<simd_float4x4>.stride, index: 3)
+        f.encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: nebulaCount)
     }
 
     func drawSkyStars(_ f: WorldFrame, viewProjection: inout simd_float4x4, sky: inout SkyUniforms, frame: simd_float4x4) {

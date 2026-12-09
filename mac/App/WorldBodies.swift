@@ -66,15 +66,23 @@ extension WorldRenderer {
         let position = schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days)
         let toStar = simd_normalize(-position)
         let light = SIMD3<Float>(toStar * 400)
-        var uniforms = worldUniforms(f, camera: camera, light: light, lightRadius: 2, star: system.star, ambient: 0.012, exposure: 1)
+        let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu)
+        let lightColor = stellarLight(teffK: system.star.teffK, insolation: flux)
+        var uniforms = worldUniforms(f, camera: camera, light: light, lightRadius: 2, lightColor: lightColor, ambient: 0.012, exposure: 1)
         setWorld(f, &uniforms)
         // Detail follows the zoom: a finer mesh close to the surface.
         let detail = camera.radius < 2.2 ? world.meshDetail : 6
         world.planetOrientation = simd_double3x3(planetBodyRotation(planet, days: world.days))
         drawBody(f, planet: planet, systemID: system.id, center: .zero, radius: 1, detail: detail, uniforms: &uniforms, moons: true)
-        // The star as a distant glowing disk in its direction.
+        // The star at its true angular size seen from the planet (a bright core of radius 400 tan θ at
+        // distance 400), inside a wider glow whose size follows the brightness.
         f.encoder.setCullMode(.none)
-        drawGlows(f, [GlowInstance(center: SIMD4(light, 18), color: SIMD4(color3(system.star.color, SIMD3(1, 0.9, 0.75)), 1.6))], camera: camera)
+        let angular = stellarAngularRadius(radiusSolar: system.star.radiusSolar, distanceAu: planet.semiMajorAxisAu)
+        let disc = Float(400 * tan(max(angular, 0.0005)))
+        let color = system.star.lightColor
+        let halo = Float(min(max(pow(flux, 0.25), 0.4), 2.5))
+        drawGlows(f, [GlowInstance(center: SIMD4(light, disc * 6 + 10 * halo), color: SIMD4(color, 0.9 * halo)),
+                      GlowInstance(center: SIMD4(light, disc * 1.25), color: SIMD4(color, 6))], camera: camera)
     }
 }
 

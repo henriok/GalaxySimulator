@@ -40,6 +40,18 @@ struct SkyUniforms {
 }
 
 struct SkyStarRecord { var direction: SIMD4<Float>; var color: SIMD4<Float> }
+struct SkyNebulaSprite { var direction: SIMD4<Float>; var color: SIMD4<Float>; var shape: SIMD4<Float> }
+
+/// Display colour of a nebula type in the world-view skies (linear RGB).
+func skyNebulaColor(_ kind: NebulaKind) -> SIMD3<Float> {
+    switch kind {
+    case .emission: SIMD3(1.0, 0.32, 0.42)
+    case .reflection: SIMD3(0.35, 0.55, 1.0)
+    case .dark: SIMD3(0, 0, 0)
+    case .planetary: SIMD3(0.3, 0.9, 0.8)
+    case .snr: SIMD3(0.9, 0.5, 0.45)
+    }
+}
 
 /// GPU mesh: vertex + index buffers.
 struct GPUMesh {
@@ -47,10 +59,6 @@ struct GPUMesh {
     let indices: MTLBuffer
     let count: Int
 }
-
-/// Galactic pole and centre in ICRS (J2000), for the procedural Milky Way.
-let galacticNorthPole = icrsVector(raDeg: 192.85948, decDeg: 27.12825)
-let galacticCentre = icrsVector(raDeg: 266.40499, decDeg: -28.93617)
 
 /// Pipelines and shared meshes for the system, planet and surface views.
 @MainActor
@@ -63,6 +71,7 @@ final class WorldPipelines {
     let line: MTLRenderPipelineState
     let sky: MTLRenderPipelineState
     let skyStar: MTLRenderPipelineState
+    let skyNebula: MTLRenderPipelineState
     let depthOn: MTLDepthStencilState
     let depthRead: MTLDepthStencilState
     let depthOff: MTLDepthStencilState
@@ -100,6 +109,7 @@ final class WorldPipelines {
         line = try make("lineVertex", "lineFragment", blend: 3)
         sky = try make("skyVertex", "skyFragment", blend: 0)
         skyStar = try make("skyStarVertex", "skyStarFragment", blend: 2)
+        skyNebula = try make("skyNebulaVertex", "skyNebulaFragment", blend: 1)
         func depth(_ compare: MTLCompareFunction, write: Bool) -> MTLDepthStencilState {
             let d = MTLDepthStencilDescriptor(); d.depthCompareFunction = compare; d.isDepthWriteEnabled = write
             return device.makeDepthStencilState(descriptor: d)!
