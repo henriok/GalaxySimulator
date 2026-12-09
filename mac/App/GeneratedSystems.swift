@@ -23,17 +23,21 @@ struct SeededRandom {
 
 extension StarSystem {
     /// A schematic system for one of the curated exoplanet hosts. Planets get a generic look from their
-    /// radius and temperature; nothing here is a survey, so the UI marks it as generated.
-    static func generated(from system: PlanetSystem, starColor: [Float]?, luminosity: Double?) -> StarSystem {
+    /// radius and temperature; nothing here is a survey, so the UI marks it as generated. The star uses the
+    /// catalog's Teff, luminosity and spectral class (radius from Stefan-Boltzmann).
+    static func generated(from system: PlanetSystem, stellar: StellarParameters, positionLy: SIMD3<Double> = .zero) -> StarSystem {
+        let luminosity = stellar.luminositySolar
         var planets: [Planet] = []
         let sorted = system.planets.sorted { ($0.semiMajorAxisAu ?? 0) < ($1.semiMajorAxisAu ?? 0) }
         for (index, source) in sorted.enumerated() {
             let radius = source.radiusEarth ?? source.massEarth.map { $0 < 2 ? pow($0, 0.27) : min(13, pow($0, 0.5)) } ?? 1
-            let axis = source.semiMajorAxisAu ?? 0.05 * Double(index + 1)
-            let period = source.periodDays ?? 365.25 * pow(axis, 1.5)
+            // Kepler's third law with the star's mass when the archive lacks the semi-major axis.
+            let mass = stellar.massSolar ?? 1
+            let axis = source.semiMajorAxisAu ?? source.periodDays.map { pow(mass * pow($0 / 365.25, 2), 1.0 / 3) } ?? 0.05 * Double(index + 1)
+            let period = source.periodDays ?? 365.25 * pow(axis, 1.5) / sqrt(mass)
             let kind: Planet.Kind = radius < 1.7 ? .rocky : radius < 6 ? .iceGiant : .gasGiant
             var random = SeededRandom(stableHash(source.name))
-            let temperature = source.eqTempK ?? 280 / sqrt(max(axis, 0.001)) * pow(luminosity ?? 1, 0.25)
+            let temperature = source.eqTempK ?? equilibriumTemperature(luminositySolar: luminosity, distanceAu: axis)
             let slug = source.name.lowercased().filter { $0.isLetter || $0.isNumber }
             var planet = Planet(
                 id: slug.isEmpty ? "p\(index)" : slug, name: source.name, type: kind, semiMajorAxisAu: axis,
@@ -47,15 +51,30 @@ extension StarSystem {
             planet.eqTempK = temperature
             planets.append(planet)
         }
-        let star = Star(name: system.host, renderIndex: system.renderIndex, catalogId: system.starId, spectralClass: nil,
-                        teffK: 5000, radiusSolar: 1, luminositySolar: luminosity ?? 1, color: starColor)
+        let star = Star(name: system.host, renderIndex: system.renderIndex, catalogId: system.starId, spectralClass: stellar.spectralClass,
+                        teffK: stellar.teffK, radiusSolar: stellar.radiusSolar, luminositySolar: luminosity, color: nil,
+                        massSolar: stellar.massSolar)
         var result = StarSystem(id: "exo-\(system.starId)", name: "\(system.host)-systemet", star: star, planets: planets)
         result.generated = true
+        result.originLy = positionLy
+        return result
+    }
+
+    /// A star on its own, generated on demand for any catalog or Koinon star without known planets.
+    /// No planets are invented; the UI says "Inga kända planeter".
+    static func starOnly(id: String, name: String, renderIndex: Int?, catalogId: String?, koinonId: String? = nil,
+                         stellar: StellarParameters, positionLy: SIMD3<Double>) -> StarSystem {
+        let star = Star(name: name, renderIndex: renderIndex, catalogId: catalogId, spectralClass: stellar.spectralClass,
+                        teffK: stellar.teffK, radiusSolar: stellar.radiusSolar, luminositySolar: stellar.luminositySolar, color: nil,
+                        positionLy: [positionLy.x, positionLy.y, positionLy.z], massSolar: stellar.massSolar, koinonId: koinonId)
+        var result = StarSystem(id: id, name: name, star: star, planets: [])
+        result.generated = true
+        result.originLy = positionLy
         return result
     }
 
     private static func generatedDescription(_ planet: PlanetSystem.Planet, kind: Planet.Kind, temperature: Double) -> String {
-        let kindText = switch kind { case .rocky: "Stenplanet"; case .iceGiant: "Isjätte eller mininepunus"; case .gasGiant: "Gasjätte"; case .dwarf: "Dvärgplanet" }
+        let kindText = switch kind { case .rocky: "Stenplanet"; case .iceGiant: "Isjätte eller mini-Neptunus"; case .gasGiant: "Gasjätte"; case .dwarf: "Dvärgplanet" }
         let climate = planet.temperate ? "tempererad" : temperature > 500 ? "het" : temperature < 180 ? "kall" : "måttligt varm"
         return "\(kindText), \(climate) (cirka \(Int(temperature)) K). Utseendet är genererat från radie och temperatur, inte observerat."
     }

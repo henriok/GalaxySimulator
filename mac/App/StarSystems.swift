@@ -14,6 +14,18 @@ struct StarSystem: Sendable, Decodable, Identifiable {
         let radiusSolar: Double
         let luminositySolar: Double
         let color: [Float]?
+        /// Catalog ICRS position (ly); nil for survey files (taken from the catalog star) and the Sun.
+        var positionLy: [Double]? = nil
+        var massSolar: Double? = nil
+        /// Koinon chart id for fictional Koinon stars.
+        var koinonId: String? = nil
+
+        var physical: StellarParameters {
+            StellarParameters(teffK: teffK, luminositySolar: luminositySolar, radiusSolar: radiusSolar,
+                              massSolar: massSolar, spectralClass: spectralClass)
+        }
+        /// Linear light colour: the blackbody colour of Teff.
+        var lightColor: SIMD3<Float> { blackbodyColor(teffK: teffK) }
     }
     let id: String
     let name: String
@@ -21,6 +33,8 @@ struct StarSystem: Sendable, Decodable, Identifiable {
     let planets: [Planet]
     /// True for systems generated from the exoplanet archive rather than a survey file.
     var generated = false
+    /// Catalog ICRS position of the system (ly), the origin of its sky. Filled in when the system is loaded.
+    var originLy: SIMD3<Double> = .zero
 
     private enum CodingKeys: String, CodingKey { case id, name, star, planets }
 }
@@ -109,4 +123,9 @@ enum StarSystemCatalog {
             .filter { $0.pathExtension == "json" }
         return try files.map { try decode(Data(contentsOf: $0)) }.sorted { $0.id < $1.id }
     }
+}
+
+extension StarSystem {
+    /// Galaxy-view scene position of the system (same axis swap as scenePosition(_:)).
+    var scenePosition: SIMD3<Double> { SIMD3(originLy.x, originLy.z, -originLy.y) }
 }

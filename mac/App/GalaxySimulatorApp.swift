@@ -21,7 +21,9 @@ struct GalaxySimulatorApp: App {
                 Toggle("Visa planetsystem", isOn: $model.showPlanets).keyboardShortcut("p", modifiers: [.command, .shift])
                 Toggle("Visa stjärninformation", isOn: $model.showInspector).keyboardShortcut("i")
                 Divider()
-                Button("Visa Solsystemet") { model.openSystem("sol") }.keyboardShortcut("s", modifiers: [.command, .shift])
+                // ⇧⌘S: the selected star's (or Koïnon star's) system, generated on demand; Solsystemet when nothing is selected.
+                Button("Visa stjärnsystemet") { model.openSelectedSystem() }.keyboardShortcut("s", modifiers: [.command, .shift])
+                Button("Visa Solsystemet") { model.openSystem("sol") }
                 Button("Upp en nivå") { model.world.goUp(app: model) }.keyboardShortcut(.upArrow, modifiers: [.command])
             }
         }
@@ -43,8 +45,8 @@ struct ContentView: View {
                 }
                 // Transition cover: fades to black between levels so no cut is visible.
                 Color.black.opacity(model.world.fade).allowsHitTesting(false)
-                if model.world.displayed == .galaxy, model.world.level == .galaxy, let id = selectedSystemID {
-                    Button { model.openSystem(id) } label: { Label("Visa stjärnsystemet", systemImage: "circle.circle") }
+                if model.world.displayed == .galaxy, model.world.level == .galaxy, model.selected != nil || model.selectedKoinon != nil {
+                    Button { model.openSelectedSystem() } label: { Label("Visa stjärnsystemet", systemImage: "circle.circle") }
                         .buttonStyle(.borderedProminent).padding(16)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
@@ -208,8 +210,6 @@ struct ContentView: View {
         }
     }
 
-    /// Survey file or generated system for the selected catalog star.
-    private var selectedSystemID: String? { model.selected.flatMap { model.systemID(forRenderIndex: $0.index) } }
 
     private var sidebar: some View {
         ScrollView {
@@ -348,8 +348,9 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack { Text(metadata.name).font(.title3.bold()); Spacer(); Button { model.selected = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain) }
                 Button("Flyg till stjärnan") { model.focus(metadata) }
-                if let id = model.systemID(forRenderIndex: metadata.index) {
-                    Button("Visa stjärnsystemet") { model.openSystem(id) }.buttonStyle(.borderedProminent)
+                Button("Visa stjärnsystemet") { model.openSystem(renderIndex: metadata.index) }.buttonStyle(.borderedProminent)
+                if model.systemID(forRenderIndex: metadata.index) == nil && model.planetByIndex[metadata.index] == nil {
+                    Text("Inga kända planeter: systemet visar bara stjärnan.").font(.caption).foregroundStyle(.secondary)
                 }
                 focusRows(metadata)
                 ForEach([("catalog_name", "Katalog"), ("source_type", "Källa"), ("layer", "Lager"), ("spectral_class", "Spektralklass"),
@@ -387,6 +388,7 @@ struct ContentView: View {
                 HStack { Text(star.name).font(.title3.bold()); Spacer(); Button { model.selectedKoinon = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain) }
                 Text(koinonSummary(star)).foregroundStyle(koinonColor(star.affiliation))
                 Button("Flyg till stjärnan") { model.focus(star) }
+                Button("Visa stjärnsystemet") { model.openSystem(koinon: star) }.buttonStyle(.borderedProminent)
                 if !model.focusPoint.isSun {
                     let distance = model.focusDistance(star)
                     focusRow("Avstånd \(model.focusPoint.fromText) (ly)", distance < 0.01 ? "Fokuspunkt" : distance.formatted(.number.precision(.fractionLength(1))))

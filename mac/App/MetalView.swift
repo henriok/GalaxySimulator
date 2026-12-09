@@ -71,14 +71,13 @@ final class StarMetalView: MTKView {
         guard !dragged, let model else { return }
         guard let hit = hit(at: scenePoint(event)) else { return }
         model.pick(hit)
-        // Double-click a star with a star system: zoom into the system view.
+        // Double-click any star: zoom into its system (generated on demand when it has no known planets).
         if event.clickCount == 2 {
-            let index: Int? = switch hit {
-            case .star(let i): i
-            case .koinon(let k): model.koinon.indices.contains(k) ? model.koinon[k].catalogLink?.renderIndex : nil
-            case .nebula: nil
+            switch hit {
+            case .star(let i): model.openSystem(renderIndex: i)
+            case .koinon(let k): if model.koinon.indices.contains(k) { model.openSystem(koinon: model.koinon[k]) }
+            case .nebula: break
             }
-            if let index, let id = model.systemID(forRenderIndex: index) { model.openSystem(id) }
         }
     }
 }

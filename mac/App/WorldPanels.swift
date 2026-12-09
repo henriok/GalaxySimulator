@@ -90,19 +90,31 @@ struct SystemInfoPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(system.name).font(.title3.bold())
             Text([system.star.name, system.star.spectralClass].compactMap { $0 }.joined(separator: " · ")).foregroundStyle(.secondary)
-            Text("\(system.planets.count) planeter. Klicka på en planet för information, dubbelklicka för att åka dit.").font(.callout)
+            Text(starSummary).font(.caption).foregroundStyle(.secondary)
+            if system.planets.isEmpty {
+                Text("Inga kända planeter").font(.callout.bold())
+                Text("Systemet visar bara stjärnan. Inga planeter hittas på.").font(.caption).foregroundStyle(.secondary)
+            } else {
+                Text("\(system.planets.count) planeter. Klicka på en planet för information, dubbelklicka för att åka dit.").font(.callout)
+            }
             ForEach(system.planets) { planet in
                 Button { model.world.selectedPlanet = planet.id } label: {
                     HStack { Text(planet.name); Spacer(); Text(kindTitle(planet.type)).font(.caption).foregroundStyle(.secondary) }
                         .contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
-            if system.generated {
+            if system.generated && !system.planets.isEmpty {
                 Text("Schematiskt system genererat från exoplanetkatalogen.").font(.caption2).foregroundStyle(.secondary)
             }
+            Text("Klicka på en bakgrundsstjärna eller nebulosa för att se vad det är.").font(.caption2).foregroundStyle(.secondary)
         }
         .padding(16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+    }
+    /// "5772 K · 1 solradie · 1 solluminositet".
+    private var starSummary: String {
+        let short = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...3))
+        return "\(Int(system.star.teffK.rounded())) K · \(system.star.radiusSolar.formatted(short)) solradier · \(system.star.luminositySolar.formatted(short)) solluminositeter"
     }
 }
 

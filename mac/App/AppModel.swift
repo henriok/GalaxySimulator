@@ -99,15 +99,82 @@ final class AppModel {
         // The nebula layer is optional: a missing or invalid file must not block the star map.
         do { nebulae = try NebulaCatalog.load(directory.appendingPathComponent("nebulae.json")) }
         catch { nebulaError = "Nebulosakatalogen kunde inte laddas: \(error.localizedDescription)" }
-        world.load(directory: directory, planetSystems: planetSystems, stars: stars)
+        // Host star parameters (Teff, luminosity, spectral class) for the generated exoplanet systems.
+        var hosts: [Int: StellarParameters] = [:]
+        for system in planetSystems {
+            if let metadata = try? await service.details(system.renderIndex) { hosts[system.renderIndex] = StellarParameters(metadata: metadata) }
+        }
+        world.load(directory: directory, planetSystems: planetSystems, stars: stars, hosts: hosts)
         loading = false
-        // Hidden launch argument for screenshots and tests: -GSInitialView system:sol | planet:sol/earth | surface:sol/earth
-        if let argument = UserDefaults.standard.string(forKey: "GSInitialView"), let level = WorldLevel(argument: argument) {
+        // Hidden launch argument for screenshots and tests: -GSInitialView system:sol | planet:sol/earth | surface:sol/earth,
+        // system:star:<renderIndex> | system:koinon:<id or name> (a star system generated on demand).
+        if let argument = UserDefaults.standard.string(forKey: "GSInitialView") {
             // Optional simulation clock offset in days (e.g. 0.5 for local night), for screenshots.
             world.days += UserDefaults.standard.double(forKey: "GSInitialDays")
-            jump(to: level)
+            if let level = await resolveLaunchLevel(argument) { jump(to: level) }
         }
     }
+
+    /// Launch argument -> level, generating on-demand systems for `system:star:<index>` and `system:koinon:<id>`.
+    /// Deeper paths work too: `surface:exo-<star id>/<planet id>`.
+    private func resolveLaunchLevel(_ argument: String) async -> WorldLevel? {
+        let parts = argument.split(separator: ":").map(String.init)
+        if parts.count == 3, parts[0] == "system" {
+            if parts[1] == "star", let index = Int(parts[2]) { return await ensureSystem(renderIndex: index).map(WorldLevel.system) }
+            if parts[1] == "koinon", let star = koinon.first(where: { $0.id == parts[2] || $0.name.compare(parts[2], options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }) {
+                return await ensureSystem(koinon: star).map(WorldLevel.system)
+            }
+        }
+        return WorldLevel(argument: argument)
+    }
+
+    /// The system for a catalog star, generating a planetless one on demand (never precomputed for the whole catalog).
+    func ensureSystem(renderIndex index: Int) async -> String? {
+        if let id = world.systemByRenderIndex[index] { return id }
+        guard stars.indices.contains(index), let metadata = try? await service.details(index) else { return nil }
+        if let id = world.systemByRenderIndex[index] { return id }
+        let name = metadata.fields["common_name"].flatMap { $0.isEmpty ? nil : $0 } ?? metadata.name
+        let system = StarSystem.starOnly(id: "star-\(index)", name: name, renderIndex: index, catalogId: metadata.id,
+                                         stellar: StellarParameters(metadata: metadata), positionLy: stars[index].position)
+        world.add(system)
+        return system.id
+    }
+    /// The system for a Koinon star: the real catalog star for linked chart stars, else one built from koinon.json.
+    func ensureSystem(koinon star: KoinonStar) async -> String? {
+        if let link = star.catalogLink { return await ensureSystem(renderIndex: link.renderIndex) }
+        let id = "koinon-\(star.id)"
+        if world.system(id) == nil {
+            world.add(.starOnly(id: id, name: star.name, renderIndex: nil, catalogId: nil, koinonId: star.id,
+                                stellar: StellarParameters(koinon: star),
+                                positionLy: SIMD3(star.positionLy[0], star.positionLy[1], star.positionLy[2])))
+        }
+        return id
+    }
+    /// "Visa stjärnsystemet" for any catalog star (generated on demand when needed).
+    func openSystem(renderIndex index: Int) {
+        Task { if let id = await ensureSystem(renderIndex: index) { openSystem(id) } }
+    }
+    func openSystem(koinon star: KoinonStar) {
+        Task { if let id = await ensureSystem(koinon: star) { openSystem(id) } }
+    }
+    /// ⇧⌘S and the galaxy button: the selected star's system, else Solsystemet.
+    func openSelectedSystem() {
+        if let selected { openSystem(renderIndex: selected.index) }
+        else if let star = selectedKoinon { openSystem(koinon: star) }
+        else { openSystem("sol") }
+    }
+    /// Shows a catalog star in the galaxy view (leaving the world views first).
+    func showInGalaxy(renderIndex index: Int) {
+        guard stars.indices.contains(index) else { return }
+        world.level = .galaxy; world.displayed = .galaxy; world.fade = 0
+        Task { if let metadata = try? await service.details(index) { focus(metadata) } }
+    }
+    func showInGalaxy(koinon star: KoinonStar) {
+        world.level = .galaxy; world.displayed = .galaxy; world.fade = 0
+        focus(star)
+    }
+    /// Metadata for a render index (sky star cards in the world views).
+    func details(_ index: Int) async -> StarMetadata? { try? await service.details(index) }
 
     /// Opens a level directly, without the transition (launch argument).
     func jump(to level: WorldLevel) {
@@ -127,6 +194,8 @@ final class AppModel {
         world.go(to: .system(id), app: self)
     }
     var nebulaError: String?
+    /// Render index -> display name for the world-view sky labels (built once from namedStars).
+    @ObservationIgnored var skyNameCache: [Int: String]?
 
     func refreshCount() { hover(nil); visibleCount = stars.reduce(0) { $0 + (filter.includes($1) ? 1 : 0) } }
     func search() {
