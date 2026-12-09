@@ -20,6 +20,9 @@ struct GalaxySimulatorApp: App {
                 Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).keyboardShortcut("l", modifiers: [.command, .shift])
                 Toggle("Visa planetsystem", isOn: $model.showPlanets).keyboardShortcut("p", modifiers: [.command, .shift])
                 Toggle("Visa stjärninformation", isOn: $model.showInspector).keyboardShortcut("i")
+                Divider()
+                Button("Visa Solsystemet") { model.openSystem("sol") }.keyboardShortcut("s", modifiers: [.command, .shift])
+                Button("Upp en nivå") { model.world.goUp(app: model) }.keyboardShortcut(.upArrow, modifiers: [.command])
             }
         }
     }
@@ -31,7 +34,50 @@ struct ContentView: View {
         HStack(spacing: 0) {
             sidebar.frame(width: 275)
             ZStack(alignment: .bottomLeading) {
-                MetalScene(model: model)
+                MetalScene(model: model, active: model.world.displayed == .galaxy)
+                if model.world.displayed == .galaxy { galaxyOverlay }
+                // System, planet and surface views: a second renderer cross-faded over the galaxy.
+                if model.world.displayed != .galaxy {
+                    WorldScene(model: model, active: true)
+                    WorldOverlay(model: model)
+                }
+                // Transition cover: fades to black between levels so no cut is visible.
+                Color.black.opacity(model.world.fade).allowsHitTesting(false)
+                if model.world.displayed == .galaxy, model.world.level == .galaxy, let id = selectedSystemID {
+                    Button { model.openSystem(id) } label: { Label("Visa stjärnsystemet", systemImage: "circle.circle") }
+                        .buttonStyle(.borderedProminent).padding(16)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                }
+                if model.loading { ProgressView("Laddar stjärnkatalog…").frame(maxWidth: .infinity, maxHeight: .infinity) }
+                if let error = model.error {
+                    VStack { Image(systemName: "exclamationmark.triangle"); Text(error).textSelection(.enabled) }
+                        .padding(24).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            if model.world.displayed == .galaxy {
+                if model.showInspector, let selected = model.selected { inspector(selected).frame(width: 300) }
+                else if model.showInspector, let star = model.selectedKoinon { koinonInspector(star).frame(width: 300) }
+                else if model.showInspector, let nebula = model.selectedNebula { nebulaInspector(nebula).frame(width: 300) }
+            }
+        }
+        
+        .onChange(of: model.query) { model.search() }
+        .onChange(of: model.filter.maxDistance) { model.refreshCount() }
+        .onChange(of: model.filter.maxMagnitude) { model.refreshCount() }
+        .onChange(of: model.filter.reliableOnly) { model.refreshCount() }
+        .onChange(of: model.filter.names) { model.refreshCount() }
+        .onChange(of: model.filter.thinCore) { model.refreshCount() }
+        .onChange(of: model.filter.fullRadius) { model.refreshCount() }
+        .onChange(of: model.labelsEnabled) { model.hover(nil) }
+        .onChange(of: model.nebulaFilter) { model.hover(nil) }
+        .onChange(of: model.koinonFilter) { model.hover(nil); model.search() }
+    }
+
+
+    /// Labels, markers, hover cards and the status box of the galaxy view.
+    private var galaxyOverlay: some View {
+        ZStack(alignment: .bottomLeading) {
                 GeometryReader { geometry in
                     TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !model.labelsEnabled && !model.koinonFilter.showsNames && model.selected == nil && model.selectedNebula == nil && model.selectedKoinon == nil
                                                       && model.results.isEmpty && model.nebulaResults.isEmpty && model.koinonResults.isEmpty)) { _ in
@@ -156,31 +202,14 @@ struct ContentView: View {
                 }.allowsHitTesting(false)
                 VStack(alignment: .leading, spacing: 5) {
                     Text("\(model.visibleCount.formatted()) stjärnor · \(model.visibleNebulaCount) nebulosor\(model.koinonFilter.enabled ? " · \(model.koinon.count) Koïnon" : "") · \(Int(model.fps)) fps").monospacedDigit()
-                    Text("Dra: rotera · Skift-dra: panorera · Rulla/nyp: zooma · Klicka: välj")
+                    Text("Dra: rotera · Skift-dra: panorera · Rulla/nyp: zooma · Klicka: välj · Dubbelklicka: öppna stjärnsystem")
                         .foregroundStyle(.secondary)
                 }.font(.caption).padding(12).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8)).padding(16)
-                if model.loading { ProgressView("Laddar stjärnkatalog…").frame(maxWidth: .infinity, maxHeight: .infinity) }
-                if let error = model.error {
-                    VStack { Image(systemName: "exclamationmark.triangle"); Text(error).textSelection(.enabled) }
-                        .padding(24).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-            }
-            if model.showInspector, let selected = model.selected { inspector(selected).frame(width: 300) }
-            else if model.showInspector, let star = model.selectedKoinon { koinonInspector(star).frame(width: 300) }
-            else if model.showInspector, let nebula = model.selectedNebula { nebulaInspector(nebula).frame(width: 300) }
         }
-        .onChange(of: model.query) { model.search() }
-        .onChange(of: model.filter.maxDistance) { model.refreshCount() }
-        .onChange(of: model.filter.maxMagnitude) { model.refreshCount() }
-        .onChange(of: model.filter.reliableOnly) { model.refreshCount() }
-        .onChange(of: model.filter.names) { model.refreshCount() }
-        .onChange(of: model.filter.thinCore) { model.refreshCount() }
-        .onChange(of: model.filter.fullRadius) { model.refreshCount() }
-        .onChange(of: model.labelsEnabled) { model.hover(nil) }
-        .onChange(of: model.nebulaFilter) { model.hover(nil) }
-        .onChange(of: model.koinonFilter) { model.hover(nil); model.search() }
     }
+
+    /// Survey file or generated system for the selected catalog star.
+    private var selectedSystemID: String? { model.selected.flatMap { model.systemID(forRenderIndex: $0.index) } }
 
     private var sidebar: some View {
         ScrollView {
@@ -319,6 +348,9 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack { Text(metadata.name).font(.title3.bold()); Spacer(); Button { model.selected = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain) }
                 Button("Flyg till stjärnan") { model.focus(metadata) }
+                if let id = model.systemID(forRenderIndex: metadata.index) {
+                    Button("Visa stjärnsystemet") { model.openSystem(id) }.buttonStyle(.borderedProminent)
+                }
                 focusRows(metadata)
                 ForEach([("catalog_name", "Katalog"), ("source_type", "Källa"), ("layer", "Lager"), ("spectral_class", "Spektralklass"),
                          ("constellation", "Stjärnbild"), ("distance_ly", "Avstånd från Solen (ly)"), ("distance_quality", "Avståndskvalitet"),

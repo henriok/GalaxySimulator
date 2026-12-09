@@ -59,6 +59,8 @@ final class AppModel {
     var catalogMaxDistance: Float = 70000
     var catalogMaxMagnitude: Float = 25
     var showInspector = true
+    /// System, planet and surface views and the transitions between them.
+    let world = WorldState()
     private let service = CatalogService()
     private var searchTask: Task<Void, Never>?
     private var flight: Task<Void, Never>?
@@ -97,7 +99,32 @@ final class AppModel {
         // The nebula layer is optional: a missing or invalid file must not block the star map.
         do { nebulae = try NebulaCatalog.load(directory.appendingPathComponent("nebulae.json")) }
         catch { nebulaError = "Nebulosakatalogen kunde inte laddas: \(error.localizedDescription)" }
+        world.load(directory: directory, planetSystems: planetSystems, stars: stars)
         loading = false
+        // Hidden launch argument for screenshots and tests: -GSInitialView system:sol | planet:sol/earth | surface:sol/earth
+        if let argument = UserDefaults.standard.string(forKey: "GSInitialView"), let level = WorldLevel(argument: argument) {
+            // Optional simulation clock offset in days (e.g. 0.5 for local night), for screenshots.
+            world.days += UserDefaults.standard.double(forKey: "GSInitialDays")
+            jump(to: level)
+        }
+    }
+
+    /// Opens a level directly, without the transition (launch argument).
+    func jump(to level: WorldLevel) {
+        guard level == .galaxy || world.system(level.systemID) != nil else { return }
+        world.level = level; world.displayed = level
+        world.speed = WorldState.defaultSpeed(level)
+        if let system = world.system(level.systemID) {
+            world.camera = level.depth == 1 ? world.systemCamera(system) : world.planetCamera(level)
+            world.selectedPlanet = level.planetID
+        }
+    }
+    /// The star system (survey file or generated) for a catalog star, if any.
+    func systemID(forRenderIndex index: Int) -> String? { world.systemByRenderIndex[index] }
+    /// "Visa stjärnsystemet": fly into the star, then cross-fade into the system view.
+    func openSystem(_ id: String) {
+        stopFlight(); hover(nil)
+        world.go(to: .system(id), app: self)
     }
     var nebulaError: String?
 

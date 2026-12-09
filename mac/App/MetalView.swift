@@ -69,7 +69,17 @@ final class StarMetalView: MTKView {
     override func magnify(with event: NSEvent) { model?.stopFlight(); model?.camera.zoom(-event.magnification * 2) }
     override func mouseUp(with event: NSEvent) {
         guard !dragged, let model else { return }
-        if let hit = hit(at: scenePoint(event)) { model.pick(hit) }
+        guard let hit = hit(at: scenePoint(event)) else { return }
+        model.pick(hit)
+        // Double-click a star with a star system: zoom into the system view.
+        if event.clickCount == 2 {
+            let index: Int? = switch hit {
+            case .star(let i): i
+            case .koinon(let k): model.koinon.indices.contains(k) ? model.koinon[k].catalogLink?.renderIndex : nil
+            case .nebula: nil
+            }
+            if let index, let id = model.systemID(forRenderIndex: index) { model.openSystem(id) }
+        }
     }
 }
 
@@ -189,6 +199,8 @@ final class StarRenderer: NSObject, MTKViewDelegate {
 
 struct MetalScene: NSViewRepresentable {
     let model: AppModel
+    /// Paused while the system, planet or surface view covers the galaxy.
+    var active = true
     func makeCoordinator() -> Coordinator { Coordinator() }
     func makeNSView(context: Context) -> StarMetalView {
         let view = StarMetalView(frame: .zero, device: MTLCreateSystemDefaultDevice())
@@ -199,6 +211,6 @@ struct MetalScene: NSViewRepresentable {
         catch { model.error = error.localizedDescription }
         return view
     }
-    func updateNSView(_ view: StarMetalView, context: Context) {}
+    func updateNSView(_ view: StarMetalView, context: Context) { view.isPaused = !active }
     @MainActor final class Coordinator { var renderer: StarRenderer? }
 }
