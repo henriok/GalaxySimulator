@@ -4,6 +4,23 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-09 (14)
+
+### Added
+- "Visa stjärnsystemet" now works for every star, including stars without known planets. These open as just the star, labelled "Inga kända planeter", and no planets are invented. Systems are built when you open them. This works from the star panel, a double-click in the galaxy, ⇧⌘S and Koïnon stars. Fictional Koïnon stars such as Niva get a system built from `koinon.json`.
+- Star names in the sky of the system, planet and surface views: "Visa stjärnnamn" and "Visa Koïnon-namn" in the world overlay. Names don't overlap.
+- Click a star in the sky to open a card with its name, spectral class, distance from the system, apparent magnitude from there, distance from Solen, "Visa stjärnsystemet" and "Visa i galaxen". Hovering highlights the star. Nebulae can also be clicked.
+- Nebulae in the system and planet views, and in the surface sky at night, with the right direction and apparent size as seen from the system ("Visa nebulosor"). They follow the galaxy view's nebula filter.
+- Launch arguments `system:star:<index>`, `system:koinon:<id>` and `-GSLookAtStar`, plus `scripts/capture_view.sh` for screenshots.
+
+### Changed
+- The host star gets its real spectral class, temperature, luminosity, radius and blackbody colour from the catalog. Generated systems no longer use 5000 K and 1 R☉. Cool dwarfs get their radius from a calibration because Gaia G misses most of their light. Equilibrium temperatures use the real luminosity.
+- The star's size in the surface sky is physical: Solen from Jorden is 0.53°, and TRAPPIST-1 from planet e is 2.1°. The colour and brightness of daylight follow the star's temperature and the insolation, so a red dwarf gives a redder, dimmer day. In the planet view the light follows the same rules, and the star is drawn at its true angular size with a glow. In the system view the star has the right colour and a relative size.
+- The starry sky in every world view is computed from the system's position. Apparent magnitudes use `M + 5·log10(d/10 pc)` for every catalog star with an absolute magnitude, the same formula as the focus point. Solen (M = 4.83) shows in other systems' skies, and the host star is left out of its own. The Milky Way band points to the galactic centre as seen from the system.
+
+### Fixed
+- The angular size of the star in the surface view was `0.0047·R/√a` and is now `atan(R·0.00465 AU/a)`.
+- Typo "mininepunus" → "mini-Neptunus".
 ## [0.9.0] - 2026-12-09 (13)
 
 ### Added
