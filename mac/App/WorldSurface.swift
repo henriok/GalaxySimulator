@@ -1,0 +1,77 @@
+import MetalKit
+import simd
+
+@MainActor
+extension WorldRenderer {
+    /// Planet's rotation pole in ICRS: the system file's pole, Jorden's at dec +90, else the ecliptic pole tilted by the axial tilt.
+    static func poleICRS(_ planet: Planet) -> SIMD3<Double> {
+        if let pole = planet.northPole { return icrsVector(raDeg: pole.raDeg, decDeg: pole.decDeg) }
+        // Default: tilt away from the ecliptic north pole (ICRS ra 270°, dec 66.56°) towards the vernal equinox.
+        let eclipticPole = icrsVector(raDeg: 270, decDeg: 66.5607)
+        let tilt = (planet.axialTiltDeg ?? 0) * .pi / 180
+        return simd_normalize(eclipticPole * cos(tilt) + SIMD3(1, 0, 0) * sin(tilt))
+    }
+
+    /// ICRS -> local render frame (x = west so that x, y, z = right-handed with y up, z north; looking south east is left).
+    func surfaceFrame(_ planet: Planet, days: Double) -> simd_double3x3 {
+        // Phase chosen so that Jorden's sidereal time at days = 0 is about 0h (vernal equinox on the meridian at lon 0).
+        let angle = spinAngle(rotationHours: planet.rotationHours, days: days)
+        let horizon = horizonMatrix(pole: Self.poleICRS(planet), rotationAngle: angle, latDeg: world.observerLat, lonDeg: world.observerLon)
+        // Rows (east, up, north) -> (west, up, north).
+        let flip = simd_double3x3(diagonal: SIMD3(-1, 1, 1))
+        return flip * horizon
+    }
+
+    /// Direction of the system's star in ICRS as seen from the planet (opposite the planet's heliocentric direction).
+    func starDirectionICRS(_ system: StarSystem, planet: Planet) -> SIMD3<Double> {
+        let p = schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days)
+        let world = SIMD3<Float>(simd_normalize(-p))
+        // World -> ICRS is the inverse of the ecliptic frame.
+        let icrs = Self.eclipticFrame.transpose * SIMD4(world, 0)
+        return simd_normalize(SIMD3<Double>(Double(icrs.x), Double(icrs.y), Double(icrs.z)))
+    }
+
+    func drawSurface(_ f: WorldFrame, system: StarSystem, planet: Planet) {
+        let frame = surfaceFrame(planet, days: world.days)
+        let sun = frame * starDirectionICRS(system, planet: planet)
+        let altitude = asin(max(-1, min(1, sun.y)))
+        let atmosphere = planet.atmosphere
+        let hasAir = (atmosphere?.thickness ?? 0) > 0.05
+        let daylight = hasAir ? daylightFactor(sunAltitude: altitude) : 0
+        // Look direction: yaw 0 = north (+z), increasing towards east (-x).
+        let yaw = world.lookYaw, pitch = world.lookPitch
+        let forward = SIMD3<Float>(Float(-sin(yaw) * cos(pitch)), Float(sin(pitch)), Float(cos(yaw) * cos(pitch)))
+        let right = simd_normalize(simd_cross(forward, SIMD3(0, 1, 0)))
+        let up = simd_cross(right, forward)
+        let view = simd_float4x4(columns: (SIMD4(right.x, up.x, -forward.x, 0), SIMD4(right.y, up.y, -forward.y, 0),
+                                           SIMD4(right.z, up.z, -forward.z, 0), SIMD4(0, 0, 0, 1)))
+        let fov = Float(world.surfaceFieldOfView * .pi / 180)
+        var viewProjection = perspective(aspect: Float(f.size.width / max(f.size.height, 1)), near: 0.1, far: 10, fov: fov) * view
+        var sky = SkyUniforms()
+        let pole = SIMD3<Float>(frame * galacticNorthPole), centre = SIMD3<Float>(frame * galacticCentre)
+        sky.milkyPole = SIMD4(pole, 0.16)
+        sky.milkyCenter = SIMD4(centre, 1)
+        sky.inverseViewProjection = viewProjection.inverse
+        // Star angular radius from the schematic setup is meaningless; use a pleasant ~0.5° disk scaled by star radius.
+        sky.sunDirection = SIMD4(SIMD3<Float>(sun), Float(0.0047 * max(system.star.radiusSolar, 0.3) / max(planet.semiMajorAxisAu, 0.05).squareRoot()))
+        let airColor = color3(atmosphere?.color, SIMD3(0.35, 0.6, 1))
+        let d = Float(daylight)
+        sky.zenithColor = SIMD4(airColor * 0.45 * d * d + SIMD3(0.002, 0.003, 0.008), d)
+        sky.horizonColor = SIMD4(simd_mix(airColor, SIMD3(repeating: 1), SIMD3(repeating: 0.45)) * 0.8 * d + SIMD3(0.006, 0.008, 0.015),
+                                 Float(hasAir ? 1 - 0.85 * daylight : 1))
+        let ground = planet.surface.map { color3($0.palette.low, SIMD3(0.3, 0.35, 0.2)) } ?? SIMD3(0.35, 0.3, 0.25)
+        sky.groundColor = SIMD4(ground, 1)
+        sky.sunColor = SIMD4(color3(system.star.color, SIMD3(1, 0.95, 0.85)), Float(skyMagnitudeLimit(daylight: daylight, hasAtmosphere: hasAir)))
+        sky.viewport = SIMD4(Float(f.size.width) * f.scale, Float(f.size.height) * f.scale, f.scale, f.time)
+        f.encoder.setDepthStencilState(pipelines.depthOff)
+        f.encoder.setCullMode(.none)
+        f.encoder.setRenderPipelineState(pipelines.sky)
+        f.encoder.setFragmentBytes(&sky, length: MemoryLayout<SkyUniforms>.stride, index: 0)
+        f.encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        var starFrame = float4x4(frame)
+        starFrame.columns.3.x = 1  // horizon on (read by skyStarVertex)
+        drawSkyStars(f, viewProjection: &viewProjection, sky: &sky, frame: starFrame)
+        world.sunAltitudeDeg = altitude * 180 / .pi
+        world.sunAzimuthDeg = (atan2(-sun.x, sun.z) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360)
+    }
+}

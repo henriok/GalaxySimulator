@@ -1,0 +1,124 @@
+import Foundation
+import simd
+
+/// The view hierarchy: Galax › Stjärnsystem › Planet › Ytan.
+enum WorldLevel: Equatable, Sendable {
+    case galaxy
+    case system(String)
+    case planet(String, String)
+    case surface(String, String)
+
+    var depth: Int {
+        switch self { case .galaxy: 0; case .system: 1; case .planet: 2; case .surface: 3 }
+    }
+    var systemID: String? {
+        switch self { case .galaxy: nil; case .system(let s), .planet(let s, _), .surface(let s, _): s }
+    }
+    var planetID: String? {
+        switch self { case .planet(_, let p), .surface(_, let p): p; default: nil }
+    }
+    /// One step up the hierarchy.
+    var parent: WorldLevel {
+        switch self {
+        case .galaxy, .system: .galaxy
+        case .planet(let s, _): .system(s)
+        case .surface(let s, let p): .planet(s, p)
+        }
+    }
+
+    /// Parses the hidden launch argument `-GSInitialView system:sol`, `planet:sol/earth`, `surface:sol/earth`.
+    init?(argument: String) {
+        let parts = argument.split(separator: ":", maxSplits: 1).map(String.init)
+        guard let kind = parts.first else { return nil }
+        let path = parts.count > 1 ? parts[1].split(separator: "/").map(String.init) : []
+        switch (kind, path.count) {
+        case ("galaxy", _): self = .galaxy
+        case ("system", 1...): self = .system(path[0])
+        case ("planet", 2...): self = .planet(path[0], path[1])
+        case ("surface", 2...): self = .surface(path[0], path[1])
+        default: return nil
+        }
+    }
+}
+
+/// Schematic ("ej skalenligt") scales for the system view. World units: the star's displayed radius is 1.
+enum SchematicScale {
+    /// Logarithmically compressed orbital radius relative to the innermost planet: the order and the
+    /// inner/outer contrast survive without the empty space (Merkurius 7, Jorden 10, Neptunus 28 star radii).
+    static func orbitRadius(au: Double, innermost: Double) -> Double {
+        let reference = max(innermost, 1e-4)
+        return 3 + 4 * log2(1 + au / reference)
+    }
+    /// Exaggerated planet radius: Jorden 0.32 star radii, Jupiter about 0.76.
+    static func planetRadius(earthRadii: Double) -> Double {
+        max(0.12, 0.32 * pow(max(earthRadii, 0.05), 0.36))
+    }
+    /// Moon distance from the planet centre (planet radii), compressed.
+    static func moonDistance(km: Double, planetRadiusKm: Double, index: Int) -> Double {
+        1.8 + 0.9 * Double(index) + 0.6 * log10(max(km / planetRadiusKm, 1))
+    }
+}
+
+/// Mean anomaly → eccentric anomaly → position in the orbital plane (x, z), in units of the semi-major axis.
+func keplerPosition(meanAnomaly: Double, eccentricity e: Double) -> SIMD2<Double> {
+    var E = meanAnomaly
+    for _ in 0..<8 { E -= (E - e * sin(E) - meanAnomaly) / (1 - e * cos(E)) }
+    return SIMD2(cos(E) - e, sqrt(1 - e * e) * sin(E))
+}
+
+/// Schematic world position of a planet at `days` since the epoch.
+func schematicPlanetPosition(_ planet: Planet, innermost: Double, days: Double) -> SIMD3<Double> {
+    let mean = (planet.meanAnomalyDeg ?? 0) * .pi / 180 + 2 * .pi * days / planet.periodDays
+    let p = keplerPosition(meanAnomaly: mean.truncatingRemainder(dividingBy: 2 * .pi), eccentricity: planet.eccentricity)
+    let r = SchematicScale.orbitRadius(au: planet.semiMajorAxisAu, innermost: innermost)
+    let inclination = planet.inclinationDeg * .pi / 180
+    // Prograde (counter-clockwise seen from +Y): x = cos, z = -sin.
+    return SIMD3(p.x * r, -p.y * r * sin(inclination), -p.y * r * cos(inclination))
+}
+
+extension StarSystem {
+    var innermostAu: Double { planets.map(\.semiMajorAxisAu).min() ?? 1 }
+}
+
+/// ICRS unit vector for right ascension / declination (degrees). Same axes as RenderStar.position.
+func icrsVector(raDeg: Double, decDeg: Double) -> SIMD3<Double> {
+    let ra = raDeg * .pi / 180, dec = decDeg * .pi / 180
+    return SIMD3(cos(dec) * cos(ra), cos(dec) * sin(ra), sin(dec))
+}
+
+/// Rotation from ICRS directions into the local horizon frame of an observer (x east, y up, z north).
+/// `pole` is the planet's north rotation pole (ICRS), `rotationAngle` the planet's spin (radians) and
+/// lat/lon the observer's planetocentric position. For Jorden the pole is ICRS dec +90 and the spin
+/// angle is the local sidereal time, so Polaris stands at the observer's latitude above the north horizon.
+func horizonMatrix(pole: SIMD3<Double>, rotationAngle: Double, latDeg: Double, lonDeg: Double) -> simd_double3x3 {
+    let z = simd_normalize(pole)
+    // Equatorial reference direction: the ascending node of the equator on the ICRS equator (or x when aligned).
+    let reference = abs(z.z) > 0.999 ? SIMD3<Double>(1, 0, 0) : simd_normalize(simd_cross(SIMD3(0, 0, 1), z))
+    let y = simd_cross(z, reference)
+    // Local meridian direction in the equatorial plane after spin + longitude.
+    let angle = rotationAngle + lonDeg * .pi / 180
+    let meridian = reference * cos(angle) + y * sin(angle)
+    let east = simd_cross(z, meridian)
+    let lat = latDeg * .pi / 180
+    let up = meridian * cos(lat) + z * sin(lat)
+    let north = simd_cross(up, east)
+    // Rows are the local axes, so M * v projects an ICRS vector onto (east, up, north).
+    return simd_double3x3(rows: [east, up, north])
+}
+
+/// Spin angle of a planet at `days`, from its sidereal rotation period (hours; negative = retrograde).
+func spinAngle(rotationHours: Double?, days: Double, phase: Double = 0) -> Double {
+    guard let hours = rotationHours, hours != 0 else { return phase }
+    return (phase + 2 * .pi * days * 24 / hours).truncatingRemainder(dividingBy: 2 * .pi)
+}
+
+/// Daylight factor from the star's altitude (radians): 1 above +6°, 0 below -18° (astronomical night).
+func daylightFactor(sunAltitude: Double) -> Double {
+    let degrees = sunAltitude * 180 / .pi
+    return max(0, min(1, (degrees + 18) / 24))
+}
+
+/// Faintest visible magnitude: 6.5 at night, falling to about -4 in full daylight.
+func skyMagnitudeLimit(daylight: Double, hasAtmosphere: Bool) -> Double {
+    hasAtmosphere ? 6.5 - 10.5 * pow(daylight, 0.6) : 6.5
+}

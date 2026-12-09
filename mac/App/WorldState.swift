@@ -1,0 +1,239 @@
+import SwiftUI
+import simd
+
+/// State of the system, planet and surface views, and the animated transitions between all four levels.
+@MainActor @Observable
+final class WorldState {
+    var systems: [StarSystem] = []
+    var systemByRenderIndex: [Int: String] = [:]
+    var level: WorldLevel = .galaxy
+    /// Level whose renderer is visible; differs from `level` only during the fade out of a transition.
+    var displayed: WorldLevel = .galaxy
+    /// 0 = displayed level fully visible, 1 = covered (mid-transition).
+    var fade: Double = 0
+    var camera = WorldCamera()
+    /// Simulated days since the epoch, and the time speed (days per second).
+    var days: Double = 0
+    var speed: Double = 1
+    var paused = false
+    var selectedPlanet: String?
+    var hoveredPlanet: String?
+    var hoverPoint = CGPoint.zero
+    /// Observer on the surface (planetocentric degrees) and the look direction (radians).
+    var observerLat = 57.7
+    var observerLon = 12.0
+    var lookYaw = Double.pi       // facing south
+    var lookPitch = 0.35
+    var surfaceFieldOfView = 70.0
+    var meshDetail = 7
+    /// The star's altitude and azimuth (degrees) in the surface view, written by the renderer.
+    var sunAltitudeDeg = 0.0
+    var sunAzimuthDeg = 0.0
+    /// Planet local frame -> world rotation, updated by the renderer each frame (for picking surface points).
+    var planetOrientation = matrix_identity_double3x3
+
+    /// Planetocentric lat/lon under a world-space direction from the planet centre.
+    func surfacePoint(worldDirection: SIMD3<Double>) -> (lat: Double, lon: Double) {
+        let local = planetOrientation.transpose * simd_normalize(worldDirection)
+        let result = latLon(SIMD3<Float>(local))
+        return (result.lat, result.lon)
+    }
+    /// Lands on the point of the globe facing the camera (or a clicked point) and switches to the surface view.
+    func goToSurface(app: AppModel, worldDirection: SIMD3<Double>? = nil) {
+        guard case .planet(let s, let p) = level, currentPlanet?.hasSolidSurface == true || currentPlanet != nil else { return }
+        let point = surfacePoint(worldDirection: worldDirection ?? camera.position)
+        observerLat = point.lat; observerLon = point.lon
+        go(to: .surface(s, p), app: app)
+    }
+    var error: String?
+    private var transition: Task<Void, Never>?
+    private var lastTick = Date()
+
+    func system(_ id: String?) -> StarSystem? { systems.first { $0.id == id } }
+    var currentSystem: StarSystem? { system(level.systemID) }
+    var currentPlanet: Planet? { currentSystem?.planets.first { $0.id == level.planetID } }
+    var isTransitioning: Bool { transition != nil }
+
+    func load(directory: URL, planetSystems: [PlanetSystem], stars: [RenderStar]) {
+        var loaded: [StarSystem] = []
+        do { loaded = try StarSystemCatalog.load(directory.appendingPathComponent("systems")) }
+        catch { self.error = "Stjärnsystemen kunde inte laddas: \(error.localizedDescription)" }
+        // Schematic systems for the curated exoplanet hosts that have no survey file.
+        let surveyed = Set(loaded.compactMap(\.star.renderIndex))
+        for system in planetSystems where !surveyed.contains(system.renderIndex) && stars.indices.contains(system.renderIndex) {
+            let rgba = stars[system.renderIndex].rgba
+            let color = [Float(rgba & 255), Float((rgba >> 8) & 255), Float((rgba >> 16) & 255)].map { $0 / 255 }
+            loaded.append(.generated(from: system, starColor: color, luminosity: nil))
+        }
+        systems = loaded
+        systemByRenderIndex = Dictionary(loaded.compactMap { s in s.star.renderIndex.map { ($0, s.id) } }, uniquingKeysWith: { a, _ in a })
+    }
+
+    /// Advances simulated time; called once per frame by the renderer.
+    func tick() {
+        let now = Date()
+        let dt = min(now.timeIntervalSince(lastTick), 0.1)
+        lastTick = now
+        if !paused { days += dt * speed }
+    }
+
+    /// A comfortable time speed per level: orbits in the system, a day in seconds on the planet,
+    /// and a slowly turning sky on the surface.
+    static func defaultSpeed(_ level: WorldLevel) -> Double {
+        switch level {
+        case .galaxy, .system: 7
+        case .planet: 1.0 / 24
+        case .surface: 1.0 / 1440
+        }
+    }
+
+    // MARK: Cameras for each level
+
+    func systemCamera(_ system: StarSystem) -> WorldCamera {
+        let outer = system.planets.map { SchematicScale.orbitRadius(au: $0.semiMajorAxisAu, innermost: system.innermostAu) }.max() ?? 10
+        return WorldCamera(target: .zero, radius: max(outer * 1.55, 14), yaw: 0.3, pitch: 0.55, minRadius: 1.5, maxRadius: outer * 5 + 40)
+    }
+    /// Planet close-up framed from the day side, about 50 degrees off the star direction so the
+    /// terminator, relief shading and the ocean glint are all visible.
+    func planetCamera(_ target: WorldLevel? = nil) -> WorldCamera {
+        var camera = WorldCamera(target: .zero, radius: 3.2, yaw: 0.6, pitch: 0.25, minRadius: 1.08, maxRadius: 40)
+        let level = target ?? self.level
+        if let systemID = level.systemID, let planetID = level.planetID, let system = system(systemID),
+           let planet = system.planets.first(where: { $0.id == planetID }) {
+            let toStar = -schematicPlanetPosition(planet, innermost: system.innermostAu, days: days)
+            camera.yaw = atan2(toStar.x, toStar.z) - 0.85
+            // Ringed planets need room for the rings and a higher vantage to show the ring shadow.
+            if let rings = planet.rings { camera.radius = 2.4 * max(Double(rings.outerRadius), 1.5); camera.pitch = 0.42 }
+        }
+        return camera
+    }
+
+    // MARK: Transitions
+
+    /// Smooth zoom on the outgoing view, cross-fade, then zoom-out from the incoming view's close-up.
+    /// `zoomOut` is applied on the outgoing camera (galaxy flight is driven by AppModel).
+    func go(to target: WorldLevel, app: AppModel) {
+        guard target != level, transition == nil else { return }
+        if case .system(let id) = target, system(id) == nil { return }
+        let deeper = target.depth > level.depth
+        let from = level
+        transition = Task { [weak self] in
+            guard let self else { return }
+            defer { self.transition = nil }
+            // 1. Outgoing: fly into the clicked object (deeper) or pull back (shallower).
+            await self.animateOutgoing(from: from, to: target, deeper: deeper, app: app)
+            // 2. Switch renderer under the cover of the fade.
+            self.level = target
+            self.displayed = target
+            self.speed = Self.defaultSpeed(target)
+            self.prepareIncoming(target, from: from, deeper: deeper, app: app)
+            // 3. Incoming: settle the new camera and fade in.
+            await self.animateIncoming(target, deeper: deeper, app: app)
+        }
+    }
+    func goUp(app: AppModel) { if level != .galaxy { go(to: level.parent, app: app) } }
+
+    private func animateOutgoing(from: WorldLevel, to target: WorldLevel, deeper: Bool, app: AppModel) async {
+        let steps = 28
+        let startCamera = camera, startGalaxy = app.camera
+        var destination = startCamera.target
+        if deeper, case .planet(_, let planetID) = target, let system = currentSystem,
+           let planet = system.planets.first(where: { $0.id == planetID }) {
+            destination = schematicPlanetPosition(planet, innermost: system.innermostAu, days: days)
+        }
+        let galaxyTarget: SIMD3<Double>? = {
+            guard deeper, from == .galaxy, let system = system(target.systemID), let index = system.star.renderIndex,
+                  app.stars.indices.contains(index) else { return nil }
+            return scenePosition(app.stars[index])
+        }()
+        for step in 1...steps {
+            guard !Task.isCancelled else { return }
+            let t = Double(step) / Double(steps), smooth = t * t * (3 - 2 * t)
+            switch from {
+            case .galaxy:
+                if let galaxyTarget {
+                    app.camera.target = startGalaxy.target + (galaxyTarget - startGalaxy.target) * smooth
+                    app.camera.radius = exp(log(startGalaxy.radius) + (log(0.06) - log(startGalaxy.radius)) * smooth)
+                }
+            case .surface:
+                // Leaving the surface: look up into the sky before the planet fades in.
+                lookPitch += (1.45 - lookPitch) * 0.12
+            default:
+                if deeper {
+                    camera.target = startCamera.target + (destination - startCamera.target) * smooth
+                    let close = from.depth == 1 ? SchematicScale.planetRadius(earthRadii: currentPlanetRadius(target)) * 2.2 : 1.03
+                    camera.radius = exp(log(startCamera.radius) + (log(close) - log(startCamera.radius)) * smooth)
+                    if from.depth == 2 { camera.pitch += (0.1 - camera.pitch) * 0.1 }
+                } else {
+                    camera.radius = exp(log(startCamera.radius) + (log(startCamera.maxRadius * 0.9) - log(startCamera.radius)) * smooth)
+                }
+            }
+            // The cross-fade covers the last third of the outgoing motion.
+            fade = max(0, (t - 0.6) / 0.4)
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+        fade = 1
+    }
+
+    private func currentPlanetRadius(_ target: WorldLevel) -> Double {
+        currentSystem?.planets.first { $0.id == target.planetID }?.radiusEarth ?? 1
+    }
+
+    private func prepareIncoming(_ target: WorldLevel, from: WorldLevel, deeper: Bool, app: AppModel) {
+        switch target {
+        case .galaxy:
+            if let system = system(from.systemID), let index = system.star.renderIndex, app.stars.indices.contains(index) {
+                app.camera.target = scenePosition(app.stars[index])
+                app.camera.radius = 0.06
+            }
+        case .system(let id):
+            guard let system = system(id) else { return }
+            var final = systemCamera(system)
+            if deeper {
+                // Start very close to the star: it looks like the galaxy point, then grows into the system.
+                final.radius = 2.5
+            } else if let planetID = from.planetID, let planet = system.planets.first(where: { $0.id == planetID }) {
+                final.target = schematicPlanetPosition(planet, innermost: system.innermostAu, days: days)
+                final.radius = SchematicScale.planetRadius(earthRadii: planet.radiusEarth) * 2.2
+            }
+            camera = final
+            selectedPlanet = from.planetID
+        case .planet:
+            var final = planetCamera(target)
+            final.radius = deeper ? 14 : 1.05
+            camera = final
+        case .surface:
+            lookPitch = deeper ? -0.9 : lookPitch
+        }
+    }
+
+    private func animateIncoming(_ target: WorldLevel, deeper: Bool, app: AppModel) async {
+        let steps = 34
+        let start = camera
+        var final = camera
+        if case .system(let id) = target, let system = system(id) {
+            final = systemCamera(system)
+            if !deeper { final.radius = max(start.radius * 18, final.radius * 0.5) }
+        } else if case .planet = target {
+            final = planetCamera(target)
+        }
+        let startPitch = lookPitch
+        for step in 1...steps {
+            guard !Task.isCancelled else { return }
+            let t = Double(step) / Double(steps), smooth = 1 - pow(1 - t, 3)
+            switch target {
+            case .galaxy:
+                app.camera.radius = exp(log(0.06) + (log(14) - log(0.06)) * smooth)
+            case .surface:
+                lookPitch = startPitch + (0.3 - startPitch) * smooth
+            default:
+                camera.target = start.target + (final.target - start.target) * smooth
+                camera.radius = exp(log(start.radius) + (log(final.radius) - log(start.radius)) * smooth)
+                camera.minRadius = final.minRadius; camera.maxRadius = final.maxRadius
+            }
+            fade = max(0, 1 - t * 2.2)
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+        fade = 0
+    }
+}

@@ -1,0 +1,155 @@
+import SwiftUI
+import simd
+
+/// Breadcrumb "Galax › Solsystemet › Jorden › Ytan" with back navigation.
+struct WorldBreadcrumb: View {
+    let model: AppModel
+    var body: some View {
+        let world = model.world
+        HStack(spacing: 6) {
+            ForEach(Array(crumbs(world).enumerated()), id: \.offset) { index, crumb in
+                if index > 0 { Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.secondary) }
+                Button(crumb.title) { world.go(to: crumb.level, app: model) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(crumb.level == world.level ? Color.primary : Color.accentColor)
+                    .disabled(crumb.level == world.level || world.isTransitioning)
+            }
+        }
+        .font(.callout.weight(.medium))
+        .padding(.horizontal, 12).padding(.vertical, 7)
+        .background(.ultraThinMaterial, in: Capsule())
+    }
+    private func crumbs(_ world: WorldState) -> [(title: String, level: WorldLevel)] {
+        var result: [(String, WorldLevel)] = [("Galax", .galaxy)]
+        guard let system = world.currentSystem else { return result }
+        result.append((system.name, .system(system.id)))
+        if let planet = world.currentPlanet, let p = world.level.planetID {
+            result.append((planet.name, .planet(system.id, p)))
+            if case .surface = world.level { result.append(("Ytan", world.level)) }
+        }
+        return result
+    }
+}
+
+/// Everything drawn on top of the system, planet and surface renderer.
+struct WorldOverlay: View {
+    @Bindable var model: AppModel
+    var body: some View {
+        let world = model.world
+        GeometryReader { geometry in
+            ZStack(alignment: .topLeading) {
+                if case .system = world.displayed { systemLabels(size: geometry.size).allowsHitTesting(false) }
+                VStack(alignment: .leading, spacing: 10) {
+                    WorldBreadcrumb(model: model)
+                    if case .system = world.level {
+                        Text("Ej skalenligt: avstånd logaritmiskt komprimerade, storlekar kraftigt förstorade")
+                            .font(.caption).padding(.horizontal, 10).padding(.vertical, 5)
+                            .background(.ultraThinMaterial, in: Capsule())
+                    }
+                }.padding(16)
+                VStack(alignment: .leading, spacing: 6) {
+                    timeControls
+                    Text(helpText).font(.caption).foregroundStyle(.secondary)
+                }
+                .font(.caption).padding(12)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
+                .padding(16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                if let panel = infoPanel {
+                    panel.frame(width: 300).padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                }
+                if case .surface = world.level { surfaceHUD.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing) }
+            }
+        }
+    }
+
+    private var helpText: String {
+        switch model.world.level {
+        case .system: "Dra: rotera · Skift-dra: panorera · Rulla: zooma · Klicka: välj planet · Dubbelklicka: åk dit · Esc: tillbaka"
+        case .planet: "Dra: rotera · Rulla: zooma (in till ytan) · Dubbelklicka: landa där · Esc: tillbaka"
+        case .surface: "Dra: titta runt · Rulla: synfält (ut: lämna ytan) · Esc: tillbaka"
+        case .galaxy: ""
+        }
+    }
+
+    private var timeControls: some View {
+        let world = model.world
+        return HStack(spacing: 8) {
+            Button { world.paused.toggle() } label: { Image(systemName: world.paused ? "play.fill" : "pause.fill") }.buttonStyle(.plain)
+            Text("Tid:")
+            Picker("", selection: Binding(get: { world.speed }, set: { world.speed = $0 })) {
+                Text("1 min/s").tag(1.0 / 1440)
+                Text("1 h/s").tag(1.0 / 24)
+                Text("1 dygn/s").tag(1.0)
+                Text("1 vecka/s").tag(7.0)
+                Text("1 mån/s").tag(30.0)
+                Text("1 år/s").tag(365.25)
+            }.labelsHidden().frame(width: 110)
+            Text(dateText).monospacedDigit().foregroundStyle(.secondary)
+        }
+    }
+    private var dateText: String {
+        let date = Date(timeIntervalSinceReferenceDate: 0).addingTimeInterval(model.world.days * 86400)
+        return date.formatted(.dateTime.year().month(.abbreviated).day().hour().minute())
+    }
+
+    /// Names next to the planets in the system view.
+    private func systemLabels(size: CGSize) -> some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30)) { _ in
+            Canvas { context, size in
+                let world = model.world
+                guard let system = world.currentSystem else { return }
+                for planet in system.planets {
+                    let center = schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days)
+                    guard let point = world.camera.project(center, size: size) else { continue }
+                    let r = world.camera.projectedRadius(center, radius: SchematicScale.planetRadius(earthRadii: planet.radiusEarth), size: size)
+                    let highlighted = planet.id == world.selectedPlanet || planet.id == world.hoveredPlanet
+                    let text = Text(planet.name).font(.system(size: 12, weight: highlighted ? .semibold : .regular))
+                        .foregroundStyle(highlighted ? Color.yellow : Color.white.opacity(0.8))
+                    context.draw(context.resolve(text), at: CGPoint(x: point.x, y: point.y + r + 6), anchor: .top)
+                }
+                if let point = world.camera.project(.zero, size: size) {
+                    let r = world.camera.projectedRadius(.zero, radius: 1, size: size)
+                    context.draw(context.resolve(Text(system.star.name).font(.system(size: 12, weight: .semibold)).foregroundStyle(.orange)),
+                                 at: CGPoint(x: point.x, y: point.y + r + 8), anchor: .top)
+                }
+            }
+        }
+    }
+
+    private var infoPanel: AnyView? {
+        let world = model.world
+        switch world.level {
+        case .system:
+            guard let system = world.currentSystem else { return nil }
+            if let id = world.selectedPlanet, let planet = system.planets.first(where: { $0.id == id }) {
+                return AnyView(PlanetInfoPanel(model: model, system: system, planet: planet))
+            }
+            return AnyView(SystemInfoPanel(model: model, system: system))
+        case .planet:
+            guard let system = world.currentSystem, let planet = world.currentPlanet else { return nil }
+            return AnyView(PlanetInfoPanel(model: model, system: system, planet: planet))
+        default: return nil
+        }
+    }
+
+    private var surfaceHUD: some View {
+        let world = model.world
+        let lat = world.observerLat, lon = world.observerLon
+        let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
+        return VStack(alignment: .trailing, spacing: 4) {
+            Text("Står på \(world.currentPlanet?.name ?? "planeten")").font(.callout.bold())
+            Text("\(abs(lat).formatted(format))° \(lat >= 0 ? "N" : "S") · \(abs(lon).formatted(format))° \(lon >= 0 ? "Ö" : "V")")
+            Text("\(world.currentSystem?.star.name ?? "Stjärnan"): höjd \(world.sunAltitudeDeg.formatted(format))°, azimut \(world.sunAzimuthDeg.formatted(.number.precision(.fractionLength(0))))°")
+            Text("Tittar mot \(compass(world.lookYaw)) · synfält \(Int(world.surfaceFieldOfView))°").foregroundStyle(.secondary)
+            if world.currentSystem?.id == "sol" && world.currentPlanet?.id == "earth" {
+                Button("Göteborg") { world.observerLat = 57.7; world.observerLon = 12.0 }.font(.caption)
+            }
+        }
+        .font(.caption).padding(12).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
+    }
+    private func compass(_ yaw: Double) -> String {
+        let degrees = (yaw * 180 / .pi).truncatingRemainder(dividingBy: 360) + 360
+        return ["norr", "nordost", "öster", "sydost", "söder", "sydväst", "väster", "nordväst"][Int((degrees + 22.5) / 45) % 8]
+    }
+}
