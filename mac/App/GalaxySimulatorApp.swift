@@ -38,6 +38,9 @@ struct GalaxySimulatorApp: App {
             DataSourcesView(source: model.catalogSource, starCount: model.stars.count).preferredColorScheme(.dark)
         }
         .windowResizability(.contentSize)
+        // Never reopen on launch: restored alone it would replace the main window.
+        .restorationBehavior(.disabled)
+        .defaultLaunchBehavior(.suppressed)
     }
 }
 
@@ -374,7 +377,7 @@ struct ContentView: View {
                 Button("Flyg till stjärnan") { model.focus(metadata) }
                 Button("Visa stjärnsystemet") { model.openSystem(renderIndex: metadata.index) }.buttonStyle(.borderedProminent)
                 if model.systemID(forRenderIndex: metadata.index) == nil && model.planetByIndex[metadata.index] == nil {
-                    Text("Inga kända planeter: systemet visar bara stjärnan.").font(.caption).foregroundStyle(.secondary)
+                    Text("Inga kända planeter: systemet genereras med FAB-modellen när du öppnar det.").font(.caption).foregroundStyle(.secondary)
                 }
                 focusRows(metadata)
                 ForEach([("catalog_name", "Katalog"), ("source_type", "Källa"), ("layer", "Lager"), ("spectral_class", "Spektralklass"),

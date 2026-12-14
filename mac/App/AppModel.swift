@@ -42,6 +42,8 @@ final class AppModel {
     /// The 100 curated planet systems, keyed by catalog render index.
     var planetSystems: [PlanetSystem] = []
     var planetByIndex: [Int: PlanetSystem] = [:]
+    /// Stars with known planets outside the curated list: shown planetless rather than with invented planets.
+    var knownPlanetHosts: Set<String> = []
     var showPlanets = true
     var hoverPoint = CGPoint.zero
     private var hoverIndex: SceneHit?
@@ -109,6 +111,7 @@ final class AppModel {
                 planetSystems = systems.compactMap { $0.resolving(planetIndices) }
                 planetByIndex = Dictionary(planetSystems.map { ($0.renderIndex, $0) }, uniquingKeysWith: { first, _ in first })
             }
+            knownPlanetHosts = PlanetCatalog.knownHosts(directory.appendingPathComponent("planets.json"))
             catalogMaxDistance = max(100, ceil(stars.map(\.distance).max() ?? 100))
             catalogMaxMagnitude = max(25, ceil(stars.compactMap(\.magnitude).max() ?? 25))
             filter.maxDistance = catalogMaxDistance
@@ -146,6 +149,12 @@ final class AppModel {
     /// Deeper paths work too: `surface:exo-<star id>/<planet id>`.
     private func resolveLaunchLevel(_ argument: String) async -> WorldLevel? {
         let parts = argument.split(separator: ":").map(String.init)
+        // planet:star:<index>/<planet id> and surface:star:<index>/<planet id>: forge the system first.
+        if parts.count == 3, parts[0] == "planet" || parts[0] == "surface", parts[1] == "star" {
+            let path = parts[2].split(separator: "/").map(String.init)
+            guard path.count == 2, let index = Int(path[0]), let id = await ensureSystem(renderIndex: index) else { return nil }
+            return parts[0] == "planet" ? .planet(id, path[1]) : .surface(id, path[1])
+        }
         if parts.count == 3, parts[0] == "system" {
             if parts[1] == "star", let index = Int(parts[2]) { return await ensureSystem(renderIndex: index).map(WorldLevel.system) }
             if parts[1] == "koinon", let star = koinon.first(where: { $0.id == parts[2] || $0.name.compare(parts[2], options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }) {
@@ -161,8 +170,15 @@ final class AppModel {
         guard stars.indices.contains(index), let metadata = try? await service.details(index) else { return nil }
         if let id = world.systemByRenderIndex[index] { return id }
         let name = metadata.fields["common_name"].flatMap { $0.isEmpty ? nil : $0 } ?? metadata.name
-        let system = StarSystem.starOnly(id: "star-\(index)", name: name, renderIndex: index, catalogId: metadata.id,
-                                         stellar: StellarParameters(metadata: metadata), positionLy: stars[index].position)
+        // SystemForge invents a deterministic FAB system from the star, except around stars with known planets
+        // that the app does not list (those stay planetless rather than contradict observations).
+        let stellar = StellarParameters(metadata: metadata)
+        var system = knownPlanetHosts.contains(metadata.id)
+            ? StarSystem.starOnly(id: "star-\(index)", name: name, renderIndex: index, catalogId: metadata.id,
+                                  stellar: stellar, positionLy: stars[index].position)
+            : StarSystem.forged(id: "star-\(index)", name: name, renderIndex: index, catalogId: metadata.id,
+                                stellar: stellar, positionLy: stars[index].position)
+        system.knownHostWithoutData = knownPlanetHosts.contains(metadata.id)
         world.add(system)
         return system.id
     }

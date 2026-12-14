@@ -4,7 +4,9 @@ import SystemForge
 
 // Runs the forge over every star in metadata.sqlite and prints the distribution.
 // Usage: forge-stats <metadata.sqlite>
+// forge-stats <metadata.sqlite> <star id>... prints those stars' systems instead.
 let path = CommandLine.arguments.dropFirst().first ?? "Catalog/metadata.sqlite"
+let only = Set(CommandLine.arguments.dropFirst(2))
 var db: OpaquePointer?
 guard sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else { fatalError("cannot open \(path)") }
 var stmt: OpaquePointer?
@@ -21,7 +23,11 @@ while sqlite3_step(stmt) == SQLITE_ROW {
     let mass = sqlite3_column_type(stmt, 3) == SQLITE_NULL ? max(0.1, pow(teff / 5772, 2)) : sqlite3_column_double(stmt, 3)
     let lum = sqlite3_column_type(stmt, 2) == SQLITE_NULL ? pow(mass, 3.5) : sqlite3_column_double(stmt, 2)
     let sc = sqlite3_column_type(stmt, 4) == SQLITE_NULL ? nil : String(cString: sqlite3_column_text(stmt, 4))
+    if !only.isEmpty && !only.contains(id) { continue }
     let system = SystemForge.forge(StarInput(id: id, teffK: teff, luminositySolar: lum, massSolar: mass, spectralClass: sc))
+    if !only.isEmpty {
+        print("\(id) \(sc ?? "?") \(Int(teff)) K: \(system.planets.map { "\($0.fab) \(String(format: "%.2f AU %.1f R⊕ %.0f K", $0.orbitAU, $0.radiusEarth, $0.equilibriumK))" }.joined(separator: " | "))")
+    }
     stars += 1
     if !system.planets.isEmpty { hosts += 1 }
     for p in system.planets {

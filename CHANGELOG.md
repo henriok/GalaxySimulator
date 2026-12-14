@@ -8,10 +8,16 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - The app ships with a small starter catalog (11,738 stars: everything within 50 ly, every star visible to the naked eye, the named stars and the exoplanet hosts). The full catalog of 144,184 stars (58.5 MB) is downloaded from GitHub Releases. On first launch a sheet offers the download, and "Sök efter ny stjärnkatalog…" in the app menu checks for updates. Every download is checked for size and SHA-256 and has each file verified before it is installed.
 - `scripts/release_catalog.sh` packages and publishes a catalog release (Apple Archive, `catalog-manifest.json`, the fixed `catalog-latest` release).
 - `scripts/build_public_catalog.py` and `scripts/build_starter_catalog.py` build the public and the starter catalog from the full build.
+- Every star without known planets now gets an invented but deterministic planetary system from SystemForge when you open it. Planets form from the star's temperature, mass and luminosity, and each one gets a FAB code (physical type, atmosphere, biology) and a look to match: oceans, continents, ice, desert, cloud bands and rings. The same star gives the same system on every machine. Life is rare: almost all planets are sterile, simple life is unusual, and complex biospheres are very rare. Managed biospheres (B:F) are never generated. The panels show the FAB code with each letter explained and mark the system as made up.
+- Stars with confirmed exoplanets that are not among the app's 100 systems never get invented planets. `data/exoplanets/systems.json` now lists every linked host (`known_hosts`, 1,068 stars).
+- "Om data och källor" in the app menu (and the "Källor" link in the sidebar) shows the licences and the attributions for Gaia, NASA Exoplanet Archive, SIMBAD and VizieR.
+- An interrupted catalog download (cancelled, or the network dropped) continues where it stopped next time, instead of starting over. `scripts/check_catalog_download.sh` tests this against the published catalog.
+- Launch arguments `planet:star:<index>/<planet>` and `surface:star:<index>/<planet>` open forged planets directly.
 
 ### Changed
 - The public catalog and repository leave out the private Koïnon world-building data: homeworld skies, bubbles, trade corridors, the sphere around Niva and the brightness seen from the homeworlds. Only Solen and the Solborna colonies (α Centauri A/B, Tau Ceti) remain. That data now lives in the private `Koinon-data` repository, and the app reads it when that repository is present.
 - Koïnon links, planet hosts and system files now find their star by catalog id rather than render index, so they work with every catalog build.
+- The sidebar says Gaia DR4 (it said DR3).
 
 ## [0.9.1] - 2026-12-09 (14)
 

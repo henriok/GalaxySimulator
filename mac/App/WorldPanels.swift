@@ -17,6 +17,7 @@ struct PlanetInfoPanel: View {
                     }
                 }
                 Text(kindTitle(planet.type)).foregroundStyle(.secondary)
+                if let fab = planet.fab { fabRow(fab) }
                 if let description = planet.description { Text(description).font(.callout) }
                 HStack {
                     if case .system = world.level {
@@ -46,7 +47,9 @@ struct PlanetInfoPanel: View {
                     ForEach(storms, id: \.name) { surveyRow($0.name, $0.note ?? "Stormvirvel") }
                 }
                 if let note = planet.rings?.note { surveyRow("Ringar", note) }
-                Text(system.generated
+                Text(system.forged
+                     ? "Påhittat system: SystemForge har skapat planeterna ur stjärnans temperatur, massa och luminositet. Samma stjärna ger alltid samma system."
+                     : system.generated
                      ? "Genererat system: planetdata från NASA Exoplanet Archive, utseendet härlett ur radie och temperatur."
                      : "Ytan ritas ur en beskrivning (kontinenter, bergskedjor, biomer), inte ur en bild. Höjder är överdrivna.")
                     .font(.caption2).foregroundStyle(.secondary)
@@ -54,6 +57,16 @@ struct PlanetInfoPanel: View {
         }
         .frame(maxHeight: 560)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    /// "FAB EFA" with the three letters spelled out.
+    private func fabRow(_ fab: String) -> some View {
+        let c = Array(fab)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text("FAB \(fab)").font(.callout.monospaced().bold())
+            Text("F:\(c[0]) \(Planet.fabPhysicalTitle(c[0])) · A:\(c[1]) \(Planet.fabAtmosphereTitle(c[1])) · B:\(c[2]) \(Planet.fabBiologyTitle(c[2]))")
+                .font(.caption).foregroundStyle(.secondary)
+        }
     }
 
     private func surveyRow(_ title: String, _ note: String) -> some View {
@@ -92,18 +105,29 @@ struct SystemInfoPanel: View {
             Text([system.star.name, system.star.spectralClass].compactMap { $0 }.joined(separator: " · ")).foregroundStyle(.secondary)
             Text(starSummary).font(.caption).foregroundStyle(.secondary)
             if system.planets.isEmpty {
-                Text("Inga kända planeter").font(.callout.bold())
-                Text("Systemet visar bara stjärnan. Inga planeter hittas på.").font(.caption).foregroundStyle(.secondary)
+                if system.knownHostWithoutData {
+                    Text("Kända planeter saknas i appen").font(.callout.bold())
+                    Text("Stjärnan har bekräftade exoplaneter i NASA Exoplanet Archive, men systemet är inte bland de 100 som appen visar. Inga planeter hittas på här.")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text("Inga planeter").font(.callout.bold())
+                    Text("SystemForge gav den här stjärnan inga planeter.").font(.caption).foregroundStyle(.secondary)
+                }
             } else {
                 Text("\(system.planets.count) planeter. Klicka på en planet för information, dubbelklicka för att åka dit.").font(.callout)
             }
             ForEach(system.planets) { planet in
                 Button { model.world.selectedPlanet = planet.id } label: {
-                    HStack { Text(planet.name); Spacer(); Text(kindTitle(planet.type)).font(.caption).foregroundStyle(.secondary) }
+                    HStack {
+                        Text(planet.name); Spacer()
+                        Text(planet.fab.map { "FAB \($0)" } ?? kindTitle(planet.type)).font(.caption.monospaced()).foregroundStyle(.secondary)
+                    }
                         .contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
-            if system.generated && !system.planets.isEmpty {
+            if system.forged {
+                Text("Påhittat system (SystemForge, FAB-modellen). Inga planeter är observerade.").font(.caption2).foregroundStyle(.orange)
+            } else if system.generated && !system.planets.isEmpty {
                 Text("Schematiskt system genererat från exoplanetkatalogen.").font(.caption2).foregroundStyle(.secondary)
             }
             Text("Klicka på en bakgrundsstjärna eller nebulosa för att se vad det är.").font(.caption2).foregroundStyle(.secondary)

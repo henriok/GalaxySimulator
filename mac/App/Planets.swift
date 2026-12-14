@@ -43,6 +43,8 @@ struct PlanetSystem: Sendable, Decodable, Identifiable {
 private struct PlanetSystemFile: Decodable {
     let schemaVersion: Int
     let systems: [PlanetSystem]
+    /// Catalog ids of every host with known planets (also those not in `systems`).
+    let knownHosts: [String]?
 }
 
 enum PlanetCatalog {
@@ -52,5 +54,11 @@ enum PlanetCatalog {
         let file = try decoder.decode(PlanetSystemFile.self, from: Data(contentsOf: url))
         guard file.schemaVersion == 1 else { throw CatalogError.invalid("Okänd planetschemaversion \(file.schemaVersion)") }
         return file.systems
+    }
+    /// Catalog ids of stars with known planets; SystemForge never invents planets around these.
+    static func knownHosts(_ url: URL) -> Set<String> {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return Set((try? decoder.decode(PlanetSystemFile.self, from: Data(contentsOf: url)))?.knownHosts ?? [])
     }
 }

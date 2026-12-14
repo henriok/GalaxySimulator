@@ -26,6 +26,31 @@ func skySmoke(root: URL, catalog: Catalog) throws {
                                      stellar: t1, positionLy: catalog.stars[trappistIndex].position)
     try require(lonely.planets.isEmpty && lonely.star.teffK == t1.teffK && lonely.originLy == catalog.stars[trappistIndex].position,
                 "Planetless system")
+    // Forged systems: deterministic, FAB-coded, every planet with a look; the Sun's forge is not Solsystemet.
+    let forgedA = StarSystem.forged(id: "star-\(trappistIndex)", name: "Test", renderIndex: trappistIndex, catalogId: "forge-test-k",
+                                    stellar: StellarParameters(teffK: 4800, luminositySolar: 0.35, radiusSolar: 0.85, massSolar: 0.78, spectralClass: "K2V"),
+                                    positionLy: .zero)
+    let forgedB = StarSystem.forged(id: "star-\(trappistIndex)", name: "Test", renderIndex: trappistIndex, catalogId: "forge-test-k",
+                                    stellar: StellarParameters(teffK: 4800, luminositySolar: 0.35, radiusSolar: 0.85, massSolar: 0.78, spectralClass: "K2V"),
+                                    positionLy: .zero)
+    try require(forgedA.planets.map(\.fab) == forgedB.planets.map(\.fab) && forgedA.planets.map(\.semiMajorAxisAu) == forgedB.planets.map(\.semiMajorAxisAu),
+                "Forged system is deterministic")
+    var forgedPlanets = 0
+    for n in 0..<400 {
+        let s = StarSystem.forged(id: "f\(n)", name: "F\(n)", renderIndex: nil, catalogId: "forge-test-\(n)",
+                                  stellar: StellarParameters(teffK: 3200 + Double(n % 40) * 80, luminositySolar: 0.01 + Double(n % 20) * 0.1,
+                                                             radiusSolar: 1, massSolar: nil, spectralClass: nil), positionLy: .zero)
+        try require(s.planets.isEmpty || (s.forged && s.generated), "Forged flag")
+        for p in s.planets {
+            forgedPlanets += 1
+            guard let fab = p.fab, fab.count == 3 else { try require(false, "Planet without FAB code"); continue }
+            let giant = "QRSTUVW".contains(fab.first!)
+            try require(giant ? (p.bands != nil && p.surface == nil) : (p.surface != nil && p.bands == nil), "Look for \(fab)")
+            try require(!Planet.fabPhysicalTitle(fab.first!).hasPrefix("Okänd"), "Title for \(fab)")
+            try require(!fab.hasSuffix("F"), "B:F is narrative only (\(fab))")
+        }
+    }
+    try require(forgedPlanets > 500, "Forge produced \(forgedPlanets) planets for 400 stars")
     // Sky magnitudes: Sirius from Sol -1.46; the Sun from alpha Cen about 0.4-0.5; host star excluded.
     let sol = skyStars(catalog.stars, originLy: .zero)
     let siriusIndex = try renderIndex(catalog, "simbad-8399845"), alphaCenIndex = try renderIndex(catalog, "simbad-3396054")

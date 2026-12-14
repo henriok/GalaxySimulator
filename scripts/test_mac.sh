@@ -35,6 +35,11 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/StarPhysics.swift" \
     "$ROOT/mac/App/StarSystems.swift" \
     "$ROOT/mac/App/GeneratedSystems.swift" \
+    "$ROOT/mac/App/ForgedSystems.swift" \
+    "$ROOT/mac/App/ForgedPlanets.swift" \
+    "$ROOT/mac/App/ForgedLook.swift" \
+    "$ROOT/mac/App/ForgedSurface.swift" \
+    "$ROOT"/mac/Sources/SystemForge/*.swift \
     "$ROOT/mac/App/PlanetNoise.swift" \
     "$ROOT/mac/App/PlanetTerrain.swift" \
     "$ROOT/mac/App/PlanetMesh.swift" \
