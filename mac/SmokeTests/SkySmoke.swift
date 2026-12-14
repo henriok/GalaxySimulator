@@ -51,7 +51,7 @@ func skySmoke(root: URL, catalog: Catalog) throws {
     let gc = galacticDirections(originLy: .zero).centre
     try require(simd_dot(gc, galacticCentre) > 0.99999, "Galactic centre from Sol")
     let koinon = try KoinonCatalog.load(root.appendingPathComponent("mac/Catalog/koinon.json"))
-    guard let niva = koinon.first(where: { $0.name == "Niva" }) else { try require(false, "Niva missing"); return }
+    if let niva = koinon.first(where: { $0.name == "Niva" }) {
     let nivaPosition = SIMD3(niva.positionLy[0], niva.positionLy[1], niva.positionLy[2])
     let gcNiva = galacticDirections(originLy: nivaPosition).centre
     try require(abs(simd_length(gcNiva) - 1) < 1e-9 && simd_dot(gcNiva, simd_normalize(galacticCentrePositionLy - nivaPosition)) > 0.99999,
@@ -62,6 +62,7 @@ func skySmoke(root: URL, catalog: Catalog) throws {
     try require(nivaSystem.planets.isEmpty && abs(nivaSystem.star.teffK - (niva.teffK ?? 0)) < 1, "Niva system")
     let sunFromNiva = skyStars(catalog.stars, originLy: nivaPosition, limit: 30).first { $0.renderIndex == 0 }
     try require(sunFromNiva.map { simd_dot($0.direction, -simd_normalize(nivaPosition)) > 0.99999 } == true, "Solen direction from Niva")
+    } else { try require(!koinonPrivate, "Niva missing from the private chart") }
     // Nebula angular size = size / distance: halving the distance doubles the (small) angle.
     let a = nebulaAngularRadius(radiusLy: 1, distanceLy: 1000), b = nebulaAngularRadius(radiusLy: 1, distanceLy: 500)
     try require(abs(b / a - 2) < 1e-4 && abs(a - 0.001) < 1e-6, "Nebula angular size scaling")

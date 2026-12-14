@@ -171,7 +171,7 @@ struct ContentView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(star.name).font(.callout.bold()).lineLimit(2)
                             Text(koinonSummary(star)).foregroundStyle(koinonColor(star.affiliation))
-                            Text("\(star.distanceFromNivaLy.formatted(.number.precision(.fractionLength(0)))) ljusår från Niva · \(star.distanceLy.formatted(.number.precision(.fractionLength(0)))) från Solen")
+                            Text((star.distanceFromNivaLy.map { "\($0.formatted(.number.precision(.fractionLength(0)))) ljusår från Niva · " } ?? "") + "\(star.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår från Solen")
                             if !model.focusPoint.isSun, model.focusPoint.name != "Niva" {
                                 Text("\(model.focusDistance(star).formatted(.number.precision(.fractionLength(1)))) ljusår \(model.focusPoint.fromText)")
                             }
@@ -402,7 +402,7 @@ struct ContentView: View {
                 let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
                 ForEach([("Avstånd från Solen (ly)", star.distanceLy.formatted(format)),
                          ("Magnitud från Jorden", star.apparentMagFromSun.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "Okänd"),
-                         ("Kartkoordinater x, y, z (ly)", star.chartLy.map { $0.formatted(.number.precision(.fractionLength(2))) }.joined(separator: ", ")),
+                         ("Kartkoordinater x, y, z (ly)", star.chartLy.map { $0.map { $0.formatted(.number.precision(.fractionLength(2))) }.joined(separator: ", ") } ?? "–"),
                          ("Kart-id", "#\(star.chartIndex)")], id: \.0) { title, value in
                     VStack(alignment: .leading, spacing: 3) {
                         Text(title).font(.caption).foregroundStyle(.secondary)
@@ -461,7 +461,7 @@ struct ContentView: View {
             ("Hemvärld", star.homeworld ? "Ja" : nil),
             ("Tillhörighet", star.affiliation), ("Kolonityp", star.colonyClass.map(koinonColonyTitle)),
             ("Beskrivning", star.description), ("Spektralklass", star.spectralClass),
-            ("Avstånd från Niva (ly)", star.distanceFromNivaLy.formatted(.number.precision(.fractionLength(1)))),
+            ("Avstånd från Niva (ly)", star.distanceFromNivaLy?.formatted(.number.precision(.fractionLength(1)))),
             ("Massa (solmassor)", star.massSolar?.formatted(format)), ("Luminositet (solluminositeter)", star.luminositySolar?.formatted(format)),
             ("Absolut magnitud (Mv)", star.absMagV?.formatted(.number.precision(.fractionLength(2))))]
         ForEach(rows.compactMap { row in row.1.map { (row.0, $0) } }, id: \.0) { title, value in

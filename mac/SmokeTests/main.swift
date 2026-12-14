@@ -83,8 +83,21 @@ func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCo
 }
 
 /// Koinon layer: catalog, links to real stars, search, labels and picking.
+/// The full checks need the private chart (henriok/Koinon-data); the public subset only gets the link checks.
+nonisolated var koinonPrivate: Bool { ProcessInfo.processInfo.environment["KOINON_PRIVATE"] == "1" }
+
 func koinonSmoke(root: URL, catalog: Catalog) throws {
     let stars = try KoinonCatalog.load(root.appendingPathComponent("mac/Catalog/koinon.json"))
+    if !koinonPrivate {
+        try require(stars.count == 4 && stars.allSatisfy(\.isReal), "Public Koinon subset: Solen and the Solborna colonies")
+        try require(stars.allSatisfy { $0.chartLy == nil && $0.distanceFromNivaLy == nil }, "Public subset has no chart frame")
+        for star in stars {
+            let linkedID = try catalog.metadata(at: star.catalogLink!.renderIndex)?.id
+            try require(linkedID == star.catalogLink!.id, "\(star.name) link id matches catalog")
+        }
+        print("PASS: Koinon public subset (\(stars.count) stars)")
+        return
+    }
     try require(stars.count == 356, "Expected 356 Koinon stars, got \(stars.count)")
     try require(stars.filter(\.homeworld).count == 9, "Expected nine homeworlds")
     try require(Set(stars.map(\.id)).count == stars.count, "Koinon ids are unique")
@@ -267,16 +280,18 @@ func thinningSmoke(root: URL, catalog: Catalog, device: MTLDevice, library: MTLL
     var filter = SceneFilter(); filter.reliableOnly = false; filter.thinCore = true
     let koinon = try KoinonCatalog.load(root.appendingPathComponent("mac/Catalog/koinon.json"))
     filter.homeworldCentres = homeworldThinningCentres(koinon)
-    try require(filter.homeworldCentres.count == 8 && filter.homeworldCentres.count <= thinningMaxCentres, "Eight homeworld thinning centres")
+    try require(filter.homeworldCentres.count == (koinonPrivate ? 8 : 0) && filter.homeworldCentres.count <= thinningMaxCentres, "Homeworld thinning centres")
     let kept = catalog.stars.filter { filter.includes($0) }
     // Homeworld bubbles: the catalog already holds the 30 ly taper, so the default slider keeps (almost) all of them.
-    let bubble = catalog.stars.filter { $0.distance > coreEdgeLy && filter.thinningDistance($0) < coreEdgeLy }
+    let bubble = koinonPrivate ? catalog.stars.filter { $0.distance > coreEdgeLy && filter.thinningDistance($0) < coreEdgeLy } : []
+    if koinonPrivate {
     let bubbleKept = bubble.filter { filter.includes($0) }.count
     try require(bubble.count > 10000 && bubbleKept > bubble.count * 97 / 100, "Bubbles keep \(bubbleKept) of \(bubble.count)")
     var narrow = filter; narrow.fullRadius = 5
     let narrowKept = bubble.filter { narrow.includes($0) }.count
     try require(narrowKept < bubbleKept, "A smaller full radius thins the bubbles too (\(narrowKept) vs \(bubbleKept))")
     print("PASS: homeworld bubbles keep \(bubbleKept) of \(bubble.count) (\(narrowKept) at 5 ly)")
+    }
     let core = kept.filter { $0.distance < coreEdgeLy }.count
     try require(kept.contains { $0.isSun } && kept.contains { $0.index == 42 }, "Sun and Tau Ceti stay")
     try require(core > 3000 && core < 40000, "Thinned core keeps \(core) stars")

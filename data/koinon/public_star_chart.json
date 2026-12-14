@@ -1,0 +1,133 @@
+{
+ "schema_version": 1,
+ "source": "Public subset: Solen and the Solborna colonies. The full chart is private (henriok/Koinon-data).",
+ "coordinate_system": "ICRS equatorial Cartesian, heliocentric (same as catalog x_ly/y_ly/z_ly)",
+ "position_unit": "ly",
+ "color": "blackbody sRGB from main-sequence Teff of the spectral class (Pecaut & Mamajek); author colour kept as author_color",
+ "stars": [
+  {
+   "id": "koinon-346",
+   "name": "Alfa Centauri A",
+   "chart_index": 346,
+   "chart_ly": null,
+   "distance_from_niva_ly": null,
+   "position_ly": [
+    -1.6464,
+    -1.3758,
+    -3.8401
+   ],
+   "distance_ly": 4.3989,
+   "spectral_class": "G2V",
+   "teff_k": 5798,
+   "color_hex": "#FFF2E7",
+   "author_color": "#FFD2A1",
+   "mass_solar": 1.1188,
+   "luminosity_solar": 1.566938,
+   "abs_mag_v": 4.34,
+   "apparent_mag_from_sun": -0.01,
+   "colony_class": "I-planet",
+   "affiliation": "Solborna",
+   "description": "Sol-lik",
+   "homeworld": false,
+   "catalog_designation": "HD 128620",
+   "catalog_link": {
+    "id": "simbad-3396054",
+    "render_index": 2,
+    "offset_ly": 0.0045
+   }
+  },
+  {
+   "id": "koinon-347",
+   "name": "Alfa Centauri B",
+   "chart_index": 347,
+   "chart_ly": null,
+   "distance_from_niva_ly": null,
+   "position_ly": [
+    -1.6421,
+    -1.3606,
+    -3.8473
+   ],
+   "distance_ly": 4.3988,
+   "spectral_class": "K1V",
+   "teff_k": 5139,
+   "color_hex": "#FFE6D2",
+   "author_color": "#FFD2A1",
+   "mass_solar": 0.818,
+   "luminosity_solar": 0.447767,
+   "abs_mag_v": 5.7,
+   "apparent_mag_from_sun": 1.35,
+   "colony_class": null,
+   "affiliation": null,
+   "description": "Orange dvärg",
+   "homeworld": false,
+   "catalog_designation": "HD 128621",
+   "catalog_link": {
+    "id": "simbad-3396297",
+    "render_index": 3,
+    "offset_ly": 0.0161
+   }
+  },
+  {
+   "id": "koinon-348",
+   "name": "Solen",
+   "chart_index": 348,
+   "chart_ly": null,
+   "distance_from_niva_ly": null,
+   "position_ly": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "distance_ly": 0.0,
+   "spectral_class": "G2V",
+   "teff_k": 5798,
+   "color_hex": "#FFF2E7",
+   "author_color": "#FFF2E7",
+   "mass_solar": 1.0,
+   "luminosity_solar": 1.0,
+   "abs_mag_v": 4.83,
+   "apparent_mag_from_sun": null,
+   "colony_class": "Core world",
+   "affiliation": "Solborna",
+   "description": "Sol-lik",
+   "homeworld": true,
+   "catalog_designation": "sun",
+   "catalog_link": {
+    "id": "sun",
+    "render_index": 0,
+    "offset_ly": 0.0
+   }
+  },
+  {
+   "id": "koinon-349",
+   "name": "Tau Ceti",
+   "chart_index": 349,
+   "chart_ly": null,
+   "distance_from_niva_ly": null,
+   "position_ly": [
+    10.2756,
+    5.0498,
+    -3.2544
+   ],
+   "distance_ly": 11.9029,
+   "spectral_class": "G8V",
+   "teff_k": 5432,
+   "color_hex": "#FFECDC",
+   "author_color": "#FFD2A1",
+   "mass_solar": 0.8222,
+   "luminosity_solar": 0.457046,
+   "abs_mag_v": 5.68,
+   "apparent_mag_from_sun": 3.491,
+   "colony_class": "I-planet",
+   "affiliation": "Solborna",
+   "description": "Sol-lik",
+   "homeworld": false,
+   "catalog_designation": "HD 10700",
+   "catalog_link": {
+    "id": "gaia-dr4-2452378776434477184",
+    "render_index": 42,
+    "offset_ly": 0.0354
+   }
+  }
+ ]
+}

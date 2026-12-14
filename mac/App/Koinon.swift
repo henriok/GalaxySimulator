@@ -9,8 +9,9 @@ struct KoinonStar: Sendable, Decodable, Identifiable {
     let id: String
     let name: String
     let chartIndex: Int
-    let chartLy: [Double]
-    let distanceFromNivaLy: Double
+    /// Chart frame (origin at Niva). Absent in the public subset.
+    let chartLy: [Double]?
+    let distanceFromNivaLy: Double?
     let positionLy: [Double]
     let distanceLy: Double
     let spectralClass: String?
@@ -68,7 +69,7 @@ enum KoinonCatalog {
             guard let match = score(star) else { continue }
             scored.append((match * 2 + (star.homeworld ? 0 : 1), star))
         }
-        scored.sort { a, b in a.rank != b.rank ? a.rank < b.rank : a.star.distanceFromNivaLy < b.star.distanceFromNivaLy }
+        scored.sort { a, b in a.rank != b.rank ? a.rank < b.rank : a.star.distanceLy < b.star.distanceLy }
         return scored.prefix(limit).map { $0.star }
     }
 }
