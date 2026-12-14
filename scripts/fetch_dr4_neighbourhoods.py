@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch DR4 candidates for the tapered bubbles around each Koinon homeworld.
+"""Fetch DR4 candidates for the tapered bubbles around each configured homeworld.
 
 For every homeworld in NEIGHBOURHOODS the sphere of RADIUS_LY (the bubble's
 outer edge, where the density has faded into the outer field) around its chart
@@ -43,18 +43,15 @@ MIN_SNR = 3.8  # loose server cut; the builder applies the exact (bias-corrected
 MARGIN_LY = 5.0
 PLX_MARGIN_MAS = 0.05
 
-# key, chart name (star_chart.xlsx). The Sun already has the 100 pc core.
-# Ak'dor lies 1 ly from Niva: the Niva sphere covers it, so it is not fetched separately.
-NEIGHBOURHOODS = (
-    ("niva", "Niva"), ("selyx3", "Selyx 3"), ("vitas", "Vitas"),
-    ("torum", "Torum's star"), ("herisson", "Herisson's star"), ("kargavagga", "Karga Vagga"),
-    ("talashan", "Tal'Ashan"),
-)
+# key, chart name (private configuration). The Sun already has the 100 pc core.
+NEIGHBOURHOODS = homeworlds.NEIGHBOURHOODS
 COLUMNS = ("source_id, ra, dec, parallax, parallax_error, tentative_parallax_bias, pmra, pmdec, ruwe, "
            "astrometry_origin, unreliable_astrometry, phot_g_mean_mag, bp_rp, teff, ag")
 
 
 def centres(path: Path = homeworlds.CHART) -> dict:
+    if not NEIGHBOURHOODS:
+        return {}
     """key -> ICRS light-year position of each homeworld, from the star chart."""
     chart = homeworlds.read_chart(path)
     return {key: homeworlds.chart_to_icrs(*chart[name]) for key, name in NEIGHBOURHOODS}

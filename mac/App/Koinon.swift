@@ -26,11 +26,20 @@ struct KoinonStar: Sendable, Decodable, Identifiable {
     let description: String?
     let homeworld: Bool
     let catalogDesignation: String?
-    let catalogLink: Link?
+    var catalogLink: Link?
 
     /// Same axis swap as scenePosition(_:) for catalog stars.
     var scenePosition: SIMD3<Double> { SIMD3(positionLy[0], positionLy[2], -positionLy[1]) }
     var isReal: Bool { catalogLink != nil }
+
+    /// The link with the render index of `indices[link.id]`; stars whose catalog star is absent
+    /// (e.g. from the starter catalog) lose the link and are drawn as chart stars.
+    func resolvingLink(_ indices: [String: Int]) -> KoinonStar {
+        guard let link = catalogLink else { return self }
+        var copy = self
+        copy.catalogLink = indices[link.id].map { Link(id: link.id, renderIndex: $0, offsetLy: link.offsetLy) }
+        return copy
+    }
     /// Packed R, G, B, A bytes like the catalog render records.
     var rgba: UInt32 {
         let hex = UInt32(colorHex.dropFirst(), radix: 16) ?? 0xFFFFFF
@@ -39,9 +48,15 @@ struct KoinonStar: Sendable, Decodable, Identifiable {
 }
 
 struct KoinonCatalogFile: Decodable {
+    struct Observer: Decodable { let key: String; let label: String }
     let schemaVersion: Int
+    let observers: [Observer]?
+    let affiliationColors: [String: String]?
     let stars: [KoinonStar]
 }
+
+/// Label colours per affiliation, from koinon.json (set when the layer loads).
+nonisolated(unsafe) var koinonAffiliationColors: [String: String] = [:]
 
 enum KoinonCatalog {
     static func load(_ url: URL) throws -> [KoinonStar] {
@@ -49,6 +64,10 @@ enum KoinonCatalog {
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         let file = try decoder.decode(KoinonCatalogFile.self, from: Data(contentsOf: url))
         guard file.schemaVersion == 1 else { throw CatalogError.invalid("Okänd Koïnon-schemaversion \(file.schemaVersion)") }
+        if let observers = file.observers, !observers.isEmpty {
+            StarMetadata.observers = observers.map { ($0.key, $0.label) }
+        }
+        koinonAffiliationColors = file.affiliationColors ?? [:]
         return file.stars
     }
 

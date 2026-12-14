@@ -18,7 +18,7 @@ struct PlanetSystem: Sendable, Decodable, Identifiable {
     }
     let rank: Int
     let host: String
-    let renderIndex: Int
+    var renderIndex: Int
     let starId: String
     let distanceLy: Double
     let score: Double
@@ -26,6 +26,13 @@ struct PlanetSystem: Sendable, Decodable, Identifiable {
     let planets: [Planet]
 
     var id: String { starId }
+    /// With the render index of its host in the loaded catalog, or nil when the host is absent.
+    func resolving(_ indices: [String: Int]) -> PlanetSystem? {
+        guard let index = indices[starId] else { return nil }
+        var copy = self
+        copy.renderIndex = index
+        return copy
+    }
     var hasTemperateRocky: Bool { planets.contains { $0.temperate && $0.rocky } }
     var summary: String {
         let count = planets.count == 1 ? "1 planet" : "\(planets.count) planeter"

@@ -72,10 +72,15 @@ final class WorldState {
     var currentPlanet: Planet? { currentSystem?.planets.first { $0.id == level.planetID } }
     var isTransitioning: Bool { transition != nil }
 
-    func load(directory: URL, planetSystems: [PlanetSystem], stars: [RenderStar], hosts: [Int: StellarParameters]) {
+    func load(directory: URL, planetSystems: [PlanetSystem], stars: [RenderStar], hosts: [Int: StellarParameters],
+              catalogIndices: [String: Int] = [:]) {
         var loaded: [StarSystem] = []
         do { loaded = try StarSystemCatalog.load(directory.appendingPathComponent("systems")) }
         catch { self.error = "Stjärnsystemen kunde inte laddas: \(error.localizedDescription)" }
+        // Survey files name their star by catalog id; the render index depends on the catalog build.
+        for index in loaded.indices {
+            if let id = loaded[index].star.catalogId { loaded[index].star.renderIndex = catalogIndices[id] }
+        }
         // The sky origin of a survey file is its catalog star.
         for index in loaded.indices {
             if let p = loaded[index].star.positionLy, p.count == 3 { loaded[index].originLy = SIMD3(p[0], p[1], p[2]) }

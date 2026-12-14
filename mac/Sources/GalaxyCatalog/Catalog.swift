@@ -38,10 +38,9 @@ public struct StarMetadata: Sendable {
     public let fields: [String: String]
     public let aliases: [String]
 
-    /// Naked-eye observers (keys from scripts/homeworlds.py) with Swedish labels, in display order.
-    public static let observers: [(key: String, label: String)] = [
-        ("sun", "Solen/Jorden"), ("niva", "Niva"), ("talashan", "Tal'Ashan"), ("kargavagga", "Karga Vagga"),
-    ]
+    /// Naked-eye observers (keys of the apparent_mag_<key> columns) with Swedish labels, in display order.
+    /// The Sun by default; the app replaces the list with the observers of its world-building layer.
+    nonisolated(unsafe) public static var observers: [(key: String, label: String)] = [("sun", "Solen/Jorden")]
 
     /// "Synlig från" text: observers with m <= 6.5 and their apparent magnitude, or nil if none.
     public var visibleFromDescription: String? {
@@ -146,6 +145,19 @@ public final class Catalog {
         let names = [fields["common_name"], fields["constellation_name"]].compactMap { $0 }.filter { !$0.isEmpty }
         let name = Array(NSOrderedSet(array: names)).compactMap { $0 as? String }.joined(separator: " / ")
         return StarMetadata(index: index, id: id, name: name.isEmpty ? fields["catalog_name"] ?? id : name, fields: fields, aliases: aliases)
+    }
+
+    /// Render indices of catalog ids (the stable key across catalog builds; render indices are not).
+    public func renderIndices(ids: [String]) throws -> [String: Int] {
+        var result: [String: Int] = [:]
+        for chunk in stride(from: 0, to: ids.count, by: 500) {
+            let part = Array(ids[chunk..<min(chunk + 500, ids.count)])
+            let marks = Array(repeating: "?", count: part.count).joined(separator: ",")
+            for row in try query("SELECT id, render_index FROM stars WHERE id IN (\(marks))", arguments: part) {
+                if let id = row["id"], let raw = row["render_index"], let index = Int(raw) { result[id] = index }
+            }
+        }
+        return result
     }
 
     public func search(_ text: String, limit: Int = 20) throws -> [StarMetadata] {

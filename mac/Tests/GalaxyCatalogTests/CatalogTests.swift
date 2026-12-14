@@ -4,15 +4,30 @@ import CryptoKit
 @testable import GalaxyCatalog
 
 final class CatalogTests: XCTestCase {
-    private var directory: URL {
+    private var repository: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("Catalog")
+            .deletingLastPathComponent().deletingLastPathComponent()
     }
+
+    /// GS_CATALOG_DIR selects a full (public or private) catalog; otherwise the bundled starter is tested.
+    private var directory: URL {
+        ProcessInfo.processInfo.environment["GS_CATALOG_DIR"].map { URL(fileURLWithPath: $0) }
+            ?? repository.appendingPathComponent("mac/Catalog")
+    }
+
+    private var isStarter: Bool { ProcessInfo.processInfo.environment["GS_CATALOG_DIR"] == nil }
+    private var isPrivate: Bool { ProcessInfo.processInfo.environment["KOINON_PRIVATE"] == "1" && !isStarter }
 
     func testReferenceStarsAndLiteralSearch() throws {
         let catalog = try Catalog(directory: directory)
-        XCTAssertGreaterThan(catalog.stars.count, 300_000)
-        XCTAssertLessThan(catalog.stars.count, 700_000)
+        if isStarter {
+            // Offline starter: everything within 50 ly, naked-eye stars and named stars.
+            XCTAssertGreaterThan(catalog.stars.count, 8_000)
+            XCTAssertLessThan(catalog.stars.count, 20_000)
+        } else {
+            XCTAssertGreaterThan(catalog.stars.count, isPrivate ? 300_000 : 100_000)
+            XCTAssertLessThan(catalog.stars.count, 700_000)
+        }
         for name in ["Ran", "Proxima Centauri", "Sirius", "Mizar", "Barnard's Star"] {
             XCTAssertFalse(try catalog.search(name).isEmpty, name)
         }
@@ -23,9 +38,17 @@ final class CatalogTests: XCTestCase {
         XCTAssertTrue(sirius.visibleFromDescription?.hasPrefix("Solen/Jorden") ?? false)
         let homeworldSky = try catalog.search("Gaia DR4").filter { $0.fields["layer"] == "homeworld_sky" }
         for star in homeworldSky { XCTAssertNotNil(star.visibleFromDescription, star.id) }
-        // Tapered Gaia bubbles around the Koinon homeworlds (about 10,400 stars, densest at the centre).
         let bubbleStars = catalog.stars.filter { $0.distance > 700 && ($0.magnitude ?? 0) > 12 }
-        XCTAssertGreaterThan(bubbleStars.count, 5_000)
+        if isPrivate {
+            // Tapered Gaia bubbles around the Koinon homeworlds (about 10,400 stars, densest at the centre).
+            XCTAssertGreaterThan(bubbleStars.count, 5_000)
+        } else {
+            // Public catalogs carry no homeworld layers or homeworld magnitudes.
+            XCTAssertTrue(homeworldSky.isEmpty)
+            let columns = Array(sirius.fields.keys)
+            XCTAssertTrue(columns.contains("apparent_mag_sun"))
+            XCTAssertFalse(columns.contains { $0.hasPrefix("apparent_mag_") && $0 != "apparent_mag_sun" }, "\(columns)")
+        }
         let sun = try XCTUnwrap(catalog.stars.first { $0.isSun })
         XCTAssertEqual(sun.position, SIMD3<Double>(repeating: 0))
         XCTAssertEqual(try catalog.metadata(at: Int(sun.index))?.id, "sun")
@@ -68,8 +91,7 @@ final class CatalogTests: XCTestCase {
 
     func testWGSNBrightReferenceNames() throws {
         let catalog = try Catalog(directory: directory)
-        let referenceURL = directory.deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("data/named_stars_reference.json")
+        let referenceURL = repository.appendingPathComponent("data/named_stars_reference.json")
         let data = try Data(contentsOf: referenceURL)
         let reference = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let entries = try XCTUnwrap(reference["stars"] as? [[String: Any]])

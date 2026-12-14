@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build data/nebulae.json: nebulae within 4500 ly of the Sun, 2000 ly of Niva and 3500 ly of Tal'Ashan.
+"""Build data/nebulae.json: nebulae within 4500 ly of the Sun (plus private homeworld spheres, if configured).
 
 Sources:
   * Curated literature list (data/nebulae_curated*.json) for large or irregular objects.
@@ -35,14 +35,12 @@ OUTPUT = ROOT / "data" / "nebulae.json"
 CURATED = [ROOT / "data" / "nebulae_curated.json", ROOT / "data" / "nebulae_curated_extra.json",
            ROOT / "data" / "nebulae_curated_far.json"]
 PARSEC_TO_LY = 3.261563777
-# Coverage: a heliocentric sphere plus spheres around the Koinon homeworlds Niva and Tal'Ashan
-# (ICRS ly, same values as scripts/homeworlds.py). 4500 ly (1.38 kpc) is where Gaia cloud
-# distances (Zucker et al. 2020) and maser/VLBI parallaxes are still good to ~10%. Niva (1250 ly)
-# gets 2000 ly, so its sphere lies inside the solar one; Karga Vagga (822 ly) is covered too.
-# Tal'Ashan (3326 ly) sits on the Sagittarius arm: 3500 ly takes in the arm's large HII regions
-# (M16, M17, NGC 6357 at 2.7-3.5 kly from it), all with parallax distances.
+# Coverage: a heliocentric sphere plus optional spheres around homeworlds (homeworlds.NEBULA_SPHERES,
+# private configuration). 4500 ly (1.38 kpc) is where Gaia cloud distances (Zucker et al. 2020)
+# and maser/VLBI parallaxes are still good to ~10%.
 SUN_LY = 4500.0
-HOMEWORLDS = {"Niva": ((-68.59, -1091.80, -604.79), 2000.0), "Tal'Ashan": ((452.19, -2691.21, -1901.73), 3500.0)}
+import homeworlds as _homeworlds
+HOMEWORLDS = dict(_homeworlds.NEBULA_SPHERES)
 MAX_LY = max([SUN_LY] + [math.dist(p, (0, 0, 0)) + r for p, r in HOMEWORLDS.values()])
 MAX_PC = MAX_LY / PARSEC_TO_LY
 # Beyond 2000 ly only keep catalogue PNe whose distance interval is tighter than this fraction.
@@ -132,13 +130,15 @@ def seed(identifier: str) -> int:
 
 
 def in_coverage(position_ly: list[float]) -> bool:
-    """Inside the solar sphere or within the coverage radius of Niva or Tal'Ashan."""
+    """Inside the solar sphere or within the coverage radius of a configured homeworld."""
     if math.dist(position_ly, (0, 0, 0)) <= SUN_LY:
         return True
     return any(math.dist(position_ly, centre) <= radius for centre, radius in HOMEWORLDS.values())
 
 
-def nearest_homeworld(position_ly: list[float]) -> tuple[str, float]:
+def nearest_homeworld(position_ly: list[float]) -> tuple[str, float] | None:
+    if not HOMEWORLDS:
+        return None
     name, (centre, _) = min(HOMEWORLDS.items(), key=lambda item: math.dist(position_ly, item[1][0]))
     return name, round(math.dist(position_ly, centre), 1)
 
@@ -206,8 +206,8 @@ def make_object(identifier: str, name: str, kind: str, coords: tuple[float, floa
         "size_ly": [round(max(value, 0.05), 3) for value in size], "size_source": size_source,
         "shell": shell, "position_ly": equatorial_cartesian(coords[0], coords[1], distance_ly),
         "seed": seed(identifier), "aliases": unique, "origin": origin,
-        "nearest_homeworld": dict(zip(("name", "distance_ly"),
-                                      nearest_homeworld(equatorial_cartesian(coords[0], coords[1], distance_ly)))),
+        "nearest_homeworld": (lambda hit: dict(zip(("name", "distance_ly"), hit)) if hit else None)(
+            nearest_homeworld(equatorial_cartesian(coords[0], coords[1], distance_ly))),
     }
 
 
@@ -408,10 +408,13 @@ def build(offline: bool) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--offline", action="store_true", help="use cached source files only")
+    parser.add_argument("--output", type=Path, default=None,
+                        help="default: data/nebulae.json (public) or Koinon-data/data/nebulae.json (private)")
     args = parser.parse_args()
+    output = args.output or (_homeworlds.KOINON_DATA / "data/nebulae.json" if HOMEWORLDS else OUTPUT)
     catalog = build(args.offline)
-    OUTPUT.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + "\n")
-    print(f"Wrote {len(catalog['objects'])} nebulae to {OUTPUT.relative_to(ROOT)}: {catalog['counts']}")
+    output.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + "\n")
+    print(f"Wrote {len(catalog['objects'])} nebulae to {output}: {catalog['counts']}")
 
 
 if __name__ == "__main__":

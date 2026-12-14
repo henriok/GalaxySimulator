@@ -48,7 +48,8 @@ class NebulaCatalogTests(unittest.TestCase):
 class GeneratedCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalog = json.loads((ROOT / "data" / "nebulae.json").read_text())
+        path = fn._homeworlds.KOINON_DATA / "data/nebulae.json" if fn.HOMEWORLDS else ROOT / "data" / "nebulae.json"
+        cls.catalog = json.loads(path.read_text())
 
     def test_schema_and_limits(self):
         objects = self.catalog["objects"]
@@ -58,7 +59,10 @@ class GeneratedCatalogTests(unittest.TestCase):
             self.assertIn(item["type"], fn.TYPES)
             self.assertLessEqual(item["distance_ly"], fn.MAX_LY)
             self.assertTrue(fn.in_coverage(item["position_ly"]), item["id"])
-            self.assertIn(item["nearest_homeworld"]["name"], fn.HOMEWORLDS)
+            if fn.HOMEWORLDS:
+                self.assertIn(item["nearest_homeworld"]["name"], fn.HOMEWORLDS)
+            else:
+                self.assertIsNone(item["nearest_homeworld"])
             self.assertIsInstance(item["id"], str)
             self.assertTrue(all(value > 0 for value in item["size_ly"]))
             self.assertAlmostEqual(math.dist(item["position_ly"], (0, 0, 0)), item["distance_ly"], delta=0.1)
@@ -74,6 +78,7 @@ class GeneratedCatalogTests(unittest.TestCase):
         self.assertTrue(names["Vela-supernovaresten"]["shell"])
         self.assertGreater(names["Barnards slinga"]["size_ly"][0], 100)
 
+    @unittest.skipUnless(fn.HOMEWORLDS, "private homeworld spheres not configured")
     def test_homeworld_neighbourhoods(self):
         names = {o["name"]: o for o in self.catalog["objects"]}
         # Sagittarius-arm HII regions near Tal'Ashan, with realistic physical sizes.
@@ -89,9 +94,10 @@ class GeneratedCatalogTests(unittest.TestCase):
 
     def test_coverage_spheres(self):
         self.assertTrue(fn.in_coverage([0, 0, 4400]))
-        self.assertFalse(fn.in_coverage([0, 0, 4600]))
-        niva = fn.HOMEWORLDS["Tal'Ashan"][0]
-        self.assertTrue(fn.in_coverage([niva[0], niva[1] - 3000, niva[2]]))
+        if not fn.HOMEWORLDS:
+            self.assertFalse(fn.in_coverage([0, 0, 4600]))
+        for centre, radius in fn.HOMEWORLDS.values():
+            self.assertTrue(fn.in_coverage([centre[0], centre[1] - 0.9 * radius, centre[2]]))
 
     def test_galactic_key(self):
         self.assertEqual(fn.galactic_key("G4.5+6.8"), (4.5, 6.8))

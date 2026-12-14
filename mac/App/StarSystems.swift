@@ -7,7 +7,7 @@ struct StarSystem: Sendable, Decodable, Identifiable {
     struct Pole: Sendable, Decodable { let raDeg: Double; let decDeg: Double }
     struct Star: Sendable, Decodable {
         let name: String
-        let renderIndex: Int?
+        var renderIndex: Int?
         let catalogId: String?
         let spectralClass: String?
         let teffK: Double
@@ -29,7 +29,7 @@ struct StarSystem: Sendable, Decodable, Identifiable {
     }
     let id: String
     let name: String
-    let star: Star
+    var star: Star
     let planets: [Planet]
     /// True for systems generated from the exoplanet archive rather than a survey file.
     var generated = false

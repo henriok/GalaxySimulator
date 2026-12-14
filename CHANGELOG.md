@@ -4,6 +4,15 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- The app ships with a small starter catalog (11,738 stars: everything within 50 ly, every star visible to the naked eye, the named stars and the exoplanet hosts). The full catalog of 144,184 stars (58.5 MB) is downloaded from GitHub Releases. On first launch a sheet offers the download, and "Sök efter ny stjärnkatalog…" in the app menu checks for updates. Every download is checked for size and SHA-256 and has each file verified before it is installed.
+- `scripts/release_catalog.sh` packages and publishes a catalog release (Apple Archive, `catalog-manifest.json`, the fixed `catalog-latest` release).
+- `scripts/build_public_catalog.py` and `scripts/build_starter_catalog.py` build the public and the starter catalog from the full build.
+
+### Changed
+- The public catalog and repository leave out the private Koïnon world-building data: homeworld skies, bubbles, trade corridors, the sphere around Niva and the brightness seen from the homeworlds. Only Solen and the Solborna colonies (α Centauri A/B, Tau Ceti) remain. That data now lives in the private `Koinon-data` repository, and the app reads it when that repository is present.
+- Koïnon links, planet hosts and system files now find their star by catalog id rather than render index, so they work with every catalog build.
+
 ## [0.9.1] - 2026-12-09 (14)
 
 ### Added

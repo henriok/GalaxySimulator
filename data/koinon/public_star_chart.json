@@ -4,6 +4,15 @@
  "coordinate_system": "ICRS equatorial Cartesian, heliocentric (same as catalog x_ly/y_ly/z_ly)",
  "position_unit": "ly",
  "color": "blackbody sRGB from main-sequence Teff of the spectral class (Pecaut & Mamajek); author colour kept as author_color",
+ "observers": [
+  {
+   "key": "sun",
+   "label": "Solen/Jorden"
+  }
+ ],
+ "affiliation_colors": {
+  "Solborna": "#ffe673"
+ },
  "stars": [
   {
    "id": "koinon-346",

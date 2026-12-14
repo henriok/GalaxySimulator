@@ -12,7 +12,7 @@ import build_catalog_v2_probe as rules  # noqa: E402
 import fetch_dr4_neighbourhoods as fetch  # noqa: E402
 import homeworlds  # noqa: E402
 
-NIVA = next(pos for key, _, _, pos in homeworlds.OBSERVERS if key == "niva")
+HOME = (-300.0, -1000.0, -500.0)  # fixture homeworld (invented), ICRS ly
 
 
 def row_at(position_ly, snr=20.0, g=15.0, bias=0.0):
@@ -28,13 +28,14 @@ def row_at(position_ly, snr=20.0, g=15.0, bias=0.0):
 
 class ConeTests(unittest.TestCase):
     def test_cone_covers_sphere(self):
-        ra, dec, angle, lo, hi = fetch.cone(NIVA, 50)
-        d_pc = math.hypot(*NIVA) / rules.LY_PER_PC
+        ra, dec, angle, lo, hi = fetch.cone(HOME, 50)
+        d_pc = math.hypot(*HOME) / rules.LY_PER_PC
         self.assertLess(lo, 1000 / (d_pc + 50 / rules.LY_PER_PC))
         self.assertGreater(hi, 1000 / (d_pc - 50 / rules.LY_PER_PC))
-        self.assertGreater(angle, math.degrees(math.asin(50 / math.hypot(*NIVA))))
-        self.assertAlmostEqual(ra, 266.405, places=2)
-        self.assertAlmostEqual(dec, -28.936, places=2)
+        self.assertGreater(angle, math.degrees(math.asin(50 / math.hypot(*HOME))))
+        d = math.hypot(*HOME)
+        self.assertAlmostEqual(ra, math.degrees(math.atan2(HOME[1], HOME[0])) % 360, places=2)
+        self.assertAlmostEqual(dec, math.degrees(math.asin(HOME[2] / d)), places=2)
 
     def test_shells_cover_taper(self):
         plan = fetch.shells(150, 20)
@@ -43,7 +44,7 @@ class ConeTests(unittest.TestCase):
         # Each sphere's server cut is at least as loose as the taper anywhere outside its inner radius.
         for (inner, _), (outer, limit) in zip(plan, plan[1:]):
             self.assertGreaterEqual(limit, fetch.taper_limit(inner, 20, 150))
-        self.assertIn("ag IS NULL AND phot_g_mean_mag + 5", fetch.query(fetch.cone(NIVA, 60), limit=11.0))
+        self.assertIn("ag IS NULL AND phot_g_mean_mag + 5", fetch.query(fetch.cone(HOME, 60), limit=11.0))
 
 
 class TaperTests(unittest.TestCase):
@@ -79,41 +80,41 @@ class TaperTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
-    centres = {"niva": NIVA}
+    centres = {"alpha": HOME}
 
     def test_inside_full_radius_keeps_faint_star(self):
-        offset = (NIVA[0] + 10, NIVA[1], NIVA[2])
+        offset = (HOME[0] + 10, HOME[1], HOME[2])
         reason, c, position, key, distance = nb.select(row_at(offset, g=18.5, snr=6), self.centres)
         self.assertIsNone(reason)
-        self.assertEqual(key, "niva")
+        self.assertEqual(key, "alpha")
         self.assertLess(abs(distance - 10), 0.01)
         self.assertLess(math.dist(position, offset), 0.01)
 
     def test_taper_rejects_faint_star_far_out(self):
-        far = (NIVA[0] + 250, NIVA[1], NIVA[2])
+        far = (HOME[0] + 250, HOME[1], HOME[2])
         # G = 15 at ~1260 ly gives M_G0 ~ +5, fainter than the ~2.2 limit at 250 ly (30 -> 326 ly taper).
         self.assertEqual(nb.select(row_at(far), self.centres)[0], "fainter_than_taper")
         self.assertIsNone(nb.select(row_at(far, g=9.0), self.centres)[0])
         self.assertEqual(nb.select(row_at(far, g=9.0, snr=7), self.centres)[0], "snr_below_taper")
 
     def test_nearest_homeworld_wins(self):
-        other = (NIVA[0] + 100, NIVA[1], NIVA[2])
-        point = (NIVA[0] + 90, NIVA[1], NIVA[2])
-        reason, _, _, key, distance = nb.select(row_at(point, g=18.5, snr=20), {"niva": NIVA, "other": other})
+        other = (HOME[0] + 100, HOME[1], HOME[2])
+        point = (HOME[0] + 90, HOME[1], HOME[2])
+        reason, _, _, key, distance = nb.select(row_at(point, g=18.5, snr=20), {"alpha": HOME, "other": other})
         self.assertIsNone(reason)
         self.assertEqual(key, "other")
         self.assertLess(abs(distance - 10), 0.05)
 
     def test_outside_and_low_snr_rejected(self):
-        far = (NIVA[0] * 1.4, NIVA[1] * 1.4, NIVA[2] * 1.4)
+        far = (HOME[0] * 1.4, HOME[1] * 1.4, HOME[2] * 1.4)
         self.assertEqual(nb.select(row_at(far), self.centres)[0], "outside_bubbles")
-        self.assertEqual(nb.select(row_at(NIVA, snr=4), self.centres)[0], "snr_below_taper")
+        self.assertEqual(nb.select(row_at(HOME, snr=4), self.centres)[0], "snr_below_taper")
 
     def test_bias_correction_applied(self):
         # Raw parallax includes the bias; the corrected position must be the true one.
-        reason, c, position, _, _ = nb.select(row_at(NIVA, bias=0.02), self.centres)
+        reason, c, position, _, _ = nb.select(row_at(HOME, bias=0.02), self.centres)
         self.assertIsNone(reason)
-        self.assertLess(math.dist(position, NIVA), 0.5)
+        self.assertLess(math.dist(position, HOME), 0.5)
 
 
 if __name__ == "__main__":

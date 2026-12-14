@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Koinon trade corridors: diffuse lanes of extra stars between homeworld hubs (docs section 17).
+"""Trade corridors: diffuse lanes of extra stars between observer hubs (docs section 17).
 
-Data-driven: add or adjust a lane in LANES (hub keys of homeworlds.OBSERVERS, width factor).
+Data-driven: the lanes (hub keys of homeworlds.OBSERVERS, width factor) come from the private
+configuration (homeworlds.LANES); the public build has none.
 A star near a lane is selected with a soft cross profile, no flat core and no hard edge:
   u = perpendicular (capsule) distance to the lane segment / local width w(f),
   w(f) = SIGMA_LY * factor * (1 + sum_k a_k sin(2 pi n_k f + phase_k)) with f in [0, 1] along the lane,
@@ -13,13 +14,10 @@ from __future__ import annotations
 
 import math
 
-# (hub a, hub b, width factor). Karga Vagga - Sun is younger and narrower.
-LANES = (
-    ("sun", "niva", 1.0),
-    ("kargavagga", "niva", 1.0),
-    ("talashan", "niva", 1.0),
-    ("kargavagga", "sun", 0.5),
-)
+import homeworlds
+
+# (hub a, hub b, width factor), from the private configuration.
+LANES = homeworlds.LANES
 SIGMA_LY = 60.0  # gaussian width of a full lane (s = 0.5 at 1.18 sigma, ~0.99 at 3 sigma)
 REACH_SIGMA = 3.0  # beyond this many local widths the lane adds nothing (s = 0.989 there)
 FAINT_LIMIT = 16.0

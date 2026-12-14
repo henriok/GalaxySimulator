@@ -137,7 +137,7 @@ class OuterSelectionTests(unittest.TestCase):
 
 class NearestObserverTaperTests(unittest.TestCase):
     """v0.6.2: the taper uses the nearest of the Sun (600-1400 pc) and the homeworlds (200-800 pc)."""
-    TAL = (138.64, -825.13, -583.07)  # Tal'Ashan, ICRS pc
+    TAL = (170.0, -850.0, -680.0)  # fixture homeworld, ICRS pc (invented)
 
     def test_sun_only_unchanged(self):
         for pc in (500, 900, 1300):
@@ -145,17 +145,18 @@ class NearestObserverTaperTests(unittest.TestCase):
         self.assertIsNone(full.observer_fraction(1500, (1500, 0, 0), ()))
 
     def test_minimum_over_observers(self):
-        beyond = tuple(v * 1.4 for v in self.TAL)  # ~1428 pc from the Sun, ~408 pc beyond Tal'Ashan
+        beyond = tuple(v * 1.4 for v in self.TAL)  # ~1428 pc from the Sun, ~400 pc beyond the homeworld
         s = full.observer_fraction(math.dist(beyond, (0, 0, 0)), beyond, (self.TAL,))
         expected = full.taper_fraction(math.dist(beyond, self.TAL), 200, 800)
         self.assertAlmostEqual(s, expected)
         self.assertTrue(0 < s < 1)
-        self.assertEqual(full.observer_fraction(1020, self.TAL, (self.TAL,)), 0.0)
+        self.assertEqual(full.observer_fraction(math.dist(self.TAL, (0, 0, 0)), self.TAL, (self.TAL,)), 0.0)
 
-    def test_fades_continuously_beyond_tal_ashan(self):
+    def test_fades_continuously_beyond_homeworld(self):
         unit = tuple(v / math.dist(self.TAL, (0, 0, 0)) for v in self.TAL)
         previous = 0.0
-        for d in range(1020, 1900, 20):
+        home = math.dist(self.TAL, (0, 0, 0))
+        for d in range(int(home), int(home) + 880, 20):
             p = tuple(u * d for u in unit)
             s = full.observer_fraction(d, p, (self.TAL,))
             s = 1.0 if s is None else s
@@ -164,8 +165,8 @@ class NearestObserverTaperTests(unittest.TestCase):
             previous = s
         self.assertEqual(previous, 1.0)
 
-    def test_select_outer_keeps_bright_star_beyond_tal_ashan(self):
-        # Star 1428 pc from the Sun behind Tal'Ashan: rejected by the Sun-only taper, kept near Tal'Ashan.
+    def test_select_outer_keeps_bright_star_beyond_homeworld(self):
+        # Star 1428 pc from the Sun behind the homeworld: rejected by the Sun-only taper, kept near it.
         beyond = tuple(v * 1.4 for v in self.TAL)
         d = math.dist(beyond, (0, 0, 0))
         ra = math.degrees(math.atan2(beyond[1], beyond[0])) % 360

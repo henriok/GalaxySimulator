@@ -12,8 +12,8 @@ func skySmoke(root: URL, catalog: Catalog) throws {
     let sunDiameter = 2 * degrees(stellarAngularRadius(radiusSolar: 1, distanceAu: 1))
     try require(abs(sunDiameter - 0.533) < 0.003, "Solen from Jorden \(sunDiameter)°")
     // TRAPPIST-1 (catalog metadata; cool-dwarf calibration) from planet e at 0.02925 AU.
-    guard let trappistIndex = catalog.stars.indices.first(where: { (try? catalog.metadata(at: $0))?.id == "gaia-dr4-2635476908753563008" }),
-          let trappist = try catalog.metadata(at: trappistIndex) else { try require(false, "TRAPPIST-1 missing"); return }
+    let trappistIndex = try renderIndex(catalog, "gaia-dr4-2635476908753563008")
+    guard let trappist = try catalog.metadata(at: trappistIndex) else { try require(false, "TRAPPIST-1 missing"); return }
     let t1 = StellarParameters(metadata: trappist)
     let t1Diameter = 2 * degrees(stellarAngularRadius(radiusSolar: t1.radiusSolar, distanceAu: 0.02925))
     try require(t1.teffK < 2700 && t1.radiusSolar > 0.1 && t1.radiusSolar < 0.13, "TRAPPIST-1 Teff \(t1.teffK) R \(t1.radiusSolar)")
@@ -28,13 +28,15 @@ func skySmoke(root: URL, catalog: Catalog) throws {
                 "Planetless system")
     // Sky magnitudes: Sirius from Sol -1.46; the Sun from alpha Cen about 0.4-0.5; host star excluded.
     let sol = skyStars(catalog.stars, originLy: .zero)
-    let sirius = sol.first { $0.renderIndex == 12 }, sun = sol.first { $0.renderIndex == 0 }
+    let siriusIndex = try renderIndex(catalog, "simbad-8399845"), alphaCenIndex = try renderIndex(catalog, "simbad-3396054")
+    let polarisIndex = try renderIndex(catalog, "simbad-317713")
+    let sirius = sol.first { $0.renderIndex == siriusIndex }, sun = sol.first { $0.renderIndex == 0 }
     try require(sirius.map { abs($0.magnitude + 1.46) < 0.02 } == true && sun == nil, "Sirius from Sol \(sirius?.magnitude ?? .nan)")
     try require(sol.count > 8000, "Sky star count \(sol.count)")
-    let alphaCen = catalog.stars[2].position
+    let alphaCen = catalog.stars[alphaCenIndex].position
     let fromCen = skyStars(catalog.stars, originLy: alphaCen)
     let sunFromCen = fromCen.first { $0.renderIndex == 0 }
-    try require(sunFromCen.map { $0.magnitude > 0.35 && $0.magnitude < 0.55 } == true && !fromCen.contains { $0.renderIndex == 2 },
+    try require(sunFromCen.map { $0.magnitude > 0.35 && $0.magnitude < 0.55 } == true && !fromCen.contains { $0.renderIndex == alphaCenIndex },
                 "Sun from alpha Cen \(sunFromCen?.magnitude ?? .nan)")
     // Sun from alpha Cen lies in Cassiopeia (RA ~ 2h20m, Dec ~ +60.8°), opposite alpha Cen's direction.
     if let d = sunFromCen?.direction {
@@ -42,7 +44,7 @@ func skySmoke(root: URL, catalog: Catalog) throws {
         try require(abs(dec - 60.8) < 1 && abs(ra - 39.9) < 2, "Sun from alpha Cen at RA \(ra) Dec \(dec)")
     }
     // Polaris near the north celestial pole (ICRS +z) from Sol; in Jorden's frame its altitude is the latitude.
-    if let polaris = sol.first(where: { $0.renderIndex == 22301 }) {
+    if let polaris = sol.first(where: { $0.renderIndex == polarisIndex }) {
         try require(degrees(acos(polaris.direction.z)) < 1, "Polaris near NCP")
         let m = horizonMatrix(pole: SIMD3(0, 0, 1), rotationAngle: 2, latDeg: 57.7, lonDeg: 12)
         try require(abs(degrees(asin((m * polaris.direction).y)) - 57.7) < 1, "Polaris altitude from Göteborg")
@@ -50,7 +52,7 @@ func skySmoke(root: URL, catalog: Catalog) throws {
     // Galactic centre from Sol is Sgr A*; from Niva it is GC - Niva.
     let gc = galacticDirections(originLy: .zero).centre
     try require(simd_dot(gc, galacticCentre) > 0.99999, "Galactic centre from Sol")
-    let koinon = try KoinonCatalog.load(root.appendingPathComponent("mac/Catalog/koinon.json"))
+    let koinon = try loadKoinon(root, catalog)
     if let niva = koinon.first(where: { $0.name == "Niva" }) {
     let nivaPosition = SIMD3(niva.positionLy[0], niva.positionLy[1], niva.positionLy[2])
     let gcNiva = galacticDirections(originLy: nivaPosition).centre

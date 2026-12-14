@@ -10,6 +10,7 @@ actor CatalogService {
     }
     func search(_ query: String) throws -> [StarMetadata] { try catalog?.search(query) ?? [] }
     func details(_ index: Int) throws -> StarMetadata? { try catalog?.metadata(at: index) }
+    func renderIndices(ids: [String]) throws -> [String: Int] { try catalog?.renderIndices(ids: ids) ?? [:] }
 }
 
 /// What the pointer or a label refers to: a star render index or a nebula array index.
@@ -56,6 +57,17 @@ final class AppModel {
     var visibleCount = 0
     var fps: Double = 0
     var gpuName = ""
+    /// The active star catalog (launch argument, installed download or bundled starter).
+    var catalogSource: CatalogStore.Resolved?
+    /// Download of the full catalog when only the starter is present, and catalog updates.
+    var catalogUpdater = CatalogUpdater()
+    var catalogLabel: String {
+        switch catalogSource?.source {
+        case .installed: "katalog \(catalogSource?.version ?? "")"
+        case .launchArgument: catalogSource?.directory.path.contains("Koinon-data") == true ? "privat Koïnon-katalog" : "utvecklingskatalog"
+        default: "startkatalog"
+        }
+    }
     var catalogMaxDistance: Float = 70000
     var catalogMaxMagnitude: Float = 25
     var showInspector = true
@@ -66,14 +78,17 @@ final class AppModel {
     private var flight: Task<Void, Never>?
 
     func load() async {
-        guard let directory = Bundle.main.resourceURL?.appendingPathComponent("Catalog") else {
-            error = "Katalogen saknas i appen."; loading = false; return
+        // JSON layers ship in the bundle; the star data may be an installed (downloaded) catalog.
+        let directory = Bundle.main.resourceURL?.appendingPathComponent("Catalog") ?? URL(fileURLWithPath: "/nonexistent")
+        guard let resolved = CatalogStore(bundled: directory).resolve() else {
+            error = "Stjärnkatalogen saknas i appen."; loading = false; return
         }
+        catalogSource = resolved
         do {
             let started = ContinuousClock.now
-            let (stars, names) = try await service.load(directory)
+            let (stars, names) = try await service.load(resolved.directory)
             // Startup profiling: catalog load time and size, visible in Console / stderr.
-            FileHandle.standardError.write(Data("Catalog loaded: \(stars.count) stars, \(names.count) labels in \(started.duration(to: .now))\n".utf8))
+            FileHandle.standardError.write(Data("Catalog loaded (\(resolved.source.rawValue) \(resolved.directory.path)): \(stars.count) stars, \(names.count) labels in \(started.duration(to: .now))\n".utf8))
             self.stars = stars
             namedStars = names.sorted {
                 (stars[$0.index].magnitude ?? 100) < (stars[$1.index].magnitude ?? 100)
@@ -81,13 +96,17 @@ final class AppModel {
             // The Koinon layer is optional. It is drawn independently of the star filters.
             do {
                 koinon = try KoinonCatalog.load(directory.appendingPathComponent("koinon.json"))
+                // Links are keyed by catalog id: render indices differ between the full and starter catalogs.
+                let koinonIndices = try await service.renderIndices(ids: koinon.compactMap { $0.catalogLink?.id })
+                koinon = koinon.map { $0.resolvingLink(koinonIndices) }
                 // "Jämn täthet" thins each homeworld bubble with the Sun's rule (the Sun itself is the origin).
                 filter.homeworldCentres = homeworldThinningCentres(koinon)
                 koinonByRenderIndex = Dictionary(koinon.compactMap { star in star.catalogLink.map { ($0.renderIndex, star) } },
                                                  uniquingKeysWith: { first, _ in first })
             } catch { koinonError = "Koïnon-katalogen kunde inte laddas: \(error.localizedDescription)" }
-            if let systems = try? PlanetCatalog.load(directory.appendingPathComponent("planets.json")) {
-                planetSystems = systems.filter { stars.indices.contains($0.renderIndex) }
+            if let systems = try? PlanetCatalog.load(directory.appendingPathComponent("planets.json")),
+               let planetIndices = try? await service.renderIndices(ids: systems.map(\.starId)) {
+                planetSystems = systems.compactMap { $0.resolving(planetIndices) }
                 planetByIndex = Dictionary(planetSystems.map { ($0.renderIndex, $0) }, uniquingKeysWith: { first, _ in first })
             }
             catalogMaxDistance = max(100, ceil(stars.map(\.distance).max() ?? 100))
@@ -104,8 +123,11 @@ final class AppModel {
         for system in planetSystems {
             if let metadata = try? await service.details(system.renderIndex) { hosts[system.renderIndex] = StellarParameters(metadata: metadata) }
         }
-        world.load(directory: directory, planetSystems: planetSystems, stars: stars, hosts: hosts)
+        let surveyIds = (try? StarSystemCatalog.load(directory.appendingPathComponent("systems")))?.compactMap(\.star.catalogId) ?? []
+        let surveyIndices = (try? await service.renderIndices(ids: surveyIds)) ?? [:]
+        world.load(directory: directory, planetSystems: planetSystems, stars: stars, hosts: hosts, catalogIndices: surveyIndices)
         loading = false
+        if error == nil { catalogUpdater.launched(with: resolved) }
         // Hidden launch argument for screenshots and tests: -GSInitialView system:sol | planet:sol/earth | surface:sol/earth,
         // system:star:<renderIndex> | system:koinon:<id or name> (a star system generated on demand).
         if let argument = UserDefaults.standard.string(forKey: "GSInitialView") {

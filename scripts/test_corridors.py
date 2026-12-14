@@ -7,8 +7,10 @@ import build_catalog_v2_corridors as build
 import build_catalog_v2_full as full
 import corridors
 
-POS = {"sun": (0.0, 0.0, 0.0), "niva": (-68.59, -1091.80, -604.79),
-       "talashan": (452.19, -2691.21, -1901.73), "kargavagga": (-7.92, -771.85, 282.51)}
+# Fixture observers for the tests (invented positions, ICRS ly); the real ones are private.
+POS = {"sun": (0.0, 0.0, 0.0), "alpha": (-300.0, -1000.0, -500.0),
+           "beta": (500.0, -2500.0, -2000.0), "gamma": (100.0, -800.0, 300.0)}
+LANES = (("sun", "alpha", 1.0), ("gamma", "alpha", 1.0), ("beta", "alpha", 1.0), ("gamma", "sun", 0.5))
 
 
 class SegmentDistanceTests(unittest.TestCase):
@@ -23,15 +25,15 @@ class SegmentDistanceTests(unittest.TestCase):
         self.assertEqual(f, 1.0)
 
     def test_axis_of_real_lane_is_zero(self):
-        mid = tuple((s + n) / 2 for s, n in zip(POS["sun"], POS["niva"]))
-        s, lane = corridors.lane_fraction(mid, corridors.LANES, POS)
+        mid = tuple((s + n) / 2 for s, n in zip(POS["sun"], POS["alpha"]))
+        s, lane = corridors.lane_fraction(mid, LANES, POS)
         self.assertEqual(s, 0.0)
-        self.assertEqual(lane, "sun-niva")
+        self.assertEqual(lane, "sun-alpha")
 
 
 class WidthTests(unittest.TestCase):
     def test_modulation_bounded_and_smooth(self):
-        for lane in corridors.LANES:
+        for lane in LANES:
             values = [corridors.width(lane, i / 200) for i in range(201)]
             base = corridors.SIGMA_LY * lane[2]
             amp = sum(a for a, _ in corridors.WAVES)
@@ -41,9 +43,9 @@ class WidthTests(unittest.TestCase):
             self.assertLess(max(steps), 0.05 * base)  # no jumps
 
     def test_lanes_differ_and_half_lane_is_narrower(self):
-        full_lane, half = corridors.LANES[0], corridors.LANES[3]
+        full_lane, half = LANES[0], LANES[3]
         self.assertEqual(half[2], 0.5)
-        self.assertNotAlmostEqual(corridors.width(corridors.LANES[0], 0.3), corridors.width(corridors.LANES[1], 0.3))
+        self.assertNotAlmostEqual(corridors.width(LANES[0], 0.3), corridors.width(LANES[1], 0.3))
         mean = lambda lane: sum(corridors.width(lane, i / 50) for i in range(51)) / 51
         self.assertLess(mean(half), 0.7 * mean(full_lane))
 
@@ -54,8 +56,8 @@ class CrossProfileTests(unittest.TestCase):
         self.assertEqual(corridors.limits(1.0), (0.5, 10.0))
 
     def test_profile_is_monotonic_without_flat_core_or_edge(self):
-        lane = corridors.LANES[0]
-        a, b = POS["sun"], POS["niva"]
+        lane = LANES[0]
+        a, b = POS["sun"], POS["alpha"]
         mid = [(x + y) / 2 for x, y in zip(a, b)]
         # perpendicular direction to the lane
         axis = [y - x for x, y in zip(a, b)]
@@ -104,14 +106,15 @@ class CoreBakeTests(unittest.TestCase):
         self.assertTrue(build.core_keeps(250.0, 2.0 + 5 * math.log10(250 / 32.6156)))  # limit 2.23 at 250 ly
 
 
-class NivaSphereTests(unittest.TestCase):
-    def test_niva_uses_sun_profile(self):
-        niva_pc = tuple(v / 3.261563777 for v in POS["niva"])
-        point = tuple(n + d for n, d in zip(niva_pc, (700.0, 0, 0)))  # 700 pc from Niva
+class WideSphereTests(unittest.TestCase):
+    def test_wide_observer_uses_sun_profile(self):
+        wide_pc_ = tuple(v / 3.261563777 for v in POS["alpha"])
+        unit = tuple(v / math.dist(wide_pc_, (0, 0, 0)) for v in wide_pc_)
+        point = tuple(n + 700.0 * u for n, u in zip(wide_pc_, unit))  # 700 pc from the wide observer
         sun_pc = math.dist(point, (0, 0, 0))
-        s = full.observer_fraction(sun_pc, point, (niva_pc,), wide_pc=(niva_pc,))
+        s = full.observer_fraction(sun_pc, point, (wide_pc_,), wide_pc=(wide_pc_,))
         self.assertAlmostEqual(s, full.taper_fraction(700.0), places=6)
-        other = full.observer_fraction(sun_pc, point, (niva_pc,))
+        other = full.observer_fraction(sun_pc, point, (wide_pc_,))
         self.assertGreaterEqual(other, s)
 
 

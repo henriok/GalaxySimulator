@@ -23,12 +23,14 @@ func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCo
                               ("Kolsacken", "Kolsäcken"), ("Supernovarest", nil), ("M 8", "Lagunnebulosan (M8)"),
                               ("Trifid", "Trifidnebulosan (M20)"), ("Omega Nebula", "Omeganebulosan (M17)"),
                               ("Pipe", "Pipenebulosan")] as [(String, String?)] {
+        // M17 lies 6,500 ly away, beyond the public 4,500 ly nebula horizon.
+        if query == "Omega Nebula" && !koinonPrivate { continue }
         let hits = NebulaCatalog.search(nebulae, query)
         try require(!hits.isEmpty, "Nebula search: \(query)")
         if let expected { try require(hits.first?.name == expected, "Nebula search \(query) -> \(hits.first?.name ?? "-")") }
     }
     try require(NebulaCatalog.search(nebulae, "Supernovarest").allSatisfy { $0.type == .snr }, "Type search returns that type")
-    try require(nebulae.contains { $0.nearestHomeworld?.name == "Tal'Ashan" && $0.nearestHomeworld!.distanceLy < 1500 },
+    try require(!koinonPrivate || nebulae.contains { $0.nearestHomeworld?.name == "Tal'Ashan" && $0.nearestHomeworld!.distanceLy < 1500 },
                 "Nebulae near Tal'Ashan")
     // Culling: from the default view most of the far catalogue is sub-pixel or off-screen,
     // but the selected nebula always survives.
@@ -82,12 +84,44 @@ func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCo
     print("PASS: nebula layer (\(nebulae.count) objects)")
 }
 
+/// Independent reference counts straight from the catalog's SQLite metadata.
+func sqliteCount(_ database: URL, _ sql: String) throws -> Int {
+    let process = Process(), pipe = Pipe()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/sqlite3")
+    process.arguments = ["-readonly", database.path, sql]
+    process.standardOutput = pipe
+    try process.run(); process.waitUntilExit()
+    let text = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    guard process.terminationStatus == 0, let count = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+        throw CatalogError.invalid("sqlite3 failed: \(sql)")
+    }
+    return count
+}
+
+/// The JSON layers name catalog stars by id; render indices differ between the starter and full catalogs.
+func loadKoinon(_ root: URL, _ catalog: Catalog) throws -> [KoinonStar] {
+    let stars = try KoinonCatalog.load(root.appendingPathComponent("mac/Catalog/koinon.json"))
+    let indices = try catalog.renderIndices(ids: stars.compactMap { $0.catalogLink?.id })
+    return stars.map { $0.resolvingLink(indices) }
+}
+
+func loadPlanets(_ root: URL, _ catalog: Catalog) throws -> [PlanetSystem] {
+    let systems = try PlanetCatalog.load(root.appendingPathComponent("mac/Catalog/planets.json"))
+    let indices = try catalog.renderIndices(ids: systems.map(\.starId))
+    return systems.compactMap { $0.resolving(indices) }
+}
+
+func renderIndex(_ catalog: Catalog, _ id: String) throws -> Int {
+    guard let index = try catalog.renderIndices(ids: [id])[id] else { throw CatalogError.invalid("\(id) missing from the catalog") }
+    return index
+}
+
 /// Koinon layer: catalog, links to real stars, search, labels and picking.
 /// The full checks need the private chart (henriok/Koinon-data); the public subset only gets the link checks.
 nonisolated var koinonPrivate: Bool { ProcessInfo.processInfo.environment["KOINON_PRIVATE"] == "1" }
 
 func koinonSmoke(root: URL, catalog: Catalog) throws {
-    let stars = try KoinonCatalog.load(root.appendingPathComponent("mac/Catalog/koinon.json"))
+    let stars = try loadKoinon(root, catalog)
     if !koinonPrivate {
         try require(stars.count == 4 && stars.allSatisfy(\.isReal), "Public Koinon subset: Solen and the Solborna colonies")
         try require(stars.allSatisfy { $0.chartLy == nil && $0.distanceFromNivaLy == nil }, "Public subset has no chart frame")
@@ -147,7 +181,8 @@ func koinonSmoke(root: URL, catalog: Catalog) throws {
                                 size: size, koinon: stars, koinonFilter: filter)
     try require(sunLabels.contains { $0.hit == .koinon(sunIndex) }, "The Sun gets its Koinon homeworld label")
     try require(nearestKoinonHomeworld(stars, to: SIMD3(10, 20, 30))?.name == "Solen", "Nearest homeworld near the Sun is the Sun")
-    try require(nearestKoinonHomeworld(stars, to: SIMD3(452, -2690, -1900))?.name == "Tal'Ashan", "Nearest homeworld near Tal'Ashan")
+    let tal = stars.first { $0.name == "Tal'Ashan" }!
+    try require(nearestKoinonHomeworld(stars, to: SIMD3(tal.positionLy[0], tal.positionLy[1], tal.positionLy[2]) + 2)?.name == "Tal'Ashan", "Nearest homeworld near Tal'Ashan")
     // Koinon names are independent of the general label switch.
     let koinonOnly = sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: false, filter: SceneFilter(), camera: camera,
                                  size: size, koinon: stars, koinonFilter: filter)
@@ -169,7 +204,9 @@ func koinonSmoke(root: URL, catalog: Catalog) throws {
 }
 
 /// Focus point: distances and apparent magnitudes relative to the star last flown to.
-func focusSmoke(catalog: Catalog) throws {
+let lyPerParsecSmoke = 3.261563777
+
+func focusSmoke(root: URL, catalog: Catalog) throws {
     let sirius = try { () -> (RenderStar, StarMetadata) in
         for star in catalog.stars where star.labelable && star.distance > 8 && star.distance < 9 {
             if let metadata = try catalog.metadata(at: Int(star.index)), metadata.name.contains("Sirius") { return (star, metadata) }
@@ -181,23 +218,29 @@ func focusSmoke(catalog: Catalog) throws {
     // From the Sun the focus formula reproduces the catalog value.
     let sunView = apparentMagnitude(absolute: absolute, positionLy: sirius.0.position, focus: .sun)!
     try require(abs(sunView - fromSun) < 0.01, "Sun focus reproduces apparent_mag_sun (\(sunView) vs \(fromSun))")
-    // From Niva the formula reproduces the pipeline's apparent_mag_niva.
-    let niva = FocusPoint(id: "koinon-000", name: "Niva", positionLy: SIMD3(-68.59, -1091.80, -604.79))
-    let fromNiva = apparentMagnitude(absolute: absolute, positionLy: sirius.0.position, focus: niva)!
-    let catalogNiva = Double(sirius.1.fields["apparent_mag_niva"]!)!
-    try require(abs(fromNiva - catalogNiva) < 0.05, "Niva focus matches apparent_mag_niva (\(fromNiva) vs \(catalogNiva))")
-    try require(abs(niva.distanceLy(to: .zero) - 1250) < 0.5, "Sun is 1250 ly from Niva")
-    // The Sun as a target from Niva: M_V = 4.83 at 1250 ly ≈ 12.75 mag. The catalog's apparent_mag_niva (12.59) uses the
-    // pipeline's G-band M_G0 ≈ 4.67, so the two differ by the V-G offset only.
-    let sunFromNiva = apparentMagnitude(absolute: absoluteMagnitude(apparentFromSun: -26.74, distanceLy: 0, isSun: true),
-                                        positionLy: .zero, focus: niva)!
-    try require(abs(sunFromNiva - 12.747) < 0.01, "Sun seen from Niva \(sunFromNiva)")
+    // A remote focus 1250 ly out: the Sun is M_V 4.83 at 1250 ly ≈ 12.75 mag.
+    let remote = FocusPoint(id: "remote", name: "Fjärran", positionLy: SIMD3(0, -1250, 0))
+    let fromRemote = apparentMagnitude(absolute: absolute, positionLy: sirius.0.position, focus: remote)!
+    let expected = absolute + 5 * log10(simd_distance(sirius.0.position, remote.positionLy) / lyPerParsecSmoke / 10)
+    try require(abs(fromRemote - expected) < 0.01, "Remote focus distance modulus (\(fromRemote) vs \(expected))")
+    let sunFromRemote = apparentMagnitude(absolute: absoluteMagnitude(apparentFromSun: -26.74, distanceLy: 0, isSun: true),
+                                          positionLy: .zero, focus: remote)!
+    try require(abs(sunFromRemote - 12.747) < 0.01, "Sun seen from 1250 ly \(sunFromRemote)")
+    // Private build: the focus formula reproduces the pipeline's apparent_mag_niva.
+    let koinon = try loadKoinon(root, catalog)
+    if let catalogNiva = sirius.1.fields["apparent_mag_niva"].flatMap(Double.init),
+       let chartNiva = koinon.first(where: { $0.name == "Niva" }) {
+        let niva = FocusPoint(id: chartNiva.id, name: chartNiva.name,
+                              positionLy: SIMD3(chartNiva.positionLy[0], chartNiva.positionLy[1], chartNiva.positionLy[2]))
+        let fromNiva = apparentMagnitude(absolute: absolute, positionLy: sirius.0.position, focus: niva)!
+        try require(abs(fromNiva - catalogNiva) < 0.05, "Niva focus matches apparent_mag_niva (\(fromNiva) vs \(catalogNiva))")
+    }
     // The focus star itself has no apparent magnitude.
     let self_ = FocusPoint(id: sirius.1.id, name: sirius.1.name, positionLy: sirius.0.position)
     try require(apparentMagnitude(absolute: absolute, positionLy: sirius.0.position, focus: self_) == nil, "Focus star itself")
     try require(!visibilityDescription(1.0).contains("inte") && visibilityDescription(7).contains("inte synlig"), "Visibility wording")
-    try require(focusUniform(.sun) == .zero && focusUniform(niva).w == 1, "GPU focus uniform")
-    print("PASS: focus point (Sirius \(String(format: "%.2f", fromSun)) from the Sun, \(String(format: "%.2f", fromNiva)) from Niva)")
+    try require(focusUniform(.sun) == .zero && focusUniform(remote).w == 1, "GPU focus uniform")
+    print("PASS: focus point (Sirius \(String(format: "%.2f", fromSun)) from the Sun, \(String(format: "%.2f", fromRemote)) from 1250 ly)")
 }
 
 /// World views: system files decode, terrain is deterministic and recognisable, coordinate frames are sane.
@@ -255,7 +298,7 @@ func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) t
 
 /// Planet systems: 100 linked hosts at the archive distance, few Kepler/K2 systems, labels for hosts.
 func planetSmoke(root: URL, catalog: Catalog) throws {
-    let systems = try PlanetCatalog.load(root.appendingPathComponent("mac/Catalog/planets.json"))
+    let systems = try loadPlanets(root, catalog)
     try require(systems.count == 100 && Set(systems.map(\.renderIndex)).count == 100, "100 distinct planet hosts")
     for system in systems {
         let star = catalog.stars[system.renderIndex]
@@ -278,7 +321,7 @@ func planetSmoke(root: URL, catalog: Catalog) throws {
 /// Thinned core: CPU counts, smooth density at the 100 pc seam, and GPU agreement on a vertex-only pass.
 func thinningSmoke(root: URL, catalog: Catalog, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue) throws {
     var filter = SceneFilter(); filter.reliableOnly = false; filter.thinCore = true
-    let koinon = try KoinonCatalog.load(root.appendingPathComponent("mac/Catalog/koinon.json"))
+    let koinon = try loadKoinon(root, catalog)
     filter.homeworldCentres = homeworldThinningCentres(koinon)
     try require(filter.homeworldCentres.count == (koinonPrivate ? 8 : 0) && filter.homeworldCentres.count <= thinningMaxCentres, "Homeworld thinning centres")
     let kept = catalog.stars.filter { filter.includes($0) }
@@ -300,7 +343,8 @@ func thinningSmoke(root: URL, catalog: Catalog, device: MTLDevice, library: MTLL
         let n = kept.filter { $0.distance >= a && $0.distance < b }.count
         return Double(n) / (4.0 / 3.0 * .pi * (pow(Double(b), 3) - pow(Double(a), 3)))
     }
-    let inside = density(260, 326), outside = density(326, 450)
+    // Shells right at the 100 pc edge: further in, the thinning limit is deliberately still brighter than the outer field's.
+    let inside = density(290, 326), outside = density(326, 420)
     try require(inside / outside < 3 && outside / inside < 3, "Density seam \(inside) vs \(outside)")
     print("PASS: thinned core keeps \(core) stars; seam density \(String(format: "%.2e / %.2e", inside, outside))")
     // v0.8.0: the catalog core is already baked at 30 ly, so the default slider removes (almost) nothing,
@@ -309,7 +353,7 @@ func thinningSmoke(root: URL, catalog: Catalog, device: MTLDevice, library: MTLL
     try require(catalogCore - core < max(200, catalogCore / 100), "Baked core: \(core) of \(catalogCore) kept at 30 ly")
     let flagged = catalog.stars.filter { $0.alwaysKept }
     var tiny = filter; tiny.fullRadius = 5
-    try require(flagged.count > 50 && flagged.allSatisfy { tiny.includes($0) }, "Always-kept stars survive (\(flagged.count))")
+    try require(flagged.count > (catalog.stars.count < 50_000 ? 5 : 50) && flagged.allSatisfy { tiny.includes($0) }, "Always-kept stars survive (\(flagged.count))")
     print("PASS: baked core \(catalogCore) stars, \(flagged.count) always kept")
     // The GPU mirror: count vertices that survive the filter using a tiny sample through a point pipeline.
     struct Probe { var high: SIMD4<Float>; var low: SIMD4<Float>; var info: SIMD4<UInt32> }
@@ -430,7 +474,11 @@ struct SmokeUniforms {
 
 do {
     let root = URL(fileURLWithPath: CommandLine.arguments[1])
-    let catalog = try Catalog(directory: root.appendingPathComponent("mac/Catalog"))
+    // Star data: GS_CATALOG_DIR (the full public or private catalog) or the bundled starter in mac/Catalog.
+    let starDirectory = ProcessInfo.processInfo.environment["GS_CATALOG_DIR"].map { URL(fileURLWithPath: $0) }
+        ?? root.appendingPathComponent("mac/Catalog")
+    let catalog = try Catalog(directory: starDirectory)
+    print("Catalog: \(catalog.stars.count) stars from \(starDirectory.path)")
     var camera = OrbitCamera()
     let center = try { () -> CGPoint in
         guard let point = camera.project(camera.target, size: CGSize(width: 512, height: 512)) else {
@@ -521,12 +569,12 @@ do {
     try require(dark == 0, "GPU magnitude filter failed")
     try nebulaSmoke(root: root, device: device, library: library, queue: queue, stars: catalog.stars)
     try koinonSmoke(root: root, catalog: catalog)
-    try focusSmoke(catalog: catalog)
+    try focusSmoke(root: root, catalog: catalog)
     try thinningSmoke(root: root, catalog: catalog, device: device, library: library, queue: queue)
     try planetSmoke(root: root, catalog: catalog)
     try skySmoke(root: root, catalog: catalog)
     try worldSmoke(root: root, library: library,
-                   planetSystems: try PlanetCatalog.load(root.appendingPathComponent("mac/Catalog/planets.json")))
+                   planetSystems: try loadPlanets(root, catalog))
     for nameMode in 0...2 {
         for reliable in [false, true] {
             var filter = SceneFilter()
@@ -534,8 +582,11 @@ do {
             filter.maxMagnitude = 10
             filter.names = nameMode; filter.reliableOnly = reliable
             let actual = catalog.stars.filter { filter.includes($0) }.count
-            let reference = [[2130, 2115], [354, 339], [114, 99]][nameMode][reliable ? 1 : 0]
-            try require(actual == reference, "Filter count differs from SQLite reference")
+            let reference = try sqliteCount(starDirectory.appendingPathComponent("metadata.sqlite"),
+                "SELECT count(*) FROM stars WHERE distance_ly <= 100 AND apparent_magnitude <= 10"
+                + (reliable ? " AND distance_reliable = 1" : "")
+                + ["", " AND (common_name IS NOT NULL OR constellation_name IS NOT NULL)", " AND common_name IS NOT NULL"][nameMode])
+            try require(actual == reference, "Filter count \(actual) differs from SQLite reference \(reference)")
             print("Filter names=\(nameMode), reliable=\(reliable): \(actual)")
         }
     }

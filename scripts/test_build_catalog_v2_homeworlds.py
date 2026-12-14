@@ -11,15 +11,17 @@ import build_catalog_v2_homeworlds as hw  # noqa: E402
 import fetch_dr4_homeworlds as fetch  # noqa: E402
 import homeworlds  # noqa: E402
 
-OBS = {key: pos for key, _, _, pos in homeworlds.OBSERVERS}
+# Fixture observers for the tests (invented positions, ICRS ly); the real ones are private.
+OBS = {"sun": (0.0, 0.0, 0.0), "alpha": (-300.0, -1000.0, -500.0),
+           "beta": (500.0, -2500.0, -2000.0), "gamma": (100.0, -800.0, 300.0)}
 
 
 class ObserverTests(unittest.TestCase):
-    def test_chart_conversion_matches_verified_positions(self):
-        # Karga Vagga chart (712.09, 288.58, 550.46) -> ICRS within 0.1 ly.
-        got = homeworlds.chart_to_icrs(712.09, 288.58, 550.46)
-        self.assertLess(math.dist(got, OBS["kargavagga"]), 0.1)
-        self.assertLess(math.dist(homeworlds.chart_to_icrs(0, 0, 0), OBS["niva"]), 0.1)
+    def test_chart_conversion_is_a_rotation(self):
+        # The chart origin maps to minus the Sun's chart position; lengths are preserved.
+        got = homeworlds.chart_to_icrs(0, 0, 0, sun_chart=(1000.0, 0.0, 0.0))
+        self.assertAlmostEqual(math.dist(got, (0, 0, 0)), 1000.0, places=6)
+        self.assertEqual(homeworlds.chart_to_icrs(1000.0, 0, 0, sun_chart=(1000.0, 0.0, 0.0)), (0.0, 0.0, 0.0))
 
     def test_rotation_is_orthonormal(self):
         a = homeworlds.A_G
@@ -28,9 +30,9 @@ class ObserverTests(unittest.TestCase):
                 dot = sum(a[i][k] * a[j][k] for k in range(3))
                 self.assertAlmostEqual(dot, 1.0 if i == j else 0.0, places=9)
 
-    @unittest.skipUnless(homeworlds.CHART.exists(), "star chart not available")
-    def test_observers_from_chart(self):
-        self.assertEqual(set(homeworlds.observers()), set(OBS))
+    def test_sun_is_always_an_observer(self):
+        self.assertEqual(homeworlds.OBSERVERS[0][0], "sun")
+        self.assertEqual(homeworlds.observers()["sun"], (0.0, 0.0, 0.0))
 
 
 def candidate(ra, dec, plx, err, g, ag=0.0, bias=0.0):
@@ -52,26 +54,26 @@ class SelectionTests(unittest.TestCase):
         self.assertAlmostEqual(homeworlds.apparent_from(0.0, (10 * homeworlds.LY_PER_PC, 0, 0), (0, 0, 0)), 0.0)
         self.assertAlmostEqual(homeworlds.apparent_from(0.0, (100 * homeworlds.LY_PER_PC, 0, 0), (0, 0, 0)), 5.0)
 
-    def test_faint_star_next_to_niva_is_visible_only_from_niva(self):
-        ra, dec, d = toward(OBS["niva"])
-        # A Sun-like star (M ~ 4.8) 20 ly beyond Niva along the line of sight.
+    def test_faint_star_next_to_homeworld_is_visible_only_from_it(self):
+        ra, dec, d = toward(OBS["alpha"])
+        # A Sun-like star (M ~ 4.8) 20 ly beyond the homeworld along the line of sight.
         plx = 1000 / ((d + 20) / homeworlds.LY_PER_PC)
         g = 4.8 - 5 * math.log10(plx / 100)
         reason, mags, _ = hw.select_homeworld(candidate(ra, dec, plx, plx / 50, g), OBS)
         self.assertIsNone(reason)
-        self.assertEqual(hw.visible_keys(mags), "niva")
-        self.assertAlmostEqual(mags["niva"], 4.8 + 5 * math.log10(20 / homeworlds.LY_PER_PC / 10), places=3)
+        self.assertEqual(hw.visible_keys(mags), "alpha")
+        self.assertAlmostEqual(mags["alpha"], 4.8 + 5 * math.log10(20 / homeworlds.LY_PER_PC / 10), places=3)
 
     def test_extinction_only_on_earth_line(self):
-        ra, dec, d = toward(OBS["niva"])
+        ra, dec, d = toward(OBS["alpha"])
         plx = 1000 / ((d + 20) / homeworlds.LY_PER_PC)
         g = 4.8 - 5 * math.log10(plx / 100)
         _, plain, _ = hw.select_homeworld(candidate(ra, dec, plx, plx / 50, g), OBS)
         _, dusty, _ = hw.select_homeworld(candidate(ra, dec, plx, plx / 50, g + 2.0, ag=2.0), OBS)
-        self.assertAlmostEqual(plain["niva"], dusty["niva"], places=6)
+        self.assertAlmostEqual(plain["alpha"], dusty["alpha"], places=6)
 
     def test_snr_threshold_and_not_visible(self):
-        ra, dec, d = toward(OBS["talashan"])
+        ra, dec, d = toward(OBS["beta"])
         plx = 1000 / ((d - 30) / homeworlds.LY_PER_PC)
         g = 0.0 - 5 * math.log10(plx / 100)
         reason, _, _ = hw.select_homeworld(candidate(ra, dec, plx, plx / 6, g), OBS)
@@ -108,11 +110,11 @@ class ServerClauseTest(unittest.TestCase):
                "g": type("Row", (), star)}
         return eval(expr, env)  # noqa: S307 - test-only, generated ADQL subset
 
-    def test_tal_ashan_star_matches_python_magnitude(self):
-        # DR4 5957574841738878848: 1058 pc from the Sun, about 228 pc from Tal'Ashan.
+    def test_remote_observer_matches_python_magnitude(self):
+        # DR4 5957574841738878848, 1058 pc from the Sun, seen from a fixture observer about 250 pc away.
         star = {"ra": 265.97600888090454, "dec": -41.326283059778824, "parallax": 0.9455137720198451,
                 "phot_g_mean_mag": 9.339121, "ag": 0.5553}
-        observer = homeworlds.OBSERVERS[2][3]
+        observer = OBS["beta"]
         server = self.evaluate(fetch.visible("g", observer, 7.25), star)
         d = 1000 / star["parallax"]
         abs_mag = star["phot_g_mean_mag"] - star["ag"] - 5 * math.log10(d / 10)

@@ -37,9 +37,10 @@ TAPER_END_LIMIT = -2.0
 # HW_TAPER_END_PC; the effective s is the minimum over the Sun and all homeworlds.
 HW_TAPER_START_PC = 200.0
 HW_TAPER_END_PC = 800.0
-# Homeworlds with the Sun's full 600 -> 1400 pc sphere (docs section 17.3, v0.8.0).
-WIDE_OBSERVERS = ("niva",)
-NIVA_TAIL = ROOT / "builds/DR4OuterNiva"
+# Homeworlds with the Sun's full 600 -> 1400 pc sphere (docs section 17.3), from the private configuration.
+import homeworlds as _homeworlds
+WIDE_OBSERVERS = _homeworlds.WIDE_OBSERVERS
+WIDE_TAIL = ROOT / "builds/DR4OuterWide"
 OBSERVER_TAIL = ROOT / "builds/DR4OuterObservers"
 TAIL = ROOT / "builds/DR4OuterTail"
 NAKED_EYE_G = 6.5
@@ -138,7 +139,7 @@ def observer_fraction(pc, position_pc, observers_pc, start_pc=TAPER_START_PC, en
     """Nearest-observer taper (docs section 16): s = min of the Sun's taper_fraction(d_sun) and
     taper_fraction(d_k, HW_TAPER_START_PC, HW_TAPER_END_PC) for every homeworld k; None when no
     observer reaches the star. The field surrounds every observer and fades smoothly.
-    wide_pc: homeworlds with the Sun's own start_pc -> end_pc profile (Niva since v0.8.0, section 17.3)."""
+    wide_pc: homeworlds with the Sun's own start_pc -> end_pc profile (section 17.3)."""
     hw_start_pc = HW_TAPER_START_PC if hw_start_pc is None else hw_start_pc
     hw_end_pc = HW_TAPER_END_PC if hw_end_pc is None else hw_end_pc
     fractions = [taper_fraction(pc, start_pc, end_pc)]
@@ -179,7 +180,7 @@ def select_outer(c, threshold, outer_pc=OUTER_PC, source_id=None, start_pc=TAPER
 
 def load_outer(outer: Path, tail: Path | None = None):
     gaia = {}
-    folders = (outer,) + tuple(f for f in (tail, OBSERVER_TAIL if tail else None, NIVA_TAIL if tail else None)
+    folders = (outer,) + tuple(f for f in (tail, OBSERVER_TAIL if tail else None, WIDE_TAIL if tail and WIDE_OBSERVERS else None)
                                if f and f.exists())
     # gaia_no_ag (sources without DR4 extinction) is not used: the ag IS NULL scan
     # does not finish within the TAP limit and covers only ~0.01 % of the selection.
@@ -350,7 +351,7 @@ def build(core: Path, outer: Path, out: Path, threshold: float = THRESHOLD, oute
         stats["outer_partitions_complete"] = {
             f"{folder.name}/{name}": stage.complete(folder, name)
             for folder in (outer,) + tuple(f for f in (tail, OBSERVER_TAIL if tail else None,
-                                                       NIVA_TAIL if tail else None) if f and f.exists())
+                                                       WIDE_TAIL if tail and WIDE_OBSERVERS else None) if f and f.exists())
             for name in
             ("gaia", "nss_acc", "nss_orb", "nss_mult", "neighbourhood",
              "neighbourhood_nss_acc", "neighbourhood_nss_orb")}

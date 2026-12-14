@@ -9,9 +9,15 @@ struct GalaxySimulatorApp: App {
                 .frame(minWidth: 900, minHeight: 600)
                 .preferredColorScheme(.dark)
                 .task { await model.load() }
+                .sheet(isPresented: $model.catalogUpdater.presented) {
+                    CatalogUpdateSheet(updater: model.catalogUpdater, source: model.catalogSource, starCount: model.stars.count)
+                }
         }
         .defaultSize(width: 1280, height: 820)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Sök efter ny stjärnkatalog…") { model.catalogUpdater.check(interactive: true) }
+            }
             CommandGroup(after: .toolbar) {
                 Button("Återställ kamera") { model.reset() }.keyboardShortcut("0")
                 Toggle("Visa namn", isOn: $model.labelsEnabled).keyboardShortcut("l")
@@ -267,7 +273,9 @@ struct ContentView: View {
                     if model.filter.thinCore {
                         Text("Alla stjärnor inom \(Int(model.filter.fullRadius)) ly").font(.caption)
                         Slider(value: $model.filter.fullRadius, in: 0...30, step: 5)
-                        Text("Katalogen är redan glesad: alla stjärnor inom 30 ly från Solen och kärnvärldarna, sedan bara allt ljusstarkare ut mot 326 ly. Här kan du gallra ännu mer genom att minska radien. Namngivna stjärnor, blotta-ögat-stjärnor, exoplanetvärdar, Koïnon-stjärnor och stjärnor i handelsstråken behålls.")
+                        Text(model.filter.homeworldCentres.isEmpty
+                             ? "Katalogen är redan glesad: alla stjärnor inom 30 ly från Solen, sedan bara allt ljusstarkare ut mot 326 ly. Här kan du gallra ännu mer genom att minska radien. Namngivna stjärnor, blotta-ögat-stjärnor och exoplanetvärdar behålls."
+                             : "Katalogen är redan glesad: alla stjärnor inom 30 ly från Solen och kärnvärldarna, sedan bara allt ljusstarkare ut mot 326 ly. Här kan du gallra ännu mer genom att minska radien. Namngivna stjärnor, blotta-ögat-stjärnor, exoplanetvärdar, Koïnon-stjärnor och stjärnor i handelsstråken behålls.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Toggle("Endast pålitliga avstånd", isOn: $model.filter.reliableOnly)
@@ -335,7 +343,7 @@ struct ContentView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Divider()
-                Text("\(model.stars.count.formatted()) katalogposter\n\(model.gpuName)\nMetal-rendering · lokal katalog")
+                Text("\(model.stars.count.formatted()) katalogposter\n\(model.gpuName)\nMetal-rendering · \(model.catalogLabel)")
                     .font(.caption).foregroundStyle(.secondary)
                 Text("Jordsynlighet använder katalogens magnitud från Jorden, eller från fokuspunkten när en annan stjärna är vald (M_G0 + 5 log10(d/10 pc), utan extinktion längs den linjen), inte ljusstyrka från kamerans position.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -530,19 +538,11 @@ extension AppModel {
 
 /// Stable label colour per Koinon affiliation; unaffiliated chart stars are a muted gold.
 func koinonColor(_ affiliation: String?) -> Color {
-    switch affiliation?.split(separator: "/").first.map(String.init) {
-    case "Velari": Color(red: 0.55, green: 0.8, blue: 1.0)
-    case "Kyrosin": Color(red: 1.0, green: 0.62, blue: 0.35)
-    case "Nym": Color(red: 0.75, green: 0.6, blue: 1.0)
-    case "Mesan": Color(red: 0.5, green: 0.95, blue: 0.6)
-    case "Solborna": Color(red: 1.0, green: 0.9, blue: 0.45)
-    case "Torum": Color(red: 0.95, green: 0.5, blue: 0.7)
-    case "Herisson": Color(red: 0.45, green: 0.9, blue: 0.95)
-    case "Rukhan": Color(red: 1.0, green: 0.45, blue: 0.4)
-    case "Sayim": Color(red: 0.8, green: 0.95, blue: 0.4)
-    case .some: Color(red: 0.85, green: 0.85, blue: 0.85)
-    case nil: Color(red: 0.85, green: 0.75, blue: 0.5)
+    guard let key = affiliation?.split(separator: "/").first.map(String.init) else { return Color(red: 0.85, green: 0.75, blue: 0.5) }
+    guard let hex = koinonAffiliationColors[key], let rgb = UInt32(hex.dropFirst(), radix: 16) else {
+        return Color(red: 0.85, green: 0.85, blue: 0.85)
     }
+    return Color(red: Double((rgb >> 16) & 255) / 255, green: Double((rgb >> 8) & 255) / 255, blue: Double(rgb & 255) / 255)
 }
 
 func koinonColonyTitle(_ colony: String) -> String {

@@ -1,5 +1,5 @@
 {
-  "description": "Large HII regions, reflection nebulae and dark clouds 2000-5500 ly out (toward Niva and Tal'Ashan and in the solar 4500 ly sphere), with literature distances. Coordinates come from SIMBAD; ra_deg/dec_deg are fallback ICRS centres.",
+  "description": "Large HII regions, reflection nebulae and dark clouds 2000-5500 ly out (in the solar 4500 ly sphere and beyond; objects outside the configured coverage are dropped by fetch_nebulae.py), with literature distances. Coordinates come from SIMBAD; ra_deg/dec_deg are fallback ICRS centres.",
   "objects": [
     {"id": "m8", "name": "Lagunnebulosan (M8)", "designations": ["M 8", "NGC 6523", "Sh 2-25", "Lagoon Nebula"], "type": "emission", "simbad": "M 8", "ra_deg": 270.904, "dec_deg": -24.387, "distance_pc": 1272, "distance_err_pc": 30, "distance_source": "Zucker et al. 2020 (Lagoon, 2020A&A...633A..51Z)", "angular_major_arcmin": 90, "angular_minor_arcmin": 40, "size_source": "SEDS 90'x40'"},
     {"id": "m20", "name": "Trifidnebulosan (M20)", "designations": ["M 20", "NGC 6514", "Sh 2-30", "Trifid Nebula"], "type": "emission", "simbad": "M 20", "ra_deg": 270.675, "dec_deg": -22.971, "distance_pc": 1210, "distance_err_pc": 30, "distance_source": "Zucker et al. 2020 (M20, 2020A&A...633A..51Z)", "angular_major_arcmin": 28, "angular_minor_arcmin": 28, "size_source": "SEDS 28'"},

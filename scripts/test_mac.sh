@@ -4,10 +4,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_ROOT="$ROOT/builds"
 SMOKE="$BUILD_ROOT/SmokeTests"
 mkdir -p "$SMOKE" "$BUILD_ROOT/ModuleCache"
-cp "$ROOT/data/nebulae.json" "$ROOT/mac/Catalog/nebulae.json"
 # The Koinon layer: the private chart when available, otherwise the public subset.
 source "$ROOT/scripts/koinon_source.sh"
 cp "$KOINON_CHART" "$ROOT/mac/Catalog/koinon.json"
+cp "$NEBULAE" "$ROOT/mac/Catalog/nebulae.json"
 cp "$ROOT/data/exoplanets/systems.json" "$ROOT/mac/Catalog/planets.json"
 # Star-system descriptions (data/systems/*.json) for the system, planet and surface views.
 rm -rf "$ROOT/mac/Catalog/systems" && mkdir -p "$ROOT/mac/Catalog/systems"
@@ -22,6 +22,8 @@ xcrun metallib "$SMOKE/Stars.air" "$SMOKE/Nebulae.air" "$SMOKE/Worlds.air" -o "$
 xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     -module-cache-path "$BUILD_ROOT/ModuleCache" \
     "$ROOT/mac/Sources/GalaxyCatalog/Catalog.swift" \
+    "$ROOT/mac/Sources/GalaxyCatalog/CatalogStore.swift" \
+    "$ROOT/mac/Sources/GalaxyCatalog/CatalogDownloader.swift" \
     "$ROOT/mac/App/SceneMath.swift" \
     "$ROOT/mac/App/SceneInteraction.swift" \
     "$ROOT/mac/App/Nebulae.swift" \
@@ -29,6 +31,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/Planets.swift" \
     "$ROOT/mac/App/NebulaRenderer.swift" \
     "$ROOT/mac/App/AppModel.swift" \
+    "$ROOT/mac/App/CatalogUpdates.swift" \
     "$ROOT/mac/App/StarPhysics.swift" \
     "$ROOT/mac/App/StarSystems.swift" \
     "$ROOT/mac/App/GeneratedSystems.swift" \
@@ -41,4 +44,8 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/WorldSky.swift" \
     "$ROOT/mac/SmokeTests/SkySmoke.swift" \
     "$ROOT/mac/SmokeTests/main.swift" -o "$SMOKE/metal-smoke"
+# Star data: GS_CATALOG_DIR when set (full public or private catalog), else the starter in mac/Catalog.
+if [[ -z "${GS_CATALOG_DIR:-}" && "$KOINON_PRIVATE" == 1 && -f "$KOINON_DATA/catalog/manifest.json" ]]; then
+    export GS_CATALOG_DIR="$KOINON_DATA/catalog"
+fi
 "$SMOKE/metal-smoke" "$ROOT" "$SMOKE/Stars.metallib"
