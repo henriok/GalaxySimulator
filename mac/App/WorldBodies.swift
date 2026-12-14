@@ -86,6 +86,28 @@ extension WorldRenderer {
     }
 }
 
+@MainActor
+extension WorldRenderer {
+    /// Planet view via PlanetKit: the app's sky (matched to PlanetKit's camera), then PlanetKit's planet and star
+    /// in a second pass on the same drawable. Ends the frame's encoder; false (encoder untouched) when PlanetKit
+    /// cannot build this planet, so the caller falls back to `drawPlanet`.
+    func drawPlanetKit(_ f: WorldFrame, view: MTKView, command: MTLCommandBuffer, pass: MTLRenderPassDescriptor,
+                       bridge: PlanetKitBridge, system: StarSystem, planet: Planet) -> Bool {
+        let camera = world.camera
+        guard let lens = bridge.lens(planet: planet, system: system, camera: camera, size: view.drawableSize) else { return false }
+        drawSpaceBackdrop(f, camera: camera, frame: Self.eclipticFrame, exposure: 1, lens: lens)
+        f.encoder.endEncoding()
+        let position = schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days)
+        let toStar = simd_normalize(-position)
+        let spin = spinAngle(rotationHours: planet.rotationHours, days: world.days)
+        let tilt = -Float(planet.axialTiltDeg ?? 0)
+        world.planetOrientation = PlanetKitBridge.orientation(spec: tilt, spin: spin)
+        _ = bridge.encode(view, command: command, pass: pass, planet: planet, system: system,
+                          camera: camera, toStar: toStar, spin: spin)
+        return true
+    }
+}
+
 extension simd_double3x3 {
     init(_ m: simd_float4x4) {
         self.init(columns: (SIMD3<Double>(SIMD3<Float>(m.columns.0.x, m.columns.0.y, m.columns.0.z)),

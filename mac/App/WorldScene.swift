@@ -12,10 +12,13 @@ struct WorldFrame {
 @MainActor
 extension WorldRenderer {
     /// Space backdrop for the system and planet views: the procedural Milky Way and the catalog stars at infinity.
-    func drawSpaceBackdrop(_ f: WorldFrame, camera: WorldCamera, frame: simd_float4x4, exposure: Float) {
-        let view = camera.view()
+    /// `lens` replaces the camera's view and field of view (PlanetKit's camera in the planet view).
+    func drawSpaceBackdrop(_ f: WorldFrame, camera: WorldCamera, frame: simd_float4x4, exposure: Float,
+                           lens: (view: simd_float4x4, fovY: Float)? = nil) {
+        let view = lens?.view ?? camera.view()
         var rotationOnly = view; rotationOnly.columns.3 = SIMD4(0, 0, 0, 1)
-        let projection = perspective(aspect: Float(f.size.width / max(f.size.height, 1)), near: 0.1, far: 10)
+        let projection = perspective(aspect: Float(f.size.width / max(f.size.height, 1)), near: 0.1, far: 10,
+                                     fov: lens?.fovY ?? .pi / 4)
         var viewProjection = projection * rotationOnly
         var sky = SkyUniforms()
         let pole = frame * SIMD4(SIMD3<Float>(galacticNorthPole), 0), centre = frame * SIMD4(SIMD3<Float>(world.skyGalacticCentre), 0)

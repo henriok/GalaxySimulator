@@ -13,6 +13,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - "Om data och källor" in the app menu (and the "Källor" link in the sidebar) shows the licences and the attributions for Gaia, NASA Exoplanet Archive, SIMBAD and VizieR.
 - An interrupted catalog download (cancelled, or the network dropped) continues where it stopped next time, instead of starting over. `scripts/check_catalog_download.sh` tests this against the published catalog.
 - Launch arguments `planet:star:<index>/<planet>` and `surface:star:<index>/<planet>` open forged planets directly.
+- Forged planets are now drawn by PlanetKit in the planet view: real terrain from plate tectonics, erosion, climate and biomes, with clouds, haze and atmosphere from the FAB code and seed. The star's colour, brightness and size on the sky come from the system. The app's own sky (stars, nebulae, the Milky Way) stays behind the planet. Solsystemet and the known exoplanets still use the built-in renderer. `defaults write se.wannheden.galaxysimulator GSBuiltInPlanets -bool YES` switches back to the built-in renderer.
 
 ### Changed
 - The public catalog and repository leave out the private Koïnon world-building data: homeworld skies, bubbles, trade corridors, the sphere around Niva and the brightness seen from the homeworlds. Only Solen and the Solborna colonies (α Centauri A/B, Tau Ceti) remain. That data now lives in the private `Koinon-data` repository, and the app reads it when that repository is present.

@@ -1,0 +1,108 @@
+import MetalKit
+import PlanetCore
+import PlanetRender
+import simd
+
+/// Planet view through PlanetKit (host mode) for planets with a FAB code and seed.
+/// The app draws the sky first; PlanetKit then draws the planet and its star into the same drawable.
+@MainActor
+final class PlanetKitBridge {
+    private let device: MTLDevice
+    private let format: RenderTargetFormat
+    private var renderer: PlanetRenderer?
+    private var key = ""
+
+    init(device: MTLDevice, view: MTKView) {
+        self.device = device
+        format = RenderTargetFormat(color: view.colorPixelFormat, depth: view.depthStencilPixelFormat, sampleCount: view.sampleCount)
+    }
+
+    /// Whether PlanetKit renders this planet (forged planets with a valid FAB code).
+    /// `defaults write se.wannheden.galaxysimulator GSBuiltInPlanets -bool YES` keeps the built-in planet renderer.
+    static func handles(_ planet: Planet) -> Bool {
+        guard !UserDefaults.standard.bool(forKey: "GSBuiltInPlanets") else { return false }
+        guard let fab = planet.fab, planet.seed != nil else { return false }
+        return FABCode(fab) != nil
+    }
+
+    static func spec(for planet: Planet, star: StarSystem.Star) -> PlanetSpec? {
+        guard let text = planet.fab, let fab = FABCode(text), let seed = planet.seed else { return nil }
+        var spec = PlanetSpec.preset(fab, seed: seed, civilisation: false)
+        spec.name = planet.name
+        spec.radiusKm = planet.radiusEarth * 6371
+        // PlanetKit tilts +angle about z, the app -angle: negate so both describe the same pole.
+        spec.axialTiltDeg = -Float(planet.axialTiltDeg ?? 0)
+        spec.starTemperatureK = Float(star.teffK)
+        spec.insolation = Float(insolation(luminositySolar: star.luminositySolar, distanceAu: planet.semiMajorAxisAu))
+        let angular = stellarAngularRadius(radiusSolar: star.radiusSolar, distanceAu: planet.semiMajorAxisAu)
+        spec.starAngularDiameterDeg = Float(2 * angular * 180 / .pi)
+        if let rings = planet.rings {
+            spec.hasRings = true
+            spec.ringInnerRadii = rings.innerRadius
+            spec.ringOuterRadii = rings.outerRadius
+        } else if spec.fab.physical != "N" {
+            spec.hasRings = false
+        }
+        return spec
+    }
+
+    private func renderer(for planet: Planet, system: StarSystem) -> PlanetRenderer? {
+        let id = "\(system.id)/\(planet.id)"
+        if id == key, let renderer { return renderer }
+        guard let spec = Self.spec(for: planet, star: system.star) else { return nil }
+        do {
+            // Synchronous global layer (PlanetKit's default): ~0.7 s for a solid world in Release, once per planet.
+            let made = try PlanetRenderer(device: device, spec: spec)
+            made.spinSpeed = 1
+            try made.prepareHost(format: format)
+            renderer = made; key = id
+            return made
+        } catch {
+            NSLog("PlanetKit: %@ failed: %@", planet.name, String(describing: error))
+            renderer = nil; key = ""
+            return nil
+        }
+    }
+
+    /// The app's orbit camera as PlanetKit's: same direction from the planet centre, altitude in radii.
+    static func orbitCamera(_ camera: WorldCamera) -> PlanetRender.OrbitCamera {
+        var orbit = PlanetRender.OrbitCamera()
+        // App: (sin yaw cos pitch, sin pitch, cos yaw cos pitch); PlanetKit: (cos pitch cos yaw', sin pitch, cos pitch sin yaw').
+        orbit.yaw = .pi / 2 - camera.yaw
+        orbit.pitch = camera.pitch
+        orbit.altitude = max(camera.radius - 1, 1e-5)
+        return orbit
+    }
+
+    /// Spin angle in radians (the app's clock) -> PlanetKit time with spinSpeed 1.
+    func encode(_ view: MTKView, command: MTLCommandBuffer, pass: MTLRenderPassDescriptor, planet: Planet, system: StarSystem,
+                camera: WorldCamera, toStar: SIMD3<Double>, spin: Double) -> Bool {
+        guard let renderer = renderer(for: planet, system: system) else { return false }
+        renderer.camera = Self.orbitCamera(camera)
+        renderer.sunDirection = toStar
+        renderer.time = spin
+        pass.colorAttachments[0].loadAction = .load
+        pass.depthAttachment.loadAction = .clear
+        do {
+            try renderer.encode(into: command, pass: pass, size: view.drawableSize, options: HostFrameOptions(drawStars: false, drawSun: true))
+            return true
+        } catch {
+            NSLog("PlanetKit: encode failed: %@", String(describing: error))
+            return false
+        }
+    }
+
+    /// PlanetKit's view matrix and field of view for this frame, so the sky behind matches its camera.
+    func lens(planet: Planet, system: StarSystem, camera: WorldCamera, size: CGSize) -> (view: simd_float4x4, fovY: Float)? {
+        guard let renderer = renderer(for: planet, system: system) else { return nil }
+        renderer.camera = Self.orbitCamera(camera)
+        let matrices = renderer.cameraMatrices(size: size)
+        return (matrices.view, Float(matrices.fovY))
+    }
+
+    /// PlanetKit's body orientation (tilt about z, then spin about y), for surface picking.
+    static func orientation(spec tiltDeg: Float, spin: Double) -> simd_double3x3 {
+        let m = rotation(axis: SIMD3(0, 0, 1), angle: tiltDeg * .pi / 180) * rotation(axis: SIMD3(0, 1, 0), angle: Float(spin))
+        return simd_double3x3(m)
+    }
+}

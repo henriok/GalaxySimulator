@@ -17,6 +17,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     var nebulaCount = 0
     private var nebulaFilterKey: NebulaFilter?
     private var startTime = Date()
+    private var planetKit: PlanetKitBridge?
 
     init(view: MTKView, model: AppModel, world: WorldState) throws {
         guard let device = view.device, let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary() else {
@@ -28,6 +29,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         let ring = ringMesh()
         ringBuffer = ring.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
         super.init()
+        planetKit = PlanetKitBridge(device: device, view: view)
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
@@ -86,7 +88,14 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
             switch world.displayed {
             case .system: drawSystem(frame, system: system)
             case .planet(_, let id):
-                if let planet = system.planets.first(where: { $0.id == id }) { drawPlanet(frame, system: system, planet: planet) }
+                guard let planet = system.planets.first(where: { $0.id == id }) else { break }
+                if PlanetKitBridge.handles(planet), let planetKit,
+                   drawPlanetKit(frame, view: view, command: command, pass: pass, bridge: planetKit, system: system, planet: planet) {
+                    command.present(drawable)
+                    command.commit()
+                    return
+                }
+                drawPlanet(frame, system: system, planet: planet)
             case .surface(_, let id):
                 if let planet = system.planets.first(where: { $0.id == id }) { drawSurface(frame, system: system, planet: planet) }
             case .galaxy: break

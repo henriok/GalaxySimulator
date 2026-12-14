@@ -22,6 +22,7 @@ extension Planet {
             surface: giant ? nil : forgedSurface(f: f, b: b, teq: p.equilibriumK, rng: &rng))
         planet.eqTempK = p.equilibriumK
         planet.fab = p.fab
+        planet.seed = p.seed
         return planet
     }
 }

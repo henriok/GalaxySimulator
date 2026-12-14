@@ -80,6 +80,8 @@ struct Planet: Sendable, Decodable, Identifiable {
     var eqTempK: Double? = nil
     /// FAB code (physical, atmosphere, biology) for forged planets.
     var fab: String? = nil
+    /// SystemForge seed for forged planets: with `fab` it fully determines the PlanetKit planet.
+    var seed: UInt64? = nil
 
     private enum CodingKeys: String, CodingKey {
         case id, name, type, semiMajorAxisAu, eccentricity, inclinationDeg, periodDays, meanAnomalyDeg, radiusEarth, massEarth
