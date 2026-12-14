@@ -1,0 +1,138 @@
+# Plan: distribute the app and the star catalog separately
+
+Status: draft for approval (2026-12-14). Nothing below is built yet.
+
+## Decisions so far
+
+| Question | Decision |
+|---|---|
+| Hosting | GitHub Releases in `henriok/GalaxySimulator` |
+| Audience | Public |
+| Updates | Sparkle for the app; the app checks for new catalogs itself |
+| Catalog size | Ship the full catalog as built (no slimmed distribution database) |
+
+## Current state
+
+- The app bundle (373 MB) contains `Catalog/` (368 MB): `metadata.sqlite` 368 MB, `stars.bin` 17 MB, JSON for nebulae, Koïnon, planets and systems, and `manifest.json` with SHA-256 per file.
+- `AppModel` loads the catalog from `Bundle.main.resourceURL/Catalog`.
+- Signing is ad hoc (`CODE_SIGN_IDENTITY = "-"`), hardened runtime is off, and there is no Sparkle and no release script.
+- Compressed with Apple Archive (LZFSE) the catalog is about 140 MB (gzip: 126 MB + 13 MB).
+
+## Target
+
+```
+GitHub Releases
+├── v0.10.0             Galaxy Simulator-0.10.0.zip  (app, ~5–10 MB, notarised)
+│                       appcast.xml entry (Sparkle, EdDSA signed)
+└── catalog-2026.12.08  galaxy-catalog-2026.12.08.aar (~140 MB)
+                        catalog-manifest.json
+```
+
+`catalog-manifest.json` (fetched first, small):
+
+```json
+{ "catalogVersion": "2026.12.08", "schemaVersion": 1, "minAppVersion": "0.10.0",
+  "archive": { "name": "galaxy-catalog-2026.12.08.aar", "bytes": 146000000, "sha256": "…" },
+  "files": { "stars.bin": { "bytes": 17456376, "sha256": "…" }, "metadata.sqlite": { … } } }
+```
+
+The app needs a fixed URL for the latest catalog. `releases/latest/download/…` does not work, because app releases are also marked latest. Instead the app reads `catalog-manifest.json` from a dedicated release tagged `catalog-latest`, whose assets are replaced on each catalog release (no git push needed).
+
+## Steps
+
+### 1. Catalog location in the app
+- New `CatalogStore`: resolves the active catalog directory in this order:
+  1. `-GSCatalogDirectory <path>` (development and tests);
+  2. `~/Library/Application Support/Galaxy Simulator/Catalog/<catalogVersion>/` (installed);
+  3. the bundled starter catalog.
+- `AppModel` loads from `CatalogStore.activeDirectory` instead of the bundle.
+- Debug builds keep reading `mac/Catalog/` through the launch argument set in the scheme.
+
+### 2. Starter catalog in the bundle
+- `scripts/build_starter_catalog.py`: Solen, all Koïnon stars, stars within ~50 ly and the brightest named stars (a few thousand rows), same schema, so the app works offline and on first launch.
+- Bundle carries the starter catalog only; Release app drops to a few MB.
+
+### 3. Download and install
+- First launch with only the starter catalog: a sheet "Ladda ner stjärnkatalogen (≈ 140 MB)" with progress, cancel and resume (`URLSession` download task with resume data).
+- Verify the archive SHA-256, extract with Apple Archive into a temporary directory, verify each file against the manifest, then move into place atomically and switch the active version. Keep the previous version until the new one has loaded once; then delete it.
+- Free-space check before downloading (archive + extracted ≈ 520 MB).
+- A menu item "Sök efter ny stjärnkatalog…" and a check at launch (at most daily). Only catalogs with a matching `schemaVersion` and `minAppVersion ≤ app version` are offered.
+
+### 4. Catalog release script
+- `scripts/release_catalog.sh <catalogVersion>`: builds the archive (`aa archive -a lzfse`), writes the manifest, creates the GitHub release `catalog-<version>` with `gh release create`, uploads both files and re-points `catalog-latest`.
+- Schema changes bump `schemaVersion`; the app refuses catalogs with a newer schema and asks for an app update.
+
+### 5. App release (signing, notarisation, Sparkle)
+- Developer ID signing and hardened runtime in the Release configuration; follow the `notarize-mac-app` skill.
+- Add Sparkle (Swift package), `SUFeedURL` pointing at `appcast.xml` on GitHub Pages or a release asset, EdDSA key stored in 1Password (never in the repo), public key in Info.plist.
+- `scripts/release_app.sh <version>`: archive, sign, notarise, staple, zip, sign the update, append to the appcast, `gh release create v<version>`.
+- Version and changelog through the `versioning-and-changelog` skill.
+
+### 6. Attribution and licence page
+- In-app "Om data och källor" and a `DATA_SOURCES.md` in the release notes:
+  ESA/Gaia/DPAC (Gaia DR4 acknowledgement text), NASA Exoplanet Archive, SIMBAD (CDS), nebula sources.
+- Choose and state a licence for the app code and for the derived catalog (to decide).
+
+### 7. Tests
+- Unit tests for `CatalogStore` (resolution order, version selection, atomic switch, corrupt archive rejected).
+- `scripts/test_mac.sh` runs against the starter catalog and against the full catalog via `-GSCatalogDirectory`.
+- Manual check on a clean user account: install, first launch offline (starter), download, relaunch, update path.
+
+## Open questions
+
+0. **Koïnon in public builds** – decided 2026-12-14, see "Public vs. private content" below.
+1. Licence for the code and the derived catalog (public release needs one).
+2. Starter catalog contents: is ~50 ly plus Koïnon and bright named stars enough?
+3. Minimum macOS: the app targets macOS 27; keep that?
+4. (Answered: see "Public vs. private content".)
+5. Sparkle feed location: GitHub Pages (needs Pages enabled) or a release asset.
+
+## Public vs. private content
+
+Decision: the distributed app and catalog contain **no Koïnon content except
+Solen and the nearby stars the Solborna have colonised** (today Alfa Centauri A
+and Tau Ceti in `star_chart.json`, affiliation `Solborna`; Alfa Centauri B is
+listed with no affiliation and counts as part of the same system).
+
+Koïnon leaks through more than `koinon.json`, so a public build needs:
+
+| Leak | Where | Public build |
+|---|---|---|
+| Koïnon stars, names, affiliations, homeworld flags | `koinon.json` (356 stars) | Filter to Solborna stars and Solen (`scripts/build_public_koinon.py`) |
+| Brightness and visibility from homeworlds | `metadata.sqlite`: `apparent_mag_niva`, `apparent_mag_talashan`, `apparent_mag_kargavagga`, `visible_from` | Drop the columns (keep `apparent_mag_sun`) |
+| Catalog shape that reveals the homeworlds | layers `gaia_dr4_homeworld` (14 k), `gaia_dr4_corridor` (84 k), the 1000 pc sphere around Niva, and `layer`/`selection` values naming them | Decide: drop these stars, or keep them but rename layers to neutral names (the dense regions still hint at the locations) |
+| Code paths | `Koinon.swift`, homeworld bubbles, Koïnon labels and toggles | Hidden when no private Koïnon data is installed |
+| Narrative systems | `data/systems/` (only `sol.json` today) | Only Sol and Solborna colonies ship |
+| PlanetKit / PlanetGen | `PlanetCore/Catalogue.swift` lists Koïnon bodies (Tharam, Ak'dor, Niva, Vitas, Karga Vagga, Selyx 3, Tal'Ashan); both repos are **public** | Already public today; move the Koïnon catalogue out of PlanetKit if it should stay private |
+
+Private Koïnon data then becomes an optional overlay: a separate, non-public
+package (`koinon-private.aar`) installed into Application Support on your own
+machines, read by the same app. Public and private builds are the same binary.
+
+GitHub note: `henriok/GalaxySimulator` is **private**, and release assets in a
+private repo are not downloadable without a token.
+
+Decided 2026-12-14:
+
+- **Dense regions:** the public catalog drops the corridor, homeworld-bubble
+  and Niva-sphere stars; only the Sun-centred layers remain.
+- **PlanetKit:** the Koïnon bodies move out of the public PlanetKit catalogue
+  (issue in `henriok/PlanetKit`); Galaxy Simulator supplies them from the
+  private overlay instead.
+- **Repository:** `henriok/GalaxySimulator` becomes public after the Koïnon
+  data has moved out. Koïnon data is in the git history (3 commits touch
+  `data/koinon/`, the Koïnon plan and the Rilani scripts; 44 commits in
+  total), so removing the files is not enough. Options, to choose before
+  publishing:
+  1. rewrite history with `git filter-repo` to drop the Koïnon paths (and
+     the homeworld columns/layers if they were committed in catalog builds),
+     then force-push; or
+  2. publish a fresh repo from a clean snapshot and keep the current one
+     private as the archive.
+  Recommended: option 2 (no force-push, no risk of a missed path in history).
+- The private overlay (Koïnon chart, homeworld layers, narrative systems,
+  Rilani tools) moves to a separate private repo, e.g. `henriok/Koinon-data`.
+
+## Order of work
+
+1 → 2 → 3 (app can run from Application Support), 4 (first catalog release), 5 (first public app release), 6 and 7 alongside. Estimated as one longer session for 1–4 and one for 5–6.
