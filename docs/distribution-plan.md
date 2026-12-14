@@ -45,7 +45,7 @@ The app needs a fixed URL for the latest catalog. `releases/latest/download/…`
 | 1. Catalog location | Done: `CatalogStore` (launch argument / user default `GSCatalogDirectory`, installed, bundled). JSON layers link stars by catalog id, not render index. |
 | 2. Starter catalog | Done: `scripts/build_starter_catalog.py`, 11,738 stars (≤ 50 ly, V ≤ 6.5, named, exoplanet hosts), 12 MB in `mac/Catalog`. |
 | 3. Download and install | Done: `CatalogDownloader` (size, SHA-256, `aa extract`, per-file checksums, atomic move, prune after next launch) and the sheet in `CatalogUpdates.swift`; menu "Sök efter ny stjärnkatalog…". Resume of interrupted downloads is not implemented yet. |
-| 4. Catalog release script | Done: `scripts/release_catalog.sh <version> [--publish]`. The public catalog (144,184 stars) packs to 58.5 MB. Not published yet. |
+| 4. Catalog release script | Done: `scripts/release_catalog.sh <version> [--publish]`. The public catalog (144,184 stars) packs to 58.5 MB. Published as `catalog-2026.12.14`; `catalog-latest` holds its manifest. |
 | 5–7 | Open. |
 
 The public catalog is `builds/CatalogPublic` (`scripts/build_public_catalog.py` then `export_mac_catalog_v2.py --source builds/CatalogV2/public/catalog.sqlite --output builds/CatalogPublic`). On the author's machine `build_mac.sh` points the app at the private catalog in `Koinon-data/catalog` through the `GSCatalogDirectory` user default; `GALAXY_PUBLIC=1` forces the public data everywhere.

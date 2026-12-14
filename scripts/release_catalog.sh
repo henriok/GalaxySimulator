@@ -15,6 +15,9 @@ VERSION="${1:?usage: release_catalog.sh <catalogVersion> [--publish]}"
 PUBLISH="${2:-}"
 [[ "$VERSION" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$ ]] || { echo "Version must look like 2026.12.14 or 2026.12.14.1" >&2; exit 1; }
 MIN_APP="$(grep -m1 -o 'MARKETING_VERSION = [0-9.]*' "$ROOT/mac/GalaxySimulator.xcodeproj/project.pbxproj" | awk '{print $3}')"
+if [[ "$PUBLISH" == "--publish" ]] && gh release view "catalog-$VERSION" -R "$REPO" >/dev/null 2>&1; then
+    echo "catalog-$VERSION is already published; use a new version such as $VERSION.1" >&2; exit 1
+fi
 OUT="$ROOT/builds/CatalogRelease/$VERSION"
 ARCHIVE="galaxy-catalog-$VERSION.aar"
 
