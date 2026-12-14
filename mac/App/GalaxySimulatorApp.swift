@@ -16,6 +16,7 @@ struct GalaxySimulatorApp: App {
         .defaultSize(width: 1280, height: 820)
         .commands {
             CommandGroup(after: .appInfo) {
+                OpenWindowButton(title: "Om data och källor…", id: "data-sources")
                 Button("Sök efter ny stjärnkatalog…") { model.catalogUpdater.check(interactive: true) }
             }
             CommandGroup(after: .toolbar) {
@@ -33,7 +34,19 @@ struct GalaxySimulatorApp: App {
                 Button("Upp en nivå") { model.world.goUp(app: model) }.keyboardShortcut(.upArrow, modifiers: [.command])
             }
         }
+        Window("Om data och källor", id: "data-sources") {
+            DataSourcesView(source: model.catalogSource, starCount: model.stars.count).preferredColorScheme(.dark)
+        }
+        .windowResizability(.contentSize)
     }
+}
+
+/// Menu commands cannot read `openWindow` from the scene, so a tiny view does it.
+private struct OpenWindowButton: View {
+    @Environment(\.openWindow) private var openWindow
+    let title: String
+    let id: String
+    var body: some View { Button(title) { openWindow(id: id) } }
 }
 
 struct ContentView: View {
@@ -222,7 +235,10 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 22) {
                 VStack(alignment: .leading) {
                     Text("Galaxy Simulator").font(.title2.bold())
-                    Text("Gaia DR3 · lokal stjärnkarta").font(.caption).foregroundStyle(.secondary)
+                    HStack(spacing: 4) {
+                        Text("Gaia DR4 · lokal stjärnkarta ·")
+                        OpenWindowButton(title: "Källor", id: "data-sources").buttonStyle(.link)
+                    }.font(.caption).foregroundStyle(.secondary)
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     TextField("Sök namn, HIP, HD, Gaia, nebulosa, Koïnon…", text: $model.query)

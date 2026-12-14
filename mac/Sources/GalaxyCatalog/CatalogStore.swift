@@ -117,7 +117,8 @@ public struct CatalogStore: Sendable {
     public func prune(keeping version: String) {
         let fm = FileManager.default
         guard let names = try? fm.contentsOfDirectory(atPath: installRoot.path) else { return }
-        for name in names where name != version && !name.hasPrefix(".") {
+        // Leftovers: older versions, staging directories, resume data for versions no longer offered.
+        for name in names where name != version && (!name.hasPrefix(".") || name.hasPrefix(".staging-") || name.hasPrefix(".resume-")) {
             try? fm.removeItem(at: installRoot.appendingPathComponent(name))
         }
     }

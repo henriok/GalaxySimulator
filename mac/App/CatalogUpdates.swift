@@ -86,6 +86,8 @@ final class CatalogUpdater {
                 state = .available(manifest)
             } catch let error as URLError where error.code == .cancelled {
                 state = .available(manifest)
+            } catch let error as URLError where downloader.canResume(manifest) {
+                state = .failed("Hämtningen avbröts (\(error.localizedDescription)). Den fortsätter där den slutade nästa gång.")
             } catch {
                 state = .failed(error.localizedDescription)
             }
@@ -93,6 +95,9 @@ final class CatalogUpdater {
     }
 
     func cancel() { task?.cancel() }
+
+    /// A partial download of this version is saved and can continue where it stopped.
+    func canResume(_ manifest: CatalogReleaseManifest) -> Bool { downloader.canResume(manifest) }
 
     func decline() {
         if case .available(let manifest) = state { UserDefaults.standard.set(manifest.catalogVersion, forKey: Self.declinedKey) }
@@ -152,7 +157,8 @@ struct CatalogUpdateSheet: View {
             Text("Data: ESA/Gaia/DPAC, SIMBAD (CDS), NASA Exoplanet Archive · CC BY-SA 4.0").font(.caption).foregroundStyle(.secondary)
             buttons {
                 Button("Inte nu") { updater.decline() }
-                Button("Ladda ner") { updater.download(manifest) }.keyboardShortcut(.defaultAction)
+                Button(updater.canResume(manifest) ? "Fortsätt hämtningen" : "Ladda ner") { updater.download(manifest) }
+                    .keyboardShortcut(.defaultAction)
             }
         case .downloading(let manifest, let fraction):
             ProgressView(value: fraction) {

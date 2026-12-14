@@ -95,6 +95,9 @@ final class CatalogStoreTests: XCTestCase {
         XCTAssertEqual(store.installedVersions().map(\.version), ["2026.12.14.1", "2026.12.14", "2026.12.9"])
         XCTAssertEqual(CatalogStore.compareVersions("2026.12.9", "2026.12.14"), .orderedAscending)
         XCTAssertEqual(CatalogStore.compareVersions("0.10.0", "0.9.1"), .orderedDescending)
+        // Leftovers from interrupted installs go too.
+        try FileManager.default.createDirectory(at: root.appendingPathComponent(".staging-x"), withIntermediateDirectories: true)
+        try Data([1]).write(to: root.appendingPathComponent(".resume-2026.12.9"))
         store.prune(keeping: "2026.12.14.1")
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path), ["2026.12.14.1"])
     }

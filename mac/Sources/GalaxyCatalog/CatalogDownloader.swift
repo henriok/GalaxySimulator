@@ -75,13 +75,38 @@ public struct CatalogDownloader: Sendable {
     }
 
     /// Downloads the archive with progress (0...1), verifies it and installs it. Returns the installed directory.
+    /// An interrupted download (cancel, lost network) resumes from `resumeFile(for:)` on the next attempt.
     public func install(_ manifest: CatalogReleaseManifest, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
-        let (file, response) = try await session.download(from: manifest.archive.url, delegate: ProgressDelegate(progress))
+        let resume = resumeFile(for: manifest)
+        let stored = try? Data(contentsOf: resume)
+        try? FileManager.default.removeItem(at: resume)
+        let file: URL, response: URLResponse
+        do {
+            (file, response) = try await ResumableDownload(session: session, url: manifest.archive.url, totalBytes: manifest.archive.bytes, progress: progress)
+                .run(resumeData: stored)
+        } catch let error as ResumableDownload.Interrupted {
+            if let data = error.resumeData {
+                try? FileManager.default.createDirectory(at: store.installRoot, withIntermediateDirectories: true)
+                try? data.write(to: resume)
+            }
+            throw error.underlying
+        }
         defer { try? FileManager.default.removeItem(at: file) }
-        if let http = response as? HTTPURLResponse, http.statusCode != 200 {
+        // 206 Partial Content when a download was resumed; the size and SHA-256 checks cover the whole file.
+        if let http = response as? HTTPURLResponse, http.statusCode != 200 && http.statusCode != 206 {
             throw CatalogError.invalid("Katalogen kunde inte hämtas (HTTP \(http.statusCode))")
         }
         return try installArchive(at: file, manifest: manifest)
+    }
+
+    /// Resume data for a partly downloaded archive of this catalog version.
+    public func resumeFile(for manifest: CatalogReleaseManifest) -> URL {
+        store.installRoot.appendingPathComponent(".resume-\(manifest.catalogVersion)")
+    }
+
+    /// True when a partial download of this version can be resumed.
+    public func canResume(_ manifest: CatalogReleaseManifest) -> Bool {
+        FileManager.default.fileExists(atPath: resumeFile(for: manifest).path)
     }
 
     /// Verifies a downloaded archive against the manifest, extracts it and installs it atomically.
@@ -131,15 +156,65 @@ public struct CatalogDownloader: Sendable {
     }
 }
 
-private final class ProgressDelegate: NSObject, URLSessionDownloadDelegate, Sendable {
-    let report: @Sendable (Double) -> Void
-    init(_ report: @escaping @Sendable (Double) -> Void) { self.report = report }
+/// One download task with progress; on failure or cancellation it hands back resume data when the server allows it.
+struct ResumableDownload: Sendable {
+    struct Interrupted: Error { let underlying: Error; let resumeData: Data? }
 
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64,
-                    totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-        guard totalBytesExpectedToWrite > 0 else { return }
-        report(Double(totalBytesWritten) / Double(totalBytesExpectedToWrite))
+    let session: URLSession
+    let url: URL
+    /// The whole archive: a resumed task only counts the remaining bytes, so progress is offset by what is already on disk.
+    let totalBytes: Int64
+    let progress: @Sendable (Double) -> Void
+
+    func run(resumeData: Data?) async throws -> (URL, URLResponse) {
+        let box = TaskBox()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<(URL, URLResponse), Error>) in
+                let handler: @Sendable (URL?, URLResponse?, Error?) -> Void = { location, response, error in
+                    if let error {
+                        let data = (error as NSError).userInfo[NSURLSessionDownloadTaskResumeData] as? Data ?? box.resumeData
+                        continuation.resume(throwing: Interrupted(underlying: error, resumeData: data)); return
+                    }
+                    guard let location, let response else {
+                        continuation.resume(throwing: Interrupted(underlying: URLError(.unknown), resumeData: nil)); return
+                    }
+                    // The system deletes `location` when the handler returns: keep a copy.
+                    let kept = FileManager.default.temporaryDirectory.appendingPathComponent("catalog-\(UUID().uuidString).aar")
+                    do { try FileManager.default.moveItem(at: location, to: kept); continuation.resume(returning: (kept, response)) }
+                    catch { continuation.resume(throwing: Interrupted(underlying: error, resumeData: nil)) }
+                }
+                let task = resumeData.map { session.downloadTask(withResumeData: $0, completionHandler: handler) }
+                    ?? session.downloadTask(with: url, completionHandler: handler)
+                box.observe(task, totalBytes: totalBytes, progress)
+                task.resume()
+            }
+        } onCancel: { box.cancel() }
+    }
+}
+
+/// Holds the running task for the cancellation handler (which may run on any thread).
+private final class TaskBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var task: URLSessionDownloadTask?
+    private var observation: NSKeyValueObservation?
+    private var cancelled = false
+    private(set) var resumeData: Data?
+
+    func observe(_ task: URLSessionDownloadTask, totalBytes: Int64, _ report: @escaping @Sendable (Double) -> Void) {
+        lock.lock(); defer { lock.unlock() }
+        self.task = task
+        observation = task.progress.observe(\.fractionCompleted) { [weak task] _, _ in
+            guard let task, totalBytes > 0 else { return }
+            let expected = task.countOfBytesExpectedToReceive
+            let already = expected > 0 ? max(0, totalBytes - expected) : 0
+            report(min(1, Double(already + task.countOfBytesReceived) / Double(totalBytes)))
+        }
+        if cancelled { task.cancel(byProducingResumeData: { _ in }) }
     }
 
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {}
+    func cancel() {
+        lock.lock(); cancelled = true; let task = task; lock.unlock()
+        // The completion handler then receives NSURLErrorCancelled with the resume data in userInfo.
+        task?.cancel(byProducingResumeData: { _ in })
+    }
 }

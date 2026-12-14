@@ -82,7 +82,10 @@ Tests: `scripts/test_mac.sh` runs against the starter by default, against `GS_CA
 - `scripts/release_app.sh <version>`: archive, sign, notarise, staple, zip, sign the update, append to the appcast, `gh release create v<version>`.
 - Version and changelog through the `versioning-and-changelog` skill.
 
-### 6. Attribution and licence page
+### 6. Attribution and licence page (done 2026-12-15)
+`DATA_LICENSE.md` (shipped in every catalog archive) and the in-app window "Om data och källor" (app menu and sidebar link).
+Licences: MIT for code, CC BY-SA 4.0 for the derived catalog.
+
 - In-app "Om data och källor" and a `DATA_SOURCES.md` in the release notes:
   ESA/Gaia/DPAC (Gaia DR4 acknowledgement text), NASA Exoplanet Archive, SIMBAD (CDS), nebula sources.
 - Choose and state a licence for the app code and for the derived catalog (to decide).
