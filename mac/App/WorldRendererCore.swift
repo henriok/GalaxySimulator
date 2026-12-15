@@ -17,7 +17,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     var nebulaCount = 0
     private var nebulaFilterKey: NebulaFilter?
     private var startTime = Date()
-    private var planetKit: PlanetKitBridge?
+    var planetKit: PlanetKitBridge?
 
     init(view: MTKView, model: AppModel, world: WorldState) throws {
         guard let device = view.device, let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary() else {
@@ -167,7 +167,9 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         for planet in system.planets {
             let center = SIMD3<Float>(schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days))
             let radius = Float(SchematicScale.planetRadius(earthRadii: planet.radiusEarth))
-            drawBody(f, planet: planet, systemID: system.id, center: center, radius: radius, detail: 5, uniforms: &uniforms, moons: true)
+            let summary = PlanetKitBridge.handles(planet) ? planetKit?.summaryTexture(for: planet, system: system) : nil
+            drawBody(f, planet: planet, systemID: system.id, center: center, radius: radius, detail: 5, uniforms: &uniforms, moons: true,
+                     summary: summary)
         }
         f.encoder.setCullMode(.none)
         drawGlows(f, [GlowInstance(center: SIMD4(0, 0, 0, 4.2 * starRadius), color: SIMD4(starColor, 0.9))], camera: camera)

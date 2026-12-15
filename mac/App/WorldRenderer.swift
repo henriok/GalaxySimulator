@@ -64,6 +64,7 @@ struct GPUMesh {
 @MainActor
 final class WorldPipelines {
     let planet: MTLRenderPipelineState
+    let summary: MTLRenderPipelineState
     let cloud: MTLRenderPipelineState
     let atmosphere: MTLRenderPipelineState
     let ring: MTLRenderPipelineState
@@ -102,6 +103,7 @@ final class WorldPipelines {
             return try device.makeRenderPipelineState(descriptor: d)
         }
         planet = try make("planetVertex", "planetFragment", blend: 0)
+        summary = try make("planetVertex", "summaryFragment", blend: 0)
         cloud = try make("planetVertex", "cloudFragment", blend: 1)
         atmosphere = try make("planetVertex", "atmosphereFragment", blend: 2)
         ring = try make("ringVertex", "ringFragment", blend: 1)

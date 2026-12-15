@@ -170,6 +170,24 @@ fragment float4 planetFragment(PlanetOut in [[stage_in]], constant WorldUniforms
     return float4(color * u.viewport.w, 1);
 }
 
+// PlanetKit summary map (equirectangular, clouds baked in) on the app's sphere, lit like planetFragment.
+// The map's frame is PlanetKit's planet frame: lon = atan2(z, x), v = 0 at the north pole.
+fragment float4 summaryFragment(PlanetOut in [[stage_in]], constant WorldUniforms &u [[buffer(1)]],
+                                constant ObjectUniforms &o [[buffer(2)]],
+                                texture2d<float> map [[texture(0)]]) {
+    constexpr sampler s(filter::linear, mip_filter::linear, address::repeat);
+    float3 d = normalize(in.local);
+    float2 uv = float2(atan2(d.z, d.x) / (2 * M_PI_F) + 0.5f, 0.5f - asin(clamp(d.y, -1.0f, 1.0f)) / M_PI_F);
+    float3 albedo = map.sample(s, uv).rgb;
+    float3 n = normalize(in.normal);
+    float3 l = normalize(u.lightPosition.xyz - in.world);
+    float diffuse = max(dot(n, l), 0.0f);
+    float sphereTerm = smoothstep(-0.05f, 0.1f, dot(normalize(in.world - o.center.xyz), l));
+    float shadow = ringShadow(in.world, u.lightPosition.xyz, o) * sphereShadow(in.world, u.lightPosition.xyz, u.lightPosition.w, o.occluder);
+    float3 color = albedo * (u.lightColor.rgb * diffuse * sphereTerm * shadow + u.lightColor.w);
+    return float4(color * u.viewport.w, 1);
+}
+
 // ---------- Cloud and atmosphere shells (same sphere mesh, scaled) ----------
 // Clouds: procedural fBm coverage, lit by the star, with alpha blending.
 

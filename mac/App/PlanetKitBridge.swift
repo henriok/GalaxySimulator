@@ -51,8 +51,8 @@ final class PlanetKitBridge {
         if id == key, let renderer { return renderer }
         guard let spec = Self.spec(for: planet, star: system.star) else { return nil }
         do {
-            // Synchronous global layer (PlanetKit's default): ~0.7 s for a solid world in Release, once per planet.
-            let made = try PlanetRenderer(device: device, spec: spec)
+            // Non-blocking (PlanetKit 0.5.0): draws at once, refines when the global layer lands.
+            let made = try PlanetRenderer(device: device, spec: spec, globalLayerSynchronous: false)
             made.spinSpeed = 1
             try made.prepareHost(format: format)
             renderer = made; key = id
@@ -105,4 +105,50 @@ final class PlanetKitBridge {
         let m = rotation(axis: SIMD3(0, 0, 1), angle: tiltDeg * .pi / 180) * rotation(axis: SIMD3(0, 1, 0), angle: Float(spin))
         return simd_double3x3(m)
     }
+
+    // MARK: System view summaries
+
+    private var summaries: [String: MTLTexture] = [:]
+    private var pending: Set<String> = []
+
+    /// The planet's PlanetKit colour map (clouds baked in) for the system view, or nil while it is built
+    /// off the main actor (PlanetKit 0.5.0 SummaryBuilder); the built-in look shows until then.
+    func summaryTexture(for planet: Planet, system: StarSystem) -> MTLTexture? {
+        let id = "\(system.id)/\(planet.id)"
+        if let texture = summaries[id] { return texture }
+        guard !pending.contains(id), let builder, let spec = Self.spec(for: planet, star: system.star) else { return nil }
+        pending.insert(id)
+        Task { [weak self] in
+            let summary = await builder.build(spec: spec, options: .standard)
+            guard let self else { return }
+            self.pending.remove(id)
+            if let texture = self.texture(summary) {
+                // Keep the cache to a few systems' worth of maps (512 × 256 × 4 bytes each).
+                if self.summaries.count > 96 { self.summaries.removeAll() }
+                self.summaries[id] = texture
+            }
+        }
+        return nil
+    }
+
+    private func texture(_ summary: PlanetSummary) -> MTLTexture? {
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb, width: summary.mapWidth,
+                                                                  height: summary.mapHeight, mipmapped: true)
+        descriptor.usage = .shaderRead
+        guard summary.map.count == summary.mapWidth * summary.mapHeight * 4,
+              let texture = device.makeTexture(descriptor: descriptor) else { return nil }
+        summary.map.withUnsafeBytes {
+            texture.replace(region: MTLRegionMake2D(0, 0, summary.mapWidth, summary.mapHeight), mipmapLevel: 0,
+                            withBytes: $0.baseAddress!, bytesPerRow: summary.mapWidth * 4)
+        }
+        if let command = mipQueue.makeCommandBuffer(), let blit = command.makeBlitCommandEncoder() {
+            blit.generateMipmaps(for: texture)
+            blit.endEncoding()
+            command.commit()
+        }
+        return texture
+    }
+
+    private lazy var builder: SummaryBuilder? = try? SummaryBuilder(device: device)
+    private lazy var mipQueue: MTLCommandQueue = device.makeCommandQueue()!
 }

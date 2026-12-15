@@ -5,17 +5,19 @@ import simd
 extension WorldRenderer {
     /// One planet: body (terrain mesh or procedural sphere), clouds, atmosphere, rings and optionally moons.
     func drawBody(_ f: WorldFrame, planet: Planet, systemID: String, center: SIMD3<Float>, radius: Float, detail: Int,
-                  uniforms: inout WorldUniforms, moons: Bool) {
+                  uniforms: inout WorldUniforms, moons: Bool, summary: MTLTexture? = nil) {
         let tilt = rotation(axis: SIMD3(0, 0, 1), angle: -Float((planet.axialTiltDeg ?? 0) * .pi / 180))
         let body = planetBodyRotation(planet, days: world.days)
-        let terrain = meshes.terrain(planet, systemID: systemID, detail: detail)
+        // A PlanetKit summary map replaces the built-in surface (and its clouds, which the map includes).
+        let terrain = summary == nil ? meshes.terrain(planet, systemID: systemID, detail: detail) : nil
         let mesh = terrain ?? meshes.sphere
         var object = planetObject(planet, model: translation(center) * body * scaling(radius), spin: body, center: center, radius: radius,
                                   seed: Float(stableHash(planet.id) % 1000) / 10, hasTerrainMesh: terrain != nil)
         (object.ringNormal, object.ringInfo) = ringShadowInfo(planet, bodyTilt: tilt, radius: radius)
         f.encoder.setDepthStencilState(pipelines.depthOn)
         f.encoder.setCullMode(.back)
-        drawMesh(f, mesh, object: &object, pipeline: pipelines.planet)
+        if let summary { f.encoder.setFragmentTexture(summary, index: 0) }
+        drawMesh(f, mesh, object: &object, pipeline: summary == nil ? pipelines.planet : pipelines.summary)
         // Moons: small lit spheres; the nearest one can cast an eclipse shadow on the planet (and vice versa).
         if moons, let list = planet.moons, !list.isEmpty {
             let planetKm = planet.radiusEarth * 6371
@@ -36,7 +38,7 @@ extension WorldRenderer {
             }
         }
         let atmosphere = planet.atmosphere
-        if let atmosphere, atmosphere.cloudCover > 0, terrain != nil || planet.surface == nil && planet.bands == nil {
+        if summary == nil, let atmosphere, atmosphere.cloudCover > 0, terrain != nil || planet.surface == nil && planet.bands == nil {
             var clouds = object
             clouds.model = translation(center) * body * scaling(radius * 1.012)
             clouds.color1 = vec4(atmosphere.cloudColor, SIMD3(repeating: 1), atmosphere.cloudCover)
