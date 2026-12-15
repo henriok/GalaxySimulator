@@ -1,4 +1,5 @@
 import Foundation
+import PlanetForge
 
 /// Deterministic FNV-1a hash, so generated systems look the same on every launch.
 func stableHash(_ text: String) -> UInt64 {
@@ -19,6 +20,13 @@ struct SeededRandom {
         return Double((z ^ (z >> 31)) >> 11) / Double(1 << 53)
     }
     mutating func range(_ low: Double, _ high: Double) -> Double { low + (high - low) * next() }
+}
+
+/// FAB code for a real exoplanet from its archive radius, mass and temperature (PlanetForge's classifier;
+/// the random draws only pick among the classes those values allow).
+func curatedFAB(radius: Double, mass: Double?, teq: Double, axisAu: Double, stellar: StellarParameters, seed: UInt64) -> String {
+    let star = StarInput(id: "", teffK: stellar.teffK, luminositySolar: stellar.luminositySolar, massSolar: stellar.massSolar ?? 1)
+    return PlanetForge.classify(radiusEarth: radius, massEarth: mass, equilibriumK: teq, orbitAU: axisAu, star: star, seed: seed).description
 }
 
 extension StarSystem {
@@ -49,6 +57,8 @@ extension StarSystem {
                 rings: nil, moons: nil,
                 surface: kind == .rocky ? generatedSurface(temperature: temperature, temperate: source.temperate, random: &random) : nil)
             planet.eqTempK = temperature
+            planet.fab = curatedFAB(radius: radius, mass: source.massEarth, teq: temperature, axisAu: axis,
+                                    stellar: stellar, seed: stableHash(source.name))
             planets.append(planet)
         }
         let star = Star(name: system.host, renderIndex: system.renderIndex, catalogId: system.starId, spectralClass: stellar.spectralClass,

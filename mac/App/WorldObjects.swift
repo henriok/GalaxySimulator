@@ -2,11 +2,11 @@ import MetalKit
 import simd
 
 /// Orientation of a planet's body frame in the view's world frame (y up = orbit normal).
-/// Local +Y is the rotation pole; the tilt leans it towards +X, the spin turns about it.
+/// Local +Y is the rotation pole; the tilt (+angle about z, PlanetKit's convention) leans it towards -X, the spin turns about it.
 func planetBodyRotation(_ planet: Planet, days: Double) -> simd_float4x4 {
     let tilt = Float((planet.axialTiltDeg ?? 0) * .pi / 180)
     let spin = Float(spinAngle(rotationHours: planet.rotationHours, days: days))
-    return rotation(axis: SIMD3(0, 0, 1), angle: -tilt) * rotation(axis: SIMD3(0, 1, 0), angle: spin)
+    return rotation(axis: SIMD3(0, 0, 1), angle: tilt) * rotation(axis: SIMD3(0, 1, 0), angle: spin)
 }
 
 /// Builds and caches planet meshes off the main thread.

@@ -170,6 +170,24 @@ fragment float4 planetFragment(PlanetOut in [[stage_in]], constant WorldUniforms
     return float4(color * u.viewport.w, 1);
 }
 
+// PlanetKit summary map (equirectangular, clouds baked in) on the app's sphere, lit like planetFragment.
+// The map's frame is PlanetKit's planet frame: lon = atan2(z, x), v = 0 at the north pole.
+fragment float4 summaryFragment(PlanetOut in [[stage_in]], constant WorldUniforms &u [[buffer(1)]],
+                                constant ObjectUniforms &o [[buffer(2)]],
+                                texture2d<float> map [[texture(0)]]) {
+    constexpr sampler s(filter::linear, mip_filter::linear, address::repeat);
+    float3 d = normalize(in.local);
+    float2 uv = float2(atan2(d.z, d.x) / (2 * M_PI_F) + 0.5f, 0.5f - asin(clamp(d.y, -1.0f, 1.0f)) / M_PI_F);
+    float3 albedo = map.sample(s, uv).rgb;
+    float3 n = normalize(in.normal);
+    float3 l = normalize(u.lightPosition.xyz - in.world);
+    float diffuse = max(dot(n, l), 0.0f);
+    float sphereTerm = smoothstep(-0.05f, 0.1f, dot(normalize(in.world - o.center.xyz), l));
+    float shadow = ringShadow(in.world, u.lightPosition.xyz, o) * sphereShadow(in.world, u.lightPosition.xyz, u.lightPosition.w, o.occluder);
+    float3 color = albedo * (u.lightColor.rgb * diffuse * sphereTerm * shadow + u.lightColor.w);
+    return float4(color * u.viewport.w, 1);
+}
+
 // ---------- Cloud and atmosphere shells (same sphere mesh, scaled) ----------
 // Clouds: procedural fBm coverage, lit by the star, with alpha blending.
 
@@ -387,7 +405,7 @@ fragment float4 skyStarFragment(SkyStarOut in [[stage_in]]) {
 // ---------- Background nebulae: billboards at infinity with their true angular size ----------
 
 struct SkyNebulaSprite { float4 direction; float4 color; float4 shape; };  // direction.w = angular radius (rad); color.w = strength; shape: seed, type, aspect, angle
-struct SkyNebulaOut { float4 position [[position]]; float2 uv; float4 color; float4 shape; };
+struct SkyNebulaOut { float4 position [[position]]; float2 uv; float4 color; float4 shape; float3 direction; float horizon; };
 
 vertex SkyNebulaOut skyNebulaVertex(uint id [[vertex_id]], uint instance [[instance_id]], constant SkyNebulaSprite *sprites [[buffer(0)]],
                                     constant float4x4 &viewProjection [[buffer(1)]], constant SkyUniforms &s [[buffer(2)]],
@@ -406,8 +424,11 @@ vertex SkyNebulaOut skyNebulaVertex(uint id [[vertex_id]], uint instance [[insta
     float3 p = forward + right * e.x + up * e.y;
     SkyNebulaOut out;
     float4 clip = viewProjection * float4(p, 1);
-    bool below = frame[3].x > 0 && forward.y < -0.05f;
+    // With a horizon, a nebula entirely below it is skipped; the rest is clipped per pixel in the fragment.
+    bool below = frame[3].x > 0 && forward.y < -sin(min(n.direction.w * 1.15f * max(1.0f, n.shape.z), 1.5f)) - 0.05f;
     out.position = below ? float4(2, 2, 2, 1) : float4(clip.xy, clip.w * 0.99998f, clip.w);
+    out.direction = p;
+    out.horizon = frame[3].x;
     out.uv = c;
     out.color = n.color;
     out.shape = n.shape;
@@ -433,6 +454,46 @@ fragment float4 skyNebulaFragment(SkyNebulaOut in [[stage_in]]) {
         density = smoothstep(0.35f, 0.85f, noise) * (1 - smoothstep(0.35f, 1.0f, r)) * (0.6f + 0.6f * wisps);
     }
     density = clamp(density, 0.0f, 1.0f) * in.color.w;
+    // The ground hides the sky below the horizon; extinction fades the nebula just above it (like the stars).
+    if (in.horizon > 0) {
+        float altitude = normalize(in.direction).y;
+        if (altitude < -0.02f) discard_fragment();
+        density *= smoothstep(-0.02f, 0.25f, altitude);
+    }
     // Dark nebulae absorb: black with alpha. Others glow: colour with alpha (alpha blending).
     return type == 2 ? float4(0, 0, 0, density * 0.8f) : float4(in.color.rgb, density);
+}
+
+// ---------- Moons in the surface sky: lit discs at their true angular size and phase ----------
+
+struct SkyMoon { float4 direction; float4 toStar; float4 color; };  // direction.w = angular radius; toStar.w = brightness
+struct SkyMoonOut { float4 position [[position]]; float2 uv; float3 right; float3 up; float3 forward; float3 toStar; float4 color; float altitude; };
+
+vertex SkyMoonOut skyMoonVertex(uint id [[vertex_id]], uint instance [[instance_id]], constant SkyMoon *moons [[buffer(0)]],
+                                constant float4x4 &viewProjection [[buffer(1)]]) {
+    const float2 corners[] = {float2(-1,-1), float2(1,-1), float2(-1,1), float2(-1,1), float2(1,-1), float2(1,1)};
+    SkyMoon m = moons[instance];
+    float2 c = corners[id];
+    float3 forward = normalize(m.direction.xyz);
+    float3 right = normalize(cross(abs(forward.y) > 0.99f ? float3(1,0,0) : float3(0,1,0), forward));
+    float3 up = cross(forward, right);
+    // A floor of ~0.15° keeps small moons visible as a disc.
+    float r = tan(max(m.direction.w, 0.0026f));
+    float3 p = forward + (right * c.x + up * c.y) * r;
+    float4 clip = viewProjection * float4(p, 1);
+    SkyMoonOut out;
+    out.position = float4(clip.xy, clip.w * 0.99997f, clip.w);
+    out.uv = c; out.right = right; out.up = up; out.forward = forward;
+    out.toStar = normalize(m.toStar.xyz); out.color = float4(m.color.rgb, m.toStar.w); out.altitude = forward.y;
+    return out;
+}
+
+fragment float4 skyMoonFragment(SkyMoonOut in [[stage_in]]) {
+    float r2 = dot(in.uv, in.uv);
+    if (r2 > 1 || in.altitude < -0.02f) discard_fragment();
+    // Sphere normal of the visible hemisphere (facing the observer, i.e. -forward).
+    float3 n = normalize(in.right * in.uv.x + in.up * in.uv.y - in.forward * sqrt(1 - r2));
+    float lit = max(dot(n, in.toStar), 0.0f);
+    float3 color = in.color.rgb * (lit * in.color.a + 0.004f);
+    return float4(color, 1);
 }

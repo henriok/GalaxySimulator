@@ -4,17 +4,26 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-15 (15)
+
 ### Added
+- Planet view: the planet's moons and the star's glow are drawn with PlanetKit's planet. A moon behind the planet is covered by its surface and atmosphere, a moon in front is drawn whole.
+- Surface view: the planet's own moons appear as discs at their true size and phase, and the other planets as points, when they are brighter than the sky allows (the Moon -12.7, Venus -4.5, Jupiter -2.6, Mars -2.0 at their brightest).
+- Each world view (system, planet, surface) remembers its time speed and restores it when you come back.
 - The app ships with a small starter catalog (11,738 stars: everything within 50 ly, every star visible to the naked eye, the named stars and the exoplanet hosts). The full catalog of 144,184 stars (58.5 MB) is downloaded from GitHub Releases. On first launch a sheet offers the download, and "Sök efter ny stjärnkatalog…" in the app menu checks for updates. Every download is checked for size and SHA-256 and has each file verified before it is installed.
 - `scripts/release_catalog.sh` packages and publishes a catalog release (Apple Archive, `catalog-manifest.json`, the fixed `catalog-latest` release).
 - `scripts/build_public_catalog.py` and `scripts/build_starter_catalog.py` build the public and the starter catalog from the full build.
-- Every star without known planets now gets an invented but deterministic planetary system from SystemForge when you open it. Planets form from the star's temperature, mass and luminosity, and each one gets a FAB code (physical type, atmosphere, biology) and a look to match: oceans, continents, ice, desert, cloud bands and rings. The same star gives the same system on every machine. Life is rare: almost all planets are sterile, simple life is unusual, and complex biospheres are very rare. Managed biospheres (B:F) are never generated. The panels show the FAB code with each letter explained and mark the system as made up.
+- Every star without known planets now gets an invented but deterministic planetary system from PlanetKit's PlanetForge when you open it. Planets form from the star's temperature, mass and luminosity, and each one gets a FAB code (physical type, atmosphere, biology) and a look to match: oceans, continents, ice, desert, cloud bands and rings. The same star gives the same system on every machine. Life is rare: almost all planets are sterile, simple life is unusual, and complex biospheres are very rare. Managed biospheres (B:F) are never generated. The panels show the FAB code with each letter explained and mark the system as made up.
 - Stars with confirmed exoplanets that are not among the app's 100 systems never get invented planets. `data/exoplanets/systems.json` now lists every linked host (`known_hosts`, 1,068 stars).
 - "Om data och källor" in the app menu (and the "Källor" link in the sidebar) shows the licences and the attributions for Gaia, NASA Exoplanet Archive, SIMBAD and VizieR.
 - An interrupted catalog download (cancelled, or the network dropped) continues where it stopped next time, instead of starting over. `scripts/check_catalog_download.sh` tests this against the published catalog.
 - Launch arguments `planet:star:<index>/<planet>` and `surface:star:<index>/<planet>` open forged planets directly.
+- Forged planets are now drawn by PlanetKit in the planet view: real terrain from plate tectonics, erosion, climate and biomes, with clouds, haze and atmosphere from the FAB code and seed. The star's colour, brightness and size on the sky come from the system. The app's own sky (stars, nebulae, the Milky Way) stays behind the planet. Solsystemet and the known exoplanets still use the built-in renderer. `defaults write se.wannheden.galaxysimulator GSBuiltInPlanets -bool YES` switches back to the built-in renderer.
 
 ### Changed
+- PlanetKit 0.6.0. The app no longer builds planet specs itself: every planet goes through PlanetKit's shared render contract, so Galaxy Simulator, PlanetGen and PlanetKit render the same planet identically. The tests check Solsystemet against PlanetKit's reference values.
+- The system generator (SystemForge) now lives in PlanetKit as PlanetForge, with identical output: every star keeps its planets.
+- Axial tilt uses PlanetKit's direction in every view, so poles and seasons match PlanetKit and PlanetGen.
 - The public catalog and repository leave out the private Koïnon world-building data: homeworld skies, bubbles, trade corridors, the sphere around Niva and the brightness seen from the homeworlds. Only Solen and the Solborna colonies (α Centauri A/B, Tau Ceti) remain. That data now lives in the private `Koinon-data` repository, and the app reads it when that repository is present.
 - Koïnon links, planet hosts and system files now find their star by catalog id rather than render index, so they work with every catalog build.
 - The sidebar says Gaia DR4 (it said DR3).

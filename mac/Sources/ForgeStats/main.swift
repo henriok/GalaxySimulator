@@ -1,6 +1,6 @@
 import CSQLite
 import Foundation
-import SystemForge
+import PlanetForge
 
 // Runs the forge over every star in metadata.sqlite and prints the distribution.
 // Usage: forge-stats <metadata.sqlite>
@@ -24,7 +24,7 @@ while sqlite3_step(stmt) == SQLITE_ROW {
     let lum = sqlite3_column_type(stmt, 2) == SQLITE_NULL ? pow(mass, 3.5) : sqlite3_column_double(stmt, 2)
     let sc = sqlite3_column_type(stmt, 4) == SQLITE_NULL ? nil : String(cString: sqlite3_column_text(stmt, 4))
     if !only.isEmpty && !only.contains(id) { continue }
-    let system = SystemForge.forge(StarInput(id: id, teffK: teff, luminositySolar: lum, massSolar: mass, spectralClass: sc))
+    let system = PlanetForge.forge(StarInput(id: id, teffK: teff, luminositySolar: lum, massSolar: mass, spectralClass: sc))
     if !only.isEmpty {
         print("\(id) \(sc ?? "?") \(Int(teff)) K: \(system.planets.map { "\($0.fab) \(String(format: "%.2f AU %.1f R⊕ %.0f K", $0.orbitAU, $0.radiusEarth, $0.equilibriumK))" }.joined(separator: " | "))")
     }

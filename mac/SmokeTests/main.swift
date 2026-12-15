@@ -1,4 +1,5 @@
 import Foundation
+import PlanetCore
 import ImageIO
 import Metal
 import simd
@@ -247,6 +248,16 @@ func focusSmoke(root: URL, catalog: Catalog) throws {
 func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) throws {
     let systems = try StarSystemCatalog.load(root.appendingPathComponent("mac/Catalog/systems"))
     guard let sol = systems.first(where: { $0.id == "sol" }) else { try require(false, "Solsystemet missing"); return }
+    // Render contract: Solsystemet's planets give PlanetKit's golden specs (same seed, FAB, star light as PlanetGen).
+    let fixtures = try RenderContractFixtures.bundled
+    for planet in sol.planets {
+        guard let spec = RenderContractBridge.spec(for: planet, star: sol.star),
+              let golden = fixtures.bodies.first(where: { $0.star.id == "sun" && $0.facts.id == planet.id }) else {
+            try require(false, "render contract: \(planet.id) has no spec or fixture"); continue
+        }
+        let diff = RenderContractFixtures.Expected(spec).differences(from: golden.expected)
+        try require(diff.isEmpty, "render contract \(planet.id): \(diff.joined(separator: ", "))")
+    }
     try require(sol.star.name == "Solen" && sol.planets.count == 8, "Solen with eight planets")
     try require(sol.planets.map(\.semiMajorAxisAu) == sol.planets.map(\.semiMajorAxisAu).sorted(), "Planets sorted outwards")
     guard let earth = sol.planets.first(where: { $0.id == "earth" }), let surface = earth.surface else { try require(false, "Jorden survey missing"); return }

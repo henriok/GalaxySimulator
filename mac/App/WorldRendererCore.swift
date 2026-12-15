@@ -17,6 +17,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     var nebulaCount = 0
     private var nebulaFilterKey: NebulaFilter?
     private var startTime = Date()
+    var planetKit: PlanetKitBridge?
 
     init(view: MTKView, model: AppModel, world: WorldState) throws {
         guard let device = view.device, let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary() else {
@@ -28,6 +29,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         let ring = ringMesh()
         ringBuffer = ring.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
         super.init()
+        planetKit = PlanetKitBridge(device: device, view: view)
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
@@ -86,7 +88,14 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
             switch world.displayed {
             case .system: drawSystem(frame, system: system)
             case .planet(_, let id):
-                if let planet = system.planets.first(where: { $0.id == id }) { drawPlanet(frame, system: system, planet: planet) }
+                guard let planet = system.planets.first(where: { $0.id == id }) else { break }
+                if PlanetKitBridge.handles(planet), let planetKit,
+                   drawPlanetKit(frame, view: view, command: command, pass: pass, bridge: planetKit, system: system, planet: planet) {
+                    command.present(drawable)
+                    command.commit()
+                    return
+                }
+                drawPlanet(frame, system: system, planet: planet)
             case .surface(_, let id):
                 if let planet = system.planets.first(where: { $0.id == id }) { drawSurface(frame, system: system, planet: planet) }
             case .galaxy: break
@@ -97,16 +106,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         command.commit()
     }
 
-    /// ICRS -> system-view world frame: the orbit plane is the ecliptic for Solsystemet (generated systems use the same).
-    /// World +Y is the ecliptic north pole; world +X the vernal equinox; world -Z = ecliptic longitude 90°.
-    static let eclipticFrame: simd_float4x4 = {
-        let e = Float(23.4393 * .pi / 180)
-        // ICRS (x, y, z) -> ecliptic (x, y', z'), then ecliptic -> world (x, z', -y').
-        let toEcliptic = simd_float3x3(rows: [SIMD3(1, 0, 0), SIMD3(0, cos(e), sin(e)), SIMD3(0, -sin(e), cos(e))])
-        let toWorld = simd_float3x3(rows: [SIMD3(1, 0, 0), SIMD3(0, 0, 1), SIMD3(0, -1, 0)])
-        let m = toWorld * toEcliptic
-        return simd_float4x4(columns: (SIMD4(m.columns.0, 0), SIMD4(m.columns.1, 0), SIMD4(m.columns.2, 0), SIMD4(0, 0, 0, 1)))
-    }()
+    static var eclipticFrame: simd_float4x4 { worldEclipticFrame }
 
     func worldUniforms(_ f: WorldFrame, camera: WorldCamera, light: SIMD3<Float>, lightRadius: Float, lightColor: SIMD3<Float>,
                        ambient: Float, exposure: Float) -> WorldUniforms {
@@ -158,7 +158,9 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         for planet in system.planets {
             let center = SIMD3<Float>(schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days))
             let radius = Float(SchematicScale.planetRadius(earthRadii: planet.radiusEarth))
-            drawBody(f, planet: planet, systemID: system.id, center: center, radius: radius, detail: 5, uniforms: &uniforms, moons: true)
+            let summary = PlanetKitBridge.handles(planet) ? planetKit?.summaryTexture(for: planet, system: system) : nil
+            drawBody(f, planet: planet, systemID: system.id, center: center, radius: radius, detail: 5, uniforms: &uniforms, moons: true,
+                     summary: summary)
         }
         f.encoder.setCullMode(.none)
         drawGlows(f, [GlowInstance(center: SIMD4(0, 0, 0, 4.2 * starRadius), color: SIMD4(starColor, 0.9))], camera: camera)

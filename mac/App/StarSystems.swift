@@ -33,7 +33,7 @@ struct StarSystem: Sendable, Decodable, Identifiable {
     let planets: [Planet]
     /// True for systems generated from the exoplanet archive rather than a survey file.
     var generated = false
-    /// True for systems invented by SystemForge (FAB codes from the star's parameters, no observed planets).
+    /// True for systems invented by PlanetForge (FAB codes from the star's parameters, no observed planets).
     var forged = false
     /// A star with known planets that the app has no data for (outside the curated 100).
     var knownHostWithoutData = false
@@ -78,12 +78,14 @@ struct Planet: Sendable, Decodable, Identifiable {
     let surface: Surface?
     /// Equilibrium temperature for generated exoplanets (drives their generic look).
     var eqTempK: Double? = nil
-    /// FAB code (physical, atmosphere, biology) for forged planets.
+    /// FAB code (physical, atmosphere, biology): forged planets, curated exoplanets and survey files (`fab`).
     var fab: String? = nil
+    /// PlanetKit seed: PlanetForge's for forged planets; nil means a stable hash of the planet id.
+    var seed: UInt64? = nil
 
     private enum CodingKeys: String, CodingKey {
         case id, name, type, semiMajorAxisAu, eccentricity, inclinationDeg, periodDays, meanAnomalyDeg, radiusEarth, massEarth
-        case axialTiltDeg, rotationHours, northPole, description, atmosphere, bands, rings, moons, surface
+        case axialTiltDeg, rotationHours, northPole, description, atmosphere, bands, rings, moons, surface, fab, seed
     }
     var hasSolidSurface: Bool { surface != nil }
 }

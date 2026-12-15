@@ -1,4 +1,5 @@
 import Foundation
+import PlanetForge
 
 /// Swedish FAB descriptions and the procedural look (atmosphere, bands, rings, surface) per FAB letter.
 extension Planet {

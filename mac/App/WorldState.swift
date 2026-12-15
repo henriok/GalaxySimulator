@@ -59,8 +59,17 @@ final class WorldState {
     /// Lands on the point of the globe facing the camera (or a clicked point) and switches to the surface view.
     func goToSurface(app: AppModel, worldDirection: SIMD3<Double>? = nil) {
         guard case .planet(let s, let p) = level, currentPlanet?.hasSolidSurface == true || currentPlanet != nil else { return }
-        let point = surfacePoint(worldDirection: worldDirection ?? camera.position)
-        observerLat = point.lat; observerLon = point.lon
+        // The point under the camera (or the click) in the view's world frame -> ICRS, then the observer
+        // position whose zenith is that direction in the surface view's frame (same pole and spin), so you land
+        // exactly where you looked, with the same day or night.
+        if let planet = currentPlanet {
+            let world = simd_normalize(worldDirection ?? camera.position)
+            let icrs4 = worldEclipticFrame.transpose * SIMD4<Float>(SIMD3<Float>(world), 0)
+            let icrs = SIMD3<Double>(Double(icrs4.x), Double(icrs4.y), Double(icrs4.z))
+            let angle = spinAngle(rotationHours: planet.rotationHours, days: days)
+            let point = observerLatLon(up: icrs, pole: planetPoleICRS(planet), rotationAngle: angle)
+            observerLat = point.lat; observerLon = point.lon
+        }
         go(to: .surface(s, p), app: app)
     }
     var error: String?
@@ -112,6 +121,9 @@ final class WorldState {
 
     /// A comfortable time speed per level: orbits in the system, a day in seconds on the planet,
     /// and a slowly turning sky on the surface.
+    /// Last time speed per level kind, restored when you return to it.
+    @ObservationIgnored private var speeds: [Int: Double] = [:]
+
     static func defaultSpeed(_ level: WorldLevel) -> Double {
         switch level {
         case .galaxy, .system: 7
@@ -159,7 +171,9 @@ final class WorldState {
             self.level = target
             self.displayed = target
             self.selectedSky = nil; self.hoveredSky = nil
-            self.speed = Self.defaultSpeed(target)
+            // Each level keeps the time speed it had last time (system orbits, planet day, surface sky).
+            self.speeds[from.speedKey] = self.speed
+            self.speed = self.speeds[target.speedKey] ?? Self.defaultSpeed(target)
             self.prepareIncoming(target, from: from, deeper: deeper, app: app)
             // 3. Incoming: settle the new camera and fade in.
             await self.animateIncoming(target, deeper: deeper, app: app)

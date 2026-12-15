@@ -12,10 +12,13 @@ struct WorldFrame {
 @MainActor
 extension WorldRenderer {
     /// Space backdrop for the system and planet views: the procedural Milky Way and the catalog stars at infinity.
-    func drawSpaceBackdrop(_ f: WorldFrame, camera: WorldCamera, frame: simd_float4x4, exposure: Float) {
-        let view = camera.view()
+    /// `lens` replaces the camera's view and field of view (PlanetKit's camera in the planet view).
+    func drawSpaceBackdrop(_ f: WorldFrame, camera: WorldCamera, frame: simd_float4x4, exposure: Float,
+                           lens: (view: simd_float4x4, fovY: Float)? = nil) {
+        let view = lens?.view ?? camera.view()
         var rotationOnly = view; rotationOnly.columns.3 = SIMD4(0, 0, 0, 1)
-        let projection = perspective(aspect: Float(f.size.width / max(f.size.height, 1)), near: 0.1, far: 10)
+        let projection = perspective(aspect: Float(f.size.width / max(f.size.height, 1)), near: 0.1, far: 10,
+                                     fov: lens?.fovY ?? .pi / 4)
         var viewProjection = projection * rotationOnly
         var sky = SkyUniforms()
         let pole = frame * SIMD4(SIMD3<Float>(galacticNorthPole), 0), centre = frame * SIMD4(SIMD3<Float>(world.skyGalacticCentre), 0)
@@ -77,14 +80,14 @@ extension WorldRenderer {
         f.encoder.drawIndexedPrimitives(type: .triangle, indexCount: mesh.count, indexType: .uint32, indexBuffer: mesh.indices, indexBufferOffset: 0)
     }
 
-    func drawGlows(_ f: WorldFrame, _ glows: [GlowInstance], camera: WorldCamera) {
+    func drawGlows(_ f: WorldFrame, _ glows: [GlowInstance], camera: WorldCamera, depth: MTLDepthStencilState? = nil) {
         guard !glows.isEmpty else { return }
         var billboard = matrix_identity_float4x4
         billboard.columns.0 = SIMD4(SIMD3<Float>(camera.right), 0)
         billboard.columns.1 = SIMD4(SIMD3<Float>(camera.up), 0)
         var glows = glows
         f.encoder.setRenderPipelineState(pipelines.glow)
-        f.encoder.setDepthStencilState(pipelines.depthRead)
+        f.encoder.setDepthStencilState(depth ?? pipelines.depthRead)
         f.encoder.setVertexBytes(&glows, length: MemoryLayout<GlowInstance>.stride * glows.count, index: 0)
         f.encoder.setVertexBytes(&billboard, length: MemoryLayout<simd_float4x4>.stride, index: 2)
         f.encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: glows.count)

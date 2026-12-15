@@ -106,6 +106,17 @@ func horizonMatrix(pole: SIMD3<Double>, rotationAngle: Double, latDeg: Double, l
     return simd_double3x3(rows: [east, up, north])
 }
 
+/// Inverse of `horizonMatrix`: the latitude and longitude whose local "up" is `up` (ICRS) at `rotationAngle`.
+func observerLatLon(up: SIMD3<Double>, pole: SIMD3<Double>, rotationAngle: Double) -> (lat: Double, lon: Double) {
+    let z = simd_normalize(pole), u = simd_normalize(up)
+    let reference = abs(z.z) > 0.999 ? SIMD3<Double>(1, 0, 0) : simd_normalize(simd_cross(SIMD3(0, 0, 1), z))
+    let y = simd_cross(z, reference)
+    let lat = asin(max(-1, min(1, simd_dot(u, z))))
+    var lon = (atan2(simd_dot(u, y), simd_dot(u, reference)) - rotationAngle) * 180 / .pi
+    lon = (lon + 540).truncatingRemainder(dividingBy: 360) - 180
+    return (lat * 180 / .pi, lon)
+}
+
 /// Spin angle of a planet at `days`, from its sidereal rotation period (hours; negative = retrograde).
 func spinAngle(rotationHours: Double?, days: Double, phase: Double = 0) -> Double {
     guard let hours = rotationHours, hours != 0 else { return phase }
@@ -121,4 +132,35 @@ func daylightFactor(sunAltitude: Double) -> Double {
 /// Faintest visible magnitude: 6.5 at night, falling to about -4 in full daylight.
 func skyMagnitudeLimit(daylight: Double, hasAtmosphere: Bool) -> Double {
     hasAtmosphere ? 6.5 - 10.5 * pow(daylight, 0.6) : 6.5
+}
+
+/// ICRS -> system-view world frame: the orbit plane is the ecliptic for Solsystemet (generated systems use the same).
+/// World +Y is the ecliptic north pole; world +X the vernal equinox; world -Z = ecliptic longitude 90°.
+let worldEclipticFrame: simd_float4x4 = {
+    let e = Float(23.4393 * .pi / 180)
+    // ICRS (x, y, z) -> ecliptic (x, y', z'), then ecliptic -> world (x, z', -y').
+    let toEcliptic = simd_float3x3(rows: [SIMD3(1, 0, 0), SIMD3(0, cos(e), sin(e)), SIMD3(0, -sin(e), cos(e))])
+    let toWorld = simd_float3x3(rows: [SIMD3(1, 0, 0), SIMD3(0, 0, 1), SIMD3(0, -1, 0)])
+    let m = toWorld * toEcliptic
+    return simd_float4x4(columns: (SIMD4(m.columns.0, 0), SIMD4(m.columns.1, 0), SIMD4(m.columns.2, 0), SIMD4(0, 0, 0, 1)))
+}()
+
+/// Planet's rotation pole in ICRS: the system file's pole, Jorden's at dec +90, else the ecliptic pole tilted by the axial tilt.
+func planetPoleICRS(_ planet: Planet) -> SIMD3<Double> {
+    if let pole = planet.northPole { return icrsVector(raDeg: pole.raDeg, decDeg: pole.decDeg) }
+    // Default: tilt away from the ecliptic north pole (ICRS ra 270°, dec 66.56°) towards the vernal equinox.
+    let eclipticPole = icrsVector(raDeg: 270, decDeg: 66.5607)
+    let tilt = (planet.axialTiltDeg ?? 0) * .pi / 180
+    return simd_normalize(eclipticPole * cos(tilt) - SIMD3(1, 0, 0) * sin(tilt))
+}
+
+extension WorldLevel {
+    /// Key for per-level settings that do not depend on which system or planet (time speed).
+    var speedKey: Int { switch self { case .galaxy, .system: 0; case .planet: 1; case .surface: 2 } }
+}
+
+/// Orbit angle (radians) of a planet's moon at `days`: Kepler period from the distance and the planet's mass.
+func moonOrbitAngle(_ moon: Planet.Moon, planet: Planet, index: Int, days: Double) -> Double {
+    let period = 2 * Double.pi * sqrt(pow(moon.distanceKm, 3) / (398_600 * (planet.massEarth ?? 1))) / 86400
+    return 2 * .pi * days / max(period, 0.1) + Double(index) * 1.9
 }
