@@ -4,8 +4,10 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-15 (15)
+
 ### Added
-- Planet view: the planet's moons and the star's glow are drawn on top of PlanetKit's planet, hidden correctly behind it.
+- Planet view: the planet's moons and the star's glow are drawn with PlanetKit's planet. A moon behind the planet is covered by its surface and atmosphere, a moon in front is drawn whole.
 - Surface view: the planet's own moons appear as discs at their true size and phase, and the other planets as points, when they are brighter than the sky allows (the Moon -12.7, Venus -4.5, Jupiter -2.6, Mars -2.0 at their brightest).
 - Each world view (system, planet, surface) remembers its time speed and restores it when you come back.
 - The app ships with a small starter catalog (11,738 stars: everything within 50 ly, every star visible to the naked eye, the named stars and the exoplanet hosts). The full catalog of 144,184 stars (58.5 MB) is downloaded from GitHub Releases. On first launch a sheet offers the download, and "Sök efter ny stjärnkatalog…" in the app menu checks for updates. Every download is checked for size and SHA-256 and has each file verified before it is installed.
