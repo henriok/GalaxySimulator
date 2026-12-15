@@ -80,14 +80,14 @@ extension WorldRenderer {
         f.encoder.drawIndexedPrimitives(type: .triangle, indexCount: mesh.count, indexType: .uint32, indexBuffer: mesh.indices, indexBufferOffset: 0)
     }
 
-    func drawGlows(_ f: WorldFrame, _ glows: [GlowInstance], camera: WorldCamera) {
+    func drawGlows(_ f: WorldFrame, _ glows: [GlowInstance], camera: WorldCamera, depth: MTLDepthStencilState? = nil) {
         guard !glows.isEmpty else { return }
         var billboard = matrix_identity_float4x4
         billboard.columns.0 = SIMD4(SIMD3<Float>(camera.right), 0)
         billboard.columns.1 = SIMD4(SIMD3<Float>(camera.up), 0)
         var glows = glows
         f.encoder.setRenderPipelineState(pipelines.glow)
-        f.encoder.setDepthStencilState(pipelines.depthRead)
+        f.encoder.setDepthStencilState(depth ?? pipelines.depthRead)
         f.encoder.setVertexBytes(&glows, length: MemoryLayout<GlowInstance>.stride * glows.count, index: 0)
         f.encoder.setVertexBytes(&billboard, length: MemoryLayout<simd_float4x4>.stride, index: 2)
         f.encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: glows.count)

@@ -463,3 +463,37 @@ fragment float4 skyNebulaFragment(SkyNebulaOut in [[stage_in]]) {
     // Dark nebulae absorb: black with alpha. Others glow: colour with alpha (alpha blending).
     return type == 2 ? float4(0, 0, 0, density * 0.8f) : float4(in.color.rgb, density);
 }
+
+// ---------- Moons in the surface sky: lit discs at their true angular size and phase ----------
+
+struct SkyMoon { float4 direction; float4 toStar; float4 color; };  // direction.w = angular radius; toStar.w = brightness
+struct SkyMoonOut { float4 position [[position]]; float2 uv; float3 right; float3 up; float3 forward; float3 toStar; float4 color; float altitude; };
+
+vertex SkyMoonOut skyMoonVertex(uint id [[vertex_id]], uint instance [[instance_id]], constant SkyMoon *moons [[buffer(0)]],
+                                constant float4x4 &viewProjection [[buffer(1)]]) {
+    const float2 corners[] = {float2(-1,-1), float2(1,-1), float2(-1,1), float2(-1,1), float2(1,-1), float2(1,1)};
+    SkyMoon m = moons[instance];
+    float2 c = corners[id];
+    float3 forward = normalize(m.direction.xyz);
+    float3 right = normalize(cross(abs(forward.y) > 0.99f ? float3(1,0,0) : float3(0,1,0), forward));
+    float3 up = cross(forward, right);
+    // A floor of ~0.15° keeps small moons visible as a disc.
+    float r = tan(max(m.direction.w, 0.0026f));
+    float3 p = forward + (right * c.x + up * c.y) * r;
+    float4 clip = viewProjection * float4(p, 1);
+    SkyMoonOut out;
+    out.position = float4(clip.xy, clip.w * 0.99997f, clip.w);
+    out.uv = c; out.right = right; out.up = up; out.forward = forward;
+    out.toStar = normalize(m.toStar.xyz); out.color = float4(m.color.rgb, m.toStar.w); out.altitude = forward.y;
+    return out;
+}
+
+fragment float4 skyMoonFragment(SkyMoonOut in [[stage_in]]) {
+    float r2 = dot(in.uv, in.uv);
+    if (r2 > 1 || in.altitude < -0.02f) discard_fragment();
+    // Sphere normal of the visible hemisphere (facing the observer, i.e. -forward).
+    float3 n = normalize(in.right * in.uv.x + in.up * in.uv.y - in.forward * sqrt(1 - r2));
+    float lit = max(dot(n, in.toStar), 0.0f);
+    float3 color = in.color.rgb * (lit * in.color.a + 0.004f);
+    return float4(color, 1);
+}

@@ -121,6 +121,9 @@ final class WorldState {
 
     /// A comfortable time speed per level: orbits in the system, a day in seconds on the planet,
     /// and a slowly turning sky on the surface.
+    /// Last time speed per level kind, restored when you return to it.
+    @ObservationIgnored private var speeds: [Int: Double] = [:]
+
     static func defaultSpeed(_ level: WorldLevel) -> Double {
         switch level {
         case .galaxy, .system: 7
@@ -168,7 +171,9 @@ final class WorldState {
             self.level = target
             self.displayed = target
             self.selectedSky = nil; self.hoveredSky = nil
-            self.speed = Self.defaultSpeed(target)
+            // Each level keeps the time speed it had last time (system orbits, planet day, surface sky).
+            self.speeds[from.speedKey] = self.speed
+            self.speed = self.speeds[target.speedKey] ?? Self.defaultSpeed(target)
             self.prepareIncoming(target, from: from, deeper: deeper, app: app)
             // 3. Incoming: settle the new camera and fade in.
             await self.animateIncoming(target, deeper: deeper, app: app)

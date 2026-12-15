@@ -96,6 +96,8 @@ final class PlanetKitBridge {
         renderer.time = spin
         pass.colorAttachments[0].loadAction = .load
         pass.depthAttachment.loadAction = .clear
+        // Kept for the app's moons and star glow drawn after PlanetKit with the same (reversed-Z) depth.
+        pass.depthAttachment.storeAction = .store
         do {
             try renderer.encode(into: command, pass: pass, size: view.drawableSize, options: HostFrameOptions(drawStars: false, drawSun: true))
             return true
@@ -107,10 +109,14 @@ final class PlanetKitBridge {
 
     /// PlanetKit's view matrix and field of view for this frame, so the sky behind matches its camera.
     func lens(planet: Planet, system: StarSystem, camera: WorldCamera, size: CGSize) -> (view: simd_float4x4, fovY: Float)? {
+        matrices(planet: planet, system: system, camera: camera, size: size).map { ($0.view, Float($0.fovY)) }
+    }
+
+    /// PlanetKit's camera for this frame (camera-relative view, reversed-Z projection), for drawing on top of it.
+    func matrices(planet: Planet, system: StarSystem, camera: WorldCamera, size: CGSize) -> CameraMatrices? {
         guard let renderer = renderer(for: planet, system: system) else { return nil }
         renderer.camera = Self.orbitCamera(camera)
-        let matrices = renderer.cameraMatrices(size: size)
-        return (matrices.view, Float(matrices.fovY))
+        return renderer.cameraMatrices(size: size)
     }
 
     /// PlanetKit's body orientation (tilt about z, then spin about y), for surface picking.

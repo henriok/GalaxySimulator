@@ -47,6 +47,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/WorldCamera.swift" \
     "$ROOT/mac/App/WorldState.swift" \
     "$ROOT/mac/App/WorldSky.swift" \
+    "$ROOT/mac/App/WorldLocalSky.swift" \
     "$ROOT/mac/SmokeTests/SkySmoke.swift" \
     "$ROOT/mac/SmokeTests/main.swift" -o "$SMOKE/metal-smoke"
 # Star data: GS_CATALOG_DIR when set (full public or private catalog), else the starter in mac/Catalog.

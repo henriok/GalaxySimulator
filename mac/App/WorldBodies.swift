@@ -19,22 +19,9 @@ extension WorldRenderer {
         if let summary { f.encoder.setFragmentTexture(summary, index: 0) }
         drawMesh(f, mesh, object: &object, pipeline: summary == nil ? pipelines.planet : pipelines.summary)
         // Moons: small lit spheres; the nearest one can cast an eclipse shadow on the planet (and vice versa).
-        if moons, let list = planet.moons, !list.isEmpty {
-            let planetKm = planet.radiusEarth * 6371
-            for (index, moon) in list.prefix(6).enumerated() {
-                let distance = Float(SchematicScale.moonDistance(km: moon.distanceKm, planetRadiusKm: planetKm, index: index)) * radius
-                let period = 2 * Double.pi * sqrt(pow(moon.distanceKm, 3) / (398_600 * (planet.massEarth ?? 1)))  / 86400
-                let angle = Float(2 * .pi * world.days / max(period, 0.1) + Double(index) * 1.9)
-                let offset = (tilt * SIMD4(cos(angle) * distance, 0, -sin(angle) * distance, 0))
-                let moonCenter = center + SIMD3(offset.x, offset.y, offset.z)
-                let moonRadius = max(radius * 0.06, Float(moon.radiusKm / planetKm) * radius * 1.6)
-                var m = ObjectUniforms()
-                m.model = translation(moonCenter) * scaling(moonRadius)
-                m.center = SIMD4(moonCenter, moonRadius)
-                m.color0 = SIMD4(color3(moon.color, SIMD3(repeating: 0.6)), 2)
-                m.params.z = Float(index) * 7.3
-                m.occluder = SIMD4(center, radius)
-                drawMesh(f, meshes.lowSphere, object: &m, pipeline: pipelines.planet)
+        if moons {
+            for (index, moon) in moonPlacements(planet, center: center, radius: radius, days: world.days).enumerated() {
+                drawMoon(f, moon, index: index, occluder: SIMD4(center, radius))
             }
         }
         let atmosphere = planet.atmosphere
@@ -57,6 +44,31 @@ extension WorldRenderer {
         }
         drawRings(f, planet, object: object, bodyTilt: tilt, center: center, radius: radius)
         f.encoder.setCullMode(.back)
+    }
+
+    /// Schematic moon positions around a planet drawn at `center` with `radius` (first six moons).
+    func moonPlacements(_ planet: Planet, center: SIMD3<Float>, radius: Float, days: Double)
+        -> [(center: SIMD3<Float>, radius: Float, color: SIMD3<Float>)] {
+        guard let list = planet.moons, !list.isEmpty else { return [] }
+        let tilt = rotation(axis: SIMD3(0, 0, 1), angle: -Float((planet.axialTiltDeg ?? 0) * .pi / 180))
+        let planetKm = planet.radiusEarth * 6371
+        return list.prefix(6).enumerated().map { index, moon in
+            let distance = Float(SchematicScale.moonDistance(km: moon.distanceKm, planetRadiusKm: planetKm, index: index)) * radius
+            let angle = Float(moonOrbitAngle(moon, planet: planet, index: index, days: days))
+            let offset = tilt * SIMD4(cos(angle) * distance, 0, -sin(angle) * distance, 0)
+            let moonRadius = max(radius * 0.06, Float(moon.radiusKm / planetKm) * radius * 1.6)
+            return (center + SIMD3(offset.x, offset.y, offset.z), moonRadius, color3(moon.color, SIMD3(repeating: 0.6)))
+        }
+    }
+
+    func drawMoon(_ f: WorldFrame, _ moon: (center: SIMD3<Float>, radius: Float, color: SIMD3<Float>), index: Int, occluder: SIMD4<Float>) {
+        var m = ObjectUniforms()
+        m.model = translation(moon.center) * scaling(moon.radius)
+        m.center = SIMD4(moon.center, moon.radius)
+        m.color0 = SIMD4(moon.color, 2)
+        m.params.z = Float(index) * 7.3
+        m.occluder = occluder
+        drawMesh(f, meshes.lowSphere, object: &m, pipeline: pipelines.planet)
     }
 
     // MARK: Planet view
@@ -106,6 +118,37 @@ extension WorldRenderer {
         world.planetOrientation = PlanetKitBridge.orientation(spec: tilt, spin: spin)
         _ = bridge.encode(view, command: command, pass: pass, planet: planet, system: system,
                           camera: camera, toStar: toStar, spin: spin)
+        // Third pass on PlanetKit's colour and depth: the planet's moons and the star's glow, in PlanetKit's camera
+        // (same world frame: the planet at the origin with radius 1, the star along toStar).
+        guard let matrices = bridge.matrices(planet: planet, system: system, camera: camera, size: view.drawableSize) else { return true }
+        pass.colorAttachments[0].loadAction = .load
+        pass.depthAttachment.loadAction = .load
+        guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return true }
+        encoder.setFrontFacing(.counterClockwise)
+        let g = WorldFrame(encoder: encoder, size: f.size, scale: f.scale, time: f.time)
+        let light = SIMD3<Float>(toStar * 400)
+        let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu)
+        var uniforms = worldUniforms(g, camera: camera, light: light, lightRadius: 2,
+                                     lightColor: stellarLight(teffK: system.star.teffK, insolation: flux), ambient: 0.012, exposure: 1)
+        let eye = SIMD3<Float>(matrices.position)
+        uniforms.viewProjection = matrices.projection * matrices.view * translation(-eye)
+        uniforms.cameraPosition = SIMD4(eye, f.time)
+        setWorld(g, &uniforms)
+        encoder.setDepthStencilState(pipelines.reversedOn)
+        encoder.setCullMode(.back)
+        for (index, moon) in moonPlacements(planet, center: .zero, radius: 1, days: world.days).enumerated() {
+            drawMoon(g, moon, index: index, occluder: SIMD4(0, 0, 0, 1))
+        }
+        // The star: PlanetKit draws its true-size disc; the app adds the glow so it reads at any size.
+        encoder.setCullMode(.none)
+        let angular = stellarAngularRadius(radiusSolar: system.star.radiusSolar, distanceAu: planet.semiMajorAxisAu)
+        let disc = Float(400 * tan(max(angular, 0.0005)))
+        let color = system.star.lightColor
+        let halo = Float(min(max(pow(flux, 0.25), 0.4), 2.5))
+        drawGlows(g, [GlowInstance(center: SIMD4(light, disc * 6 + 10 * halo), color: SIMD4(color, 0.9 * halo)),
+                      GlowInstance(center: SIMD4(light, disc * 1.25), color: SIMD4(color, 6))],
+                  camera: camera, depth: pipelines.reversedRead)
+        encoder.endEncoding()
         return true
     }
 }

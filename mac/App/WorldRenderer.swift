@@ -40,6 +40,7 @@ struct SkyUniforms {
 }
 
 struct SkyStarRecord { var direction: SIMD4<Float>; var color: SIMD4<Float> }
+struct SkyMoonRecord { var direction: SIMD4<Float>; var toStar: SIMD4<Float>; var color: SIMD4<Float> }
 struct SkyNebulaSprite { var direction: SIMD4<Float>; var color: SIMD4<Float>; var shape: SIMD4<Float> }
 
 /// Display colour of a nebula type in the world-view skies (linear RGB).
@@ -73,9 +74,13 @@ final class WorldPipelines {
     let sky: MTLRenderPipelineState
     let skyStar: MTLRenderPipelineState
     let skyNebula: MTLRenderPipelineState
+    let skyMoon: MTLRenderPipelineState
     let depthOn: MTLDepthStencilState
     let depthRead: MTLDepthStencilState
     let depthOff: MTLDepthStencilState
+    /// Reversed-Z (PlanetKit's depth convention), for drawing into its pass.
+    let reversedOn: MTLDepthStencilState
+    let reversedRead: MTLDepthStencilState
 
     init(device: MTLDevice, library: MTLLibrary, pixelFormat: MTLPixelFormat, depthFormat: MTLPixelFormat) throws {
         func make(_ vertex: String, _ fragment: String, blend: Int) throws -> MTLRenderPipelineState {
@@ -112,6 +117,7 @@ final class WorldPipelines {
         sky = try make("skyVertex", "skyFragment", blend: 0)
         skyStar = try make("skyStarVertex", "skyStarFragment", blend: 2)
         skyNebula = try make("skyNebulaVertex", "skyNebulaFragment", blend: 1)
+        skyMoon = try make("skyMoonVertex", "skyMoonFragment", blend: 0)
         func depth(_ compare: MTLCompareFunction, write: Bool) -> MTLDepthStencilState {
             let d = MTLDepthStencilDescriptor(); d.depthCompareFunction = compare; d.isDepthWriteEnabled = write
             return device.makeDepthStencilState(descriptor: d)!
@@ -119,6 +125,8 @@ final class WorldPipelines {
         depthOn = depth(.less, write: true)
         depthRead = depth(.less, write: false)
         depthOff = depth(.always, write: false)
+        reversedOn = depth(.greater, write: true)
+        reversedRead = depth(.greater, write: false)
     }
 }
 

@@ -153,3 +153,14 @@ func planetPoleICRS(_ planet: Planet) -> SIMD3<Double> {
     let tilt = (planet.axialTiltDeg ?? 0) * .pi / 180
     return simd_normalize(eclipticPole * cos(tilt) + SIMD3(1, 0, 0) * sin(tilt))
 }
+
+extension WorldLevel {
+    /// Key for per-level settings that do not depend on which system or planet (time speed).
+    var speedKey: Int { switch self { case .galaxy, .system: 0; case .planet: 1; case .surface: 2 } }
+}
+
+/// Orbit angle (radians) of a planet's moon at `days`: Kepler period from the distance and the planet's mass.
+func moonOrbitAngle(_ moon: Planet.Moon, planet: Planet, index: Int, days: Double) -> Double {
+    let period = 2 * Double.pi * sqrt(pow(moon.distanceKm, 3) / (398_600 * (planet.massEarth ?? 1))) / 86400
+    return 2 * .pi * days / max(period, 0.1) + Double(index) * 1.9
+}
