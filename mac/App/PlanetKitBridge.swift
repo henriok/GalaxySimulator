@@ -25,39 +25,7 @@ final class PlanetKitBridge {
         return FABCode(fab) != nil
     }
 
-    /// PlanetKit's calibration bodies (real-body looks on top of the FAB preset) by Solsystemet planet id.
-    private static let solBodies = ["venus": "Venus", "earth": "Earth", "mars": "Mars", "jupiter": "Jupiter",
-                                    "saturn": "Saturn", "neptune": "Neptune"]
-
-    static func spec(for planet: Planet, star: StarSystem.Star) -> PlanetSpec? {
-        guard let text = planet.fab, let fab = FABCode(text) else { return nil }
-        // Forged planets carry SystemForge's seed; survey files and curated exoplanets hash their id.
-        let seed = planet.seed ?? stableHash("\(star.catalogId ?? star.name)/\(planet.id)")
-        var spec: PlanetSpec
-        if star.catalogId == "sun", let name = solBodies[planet.id], let entry = Catalogue.entry(named: name), entry.code == fab {
-            // PlanetKit's Sol is the reference (henriok/PlanetKit#18): its catalogue seed, so PlanetGen shows the same
-            // continents. Jorden keeps PlanetKit's civilisation (cities, night lights).
-            spec = entry.spec()
-        } else {
-            spec = PlanetSpec.preset(fab, seed: seed, civilisation: false)
-        }
-        spec.name = planet.name
-        spec.radiusKm = planet.radiusEarth * 6371
-        // PlanetKit tilts +angle about z, the app -angle: negate so both describe the same pole.
-        spec.axialTiltDeg = -Float(planet.axialTiltDeg ?? 0)
-        spec.starTemperatureK = Float(star.teffK)
-        spec.insolation = Float(insolation(luminositySolar: star.luminositySolar, distanceAu: planet.semiMajorAxisAu))
-        let angular = stellarAngularRadius(radiusSolar: star.radiusSolar, distanceAu: planet.semiMajorAxisAu)
-        spec.starAngularDiameterDeg = Float(2 * angular * 180 / .pi)
-        if let rings = planet.rings {
-            spec.hasRings = true
-            spec.ringInnerRadii = rings.innerRadius
-            spec.ringOuterRadii = rings.outerRadius
-        } else if spec.fab.physical != "N" {
-            spec.hasRings = false
-        }
-        return spec
-    }
+    static func spec(for planet: Planet, star: StarSystem.Star) -> PlanetSpec? { RenderContractBridge.spec(for: planet, star: star) }
 
     private func renderer(for planet: Planet, system: StarSystem) -> PlanetRenderer? {
         let id = "\(system.id)/\(planet.id)"

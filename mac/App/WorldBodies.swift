@@ -6,7 +6,7 @@ extension WorldRenderer {
     /// One planet: body (terrain mesh or procedural sphere), clouds, atmosphere, rings and optionally moons.
     func drawBody(_ f: WorldFrame, planet: Planet, systemID: String, center: SIMD3<Float>, radius: Float, detail: Int,
                   uniforms: inout WorldUniforms, moons: Bool, summary: MTLTexture? = nil) {
-        let tilt = rotation(axis: SIMD3(0, 0, 1), angle: -Float((planet.axialTiltDeg ?? 0) * .pi / 180))
+        let tilt = rotation(axis: SIMD3(0, 0, 1), angle: Float((planet.axialTiltDeg ?? 0) * .pi / 180))
         let body = planetBodyRotation(planet, days: world.days)
         // A PlanetKit summary map replaces the built-in surface (and its clouds, which the map includes).
         let terrain = summary == nil ? meshes.terrain(planet, systemID: systemID, detail: detail) : nil
@@ -50,7 +50,7 @@ extension WorldRenderer {
     func moonPlacements(_ planet: Planet, center: SIMD3<Float>, radius: Float, days: Double)
         -> [(center: SIMD3<Float>, radius: Float, color: SIMD3<Float>)] {
         guard let list = planet.moons, !list.isEmpty else { return [] }
-        let tilt = rotation(axis: SIMD3(0, 0, 1), angle: -Float((planet.axialTiltDeg ?? 0) * .pi / 180))
+        let tilt = rotation(axis: SIMD3(0, 0, 1), angle: Float((planet.axialTiltDeg ?? 0) * .pi / 180))
         let planetKm = planet.radiusEarth * 6371
         return list.prefix(6).enumerated().map { index, moon in
             let distance = Float(SchematicScale.moonDistance(km: moon.distanceKm, planetRadiusKm: planetKm, index: index)) * radius
@@ -114,7 +114,7 @@ extension WorldRenderer {
         let position = schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days)
         let toStar = simd_normalize(-position)
         let spin = spinAngle(rotationHours: planet.rotationHours, days: world.days)
-        let tilt = -Float(planet.axialTiltDeg ?? 0)
+        let tilt = Float(planet.axialTiltDeg ?? 0)
         world.planetOrientation = PlanetKitBridge.orientation(spec: tilt, spin: spin)
         _ = bridge.encode(view, command: command, pass: pass, planet: planet, system: system,
                           camera: camera, toStar: toStar, spin: spin)

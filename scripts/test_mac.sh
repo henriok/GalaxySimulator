@@ -19,8 +19,11 @@ xcrun metal -c -target air64-apple-macos27.0 "$ROOT/mac/App/Stars.metal" -o "$SM
 xcrun metal -c -target air64-apple-macos27.0 "$ROOT/mac/App/Nebulae.metal" -o "$SMOKE/Nebulae.air"
 xcrun metal -c -target air64-apple-macos27.0 "$ROOT/mac/App/Worlds.metal" -o "$SMOKE/Worlds.air"
 xcrun metallib "$SMOKE/Stars.air" "$SMOKE/Nebulae.air" "$SMOKE/Worlds.air" -o "$SMOKE/Stars.metallib"
+# PlanetKit's PlanetCore and PlanetForge (render contract, forge) as built by `swift test` above.
+PK="$BUILD_ROOT/SwiftPackage/debug"
 xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     -module-cache-path "$BUILD_ROOT/ModuleCache" \
+    -I "$PK" "$PK/PlanetCore.o" "$PK/PlanetForge.o" \
     "$ROOT/mac/Sources/GalaxyCatalog/Catalog.swift" \
     "$ROOT/mac/Sources/GalaxyCatalog/CatalogStore.swift" \
     "$ROOT/mac/Sources/GalaxyCatalog/CatalogDownloader.swift" \
@@ -39,7 +42,6 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/ForgedPlanets.swift" \
     "$ROOT/mac/App/ForgedLook.swift" \
     "$ROOT/mac/App/ForgedSurface.swift" \
-    "$ROOT"/mac/Sources/SystemForge/*.swift \
     "$ROOT/mac/App/PlanetNoise.swift" \
     "$ROOT/mac/App/PlanetTerrain.swift" \
     "$ROOT/mac/App/PlanetMesh.swift" \
@@ -48,10 +50,13 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/WorldState.swift" \
     "$ROOT/mac/App/WorldSky.swift" \
     "$ROOT/mac/App/WorldLocalSky.swift" \
+    "$ROOT/mac/App/RenderContractBridge.swift" \
     "$ROOT/mac/SmokeTests/SkySmoke.swift" \
     "$ROOT/mac/SmokeTests/main.swift" -o "$SMOKE/metal-smoke"
 # Star data: GS_CATALOG_DIR when set (full public or private catalog), else the starter in mac/Catalog.
 if [[ -z "${GS_CATALOG_DIR:-}" && "$KOINON_PRIVATE" == 1 && -f "$KOINON_DATA/catalog/manifest.json" ]]; then
     export GS_CATALOG_DIR="$KOINON_DATA/catalog"
 fi
+# PlanetCore finds its fixtures in the resource bundle next to the executable.
+rm -rf "$SMOKE/PlanetKit_PlanetCore.bundle" && cp -R "$PK/PlanetKit_PlanetCore.bundle" "$SMOKE/"
 "$SMOKE/metal-smoke" "$ROOT" "$SMOKE/Stars.metallib"

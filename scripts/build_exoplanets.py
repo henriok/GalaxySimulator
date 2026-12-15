@@ -158,7 +158,7 @@ def build(raw: str, catalog: Path) -> dict:
                         "archive_distance_ly": round(number(planets[0]["sy_dist"]) * LY_PER_PC, 2), "separation_arcmin": round(separation, 3), "score": round(value, 2),
                         "reasons": reasons, "planets": [planet_record(p) for p in planets]})
     # Every linked host, also those outside the top list: the app must not invent planets around a star
-    # with known planets that it does not show (SystemForge skips these).
+    # with known planets that it does not show (PlanetForge skips these).
     known = sorted({found[1] for host in hosts if (found := link(aliases, hosts[host])) is not None})
     return {"schema_version": 1, "source": "NASA Exoplanet Archive pscomppars", "max_distance_pc": MAX_PC,
             "candidates_within_limit": len(hosts), "unlinked_skipped": unlinked, "systems": systems,

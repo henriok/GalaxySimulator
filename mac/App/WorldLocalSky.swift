@@ -55,7 +55,7 @@ func localSkyBodies(system: StarSystem, planet: Planet, days: Double) -> [LocalS
     let starDistance = simd_length(here)
     var bodies: [LocalSkyBody] = []
     // Moons: true distances; the orbit plane follows the planet's tilt, like the planet view.
-    let tilt = simd_float4x4(simd_quatf(angle: -Float((planet.axialTiltDeg ?? 0) * .pi / 180), axis: SIMD3(0, 0, 1)))
+    let tilt = simd_float4x4(simd_quatf(angle: Float((planet.axialTiltDeg ?? 0) * .pi / 180), axis: SIMD3(0, 0, 1)))
     for (index, moon) in (planet.moons ?? []).prefix(6).enumerated() {
         let angle = moonOrbitAngle(moon, planet: planet, index: index, days: days)
         let local = tilt * SIMD4(Float(cos(angle)), 0, Float(-sin(angle)), 0)

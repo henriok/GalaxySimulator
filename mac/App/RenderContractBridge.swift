@@ -1,0 +1,36 @@
+import Foundation
+import PlanetCore
+
+/// The app's planets as PlanetKit render-contract facts (no Metal, so the smoke tests can check them).
+enum RenderContractBridge {
+    /// Render-contract facts for a planet (henriok/PlanetKit#18). Bodies PlanetKit's catalogue knows (Solsystemet,
+    /// matched by id and FAB code) keep the catalogue's radius, tilt and rings, so every app renders them alike.
+    static func facts(for planet: Planet, star: StarSystem.Star) -> BodyFacts? {
+        guard let text = planet.fab, let fab = FABCode(text) else { return nil }
+        let starId = contractStarId(star)
+        var facts = BodyFacts(id: planet.id, name: planet.name, fab: fab, orbitAU: planet.semiMajorAxisAu,
+                              radiusKm: planet.radiusEarth * 6371, axialTiltDeg: planet.axialTiltDeg ?? 0,
+                              rings: planet.rings.map { .radii(inner: $0.innerRadius, outer: $0.outerRadius) } ?? .none,
+                              seed: planet.seed, civilisation: nil,
+                              phase: (planet.meanAnomalyDeg ?? 0) * .pi / 180, inclinationDeg: planet.inclinationDeg,
+                              eccentricity: planet.eccentricity)
+        if RenderContract.catalogueEntry(for: facts, starId: starId) != nil {
+            facts.radiusKm = nil; facts.axialTiltDeg = nil; facts.rings = nil
+        }
+        return facts
+    }
+
+    /// The star id seeds are derived from: the catalog id ("sun" for the Sun), else the star's name.
+    static func contractStarId(_ star: StarSystem.Star) -> String { star.catalogId ?? star.name }
+
+    static func contractSystem(_ star: StarSystem.Star) -> PlanetCore.PlanetSystem {
+        PlanetCore.PlanetSystem(name: star.name, starId: contractStarId(star), starTemperatureK: Float(star.teffK),
+                     starRadiusSolar: star.radiusSolar, starLuminositySolar: star.luminositySolar,
+                     starMassSolar: star.massSolar ?? 1, spectralClass: star.spectralClass, bodies: [])
+    }
+
+    /// The planet's render spec, built only by PlanetKit's render contract.
+    static func spec(for planet: Planet, star: StarSystem.Star) -> PlanetSpec? {
+        facts(for: planet, star: star).map { RenderContract.spec($0, in: contractSystem(star)) }
+    }
+}

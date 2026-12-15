@@ -1,4 +1,5 @@
 import Foundation
+import PlanetForge
 
 /// Procedural surfaces for forged solid planets: oceans, continents and ice from the FAB surface letter.
 extension Planet {

@@ -1,6 +1,7 @@
 import Foundation
+import PlanetForge
 
-/// Bridges SystemForge (FAB codes from stellar parameters) to the app's system model, so every catalog
+/// Bridges PlanetKit's PlanetForge (FAB codes from stellar parameters) to the app's system model, so every catalog
 /// star gets a deterministic planetary system. Same star id + generator version = same system everywhere.
 extension StarSystem {
     static func forged(id: String, name: String, renderIndex: Int?, catalogId: String, koinonId: String? = nil,
@@ -9,7 +10,7 @@ extension StarSystem {
                             stellar: stellar, positionLy: positionLy)
         let input = StarInput(id: catalogId, teffK: stellar.teffK, luminositySolar: stellar.luminositySolar,
                               massSolar: stellar.massSolar ?? estimatedMass(stellar), spectralClass: stellar.spectralClass)
-        let forged = SystemForge.forge(input)
+        let forged = PlanetForge.forge(input)
         guard !forged.planets.isEmpty else { return base }
         let planets = forged.planets.map { Planet.forged($0, host: name) }
         base = StarSystem(id: id, name: "\(name)-systemet", star: base.star, planets: planets)

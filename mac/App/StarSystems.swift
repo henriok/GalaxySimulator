@@ -33,7 +33,7 @@ struct StarSystem: Sendable, Decodable, Identifiable {
     let planets: [Planet]
     /// True for systems generated from the exoplanet archive rather than a survey file.
     var generated = false
-    /// True for systems invented by SystemForge (FAB codes from the star's parameters, no observed planets).
+    /// True for systems invented by PlanetForge (FAB codes from the star's parameters, no observed planets).
     var forged = false
     /// A star with known planets that the app has no data for (outside the curated 100).
     var knownHostWithoutData = false
@@ -80,7 +80,7 @@ struct Planet: Sendable, Decodable, Identifiable {
     var eqTempK: Double? = nil
     /// FAB code (physical, atmosphere, biology): forged planets, curated exoplanets and survey files (`fab`).
     var fab: String? = nil
-    /// PlanetKit seed: SystemForge's for forged planets; nil means a stable hash of the planet id.
+    /// PlanetKit seed: PlanetForge's for forged planets; nil means a stable hash of the planet id.
     var seed: UInt64? = nil
 
     private enum CodingKeys: String, CodingKey {

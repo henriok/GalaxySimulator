@@ -151,7 +151,7 @@ func planetPoleICRS(_ planet: Planet) -> SIMD3<Double> {
     // Default: tilt away from the ecliptic north pole (ICRS ra 270°, dec 66.56°) towards the vernal equinox.
     let eclipticPole = icrsVector(raDeg: 270, decDeg: 66.5607)
     let tilt = (planet.axialTiltDeg ?? 0) * .pi / 180
-    return simd_normalize(eclipticPole * cos(tilt) + SIMD3(1, 0, 0) * sin(tilt))
+    return simd_normalize(eclipticPole * cos(tilt) - SIMD3(1, 0, 0) * sin(tilt))
 }
 
 extension WorldLevel {

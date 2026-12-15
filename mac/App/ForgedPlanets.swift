@@ -1,4 +1,5 @@
 import Foundation
+import PlanetForge
 
 /// Look and Swedish description of a forged planet, derived only from its FAB code, size and temperature.
 extension Planet {

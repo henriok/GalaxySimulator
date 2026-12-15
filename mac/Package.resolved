@@ -1,0 +1,15 @@
+{
+  "originHash" : "3a476a4a247a8d8f89f1eb6b17dba8856722161c7d00dacbe4b2a43daf198d85",
+  "pins" : [
+    {
+      "identity" : "planetkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/henriok/PlanetKit.git",
+      "state" : {
+        "revision" : "da977d44589d145dd7600f7ed7fd8938f9f82a53",
+        "version" : "0.6.0"
+      }
+    }
+  ],
+  "version" : 3
+}

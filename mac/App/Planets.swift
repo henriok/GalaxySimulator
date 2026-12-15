@@ -55,7 +55,7 @@ enum PlanetCatalog {
         guard file.schemaVersion == 1 else { throw CatalogError.invalid("Okänd planetschemaversion \(file.schemaVersion)") }
         return file.systems
     }
-    /// Catalog ids of stars with known planets; SystemForge never invents planets around these.
+    /// Catalog ids of stars with known planets; PlanetForge never invents planets around these.
     static func knownHosts(_ url: URL) -> Set<String> {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase

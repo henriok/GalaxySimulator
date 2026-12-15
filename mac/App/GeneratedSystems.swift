@@ -1,4 +1,5 @@
 import Foundation
+import PlanetForge
 
 /// Deterministic FNV-1a hash, so generated systems look the same on every launch.
 func stableHash(_ text: String) -> UInt64 {
@@ -21,17 +22,11 @@ struct SeededRandom {
     mutating func range(_ low: Double, _ high: Double) -> Double { low + (high - low) * next() }
 }
 
-/// FAB code for a real exoplanet from its archive radius, mass and temperature (SystemForge's classifier;
+/// FAB code for a real exoplanet from its archive radius, mass and temperature (PlanetForge's classifier;
 /// the random draws only pick among the classes those values allow).
 func curatedFAB(radius: Double, mass: Double?, teq: Double, axisAu: Double, stellar: StellarParameters, seed: UInt64) -> String {
-    var rng = SplitMix64(seed)
-    // Mass from radius when the archive lacks it (rocky ~ R^3.7, giants ~ Jupiter-ish).
-    let m = mass ?? (radius < 1.6 ? pow(radius, 3.7) : radius < 6 ? 2.7 * pow(radius, 1.3) : 150)
-    let beyondSnow = axisAu > Formation.snowLineAU(luminositySolar: stellar.luminositySolar)
-    let f = Classify.physical(radius: radius, mass: m, teq: teq, beyondSnow: beyondSnow, rng: &rng)
-    let a = Classify.atmosphere(physical: f, radius: radius, teq: teq, starTeff: stellar.teffK, orbitAU: axisAu, rng: &rng)
-    let b = Classify.biology(physical: f, atmosphere: a, teq: teq, rng: &rng)
-    return Classify.repaired(String([f, a, b]))
+    let star = StarInput(id: "", teffK: stellar.teffK, luminositySolar: stellar.luminositySolar, massSolar: stellar.massSolar ?? 1)
+    return PlanetForge.classify(radiusEarth: radius, massEarth: mass, equilibriumK: teq, orbitAU: axisAu, star: star, seed: seed).description
 }
 
 extension StarSystem {

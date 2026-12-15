@@ -48,7 +48,7 @@ struct PlanetInfoPanel: View {
                 }
                 if let note = planet.rings?.note { surveyRow("Ringar", note) }
                 Text(system.forged
-                     ? "Påhittat system: SystemForge har skapat planeterna ur stjärnans temperatur, massa och luminositet. Samma stjärna ger alltid samma system."
+                     ? "Påhittat system: PlanetForge (PlanetKit) har skapat planeterna ur stjärnans temperatur, massa och luminositet. Samma stjärna ger alltid samma system."
                      : system.generated
                      ? "Genererat system: planetdata från NASA Exoplanet Archive, utseendet härlett ur radie och temperatur."
                      : "Ytan ritas ur en beskrivning (kontinenter, bergskedjor, biomer), inte ur en bild. Höjder är överdrivna.")
@@ -111,7 +111,7 @@ struct SystemInfoPanel: View {
                         .font(.caption).foregroundStyle(.secondary)
                 } else {
                     Text("Inga planeter").font(.callout.bold())
-                    Text("SystemForge gav den här stjärnan inga planeter.").font(.caption).foregroundStyle(.secondary)
+                    Text("PlanetForge gav den här stjärnan inga planeter.").font(.caption).foregroundStyle(.secondary)
                 }
             } else {
                 Text("\(system.planets.count) planeter. Klicka på en planet för information, dubbelklicka för att åka dit.").font(.callout)
@@ -126,7 +126,7 @@ struct SystemInfoPanel: View {
                 }.buttonStyle(.plain)
             }
             if system.forged {
-                Text("Påhittat system (SystemForge, FAB-modellen). Inga planeter är observerade.").font(.caption2).foregroundStyle(.orange)
+                Text("Påhittat system (PlanetForge, FAB-modellen). Inga planeter är observerade.").font(.caption2).foregroundStyle(.orange)
             } else if system.generated && !system.planets.isEmpty {
                 Text("Schematiskt system genererat från exoplanetkatalogen.").font(.caption2).foregroundStyle(.secondary)
             }
