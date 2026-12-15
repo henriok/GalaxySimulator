@@ -106,16 +106,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         command.commit()
     }
 
-    /// ICRS -> system-view world frame: the orbit plane is the ecliptic for Solsystemet (generated systems use the same).
-    /// World +Y is the ecliptic north pole; world +X the vernal equinox; world -Z = ecliptic longitude 90°.
-    static let eclipticFrame: simd_float4x4 = {
-        let e = Float(23.4393 * .pi / 180)
-        // ICRS (x, y, z) -> ecliptic (x, y', z'), then ecliptic -> world (x, z', -y').
-        let toEcliptic = simd_float3x3(rows: [SIMD3(1, 0, 0), SIMD3(0, cos(e), sin(e)), SIMD3(0, -sin(e), cos(e))])
-        let toWorld = simd_float3x3(rows: [SIMD3(1, 0, 0), SIMD3(0, 0, 1), SIMD3(0, -1, 0)])
-        let m = toWorld * toEcliptic
-        return simd_float4x4(columns: (SIMD4(m.columns.0, 0), SIMD4(m.columns.1, 0), SIMD4(m.columns.2, 0), SIMD4(0, 0, 0, 1)))
-    }()
+    static var eclipticFrame: simd_float4x4 { worldEclipticFrame }
 
     func worldUniforms(_ f: WorldFrame, camera: WorldCamera, light: SIMD3<Float>, lightRadius: Float, lightColor: SIMD3<Float>,
                        ambient: Float, exposure: Float) -> WorldUniforms {

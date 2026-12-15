@@ -3,14 +3,7 @@ import simd
 
 @MainActor
 extension WorldRenderer {
-    /// Planet's rotation pole in ICRS: the system file's pole, Jorden's at dec +90, else the ecliptic pole tilted by the axial tilt.
-    static func poleICRS(_ planet: Planet) -> SIMD3<Double> {
-        if let pole = planet.northPole { return icrsVector(raDeg: pole.raDeg, decDeg: pole.decDeg) }
-        // Default: tilt away from the ecliptic north pole (ICRS ra 270°, dec 66.56°) towards the vernal equinox.
-        let eclipticPole = icrsVector(raDeg: 270, decDeg: 66.5607)
-        let tilt = (planet.axialTiltDeg ?? 0) * .pi / 180
-        return simd_normalize(eclipticPole * cos(tilt) + SIMD3(1, 0, 0) * sin(tilt))
-    }
+    static func poleICRS(_ planet: Planet) -> SIMD3<Double> { planetPoleICRS(planet) }
 
     /// ICRS -> local render frame (x = west so that x, y, z = right-handed with y up, z north; looking south east is left).
     func surfaceFrame(_ planet: Planet, days: Double) -> simd_double3x3 {

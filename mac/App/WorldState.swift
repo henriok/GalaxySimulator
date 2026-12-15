@@ -64,10 +64,10 @@ final class WorldState {
         // exactly where you looked, with the same day or night.
         if let planet = currentPlanet {
             let world = simd_normalize(worldDirection ?? camera.position)
-            let icrs4 = WorldRenderer.eclipticFrame.transpose * SIMD4<Float>(SIMD3<Float>(world), 0)
+            let icrs4 = worldEclipticFrame.transpose * SIMD4<Float>(SIMD3<Float>(world), 0)
             let icrs = SIMD3<Double>(Double(icrs4.x), Double(icrs4.y), Double(icrs4.z))
             let angle = spinAngle(rotationHours: planet.rotationHours, days: days)
-            let point = observerLatLon(up: icrs, pole: WorldRenderer.poleICRS(planet), rotationAngle: angle)
+            let point = observerLatLon(up: icrs, pole: planetPoleICRS(planet), rotationAngle: angle)
             observerLat = point.lat; observerLon = point.lon
         }
         go(to: .surface(s, p), app: app)
