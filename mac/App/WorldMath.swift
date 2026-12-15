@@ -106,6 +106,17 @@ func horizonMatrix(pole: SIMD3<Double>, rotationAngle: Double, latDeg: Double, l
     return simd_double3x3(rows: [east, up, north])
 }
 
+/// Inverse of `horizonMatrix`: the latitude and longitude whose local "up" is `up` (ICRS) at `rotationAngle`.
+func observerLatLon(up: SIMD3<Double>, pole: SIMD3<Double>, rotationAngle: Double) -> (lat: Double, lon: Double) {
+    let z = simd_normalize(pole), u = simd_normalize(up)
+    let reference = abs(z.z) > 0.999 ? SIMD3<Double>(1, 0, 0) : simd_normalize(simd_cross(SIMD3(0, 0, 1), z))
+    let y = simd_cross(z, reference)
+    let lat = asin(max(-1, min(1, simd_dot(u, z))))
+    var lon = (atan2(simd_dot(u, y), simd_dot(u, reference)) - rotationAngle) * 180 / .pi
+    lon = (lon + 540).truncatingRemainder(dividingBy: 360) - 180
+    return (lat * 180 / .pi, lon)
+}
+
 /// Spin angle of a planet at `days`, from its sidereal rotation period (hours; negative = retrograde).
 func spinAngle(rotationHours: Double?, days: Double, phase: Double = 0) -> Double {
     guard let hours = rotationHours, hours != 0 else { return phase }

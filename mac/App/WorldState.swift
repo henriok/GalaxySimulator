@@ -59,8 +59,17 @@ final class WorldState {
     /// Lands on the point of the globe facing the camera (or a clicked point) and switches to the surface view.
     func goToSurface(app: AppModel, worldDirection: SIMD3<Double>? = nil) {
         guard case .planet(let s, let p) = level, currentPlanet?.hasSolidSurface == true || currentPlanet != nil else { return }
-        let point = surfacePoint(worldDirection: worldDirection ?? camera.position)
-        observerLat = point.lat; observerLon = point.lon
+        // The point under the camera (or the click) in the view's world frame -> ICRS, then the observer
+        // position whose zenith is that direction in the surface view's frame (same pole and spin), so you land
+        // exactly where you looked, with the same day or night.
+        if let planet = currentPlanet {
+            let world = simd_normalize(worldDirection ?? camera.position)
+            let icrs4 = WorldRenderer.eclipticFrame.transpose * SIMD4<Float>(SIMD3<Float>(world), 0)
+            let icrs = SIMD3<Double>(Double(icrs4.x), Double(icrs4.y), Double(icrs4.z))
+            let angle = spinAngle(rotationHours: planet.rotationHours, days: days)
+            let point = observerLatLon(up: icrs, pole: WorldRenderer.poleICRS(planet), rotationAngle: angle)
+            observerLat = point.lat; observerLon = point.lon
+        }
         go(to: .surface(s, p), app: app)
     }
     var error: String?
