@@ -21,13 +21,24 @@ final class PlanetKitBridge {
     /// `defaults write se.wannheden.galaxysimulator GSBuiltInPlanets -bool YES` keeps the built-in planet renderer.
     static func handles(_ planet: Planet) -> Bool {
         guard !UserDefaults.standard.bool(forKey: "GSBuiltInPlanets") else { return false }
-        guard let fab = planet.fab, planet.seed != nil else { return false }
+        guard let fab = planet.fab else { return false }
         return FABCode(fab) != nil
     }
 
+    /// PlanetKit's calibration bodies (real-body looks on top of the FAB preset) by Solsystemet planet id.
+    private static let solBodies = ["venus": "Venus", "earth": "Earth", "mars": "Mars", "jupiter": "Jupiter",
+                                    "saturn": "Saturn", "neptune": "Neptune"]
+
     static func spec(for planet: Planet, star: StarSystem.Star) -> PlanetSpec? {
-        guard let text = planet.fab, let fab = FABCode(text), let seed = planet.seed else { return nil }
-        var spec = PlanetSpec.preset(fab, seed: seed, civilisation: false)
+        guard let text = planet.fab, let fab = FABCode(text) else { return nil }
+        // Forged planets carry SystemForge's seed; survey files and curated exoplanets hash their id.
+        let seed = planet.seed ?? stableHash("\(star.catalogId ?? star.name)/\(planet.id)")
+        var spec: PlanetSpec
+        if star.catalogId == "sun", let name = solBodies[planet.id], let entry = Catalogue.entry(named: name), entry.code == fab {
+            spec = entry.spec(seed: seed)  // Jorden keeps PlanetKit's civilisation (cities, night lights)
+        } else {
+            spec = PlanetSpec.preset(fab, seed: seed, civilisation: false)
+        }
         spec.name = planet.name
         spec.radiusKm = planet.radiusEarth * 6371
         // PlanetKit tilts +angle about z, the app -angle: negate so both describe the same pole.

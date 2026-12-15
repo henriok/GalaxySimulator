@@ -78,14 +78,14 @@ struct Planet: Sendable, Decodable, Identifiable {
     let surface: Surface?
     /// Equilibrium temperature for generated exoplanets (drives their generic look).
     var eqTempK: Double? = nil
-    /// FAB code (physical, atmosphere, biology) for forged planets.
+    /// FAB code (physical, atmosphere, biology): forged planets, curated exoplanets and survey files (`fab`).
     var fab: String? = nil
-    /// SystemForge seed for forged planets: with `fab` it fully determines the PlanetKit planet.
+    /// PlanetKit seed: SystemForge's for forged planets; nil means a stable hash of the planet id.
     var seed: UInt64? = nil
 
     private enum CodingKeys: String, CodingKey {
         case id, name, type, semiMajorAxisAu, eccentricity, inclinationDeg, periodDays, meanAnomalyDeg, radiusEarth, massEarth
-        case axialTiltDeg, rotationHours, northPole, description, atmosphere, bands, rings, moons, surface
+        case axialTiltDeg, rotationHours, northPole, description, atmosphere, bands, rings, moons, surface, fab, seed
     }
     var hasSolidSurface: Bool { surface != nil }
 }

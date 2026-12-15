@@ -51,6 +51,8 @@ There is one file per described system. `scripts/build_mac.sh` and `scripts/test
 
 For the 100 curated exoplanet hosts (`data/exoplanets/systems.json`), `StarSystem.generated` (`GeneratedSystems.swift`) builds a schematic system from the archive values: semi-major axis, period, radius or mass, and equilibrium temperature. Everything the archive lacks (bands, atmosphere, a rough surface) is drawn from a SplitMix64 generator seeded by a stable hash of the planet name, so every host looks the same on every launch. A hand-written file in `data/systems/` with the same `render_index` replaces the generated system.
 
+PlanetKit draws every planet with a FAB code (planet view, and summary maps in the system view). Survey files set `fab` per planet (Solsystemet uses the FAB document's calibration codes, with PlanetKit's real-body looks for the bodies it knows; Merkurius ACA, Uranus QFA). Curated exoplanets get a code from SystemForge's classifier using their archive radius, mass and temperature (`curatedFAB`). The seed is SystemForge's for forged planets, otherwise a stable hash of star and planet id. `-GSBuiltInPlanets YES` switches back to the built-in renderer.
+
 ## Description, not texture
 
 No planet uses an image of its surface. Jorden is a deliberately coarse "passing spaceship survey" with about 12 continents built from 50 or so soft blobs, 7 mountain ranges as polylines, 12 biome regions and ice caps. It is written from memory as rough coordinates, not traced from a map. Geography comes from:

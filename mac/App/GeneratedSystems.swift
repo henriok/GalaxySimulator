@@ -21,6 +21,19 @@ struct SeededRandom {
     mutating func range(_ low: Double, _ high: Double) -> Double { low + (high - low) * next() }
 }
 
+/// FAB code for a real exoplanet from its archive radius, mass and temperature (SystemForge's classifier;
+/// the random draws only pick among the classes those values allow).
+func curatedFAB(radius: Double, mass: Double?, teq: Double, axisAu: Double, stellar: StellarParameters, seed: UInt64) -> String {
+    var rng = SplitMix64(seed)
+    // Mass from radius when the archive lacks it (rocky ~ R^3.7, giants ~ Jupiter-ish).
+    let m = mass ?? (radius < 1.6 ? pow(radius, 3.7) : radius < 6 ? 2.7 * pow(radius, 1.3) : 150)
+    let beyondSnow = axisAu > Formation.snowLineAU(luminositySolar: stellar.luminositySolar)
+    let f = Classify.physical(radius: radius, mass: m, teq: teq, beyondSnow: beyondSnow, rng: &rng)
+    let a = Classify.atmosphere(physical: f, radius: radius, teq: teq, starTeff: stellar.teffK, orbitAU: axisAu, rng: &rng)
+    let b = Classify.biology(physical: f, atmosphere: a, teq: teq, rng: &rng)
+    return Classify.repaired(String([f, a, b]))
+}
+
 extension StarSystem {
     /// A schematic system for one of the curated exoplanet hosts. Planets get a generic look from their
     /// radius and temperature; nothing here is a survey, so the UI marks it as generated. The star uses the
@@ -49,6 +62,8 @@ extension StarSystem {
                 rings: nil, moons: nil,
                 surface: kind == .rocky ? generatedSurface(temperature: temperature, temperate: source.temperate, random: &random) : nil)
             planet.eqTempK = temperature
+            planet.fab = curatedFAB(radius: radius, mass: source.massEarth, teq: temperature, axisAu: axis,
+                                    stellar: stellar, seed: stableHash(source.name))
             planets.append(planet)
         }
         let star = Star(name: system.host, renderIndex: system.renderIndex, catalogId: system.starId, spectralClass: stellar.spectralClass,
