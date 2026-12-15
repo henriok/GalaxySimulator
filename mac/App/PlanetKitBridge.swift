@@ -19,11 +19,7 @@ final class PlanetKitBridge {
 
     /// Whether PlanetKit renders this planet (forged planets with a valid FAB code).
     /// `defaults write se.wannheden.galaxysimulator GSBuiltInPlanets -bool YES` keeps the built-in planet renderer.
-    static func handles(_ planet: Planet) -> Bool {
-        guard !UserDefaults.standard.bool(forKey: "GSBuiltInPlanets") else { return false }
-        guard let fab = planet.fab else { return false }
-        return FABCode(fab) != nil
-    }
+    static func handles(_ planet: Planet) -> Bool { RenderContractBridge.handles(planet) }
 
     static func spec(for planet: Planet, star: StarSystem.Star) -> PlanetSpec? { RenderContractBridge.spec(for: planet, star: star) }
 
@@ -55,19 +51,29 @@ final class PlanetKitBridge {
         return orbit
     }
 
-    /// Spin angle in radians (the app's clock) -> PlanetKit time with spinSpeed 1.
-    func encode(_ view: MTKView, command: MTLCommandBuffer, pass: MTLRenderPassDescriptor, planet: Planet, system: StarSystem,
-                camera: WorldCamera, toStar: SIMD3<Double>, spin: Double) -> Bool {
-        guard let renderer = renderer(for: planet, system: system) else { return false }
+    /// The camera, sun and clock for this frame. `surface` nil is the orbit (planet) view.
+    private func configure(_ planet: Planet, system: StarSystem, camera: WorldCamera, surface: SurfaceCamera?,
+                           toStar: SIMD3<Double>? = nil, spin: Double? = nil) -> PlanetRenderer? {
+        guard let renderer = renderer(for: planet, system: system) else { return nil }
         renderer.camera = Self.orbitCamera(camera)
-        renderer.sunDirection = toStar
-        renderer.time = spin
+        renderer.surface = surface
+        if let toStar { renderer.sunDirection = toStar }
+        // Spin angle in radians (the app's clock) -> PlanetKit time with spinSpeed 1.
+        if let spin { renderer.time = spin }
+        return renderer
+    }
+
+    func encode(_ view: MTKView, command: MTLCommandBuffer, pass: MTLRenderPassDescriptor, planet: Planet, system: StarSystem,
+                camera: WorldCamera, surface: SurfaceCamera? = nil, toStar: SIMD3<Double>, spin: Double) -> Bool {
+        guard let renderer = configure(planet, system: system, camera: camera, surface: surface, toStar: toStar, spin: spin) else { return false }
         pass.colorAttachments[0].loadAction = .load
         pass.depthAttachment.loadAction = .clear
         // Kept for the app's moons and star glow drawn after PlanetKit with the same (reversed-Z) depth.
         pass.depthAttachment.storeAction = .store
         do {
-            try renderer.encode(into: command, pass: pass, size: view.drawableSize, options: HostFrameOptions(drawStars: false, drawSun: true))
+            // Surface: PlanetKit dims the app's sky (drawn before) through the air, then adds its own sky light.
+            try renderer.encode(into: command, pass: pass, size: view.drawableSize,
+                                options: HostFrameOptions(drawStars: false, drawSun: true, skyTransmittance: true))
             return true
         } catch {
             NSLog("PlanetKit: encode failed: %@", String(describing: error))
@@ -76,15 +82,36 @@ final class PlanetKitBridge {
     }
 
     /// PlanetKit's view matrix and field of view for this frame, so the sky behind matches its camera.
-    func lens(planet: Planet, system: StarSystem, camera: WorldCamera, size: CGSize) -> (view: simd_float4x4, fovY: Float)? {
-        matrices(planet: planet, system: system, camera: camera, size: size).map { ($0.view, Float($0.fovY)) }
+    func lens(planet: Planet, system: StarSystem, camera: WorldCamera, surface: SurfaceCamera? = nil, size: CGSize)
+        -> (view: simd_float4x4, fovY: Float)? {
+        matrices(planet: planet, system: system, camera: camera, surface: surface, size: size).map { ($0.view, Float($0.fovY)) }
     }
 
     /// PlanetKit's camera for this frame (camera-relative view, reversed-Z projection), for drawing on top of it.
-    func matrices(planet: Planet, system: StarSystem, camera: WorldCamera, size: CGSize) -> CameraMatrices? {
-        guard let renderer = renderer(for: planet, system: system) else { return nil }
-        renderer.camera = Self.orbitCamera(camera)
-        return renderer.cameraMatrices(size: size)
+    func matrices(planet: Planet, system: StarSystem, camera: WorldCamera, surface: SurfaceCamera? = nil, size: CGSize) -> CameraMatrices? {
+        configure(planet, system: system, camera: camera, surface: surface)?.cameraMatrices(size: size)
+    }
+
+    /// Surface view: the sky seen by `surface` with the planet at `spin` and the star along `toStar` (world frame).
+    func skyState(planet: Planet, system: StarSystem, camera: WorldCamera, surface: SurfaceCamera,
+                  toStar: SIMD3<Double>, spin: Double) -> SkyState? {
+        configure(planet, system: system, camera: camera, surface: surface, toStar: toStar, spin: spin)?.skyState()
+    }
+
+    /// Planet-fixed coordinate under a world direction at `spin` (PlanetKit's convention).
+    func geoCoordinate(planet: Planet, system: StarSystem, camera: WorldCamera, worldDirection: SIMD3<Double>, spin: Double) -> GeoCoordinate? {
+        configure(planet, system: system, camera: camera, surface: nil, spin: spin)?.geoCoordinate(worldDirection: worldDirection)
+    }
+
+    /// Observer's up and north in the world frame at `spin`, from PlanetKit's orientation (so the app's horizon is its terrain's).
+    func observerAxes(planet: Planet, system: StarSystem, camera: WorldCamera, at coordinate: GeoCoordinate, spin: Double)
+        -> (up: SIMD3<Double>, north: SIMD3<Double>)? {
+        guard let renderer = configure(planet, system: system, camera: camera, surface: nil, spin: spin) else { return nil }
+        let up = simd_normalize(renderer.worldDirection(of: coordinate))
+        let axis = renderer.planetToWorld * SIMD3(0, 1, 0)
+        var north = axis - up * simd_dot(axis, up)
+        if simd_length(north) < 1e-9 { north = simd_cross(up, abs(up.x) < 0.9 ? SIMD3(1, 0, 0) : SIMD3(0, 0, 1)) }
+        return (up, simd_normalize(north))
     }
 
     /// PlanetKit's body orientation (tilt about z, then spin about y), for surface picking.

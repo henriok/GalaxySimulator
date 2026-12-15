@@ -4,7 +4,12 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Surface view through PlanetKit for every planet with a FAB code: PlanetKit draws the ground under your feet, the air (blue day sky, twilight, haze towards the horizon) and the star's disc. The app's night sky (stars, Milky Way, nebulae, moons and planets) is drawn behind it in PlanetKit's camera, and PlanetKit dims it through the air. Which stars, moons and planets are visible follows PlanetKit's limiting magnitude for the star's altitude.
+- You land where you looked from orbit, in PlanetKit's latitude/longitude, so the terrain under the camera is the terrain you stand on.
+
 ### Changed
+- Planets with a catalogue pole (Jorden towards Polaris) keep it in PlanetKit's planet and surface views: PlanetKit's world is turned about the ecliptic normal so its tilt points at the true pole, and the sky, the star and the moons follow.
 - PlanetKit 0.7.0 (from 0.6.0): prograde orbits and correct J2000 positions for Sol in PlanetKit, the shared latitude/longitude convention, and the public surface-view API. The app's views are unchanged.
 
 ## [0.10.0] - 2026-12-15 (15)

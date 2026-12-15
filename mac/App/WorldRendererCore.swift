@@ -97,7 +97,14 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
                 }
                 drawPlanet(frame, system: system, planet: planet)
             case .surface(_, let id):
-                if let planet = system.planets.first(where: { $0.id == id }) { drawSurface(frame, system: system, planet: planet) }
+                guard let planet = system.planets.first(where: { $0.id == id }) else { break }
+                if PlanetKitBridge.handles(planet), let planetKit,
+                   drawPlanetKitSurface(frame, view: view, command: command, pass: pass, bridge: planetKit, system: system, planet: planet) {
+                    command.present(drawable)
+                    command.commit()
+                    return
+                }
+                drawSurface(frame, system: system, planet: planet)
             case .galaxy: break
             }
         }

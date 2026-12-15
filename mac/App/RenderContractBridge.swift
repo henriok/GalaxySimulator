@@ -3,6 +3,13 @@ import PlanetCore
 
 /// The app's planets as PlanetKit render-contract facts (no Metal, so the smoke tests can check them).
 enum RenderContractBridge {
+    /// Whether PlanetKit renders this planet (a valid FAB code).
+    /// `defaults write se.wannheden.galaxysimulator GSBuiltInPlanets -bool YES` keeps the built-in planet renderer.
+    static func handles(_ planet: Planet) -> Bool {
+        guard !UserDefaults.standard.bool(forKey: "GSBuiltInPlanets"), let fab = planet.fab else { return false }
+        return FABCode(fab) != nil
+    }
+
     /// Render-contract facts for a planet (henriok/PlanetKit#18). Bodies PlanetKit's catalogue knows (Solsystemet,
     /// matched by id and FAB code) keep the catalogue's radius, tilt and rings, so every app renders them alike.
     static func facts(for planet: Planet, star: StarSystem.Star) -> BodyFacts? {
