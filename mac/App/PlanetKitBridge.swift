@@ -35,7 +35,9 @@ final class PlanetKitBridge {
         let seed = planet.seed ?? stableHash("\(star.catalogId ?? star.name)/\(planet.id)")
         var spec: PlanetSpec
         if star.catalogId == "sun", let name = solBodies[planet.id], let entry = Catalogue.entry(named: name), entry.code == fab {
-            spec = entry.spec(seed: seed)  // Jorden keeps PlanetKit's civilisation (cities, night lights)
+            // PlanetKit's Sol is the reference (henriok/PlanetKit#18): its catalogue seed, so PlanetGen shows the same
+            // continents. Jorden keeps PlanetKit's civilisation (cities, night lights).
+            spec = entry.spec()
         } else {
             spec = PlanetSpec.preset(fab, seed: seed, civilisation: false)
         }
