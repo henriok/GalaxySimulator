@@ -108,37 +108,55 @@ extension WorldRenderer {
     func drawPlanetKit(_ f: WorldFrame, view: MTKView, command: MTLCommandBuffer, pass: MTLRenderPassDescriptor,
                        bridge: PlanetKitBridge, system: StarSystem, planet: Planet) -> Bool {
         let camera = world.camera
-        guard let lens = bridge.lens(planet: planet, system: system, camera: camera, size: view.drawableSize) else { return false }
-        drawSpaceBackdrop(f, camera: camera, frame: Self.eclipticFrame, exposure: 1, lens: lens)
-        f.encoder.endEncoding()
+        guard let lens = bridge.lens(planet: planet, system: system, camera: camera, size: view.drawableSize),
+              let matrices = bridge.matrices(planet: planet, system: system, camera: camera, size: view.drawableSize) else { return false }
         let position = schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days)
         let toStar = simd_normalize(-position)
+        let light = SIMD3<Float>(toStar * 400)
+        let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu)
+        let eye = SIMD3<Float>(matrices.position)
+        // PlanetKit's camera in the app's uniforms (camera-relative view; the planet at the origin with radius 1).
+        func uniforms(_ g: WorldFrame) -> WorldUniforms {
+            var u = worldUniforms(g, camera: camera, light: light, lightRadius: 2,
+                                  lightColor: stellarLight(teffK: system.star.teffK, insolation: flux), ambient: 0.012, exposure: 1)
+            u.viewProjection = matrices.projection * matrices.view * translation(-eye)
+            u.cameraPosition = SIMD4(eye, f.time)
+            return u
+        }
+        // Moons beyond the plane of the planet's limb are behind it: drawn before PlanetKit, so the planet and its
+        // atmosphere (which writes no depth) cover them. Moons in front are drawn after, depth-tested against the planet.
+        let eyeDistance = simd_length(eye)
+        let axis = -eye / max(eyeDistance, 1e-6)
+        let limb = (eyeDistance * eyeDistance - 1) / max(eyeDistance, 1e-6)
+        let moons = moonPlacements(planet, center: .zero, radius: 1, days: world.days).enumerated()
+            .map { (index: $0.offset, moon: $0.element, depth: simd_dot($0.element.center - eye, axis)) }
+        let behind = moons.filter { $0.depth > limb }.sorted { $0.depth > $1.depth }
+        let front = moons.filter { $0.depth <= limb }
+
+        drawSpaceBackdrop(f, camera: camera, frame: Self.eclipticFrame, exposure: 1, lens: lens)
+        if !behind.isEmpty {
+            var u = uniforms(f)
+            setWorld(f, &u)
+            f.encoder.setDepthStencilState(pipelines.depthOff)
+            f.encoder.setCullMode(.back)
+            for m in behind { drawMoon(f, m.moon, index: m.index, occluder: SIMD4(0, 0, 0, 1)) }
+        }
+        f.encoder.endEncoding()
         let spin = spinAngle(rotationHours: planet.rotationHours, days: world.days)
-        let tilt = Float(planet.axialTiltDeg ?? 0)
-        world.planetOrientation = PlanetKitBridge.orientation(spec: tilt, spin: spin)
+        world.planetOrientation = PlanetKitBridge.orientation(spec: Float(planet.axialTiltDeg ?? 0), spin: spin)
         _ = bridge.encode(view, command: command, pass: pass, planet: planet, system: system,
                           camera: camera, toStar: toStar, spin: spin)
-        // Third pass on PlanetKit's colour and depth: the planet's moons and the star's glow, in PlanetKit's camera
-        // (same world frame: the planet at the origin with radius 1, the star along toStar).
-        guard let matrices = bridge.matrices(planet: planet, system: system, camera: camera, size: view.drawableSize) else { return true }
+        // Third pass on PlanetKit's colour and reversed-Z depth: moons in front and the star's glow.
         pass.colorAttachments[0].loadAction = .load
         pass.depthAttachment.loadAction = .load
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return true }
         encoder.setFrontFacing(.counterClockwise)
         let g = WorldFrame(encoder: encoder, size: f.size, scale: f.scale, time: f.time)
-        let light = SIMD3<Float>(toStar * 400)
-        let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu)
-        var uniforms = worldUniforms(g, camera: camera, light: light, lightRadius: 2,
-                                     lightColor: stellarLight(teffK: system.star.teffK, insolation: flux), ambient: 0.012, exposure: 1)
-        let eye = SIMD3<Float>(matrices.position)
-        uniforms.viewProjection = matrices.projection * matrices.view * translation(-eye)
-        uniforms.cameraPosition = SIMD4(eye, f.time)
-        setWorld(g, &uniforms)
+        var u = uniforms(g)
+        setWorld(g, &u)
         encoder.setDepthStencilState(pipelines.reversedOn)
         encoder.setCullMode(.back)
-        for (index, moon) in moonPlacements(planet, center: .zero, radius: 1, days: world.days).enumerated() {
-            drawMoon(g, moon, index: index, occluder: SIMD4(0, 0, 0, 1))
-        }
+        for m in front { drawMoon(g, m.moon, index: m.index, occluder: SIMD4(0, 0, 0, 1)) }
         // The star: PlanetKit draws its true-size disc; the app adds the glow so it reads at any size.
         encoder.setCullMode(.none)
         let angular = stellarAngularRadius(radiusSolar: system.star.radiusSolar, distanceAu: planet.semiMajorAxisAu)
