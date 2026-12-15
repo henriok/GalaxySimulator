@@ -4,6 +4,9 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Changed
+- PlanetKit 0.7.0 (from 0.6.0): prograde orbits and correct J2000 positions for Sol in PlanetKit, the shared latitude/longitude convention, and the public surface-view API. The app's views are unchanged.
+
 ## [0.10.0] - 2026-12-15 (15)
 
 ### Added

@@ -1,13 +1,13 @@
 {
-  "originHash" : "3a476a4a247a8d8f89f1eb6b17dba8856722161c7d00dacbe4b2a43daf198d85",
+  "originHash" : "8b4063ce478c5f437391977b2c176424923e0dccb0e249146a5d7f807615b095",
   "pins" : [
     {
       "identity" : "planetkit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/henriok/PlanetKit.git",
       "state" : {
-        "revision" : "da977d44589d145dd7600f7ed7fd8938f9f82a53",
-        "version" : "0.6.0"
+        "revision" : "7c2a84bf4b8251f2bf762a7a7bcbe203c6cc43ff",
+        "version" : "0.7.0"
       }
     }
   ],
