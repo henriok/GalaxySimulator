@@ -405,7 +405,7 @@ fragment float4 skyStarFragment(SkyStarOut in [[stage_in]]) {
 // ---------- Background nebulae: billboards at infinity with their true angular size ----------
 
 struct SkyNebulaSprite { float4 direction; float4 color; float4 shape; };  // direction.w = angular radius (rad); color.w = strength; shape: seed, type, aspect, angle
-struct SkyNebulaOut { float4 position [[position]]; float2 uv; float4 color; float4 shape; };
+struct SkyNebulaOut { float4 position [[position]]; float2 uv; float4 color; float4 shape; float3 direction; float horizon; };
 
 vertex SkyNebulaOut skyNebulaVertex(uint id [[vertex_id]], uint instance [[instance_id]], constant SkyNebulaSprite *sprites [[buffer(0)]],
                                     constant float4x4 &viewProjection [[buffer(1)]], constant SkyUniforms &s [[buffer(2)]],
@@ -424,8 +424,11 @@ vertex SkyNebulaOut skyNebulaVertex(uint id [[vertex_id]], uint instance [[insta
     float3 p = forward + right * e.x + up * e.y;
     SkyNebulaOut out;
     float4 clip = viewProjection * float4(p, 1);
-    bool below = frame[3].x > 0 && forward.y < -0.05f;
+    // With a horizon, a nebula entirely below it is skipped; the rest is clipped per pixel in the fragment.
+    bool below = frame[3].x > 0 && forward.y < -sin(min(n.direction.w * 1.15f * max(1.0f, n.shape.z), 1.5f)) - 0.05f;
     out.position = below ? float4(2, 2, 2, 1) : float4(clip.xy, clip.w * 0.99998f, clip.w);
+    out.direction = p;
+    out.horizon = frame[3].x;
     out.uv = c;
     out.color = n.color;
     out.shape = n.shape;
@@ -451,6 +454,12 @@ fragment float4 skyNebulaFragment(SkyNebulaOut in [[stage_in]]) {
         density = smoothstep(0.35f, 0.85f, noise) * (1 - smoothstep(0.35f, 1.0f, r)) * (0.6f + 0.6f * wisps);
     }
     density = clamp(density, 0.0f, 1.0f) * in.color.w;
+    // The ground hides the sky below the horizon; extinction fades the nebula just above it (like the stars).
+    if (in.horizon > 0) {
+        float altitude = normalize(in.direction).y;
+        if (altitude < -0.02f) discard_fragment();
+        density *= smoothstep(-0.02f, 0.25f, altitude);
+    }
     // Dark nebulae absorb: black with alpha. Others glow: colour with alpha (alpha blending).
     return type == 2 ? float4(0, 0, 0, density * 0.8f) : float4(in.color.rgb, density);
 }
