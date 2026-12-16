@@ -239,6 +239,7 @@ final class AppModel {
     var nebulaError: String?
     /// Render index -> display name for the world-view sky labels (built once from namedStars).
     @ObservationIgnored var skyNameCache: [Int: String]?
+    @ObservationIgnored var skyLabelCache: (key: SkyLabelKey, stars: [SkyStar])?
 
     func refreshCount() { hover(nil); visibleCount = stars.reduce(0) { $0 + (filter.includes($1) ? 1 : 0) } }
     func search() {
