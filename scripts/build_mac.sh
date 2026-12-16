@@ -35,4 +35,6 @@ if [[ "$KOINON_PRIVATE" == 1 ]]; then
 else
     defaults delete se.wannheden.galaxysimulator GSPackDirectory-koinon 2>/dev/null || true
 fi
+# Quick Look preview for .gspack star packs (built with swiftc and embedded in the app).
+bash "$ROOT/scripts/build_quicklook.sh" "$BUILD_ROOT/DerivedData/Build/Products/$CONFIGURATION/Galaxy Simulator.app" >/dev/null
 printf '\nBuilt app: %s\n' "$BUILD_ROOT/DerivedData/Build/Products/$CONFIGURATION/Galaxy Simulator.app"

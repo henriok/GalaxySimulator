@@ -1,0 +1,168 @@
+import Foundation
+#if canImport(CSQLite)
+import CSQLite
+#else
+import SQLite3
+#endif
+
+/// A star catalogue pack (.gspack, format version 1): one read-only SQLite file with `info`, `stars` and `aliases`.
+/// See docs/gspack-format.md. Star ids are global ("gaia-dr4-<source_id>" for Gaia stars), so overlapping packs merge.
+public final class StarPack: @unchecked Sendable {
+    public static let fileExtension = "gspack"
+    public static let formatVersion = 1
+
+    public struct Info: Sendable, Equatable {
+        public let id: String
+        public let title: String
+        public let summary: String
+        public let description: String?
+        public let version: String
+        public let author: String?
+        public let source: String?
+        public let license: String?
+        public let category: String?
+        public let starCount: Int
+        public let maxDistanceLy: Double
+        public let spectralCounts: [String: Int]
+
+        init(_ values: [String: String]) throws {
+            guard values["format"] == "gspack", values["format_version"] == String(StarPack.formatVersion) else {
+                throw CatalogError.invalid("Filen är inte ett stjärnpaket i version \(StarPack.formatVersion)")
+            }
+            guard let id = values["id"], let title = values["title"], let count = values["star_count"].flatMap(Int.init) else {
+                throw CatalogError.invalid("Stjärnpaketet saknar id, titel eller antal")
+            }
+            self.id = id; self.title = title; starCount = count
+            summary = values["summary"] ?? ""
+            description = values["description"]; version = values["version"] ?? "1"
+            author = values["author"]; source = values["source"]; license = values["license"]; category = values["category"]
+            maxDistanceLy = values["max_distance_ly"].flatMap(Double.init) ?? 0
+            spectralCounts = values["spectral_counts"].flatMap { $0.data(using: .utf8) }
+                .flatMap { try? JSONDecoder().decode([String: Int].self, from: $0) } ?? [:]
+        }
+    }
+
+    /// One star row, ready for merging into the render catalogue.
+    public struct Star: Sendable {
+        public let id: String
+        public let position: SIMD3<Double>
+        public let distance: Float
+        public let magnitude: Float?
+        public let rgba: UInt32
+        public let reliable: Bool
+        public let named: Bool
+        public let extinction: Float
+    }
+
+    public let url: URL
+    public let info: Info
+    private let database: OpaquePointer
+    private let lock = NSLock()
+
+    public init(url: URL) throws {
+        var handle: OpaquePointer?
+        let uri = "file:\(url.path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? url.path)?mode=ro&immutable=1"
+        guard sqlite3_open_v2(uri, &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX | SQLITE_OPEN_URI, nil) == SQLITE_OK,
+              let handle else {
+            if let handle { sqlite3_close(handle) }
+            throw CatalogError.invalid("Stjärnpaketet kunde inte öppnas")
+        }
+        self.url = url
+        database = handle
+        info = try Info([:].merging(try Self.rows(handle, lock: lock, "SELECT key, value FROM info", []).compactMap { row in
+            row["key"].flatMap { key in row["value"].map { (key, $0) } }
+        }, uniquingKeysWith: { $1 }))
+    }
+
+    /// Reads only the info table (Finder previews, library listings).
+    public static func info(at url: URL) throws -> Info { try StarPack(url: url).info }
+
+    deinit { sqlite3_close(database) }
+
+    /// All stars, in file order.
+    public func stars() throws -> [Star] {
+        lock.lock(); defer { lock.unlock() }
+        var statement: OpaquePointer?
+        let sql = "SELECT id, x_ly, y_ly, z_ly, distance_ly, apparent_magnitude, color_hex, distance_reliable, name, extinction_ag_mag FROM stars"
+        guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK, let statement else {
+            throw CatalogError.invalid("Stjärnpaketet har fel format: \(String(cString: sqlite3_errmsg(database)))")
+        }
+        defer { sqlite3_finalize(statement) }
+        var result: [Star] = []
+        result.reserveCapacity(info.starCount)
+        while sqlite3_step(statement) == SQLITE_ROW {
+            guard let id = sqlite3_column_text(statement, 0).map({ String(cString: $0) }) else { continue }
+            let position = SIMD3(sqlite3_column_double(statement, 1), sqlite3_column_double(statement, 2), sqlite3_column_double(statement, 3))
+            let distance = Float(sqlite3_column_double(statement, 4))
+            guard position.x.isFinite, position.y.isFinite, position.z.isFinite, distance.isFinite, distance >= 0 else { continue }
+            let magnitude = sqlite3_column_type(statement, 5) == SQLITE_NULL ? nil : Float(sqlite3_column_double(statement, 5))
+            let hex = sqlite3_column_text(statement, 6).map { String(cString: $0) } ?? "#d7e7ff"
+            let rgb = UInt32(hex.dropFirst(), radix: 16) ?? 0xd7e7ff
+            let rgba = ((rgb >> 16) & 255) | (((rgb >> 8) & 255) << 8) | ((rgb & 255) << 16) | (255 << 24)
+            let named = sqlite3_column_type(statement, 8) != SQLITE_NULL && sqlite3_column_bytes(statement, 8) > 0
+            let extinction = Float(max(0, min(49, sqlite3_column_double(statement, 9))))
+            result.append(Star(id: id, position: position, distance: distance,
+                               magnitude: magnitude.flatMap { $0.isFinite ? $0 : nil }, rgba: rgba,
+                               reliable: sqlite3_column_int(statement, 7) != 0, named: named,
+                               extinction: extinction.isFinite ? extinction : 0))
+        }
+        return result
+    }
+
+    /// Inspector metadata in the base catalogue's field names, so the existing UI shows pack stars unchanged.
+    public func metadata(id: String, index: Int) throws -> StarMetadata? {
+        guard var row = try query("SELECT * FROM stars WHERE id = ?", [id]).first else { return nil }
+        let aliases = try query("SELECT alias FROM aliases WHERE star_id = ? ORDER BY priority, alias", [id]).compactMap { $0["alias"] }
+        if let name = row["name"] { row["common_name"] = name }
+        if row["catalog_name"] == nil, id.hasPrefix("gaia-dr4-") {
+            row["catalog_name"] = "Gaia DR4 " + id.dropFirst(9)
+            row["source_id"] = String(id.dropFirst(9)); row["gaia_dr4_id"] = row["source_id"]
+        }
+        row["source_type"] = row["source"].map { $0 == "gaia_dr4" ? "Gaia DR4" : $0 } ?? "Stjärnpaket"
+        row["layer"] = info.title
+        if let pc = row["distance_ly"].flatMap(Double.init) { row["distance_pc"] = String(pc / 3.261563777) }
+        let name = row["name"].flatMap { $0.isEmpty ? nil : $0 } ?? row["catalog_name"] ?? id
+        return StarMetadata(index: index, id: id, name: name, fields: row, aliases: aliases)
+    }
+
+    /// Ids of stars matching a name, catalogue name or alias (case-insensitive substring).
+    public func search(_ text: String, limit: Int) throws -> [String] {
+        let escaped = text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "%", with: "\\%")
+            .replacingOccurrences(of: "_", with: "\\_")
+        let like = "%" + escaped + "%"
+        // Gaia ids: "Gaia DR4 123", "DR4 123" or the bare source id.
+        let digits = text.split(separator: " ").last.map(String.init) ?? text
+        let gaiaId = digits.allSatisfy(\.isNumber) && digits.count >= 6 ? "gaia-dr4-" + digits : ""
+        return try query("""
+            SELECT id FROM stars WHERE id = ? OR name LIKE ? ESCAPE '\\' OR catalog_name LIKE ? ESCAPE '\\'
+              OR id IN (SELECT star_id FROM aliases WHERE alias LIKE ? ESCAPE '\\')
+            ORDER BY CASE WHEN name = ? COLLATE NOCASE THEN 0 ELSE 1 END, distance_ly LIMIT ?
+            """, [gaiaId, like, like, like, text, String(limit)]).compactMap { $0["id"] }
+    }
+
+    private func query(_ sql: String, _ arguments: [String]) throws -> [[String: String]] {
+        try Self.rows(database, lock: lock, sql, arguments)
+    }
+
+    private static func rows(_ database: OpaquePointer, lock: NSLock, _ sql: String, _ arguments: [String]) throws -> [[String: String]] {
+        lock.lock(); defer { lock.unlock() }
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK, let statement else {
+            throw CatalogError.invalid("Stjärnpaketet har fel format: \(String(cString: sqlite3_errmsg(database)))")
+        }
+        defer { sqlite3_finalize(statement) }
+        let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+        for (index, value) in arguments.enumerated() { sqlite3_bind_text(statement, Int32(index + 1), value, -1, transient) }
+        var rows: [[String: String]] = []
+        while sqlite3_step(statement) == SQLITE_ROW {
+            var row: [String: String] = [:]
+            for column in 0..<sqlite3_column_count(statement) {
+                if let value = sqlite3_column_text(statement, column) {
+                    row[String(cString: sqlite3_column_name(statement, column))] = String(cString: value)
+                }
+            }
+            rows.append(row)
+        }
+        return rows
+    }
+}

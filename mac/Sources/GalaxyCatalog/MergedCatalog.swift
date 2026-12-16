@@ -1,0 +1,115 @@
+import Foundation
+
+/// The base catalogue plus any number of star packs, merged into one render list without duplicates.
+///
+/// Base stars keep their render indices (0..<base.count), so links into the base catalogue stay valid. Each pack
+/// star that is not already present (same global id) is appended. Every star carries a layer mask in
+/// `RenderStar.flags` (bit 0 = base, bit k = the k-th pack), so a layer can be hidden without losing stars that
+/// another visible layer also contains.
+public final class MergedCatalog: @unchecked Sendable {
+    public static let maxPacks = 23
+
+    public struct Layer: Sendable, Equatable {
+        public let id: String
+        public let title: String
+        public let bit: Int
+        /// Stars in the layer, and how many of those no earlier layer had.
+        public let starCount: Int
+        public let newStars: Int
+    }
+
+    public let base: Catalog
+    public let packs: [StarPack]
+    public private(set) var stars: [RenderStar]
+    public private(set) var layers: [Layer]
+    /// Labelled pack stars (render index, pack) that the base catalogue does not name.
+    public private(set) var namedPackStars: [Int] = []
+    private var gaiaIndex: [UInt64: Int32] = [:]
+    private var otherIndex: [String: Int32] = [:]
+    /// For appended stars: (owning pack, id), index = render index - base.count.
+    private var appended: [(pack: Int, id: String)] = []
+
+    public init(base: Catalog, packs: [StarPack]) throws {
+        self.base = base
+        self.packs = Array(packs.prefix(Self.maxPacks))
+        let baseLayer = UInt32(1) << RenderStar.layerShift
+        stars = base.stars.map { $0.with(flags: $0.flags | baseLayer) }
+        layers = [Layer(id: "base", title: "Grundkatalog", bit: 0, starCount: base.stars.count, newStars: base.stars.count)]
+        let ids = try base.allIds()
+        gaiaIndex.reserveCapacity(ids.count)
+        for (index, id) in ids.enumerated() { insert(id, Int32(index)) }
+        for (offset, pack) in self.packs.enumerated() { try merge(pack, bit: offset + 1, packIndex: offset) }
+    }
+
+    private static func gaiaKey(_ id: String) -> UInt64? {
+        id.hasPrefix("gaia-dr4-") ? UInt64(id.dropFirst(9)) : nil
+    }
+
+    private func lookup(_ id: String) -> Int? {
+        if let key = Self.gaiaKey(id) { return gaiaIndex[key].map(Int.init) }
+        return otherIndex[id].map(Int.init)
+    }
+
+    private func insert(_ id: String, _ index: Int32) {
+        if let key = Self.gaiaKey(id) { gaiaIndex[key] = index } else if !id.isEmpty { otherIndex[id] = index }
+    }
+
+    private func merge(_ pack: StarPack, bit: Int, packIndex: Int) throws {
+        let mask = UInt32(1) << (RenderStar.layerShift + UInt32(bit))
+        var added = 0, count = 0
+        let packStars = try pack.stars()
+        stars.reserveCapacity(stars.count + packStars.count)
+        for star in packStars {
+            count += 1
+            if let existing = lookup(star.id) {
+                stars[existing] = stars[existing].with(flags: stars[existing].flags | mask)
+                continue
+            }
+            let index = stars.count
+            // Flags: reliable distance, labelable + common name for named stars, then the layer.
+            let flags = (star.reliable ? 1 : 0) | (star.named ? 6 : 0) | mask
+            stars.append(RenderStar(position: star.position, distance: star.distance, magnitude: star.magnitude,
+                                    rgba: star.rgba, flags: flags, index: UInt32(index), extinction: star.extinction))
+            insert(star.id, Int32(index))
+            appended.append((packIndex, star.id))
+            if star.named { namedPackStars.append(index) }
+            added += 1
+        }
+        layers.append(Layer(id: pack.info.id, title: pack.info.title, bit: bit, starCount: count, newStars: added))
+    }
+
+    public func metadata(at index: Int) throws -> StarMetadata? {
+        if index < base.stars.count { return try base.metadata(at: index) }
+        let slot = index - base.stars.count
+        guard appended.indices.contains(slot) else { return nil }
+        let (pack, id) = appended[slot]
+        return try packs[pack].metadata(id: id, index: index)
+    }
+
+    /// Titles of the layers a star belongs to (for the inspector).
+    public func layerTitles(at index: Int) -> [String] {
+        guard stars.indices.contains(index) else { return [] }
+        let mask = stars[index].layers
+        return layers.filter { mask & (1 << UInt32($0.bit)) != 0 }.map(\.title)
+    }
+
+    public func renderIndices(ids: [String]) -> [String: Int] {
+        var result: [String: Int] = [:]
+        for id in ids { if let index = lookup(id) { result[id] = index } }
+        return result
+    }
+
+    /// Base results first, then pack matches; each star once.
+    public func search(_ text: String, limit: Int = 20) throws -> [StarMetadata] {
+        var results = try base.search(text, limit: limit)
+        var seen = Set(results.map(\.index))
+        for pack in packs where results.count < limit {
+            for id in try pack.search(text, limit: limit) {
+                guard let index = lookup(id), seen.insert(index).inserted, let metadata = try metadata(at: index) else { continue }
+                results.append(metadata)
+                if results.count >= limit { break }
+            }
+        }
+        return results
+    }
+}

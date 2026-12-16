@@ -2,13 +2,21 @@ import SwiftUI
 
 @main
 struct GalaxySimulatorApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel()
     var body: some Scene {
         WindowGroup {
             ContentView(model: model)
                 .frame(minWidth: 900, minHeight: 600)
                 .preferredColorScheme(.dark)
-                .task { await model.load() }
+                .task {
+                    AppDelegate.openPacks = { [model] urls in
+                        if model.loading { model.pendingOpenURLs += urls } else { urls.forEach(model.openStarPack) }
+                    }
+                    AppDelegate.flush()
+                    await model.load()
+                }
+                .sheet(isPresented: $model.starLibrary.presented) { StarLibrarySheet(model: model) }
                 .sheet(isPresented: $model.catalogUpdater.presented) {
                     CatalogUpdateSheet(updater: model.catalogUpdater, source: model.catalogSource, starCount: model.stars.count)
                 }
@@ -22,6 +30,7 @@ struct GalaxySimulatorApp: App {
                 OpenWindowButton(title: "Om data och källor…", id: "data-sources")
                 Button("Sök efter ny stjärnkatalog…") { model.catalogUpdater.check(interactive: true) }
                 Button("Tillägg…") { model.packUpdater.open() }
+                Button("Stjärnbibliotek…") { model.starLibrary.open() }.keyboardShortcut("b", modifiers: [.command, .shift])
             }
             CommandGroup(after: .toolbar) {
                 Button("Återställ kamera") { model.reset() }.keyboardShortcut("0")
@@ -47,6 +56,26 @@ struct GalaxySimulatorApp: App {
         // Never reopen on launch: restored alone it would replace the main window.
         .restorationBehavior(.disabled)
         .defaultLaunchBehavior(.suppressed)
+    }
+}
+
+/// .gspack files opened from Finder or dropped on the Dock icon go to the running window (no new window per file).
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    static var openPacks: (([URL]) -> Void)?
+    private static var waiting: [URL] = []
+
+    static func flush() {
+        guard let openPacks, !waiting.isEmpty else { return }
+        let urls = waiting; waiting = []
+        openPacks(urls)
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let packs = urls.filter { $0.pathExtension.lowercased() == StarPack.fileExtension }
+        guard !packs.isEmpty else { return }
+        Self.waiting += packs
+        Self.flush()
     }
 }
 
@@ -338,6 +367,8 @@ struct ContentView: View {
                     if let error = model.nebulaError { Text(error).font(.caption).foregroundStyle(.yellow) }
                 }
                 Divider()
+                StarLayersSection(model: model)
+                Divider()
                 if model.koinonPack != nil {
                     VStack(alignment: .leading, spacing: 10) {
                         Toggle("Koïnon", isOn: $model.koinonFilter.enabled).font(.headline)
@@ -388,6 +419,7 @@ struct ContentView: View {
                     Text("Inga kända planeter: systemet genereras med FAB-modellen när du öppnar det.").font(.caption).foregroundStyle(.secondary)
                 }
                 focusRows(metadata)
+                StarLayerMembership(model: model, index: metadata.index)
                 ForEach([("catalog_name", "Katalog"), ("source_type", "Källa"), ("layer", "Lager"), ("spectral_class", "Spektralklass"),
                          ("constellation", "Stjärnbild"), ("distance_ly", "Avstånd från Solen (ly)"), ("distance_quality", "Avståndskvalitet"),
                          ("distance_source", "Avståndskälla"), ("apparent_magnitude", "Magnitud från Jorden"),

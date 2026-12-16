@@ -23,6 +23,19 @@ public struct RenderStar: Sendable {
     /// Earth-line G-band extinction A_G (mag), 0 when unknown; used by the "Jämn täthet" M_G0 rule.
     public var extinction: Float = 0
 
+    public init(position: SIMD3<Double>, distance: Float, magnitude: Float?, rgba: UInt32, flags: UInt32, index: UInt32,
+                extinction: Float = 0) {
+        self.position = position; self.distance = distance; self.magnitude = magnitude
+        self.rgba = rgba; self.flags = flags; self.index = index; self.extinction = extinction
+    }
+
+    /// Bits 8...31 of `flags`: membership of loaded catalogue layers (bit 8 = the base catalogue, then one per star pack).
+    public static let layerShift: UInt32 = 8
+    public var layers: UInt32 { flags >> Self.layerShift }
+    public func with(flags: UInt32, index: UInt32? = nil) -> RenderStar {
+        RenderStar(position: position, distance: distance, magnitude: magnitude, rgba: rgba, flags: flags,
+                   index: index ?? self.index, extinction: extinction)
+    }
     public var reliableDistance: Bool { flags & 1 != 0 }
     public var labelable: Bool { flags & 2 != 0 }
     public var commonName: Bool { flags & 4 != 0 }
@@ -164,6 +177,15 @@ public final class Catalog {
             }
         }
         return result
+    }
+
+    /// Catalog id of every render index, in render order.
+    public func allIds() throws -> [String] {
+        var ids = Array(repeating: "", count: stars.count)
+        for row in try query("SELECT render_index, id FROM stars") {
+            if let raw = row["render_index"], let index = Int(raw), ids.indices.contains(index) { ids[index] = row["id"] ?? "" }
+        }
+        return ids
     }
 
     public func search(_ text: String, limit: Int = 20) throws -> [StarMetadata] {

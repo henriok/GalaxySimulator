@@ -18,8 +18,11 @@ struct SceneFilter {
     /// GPU encoding of the thinning: full radius, or -1 when off.
     var thinningUniform: Float { thinCore ? fullRadius : -1 }
 
+    /// Visible catalogue layers (bit 0 = base catalogue, bit k = the k-th loaded star pack).
+    var layerMask: UInt32 = .max
+
     func includes(_ star: RenderStar) -> Bool {
-        star.distance <= maxDistance && (star.magnitude ?? .infinity) <= maxMagnitude
+        (star.layers == 0 || star.layers & layerMask != 0) && star.distance <= maxDistance && (star.magnitude ?? .infinity) <= maxMagnitude
             && (!reliableOnly || star.reliableDistance)
             && (names == 0 || (names == 1 ? star.labelable : star.commonName))
             && (!thinCore || keepsInThinnedCore(distance: star.distance, centreDistance: thinningDistance(star),
