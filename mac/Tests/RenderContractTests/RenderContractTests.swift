@@ -25,7 +25,7 @@ final class RenderContractTests: XCTestCase {
 
     /// The app's seed recipe (FNV-1a of "<catalog id>/<planet id>") is PlanetKit's.
     func testSeedRecipe() {
-        XCTAssertEqual(PlanetSeed.derive(starId: "sun", bodyId: "earth"), PlanetSeed.fnv1a("sun/earth"))
+        XCTAssertEqual(PlanetSeed.derive(starId: "Sol", bodyId: "earth"), PlanetSeed.fnv1a("Sol/earth"))
         XCTAssertEqual(PlanetSeed.fnv1a(""), 0xcbf2_9ce4_8422_2325)
     }
 
@@ -64,5 +64,10 @@ final class RenderContractTests: XCTestCase {
         }
         XCTAssertGreaterThan(eligible, 100)
         XCTAssertLessThan(Double(alive) / Double(eligible), 0.1)
+    }
+
+    /// The app resolves stars with PlanetKit's shared stellar model, so PlanetKit's reference cases must pass.
+    func testStellarFixtures() throws {
+        XCTAssertEqual(StellarFixtures.check(try StellarFixtures.bundled), [])
     }
 }

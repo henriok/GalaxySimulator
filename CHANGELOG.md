@@ -11,6 +11,9 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Changed
 - Planets with a catalogue pole (Jorden towards Polaris) keep it in PlanetKit's planet and surface views: PlanetKit's world is turned about the ecliptic normal so its tilt points at the true pole, and the sky, the star and the moons follow.
 - PlanetKit 0.7.0 (from 0.6.0): prograde orbits and correct J2000 positions for Sol in PlanetKit, the shared latitude/longitude convention, and the public surface-view API. The app's views are unchanged.
+- PlanetKit 0.8.1 (from 0.7.0): planets and the star are rendered in HDR with bloom, so the star's glow is now PlanetKit's and a planet in front of the star also hides its glow (the app's own glow sprite is gone). Gas giants no longer get a bright spot at the poles.
+- Solsystemet is `"Sol"` to PlanetKit, as in PlanetGen (PlanetKit no longer treats `"sun"` as Sol), so the Sol planets keep PlanetKit's catalogue look and seeds.
+- The tests check PlanetKit's shared stellar model against its reference cases (`StellarFixtures`).
 
 ## [0.10.0] - 2026-12-15 (15)
 

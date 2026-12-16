@@ -28,7 +28,11 @@ enum RenderContractBridge {
     }
 
     /// The star id seeds are derived from: the catalog id ("sun" for the Sun), else the star's name.
-    static func contractStarId(_ star: StarSystem.Star) -> String { star.catalogId ?? star.name }
+    static func contractStarId(_ star: StarSystem.Star) -> String {
+        // PlanetKit 0.8: Sol's id is the language-neutral "Sol" (exact case); the app's catalog id is "sun".
+        if star.catalogId == "sun" { return PlanetCore.PlanetSystem.solStarId }
+        return star.catalogId ?? star.name
+    }
 
     static func contractSystem(_ star: StarSystem.Star) -> PlanetCore.PlanetSystem {
         PlanetCore.PlanetSystem(name: star.name, starId: contractStarId(star), starTemperatureK: Float(star.teffK),

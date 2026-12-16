@@ -250,9 +250,10 @@ func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) t
     guard let sol = systems.first(where: { $0.id == "sol" }) else { try require(false, "Solsystemet missing"); return }
     // Render contract: Solsystemet's planets give PlanetKit's golden specs (same seed, FAB, star light as PlanetGen).
     let fixtures = try RenderContractFixtures.bundled
+    try require(RenderContractBridge.contractStarId(sol.star) == "Sol", "Solen is PlanetKit's \"Sol\"")
     for planet in sol.planets {
         guard let spec = RenderContractBridge.spec(for: planet, star: sol.star),
-              let golden = fixtures.bodies.first(where: { $0.star.id == "sun" && $0.facts.id == planet.id }) else {
+              let golden = fixtures.bodies.first(where: { $0.star.id == PlanetCore.PlanetSystem.solStarId && $0.facts.id == planet.id }) else {
             try require(false, "render contract: \(planet.id) has no spec or fixture"); continue
         }
         let diff = RenderContractFixtures.Expected(spec).differences(from: golden.expected)

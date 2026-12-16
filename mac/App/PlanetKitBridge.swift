@@ -67,9 +67,7 @@ final class PlanetKitBridge {
                 camera: WorldCamera, surface: SurfaceCamera? = nil, toStar: SIMD3<Double>, spin: Double) -> Bool {
         guard let renderer = configure(planet, system: system, camera: camera, surface: surface, toStar: toStar, spin: spin) else { return false }
         pass.colorAttachments[0].loadAction = .load
-        pass.depthAttachment.loadAction = .clear
-        // Kept for the app's moons and star glow drawn after PlanetKit with the same (reversed-Z) depth.
-        pass.depthAttachment.storeAction = .store
+        // PlanetKit 0.8 neither needs nor writes the host's depth: it composites its HDR frame (bloom, tone map).
         do {
             // Surface: PlanetKit dims the app's sky (drawn before) through the air, then adds its own sky light.
             try renderer.encode(into: command, pass: pass, size: view.drawableSize,
