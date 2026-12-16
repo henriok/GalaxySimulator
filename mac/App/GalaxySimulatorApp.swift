@@ -12,19 +12,25 @@ struct GalaxySimulatorApp: App {
                 .sheet(isPresented: $model.catalogUpdater.presented) {
                     CatalogUpdateSheet(updater: model.catalogUpdater, source: model.catalogSource, starCount: model.stars.count)
                 }
+                .sheet(isPresented: $model.packUpdater.presented) {
+                    PackSheet(updater: model.packUpdater, loaded: model.koinonPack)
+                }
         }
         .defaultSize(width: 1280, height: 820)
         .commands {
             CommandGroup(after: .appInfo) {
                 OpenWindowButton(title: "Om data och källor…", id: "data-sources")
                 Button("Sök efter ny stjärnkatalog…") { model.catalogUpdater.check(interactive: true) }
+                Button("Tillägg…") { model.packUpdater.open() }
             }
             CommandGroup(after: .toolbar) {
                 Button("Återställ kamera") { model.reset() }.keyboardShortcut("0")
                 Toggle("Visa namn", isOn: $model.labelsEnabled).keyboardShortcut("l")
                 Toggle("Visa nebulosor", isOn: $model.nebulaFilter.enabled).keyboardShortcut("n", modifiers: [.command, .shift])
-                Toggle("Visa Koïnon", isOn: $model.koinonFilter.enabled).keyboardShortcut("k", modifiers: [.command, .shift])
-                Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).keyboardShortcut("l", modifiers: [.command, .shift])
+                if model.koinonPack != nil {
+                    Toggle("Visa Koïnon", isOn: $model.koinonFilter.enabled).keyboardShortcut("k", modifiers: [.command, .shift])
+                    Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).keyboardShortcut("l", modifiers: [.command, .shift])
+                }
                 Toggle("Visa planetsystem", isOn: $model.showPlanets).keyboardShortcut("p", modifiers: [.command, .shift])
                 Toggle("Visa stjärninformation", isOn: $model.showInspector).keyboardShortcut("i")
                 Divider()
@@ -193,8 +199,8 @@ struct ContentView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(star.name).font(.callout.bold()).lineLimit(2)
                             Text(koinonSummary(star)).foregroundStyle(koinonColor(star.affiliation))
-                            Text((star.distanceFromNivaLy.map { "\($0.formatted(.number.precision(.fractionLength(0)))) ljusår från Niva · " } ?? "") + "\(star.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår från Solen")
-                            if !model.focusPoint.isSun, model.focusPoint.name != "Niva" {
+                            Text((star.distanceFromOriginLy.flatMap { d in koinonChartOrigin.map { "\(d.formatted(.number.precision(.fractionLength(0)))) ljusår från \($0) · " } } ?? "") + "\(star.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår från Solen")
+                            if !model.focusPoint.isSun, model.focusPoint.name != koinonChartOrigin {
                                 Text("\(model.focusDistance(star).formatted(.number.precision(.fractionLength(1)))) ljusår \(model.focusPoint.fromText)")
                             }
                             Text("Klicka på stjärnan eller namnet för att välja").foregroundStyle(.secondary)
@@ -332,27 +338,29 @@ struct ContentView: View {
                     if let error = model.nebulaError { Text(error).font(.caption).foregroundStyle(.yellow) }
                 }
                 Divider()
-                VStack(alignment: .leading, spacing: 10) {
-                    Toggle("Koïnon", isOn: $model.koinonFilter.enabled).font(.headline)
-                    Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).disabled(!model.koinonFilter.enabled)
-                    Toggle("Namn på alla Koïnon-stjärnor", isOn: $model.koinonFilter.allNames).disabled(!model.koinonFilter.showsNames)
-                    let homeworlds = model.koinon.filter(\.homeworld)
-                    Text("\(model.koinon.count) stjärnor · \(homeworlds.count) hemvärldar").font(.caption).foregroundStyle(.secondary)
-                    ForEach(homeworlds) { star in
-                        Button { model.focus(star) } label: {
-                            HStack(spacing: 6) {
-                                Circle().fill(koinonColor(star.affiliation)).frame(width: 8, height: 8)
-                                Text(star.name)
-                                Spacer()
-                                Text(star.affiliation ?? "").font(.caption).foregroundStyle(.secondary)
-                            }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                        }.buttonStyle(.plain).disabled(!model.koinonFilter.enabled)
+                if model.koinonPack != nil {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Toggle("Koïnon", isOn: $model.koinonFilter.enabled).font(.headline)
+                        Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).disabled(!model.koinonFilter.enabled)
+                        Toggle("Namn på alla Koïnon-stjärnor", isOn: $model.koinonFilter.allNames).disabled(!model.koinonFilter.showsNames)
+                        let homeworlds = model.koinon.filter(\.homeworld)
+                        Text("\(model.koinon.count) stjärnor · \(homeworlds.count) hemvärldar").font(.caption).foregroundStyle(.secondary)
+                        ForEach(homeworlds) { star in
+                            Button { model.focus(star) } label: {
+                                HStack(spacing: 6) {
+                                    Circle().fill(koinonColor(star.affiliation)).frame(width: 8, height: 8)
+                                    Text(star.name)
+                                    Spacer()
+                                    Text(star.affiliation ?? "").font(.caption).foregroundStyle(.secondary)
+                                }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                            }.buttonStyle(.plain).disabled(!model.koinonFilter.enabled)
+                        }
+                        Text("Fiktiva stjärnor ur Koïnon-kartan. Solen, α Centauri A/B och Tau Ceti är de riktiga katalogstjärnorna. Koïnon-namnen styrs här, oberoende av \"Visa namn\" (⇧⌘L).")
+                            .font(.caption).foregroundStyle(.secondary)
+                        if let error = model.koinonError { Text(error).font(.caption).foregroundStyle(.yellow) }
                     }
-                    Text("Fiktiva stjärnor ur Koïnon-kartan. Solen, α Centauri A/B och Tau Ceti är de riktiga katalogstjärnorna. Koïnon-namnen styrs här, oberoende av \"Visa namn\" (⇧⌘L).")
-                        .font(.caption).foregroundStyle(.secondary)
-                    if let error = model.koinonError { Text(error).font(.caption).foregroundStyle(.yellow) }
+                    Divider()
                 }
-                Divider()
                 // Planet systems: hiding the rings only affects the map; the inspector still lists planets.
                 VStack(alignment: .leading, spacing: 10) {
                     Toggle("Planetsystem", isOn: $model.showPlanets).font(.headline)
@@ -488,7 +496,7 @@ struct ContentView: View {
             ("Hemvärld", star.homeworld ? "Ja" : nil),
             ("Tillhörighet", star.affiliation), ("Kolonityp", star.colonyClass.map(koinonColonyTitle)),
             ("Beskrivning", star.description), ("Spektralklass", star.spectralClass),
-            ("Avstånd från Niva (ly)", star.distanceFromNivaLy?.formatted(.number.precision(.fractionLength(1)))),
+            (koinonChartOrigin.map { "Avstånd från \($0) (ly)" } ?? "Avstånd från kartans origo (ly)", star.distanceFromOriginLy?.formatted(.number.precision(.fractionLength(1)))),
             ("Massa (solmassor)", star.massSolar?.formatted(format)), ("Luminositet (solluminositeter)", star.luminositySolar?.formatted(format)),
             ("Absolut magnitud (Mv)", star.absMagV?.formatted(.number.precision(.fractionLength(2))))]
         ForEach(rows.compactMap { row in row.1.map { (row.0, $0) } }, id: \.0) { title, value in

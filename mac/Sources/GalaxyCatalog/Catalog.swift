@@ -38,16 +38,22 @@ public struct StarMetadata: Sendable {
     public let fields: [String: String]
     public let aliases: [String]
 
-    /// Naked-eye observers (keys of the apparent_mag_<key> columns) with Swedish labels, in display order.
-    /// The Sun by default; the app replaces the list with the observers of its world-building layer.
-    nonisolated(unsafe) public static var observers: [(key: String, label: String)] = [("sun", "Solen/Jorden")]
+    /// Extra naked-eye observers with Swedish labels, in display order (from an optional content pack; the Sun
+    /// always comes first from the catalog's own `visible_from` / `apparent_mag_sun`).
+    nonisolated(unsafe) public static var observers: [(key: String, label: String)] = []
+    /// Magnitudes (<= 6.5) from the pack's observers, by catalog id.
+    nonisolated(unsafe) public static var packVisibility: [String: [String: Double]] = [:]
 
     /// "Synlig från" text: observers with m <= 6.5 and their apparent magnitude, or nil if none.
     public var visibleFromDescription: String? {
-        let keys = Set((fields["visible_from"] ?? "").split(separator: ",").map(String.init))
-        let parts = Self.observers.filter { keys.contains($0.key) }.map { observer -> String in
-            guard let magnitude = Double(fields["apparent_mag_\(observer.key)"] ?? "") else { return observer.label }
-            return "\(observer.label) (\(String(format: "%.1f", magnitude)) mag)"
+        var parts: [String] = []
+        if (fields["visible_from"] ?? "").split(separator: ",").contains("sun") {
+            parts.append(Double(fields["apparent_mag_sun"] ?? "").map { "Solen/Jorden (\(String(format: "%.1f", $0)) mag)" } ?? "Solen/Jorden")
+        }
+        let pack = Self.packVisibility[id] ?? [:]
+        for observer in Self.observers {
+            guard let magnitude = pack[observer.key] else { continue }
+            parts.append("\(observer.label) (\(String(format: "%.1f", magnitude)) mag)")
         }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }

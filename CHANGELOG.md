@@ -5,6 +5,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ## [Unreleased]
 
 ### Added
+- The Koïnon world is an optional add-on: "Tillägg…" in the app menu downloads the Koïnon pack (star chart, homeworlds, their nebulae and which stars are visible from the homeworlds, about 300 kB) from the `koinon-latest` release, and can update or remove it. Without it the app shows only the real sky, with Solen and the Solborna colonies; the Koïnon menu items and sidebar section appear only with the pack.
+- `scripts/package_app.sh` builds and zips the public app and refuses when `scripts/check_public_bundle.sh` finds Koïnon content anywhere in the bundle (compiled code included). `scripts/release_koinon.sh` packages and publishes the pack.
 - Surface view through PlanetKit for every planet with a FAB code: PlanetKit draws the ground under your feet, the air (blue day sky, twilight, haze towards the horizon) and the star's disc. The app's night sky (stars, Milky Way, nebulae, moons and planets) is drawn behind it in PlanetKit's camera, and PlanetKit dims it through the air. Which stars, moons and planets are visible follows PlanetKit's limiting magnitude for the star's altitude.
 - You land where you looked from orbit, in PlanetKit's latitude/longitude, so the terrain under the camera is the terrain you stand on.
 

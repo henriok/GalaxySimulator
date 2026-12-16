@@ -121,7 +121,7 @@ struct FocusPoint: Equatable {
     var positionLy: SIMD3<Double>
     static let sun = FocusPoint(id: "sun", name: "Solen", positionLy: .zero)
     var isSun: Bool { id == FocusPoint.sun.id }
-    /// "från Solen", "från Niva".
+    /// "från Solen", "från <stjärna>".
     var fromText: String { "från \(name)" }
     func distanceLy(to positionLy: SIMD3<Double>) -> Double { simd_distance(self.positionLy, positionLy) }
 }

@@ -39,6 +39,9 @@ final class AppModel {
     /// Catalog render index -> Koinon entry for the real stars that appear in the chart.
     var koinonByRenderIndex: [Int: KoinonStar] = [:]
     var koinonError: String?
+    /// The installed Koïnon content pack (nil: the public app with only Solen and the Solborna colonies).
+    var koinonPack: ContentPack?
+    var packUpdater = PackUpdater(id: "koinon")
     /// The 100 curated planet systems, keyed by catalog render index.
     var planetSystems: [PlanetSystem] = []
     var planetByIndex: [Int: PlanetSystem] = [:]
@@ -97,7 +100,12 @@ final class AppModel {
             }
             // The Koinon layer is optional. It is drawn independently of the star filters.
             do {
-                koinon = try KoinonCatalog.load(directory.appendingPathComponent("koinon.json"))
+                // The full Koïnon world comes from the optional content pack; the bundle has only Solen and its colonies.
+                let pack = KoinonCatalog.pack
+                koinonPack = pack
+                koinon = try KoinonCatalog.load(pack?.file("koinon.json") ?? directory.appendingPathComponent("koinon.json"))
+                if let pack { try KoinonCatalog.loadVisibility(pack.file("visibility.json")) }
+                FileHandle.standardError.write(Data("Koinon layer: \(koinon.count) stars (\(pack.map { "pack \($0.version)" } ?? "public subset"))\n".utf8))
                 // Links are keyed by catalog id: render indices differ between the full and starter catalogs.
                 let koinonIndices = try await service.renderIndices(ids: koinon.compactMap { $0.catalogLink?.id })
                 koinon = koinon.map { $0.resolvingLink(koinonIndices) }
@@ -119,7 +127,7 @@ final class AppModel {
             refreshCount()
         } catch { self.error = error.localizedDescription }
         // The nebula layer is optional: a missing or invalid file must not block the star map.
-        do { nebulae = try NebulaCatalog.load(directory.appendingPathComponent("nebulae.json")) }
+        do { nebulae = try NebulaCatalog.load(koinonPack?.file("nebulae.json") ?? directory.appendingPathComponent("nebulae.json")) }
         catch { nebulaError = "Nebulosakatalogen kunde inte laddas: \(error.localizedDescription)" }
         // Host star parameters (Teff, luminosity, spectral class) for the generated exoplanet systems.
         var hosts: [Int: StellarParameters] = [:]
