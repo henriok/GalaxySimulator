@@ -141,6 +141,9 @@ func pickSky(_ point: CGPoint, stars: [SkyStar], nebulae: [SkyNebula], projectio
     return nebula.map { .nebula($0.0) }
 }
 
+/// What the cached sky-label candidates depend on.
+struct SkyLabelKey: Equatable { let system: String?; let sky: Int; let names: Int; let koinon: Int; let koinonHash: Int }
+
 /// A sky label: text, anchor point and the object it names.
 struct SkyLabel: Sendable { let text: String; let point: CGPoint; let rect: CGRect; let pick: SkyPick; let koinon: Bool }
 

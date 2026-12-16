@@ -176,5 +176,3 @@ struct SkyObjectCard: View {
         if index < 0, let star = koinonStar { model.showInGalaxy(koinon: star) } else { model.showInGalaxy(renderIndex: index) }
     }
 }
-
-struct SkyLabelKey: Equatable { let system: String?; let sky: Int; let names: Int; let koinon: Int; let koinonHash: Int }
