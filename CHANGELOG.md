@@ -4,6 +4,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-17 (16)
+
 ### Added
 - Star catalogue library: star packs are single `.gspack` files (SQLite, format in `tools/galaxy-pack/README.md`). "Stjärnbibliotek…" (⇧⌘B) lists the packs published on GitHub (`library-latest/library.json`) with description, star count, reach and size, downloads and verifies them, and loads several at once. Stars shared between packs (same Gaia DR4 source id or id) are drawn, listed and searched once; each loaded pack is a layer in the sidebar that can be switched off without losing stars that another visible layer also has. The star inspector shows which layers a star belongs to.
 - Published packs: white dwarfs within 500 pc, everything within 100 pc, the Koïnon trade-route and homeworld slice, red dwarfs within 1000 pc, luminous giants to 5000 pc, a representative Milky Way sample to 5000 pc (about 1 million stars) and a three-star fictional example.
@@ -184,7 +186,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/henriok/GalaxySimulator/compare/v0.10.0...v0.11.0
 [0.3.1]: https://github.com/henriok/GalaxySimulator/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/henriok/GalaxySimulator/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/henriok/GalaxySimulator/compare/v0.1.0...v0.2.0
