@@ -81,10 +81,28 @@ class PartitionedFetch:
     def _save(self):
         self.manifest_path.write_text(json.dumps(self.manifest, indent=1, sort_keys=True) + "\n")
 
+    def _covered(self, lo: int, hi: int) -> bool:
+        """True when finished parts (possibly from earlier splits) cover [lo, hi) without gaps."""
+        spans = sorted(tuple(map(int, k.split("_"))) for k in self.manifest["parts"])
+        position = lo
+        for a, b in spans:
+            if b <= position or a < lo:
+                continue
+            if a > position or b > hi:
+                return False
+            position = b
+            if position >= hi:
+                return True
+        return position >= hi
+
     def _one(self, lo: int, hi: int, depth: int = 0) -> bool:
         key = f"{lo}_{hi}"
-        if key in self.manifest["parts"]:
+        if key in self.manifest["parts"] or self._covered(lo, hi):
             return True
+        if any(lo <= a and b <= hi for a, b in (map(int, k.split("_")) for k in self.manifest["parts"])):
+            # Partly fetched by an earlier split: continue with the halves.
+            mid = (lo + hi) // 2
+            return self._one(lo, mid, depth + 1) & self._one(mid, hi, depth + 1)
         adql = f"SELECT {self.columns} FROM gaiadr4.gaia_source WHERE source_id >= {lo} AND source_id < {hi} AND ({self.where})"
         target = self.folder / f"{key}.csv"
         try:

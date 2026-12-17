@@ -1,0 +1,15 @@
+{
+  "pack": {
+    "id": "white-dwarfs-500pc",
+    "title": "Vita dvärgar inom 500 pc",
+    "summary": "Utbrända stjärnkärnor: blå, svaga och långt under huvudserien.",
+    "description": "Vita dvärgar valda i Gaias HR-diagram (BP–RP < 0,8 och M_G > 10 + 2,5·(BP–RP)) med parallax över 2 mas och god mätprecision. Visar hur stjärnorna slutar sina liv.",
+    "category": "Stjärntyper",
+    "version": "2026.12.17",
+    "source": "Gaia DR4 (ESA/Gaia/DPAC)",
+    "license": "CC BY-SA 3.0 IGO (ESA/Gaia/DPAC)"
+  },
+  "where": "parallax >= 2 AND parallax_over_error >= 10 AND unreliable_astrometry = 'false' AND bp_rp < 0.8 AND phot_g_mean_mag + 5*LOG10(ABS(parallax)/100 + 0.000001) > 10 + 2.5*bp_rp",
+  "parts": 32,
+  "min_snr": 10
+}

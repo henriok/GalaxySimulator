@@ -1,0 +1,15 @@
+{
+  "pack": {
+    "id": "giants-5kpc",
+    "title": "Ljusstarka jättar ut till 5000 pc",
+    "summary": "Jättar och superjättar (M_G0 < −1) som ritar ut spiralarmarna.",
+    "description": "Stjärnor med extinktionskorrigerad absolut magnitud ljusare än −1 ut till 5000 parsec, 60 % slumpurval. Unga, ljusstarka stjärnor samlas i spiralarmarna och gör dem synliga.",
+    "category": "Vintergatan",
+    "version": "2026.12.17",
+    "source": "Gaia DR4 (ESA/Gaia/DPAC)",
+    "license": "CC BY-SA 3.0 IGO (ESA/Gaia/DPAC)"
+  },
+  "where": "parallax >= 0.2 AND parallax_over_error >= 5 AND unreliable_astrometry = 'false' AND ag IS NOT NULL AND phot_g_mean_mag - ag + 5*LOG10(ABS(parallax)/100 + 0.000001) < -1 AND MOD(random_index, 100) < 60",
+  "parts": 64,
+  "min_snr": 5
+}
