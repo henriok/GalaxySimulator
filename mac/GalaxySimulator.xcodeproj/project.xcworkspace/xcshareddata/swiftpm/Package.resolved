@@ -1,6 +1,15 @@
 {
-  "originHash" : "2c26b3ffe42f496c81b57ff8acf08df0206fd1d1c2e7582a738a5e20d3436342",
+  "originHash" : "9835ad49d4ec86d2b500b6cae1b9e5762ede15d6da33a1968a1b63eadac01014",
   "pins" : [
+    {
+      "identity" : "appmoverkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://gitea.stendahls.net/IO-IT/AppMoverKit.git",
+      "state" : {
+        "revision" : "9b4bd6b77789ead769823f87542bbf9570e186f4",
+        "version" : "0.3.0"
+      }
+    },
     {
       "identity" : "planetkit",
       "kind" : "remoteSourceControl",

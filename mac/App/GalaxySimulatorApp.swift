@@ -73,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        _ = AppUpdates.shared
+        Task { await AppUpdates.shared.start() }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

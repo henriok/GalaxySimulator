@@ -4,6 +4,11 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-18 (18)
+
+### Added
+- Started from outside the Applications folder (for example from Downloads), the app offers to move itself into /Applications and reopens from there (AppMoverKit 0.3.0). Automatic updates start only after that, and never from a disk image, a translocated or a read-only location; "Sök efter uppdateringar…" then explains why updates are unavailable.
+
 ## [0.12.0] - 2026-12-18 (17)
 
 ### Added
@@ -194,7 +199,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/henriok/GalaxySimulator/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/henriok/GalaxySimulator/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/henriok/GalaxySimulator/compare/v0.10.0...v0.11.0
 [0.3.1]: https://github.com/henriok/GalaxySimulator/compare/v0.3.0...v0.3.1
