@@ -4,6 +4,9 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Star library: "Synligt för blotta ögat – ner till magnitud 6.5", every catalogued star brighter than magnitude 6.5 seen from Earth (11,481 stars). Bright stars that saturate Gaia, such as Acrux, Alioth, Dubhe and Mirfak, come from Hipparcos via HYG v4.1 (CC BY-SA 4.0), now credited in "Om data och källor".
+
 ## [0.12.2] - 2026-12-18 (19)
 
 ### Fixed

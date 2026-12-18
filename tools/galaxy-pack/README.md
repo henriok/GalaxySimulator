@@ -77,12 +77,23 @@ galaxy-pack verify some.gspack
 
 ## The library
 
+The naked-eye pack is not a Gaia recipe: Gaia saturates on the brightest stars and ESA's TAP service cannot
+select on magnitude within its time limit. `naked_eye.py` takes the base catalogue's stars brighter than 6.5 and
+adds the Hipparcos stars from [HYG v4.1](https://codeberg.org/astronexus/hyg) (CC BY-SA 4.0) that it lacks:
+
+```bash
+curl -LO https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv
+python3 tools/galaxy-pack/naked_eye.py builds/CatalogPublic/metadata.sqlite hygdata_v41.csv \
+  -o builds/Library/packs/naked-eye.gspack --version 2026.12.18
+```
+
 `scripts/release_library.sh` packs every recipe whose fetch is complete, archives each pack (lzfse Apple Archive),
 and with `--publish` uploads them to the GitHub release `library-<date>` and the index `library.json` to
 `library-latest`, which the app reads. Extra pack files can be given on the command line.
 
 | Pack | Stars | Download |
 | --- | ---: | ---: |
+| Synligt för blotta ögat – ner till magnitud 6.5 | 11,481 | 2 MB |
 | Vita dvärgar inom 500 pc | 163,925 | 22 MB |
 | Solgrannskapet – allt inom 100 pc | 286,347 | 42 MB |
 | Koïnon – handelsstråk och hemvärldar | 351,208 | 52 MB |

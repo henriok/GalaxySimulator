@@ -25,6 +25,9 @@ struct DataSourcesView: View {
         Credit(id: "VizieR (CDS) – nebulosakataloger", use: "Nebulosor: avstånd och storlekar",
                text: "Zucker et al. 2020 (molnavstånd), González-Santamaría et al. 2021 och Chornay & Walton 2021 (planetariska nebulosor), Ranasinghe & Leahy 2022 och Green 2019 (supernovarester), Foster & Brunt 2015 och Sharpless 1959 (HII-regioner), samt maserparallaxer (VLBA/VERA) och Gaia-hopavstånd (Kuhn et al. 2019/2021). This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France.",
                link: URL(string: "https://vizier.cds.unistra.fr")!),
+        Credit(id: "HYG Database v4.1", use: "Ljusa Hipparcos-stjärnor i stjärnpaketet ”Synligt för blotta ögat”",
+               text: "HYG Database by David Nash (astronexus), combining the Hipparcos, Yale Bright Star and Gliese catalogues; CC BY-SA 4.0.",
+               link: URL(string: "https://codeberg.org/astronexus/hyg")!),
     ]
 
     var body: some View {
