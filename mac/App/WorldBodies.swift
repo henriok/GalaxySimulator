@@ -111,7 +111,11 @@ extension WorldRenderer {
         guard let lens = bridge.lens(planet: planet, system: system, camera: camera, size: view.drawableSize),
               let matrices = bridge.matrices(planet: planet, system: system, camera: camera, size: view.drawableSize) else { return false }
         let position = schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days)
-        let toStar = simd_normalize(-position)
+        let spin = spinAngle(rotationHours: planet.rotationHours, days: world.days)
+        // PlanetKit's world: the app's world turned so PlanetKit's pole is the planet's true pole (see poleTwist).
+        let untwist = poleTwist(planet, spin: spin).transpose
+        let untwist4 = float4x4(untwist)
+        let toStar = untwist * simd_normalize(-position)
         let light = SIMD3<Float>(toStar * 400)
         let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu)
         let eye = SIMD3<Float>(matrices.position)
@@ -129,11 +133,16 @@ extension WorldRenderer {
         let axis = -eye / max(eyeDistance, 1e-6)
         let limb = (eyeDistance * eyeDistance - 1) / max(eyeDistance, 1e-6)
         let moons = moonPlacements(planet, center: .zero, radius: 1, days: world.days).enumerated()
-            .map { (index: $0.offset, moon: $0.element, depth: simd_dot($0.element.center - eye, axis)) }
+            .map { item -> (index: Int, moon: (center: SIMD3<Float>, radius: Float, color: SIMD3<Float>), depth: Float) in
+                var moon = item.element
+                let c = untwist4 * SIMD4(moon.center, 0)
+                moon.center = SIMD3(c.x, c.y, c.z)
+                return (item.offset, moon, simd_dot(moon.center - eye, axis))
+            }
         let behind = moons.filter { $0.depth > limb }.sorted { $0.depth > $1.depth }
         let front = moons.filter { $0.depth <= limb }
 
-        drawSpaceBackdrop(f, camera: camera, frame: Self.eclipticFrame, exposure: 1, lens: lens)
+        drawSpaceBackdrop(f, camera: camera, frame: untwist4 * Self.eclipticFrame, exposure: 1, lens: lens)
         if !behind.isEmpty {
             var u = uniforms(f)
             setWorld(f, &u)
@@ -142,13 +151,15 @@ extension WorldRenderer {
             for m in behind { drawMoon(f, m.moon, index: m.index, occluder: SIMD4(0, 0, 0, 1)) }
         }
         f.encoder.endEncoding()
-        let spin = spinAngle(rotationHours: planet.rotationHours, days: world.days)
         world.planetOrientation = PlanetKitBridge.orientation(spec: Float(planet.axialTiltDeg ?? 0), spin: spin)
         _ = bridge.encode(view, command: command, pass: pass, planet: planet, system: system,
                           camera: camera, toStar: toStar, spin: spin)
         // Third pass on PlanetKit's colour and reversed-Z depth: moons in front and the star's glow.
+        // PlanetKit 0.8 composites its finished (tone-mapped) frame and leaves the host's depth alone, so the moons in
+        // front get a fresh reversed-Z depth of their own: they are in front of the planet, its air and the star.
         pass.colorAttachments[0].loadAction = .load
-        pass.depthAttachment.loadAction = .load
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.clearDepth = 0
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return true }
         encoder.setFrontFacing(.counterClockwise)
         let g = WorldFrame(encoder: encoder, size: f.size, scale: f.scale, time: f.time)
@@ -157,15 +168,7 @@ extension WorldRenderer {
         encoder.setDepthStencilState(pipelines.reversedOn)
         encoder.setCullMode(.back)
         for m in front { drawMoon(g, m.moon, index: m.index, occluder: SIMD4(0, 0, 0, 1)) }
-        // The star: PlanetKit draws its true-size disc; the app adds the glow so it reads at any size.
-        encoder.setCullMode(.none)
-        let angular = stellarAngularRadius(radiusSolar: system.star.radiusSolar, distanceAu: planet.semiMajorAxisAu)
-        let disc = Float(400 * tan(max(angular, 0.0005)))
-        let color = system.star.lightColor
-        let halo = Float(min(max(pow(flux, 0.25), 0.4), 2.5))
-        drawGlows(g, [GlowInstance(center: SIMD4(light, disc * 6 + 10 * halo), color: SIMD4(color, 0.9 * halo)),
-                      GlowInstance(center: SIMD4(light, disc * 1.25), color: SIMD4(color, 6))],
-                  camera: camera, depth: pipelines.reversedRead)
+        // The star's glow is PlanetKit's bloom (0.8), hidden by the planet in front of it.
         encoder.endEncoding()
         return true
     }

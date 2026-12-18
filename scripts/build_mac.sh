@@ -26,4 +26,15 @@ if [[ "$KOINON_PRIVATE" == 1 && -f "$KOINON_DATA/catalog/manifest.json" && "${GA
     defaults write se.wannheden.galaxysimulator GSCatalogDirectory "$(cd "$KOINON_DATA/catalog" && pwd)"
     printf 'Star catalog: private (%s)\n' "$KOINON_DATA/catalog"
 fi
+# The Koïnon pack for development: built from the private repo, read through a user default
+# (remove with `defaults delete se.wannheden.galaxysimulator GSPackDirectory-koinon`).
+if [[ "$KOINON_PRIVATE" == 1 ]]; then
+    python3 "$ROOT/scripts/build_koinon_pack.py" dev --koinon-data "$KOINON_DATA" --output "$ROOT/builds/KoinonPack" >/dev/null
+    defaults write se.wannheden.galaxysimulator GSPackDirectory-koinon "$KOINON_PACK_DIR"
+    printf 'Koinon pack: development (%s)\n' "$KOINON_PACK_DIR"
+else
+    defaults delete se.wannheden.galaxysimulator GSPackDirectory-koinon 2>/dev/null || true
+fi
+# Quick Look preview for .gspack star packs (built with swiftc and embedded in the app).
+bash "$ROOT/scripts/build_quicklook.sh" "$BUILD_ROOT/DerivedData/Build/Products/$CONFIGURATION/Galaxy Simulator.app" >/dev/null
 printf '\nBuilt app: %s\n' "$BUILD_ROOT/DerivedData/Build/Products/$CONFIGURATION/Galaxy Simulator.app"

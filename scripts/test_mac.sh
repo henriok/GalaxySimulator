@@ -27,6 +27,12 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/Sources/GalaxyCatalog/Catalog.swift" \
     "$ROOT/mac/Sources/GalaxyCatalog/CatalogStore.swift" \
     "$ROOT/mac/Sources/GalaxyCatalog/CatalogDownloader.swift" \
+    "$ROOT/mac/Sources/GalaxyCatalog/ContentPack.swift" \
+    "$ROOT/mac/Sources/GalaxyCatalog/PackDownloader.swift" \
+    "$ROOT/mac/Sources/GalaxyCatalog/StarPack.swift" \
+    "$ROOT/mac/Sources/GalaxyCatalog/MergedCatalog.swift" \
+    "$ROOT/mac/Sources/GalaxyCatalog/StarLibrary.swift" \
+    "$ROOT/mac/App/StarLibraryModel.swift" \
     "$ROOT/mac/App/SceneMath.swift" \
     "$ROOT/mac/App/SceneInteraction.swift" \
     "$ROOT/mac/App/Nebulae.swift" \
@@ -35,6 +41,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/NebulaRenderer.swift" \
     "$ROOT/mac/App/AppModel.swift" \
     "$ROOT/mac/App/CatalogUpdates.swift" \
+    "$ROOT/mac/App/PackUpdates.swift" \
     "$ROOT/mac/App/StarPhysics.swift" \
     "$ROOT/mac/App/StarSystems.swift" \
     "$ROOT/mac/App/GeneratedSystems.swift" \
@@ -56,6 +63,11 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
 # Star data: GS_CATALOG_DIR when set (full public or private catalog), else the starter in mac/Catalog.
 if [[ -z "${GS_CATALOG_DIR:-}" && "$KOINON_PRIVATE" == 1 && -f "$KOINON_DATA/catalog/manifest.json" ]]; then
     export GS_CATALOG_DIR="$KOINON_DATA/catalog"
+fi
+# The Koïnon pack (koinonPrivate in the smoke test): built from the private repo when it is present.
+if [[ "$KOINON_PRIVATE" == 1 ]]; then
+    python3 "$ROOT/scripts/build_koinon_pack.py" dev --koinon-data "$KOINON_DATA" --output "$ROOT/builds/KoinonPack" >/dev/null
+    export GS_KOINON_PACK="$KOINON_PACK_DIR"
 fi
 # PlanetCore finds its fixtures in the resource bundle next to the executable.
 rm -rf "$SMOKE/PlanetKit_PlanetCore.bundle" && cp -R "$PK/PlanetKit_PlanetCore.bundle" "$SMOKE/"

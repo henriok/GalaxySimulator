@@ -6,7 +6,7 @@ import simd
 
 /// Nebula layer: catalog, search, picking, labels and an offscreen render of each type.
 func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue, stars: [RenderStar]) throws {
-    let nebulae = try NebulaCatalog.load(root.appendingPathComponent("mac/Catalog/nebulae.json"))
+    let nebulae = try NebulaCatalog.load(koinonLayer(root, "nebulae.json"))
     try require(nebulae.count > 50, "Expected nebula catalog")
     try require(MemoryLayout<GPUNebula>.stride == 80, "Nebula GPU record alignment")
     try require(MemoryLayout<NebulaUniforms>.stride == 176, "Nebula uniform alignment")
@@ -101,7 +101,7 @@ func sqliteCount(_ database: URL, _ sql: String) throws -> Int {
 
 /// The JSON layers name catalog stars by id; render indices differ between the starter and full catalogs.
 func loadKoinon(_ root: URL, _ catalog: Catalog) throws -> [KoinonStar] {
-    let stars = try KoinonCatalog.load(root.appendingPathComponent("mac/Catalog/koinon.json"))
+    let stars = try KoinonCatalog.load(koinonLayer(root, "koinon.json"))
     let indices = try catalog.renderIndices(ids: stars.compactMap { $0.catalogLink?.id })
     return stars.map { $0.resolvingLink(indices) }
 }
@@ -119,13 +119,19 @@ func renderIndex(_ catalog: Catalog, _ id: String) throws -> Int {
 
 /// Koinon layer: catalog, links to real stars, search, labels and picking.
 /// The full checks need the private chart (henriok/Koinon-data); the public subset only gets the link checks.
-nonisolated var koinonPrivate: Bool { ProcessInfo.processInfo.environment["KOINON_PRIVATE"] == "1" }
+/// The smoke test runs with the Koïnon pack when scripts/test_mac.sh built one (private repo present).
+nonisolated var koinonPrivate: Bool { ProcessInfo.processInfo.environment["GS_KOINON_PACK"] != nil }
+/// A JSON layer from the Koïnon pack when testing with it, else the public one in mac/Catalog.
+func koinonLayer(_ root: URL, _ name: String) -> URL {
+    ProcessInfo.processInfo.environment["GS_KOINON_PACK"].map { URL(fileURLWithPath: $0).appendingPathComponent(name) }
+        ?? root.appendingPathComponent("mac/Catalog/\(name)")
+}
 
 func koinonSmoke(root: URL, catalog: Catalog) throws {
     let stars = try loadKoinon(root, catalog)
     if !koinonPrivate {
         try require(stars.count == 4 && stars.allSatisfy(\.isReal), "Public Koinon subset: Solen and the Solborna colonies")
-        try require(stars.allSatisfy { $0.chartLy == nil && $0.distanceFromNivaLy == nil }, "Public subset has no chart frame")
+        try require(stars.allSatisfy { $0.chartLy == nil && $0.distanceFromOriginLy == nil }, "Public subset has no chart frame")
         for star in stars {
             let linkedID = try catalog.metadata(at: star.catalogLink!.renderIndex)?.id
             try require(linkedID == star.catalogLink!.id, "\(star.name) link id matches catalog")
@@ -150,7 +156,7 @@ func koinonSmoke(root: URL, catalog: Catalog) throws {
         guard let found = stars.first(where: { $0.name == "Niva" }) else { throw CatalogError.invalid("Niva missing") }
         return found
     }()
-    try require(abs(niva.distanceLy - 1250) < 0.1 && niva.distanceFromNivaLy == 0, "Niva is 1250 ly from the Sun")
+    try require(abs(niva.distanceLy - 1250) < 0.1 && niva.distanceFromOriginLy == 0, "Niva is 1250 ly from the Sun")
     for (query, expected) in [("niva", "Niva"), ("tal'ashan", "Tal'Ashan"), ("karga", "Karga Vagga"), ("Rukhan", "Karga Vagga")] {
         try require(KoinonCatalog.search(stars, query).first?.name == expected, "Koinon search \(query)")
     }
@@ -250,9 +256,10 @@ func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) t
     guard let sol = systems.first(where: { $0.id == "sol" }) else { try require(false, "Solsystemet missing"); return }
     // Render contract: Solsystemet's planets give PlanetKit's golden specs (same seed, FAB, star light as PlanetGen).
     let fixtures = try RenderContractFixtures.bundled
+    try require(RenderContractBridge.contractStarId(sol.star) == "Sol", "Solen is PlanetKit's \"Sol\"")
     for planet in sol.planets {
         guard let spec = RenderContractBridge.spec(for: planet, star: sol.star),
-              let golden = fixtures.bodies.first(where: { $0.star.id == "sun" && $0.facts.id == planet.id }) else {
+              let golden = fixtures.bodies.first(where: { $0.star.id == PlanetCore.PlanetSystem.solStarId && $0.facts.id == planet.id }) else {
             try require(false, "render contract: \(planet.id) has no spec or fixture"); continue
         }
         let diff = RenderContractFixtures.Expected(spec).differences(from: golden.expected)

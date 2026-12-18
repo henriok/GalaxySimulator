@@ -10,6 +10,8 @@ private struct Uniforms {
     var viewport: SIMD4<Float>
     var filters: SIMD4<Float>
     var options: SIMD4<UInt32>
+    /// x: visible catalogue layer mask (bit 0 = base catalogue, then the star packs).
+    var layers: SIMD4<UInt32> = SIMD4(UInt32.max, 0, 0, 0)
 }
 
 @MainActor
@@ -90,6 +92,7 @@ final class StarRenderer: NSObject, MTKViewDelegate {
     private let nebulaLayer: NebulaLayer
     private var buffer: MTLBuffer?
     private var starCount = 0
+    private var starGeneration = -1
     private var koinonBuffer: MTLBuffer?
     private var koinonCount = -1
     private var frames = 0
@@ -121,7 +124,8 @@ final class StarRenderer: NSObject, MTKViewDelegate {
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
     func draw(in view: MTKView) {
         guard !model.stars.isEmpty else { return }
-        if starCount != model.stars.count {
+        if starCount != model.stars.count || starGeneration != model.starsGeneration {
+            starGeneration = model.starsGeneration
             let gpu = model.stars.map { star -> GPUStar in
                 let position = scenePosition(star), high = SIMD3<Float>(position)
                 let low = SIMD3<Float>(position - SIMD3<Double>(high))
@@ -140,7 +144,8 @@ final class StarRenderer: NSObject, MTKViewDelegate {
                                 filters: SIMD4(model.filter.maxDistance, model.filter.maxMagnitude, model.filter.thinningUniform,
                                                Float(min(model.filter.homeworldCentres.count, thinningMaxCentres))),
                                 options: SIMD4(model.filter.reliableOnly ? 1 : 0, UInt32(model.filter.names), model.filter.earthBrightness ? 1 : 0,
-                                               model.selected.map { UInt32($0.index) } ?? UInt32.max))
+                                               model.selected.map { UInt32($0.index) } ?? UInt32.max),
+                                layers: SIMD4(model.filter.layerMask, 0, 0, 0))
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)

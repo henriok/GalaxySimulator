@@ -4,6 +4,34 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Changed
+- PlanetKit 0.8.2: in the system view, moons and small bodies are sized relative to their planet, so Pluto, Charon and Pluto's small moons keep their size order and no longer overlap. Styx, Nix, Kerberos and Hydra are airless, cratered ice bodies instead of ocean worlds.
+
+## [0.11.0] - 2026-12-17 (16)
+
+### Added
+- Star catalogue library: star packs are single `.gspack` files (SQLite, format in `tools/galaxy-pack/README.md`). "Stjärnbibliotek…" (⇧⌘B) lists the packs published on GitHub (`library-latest/library.json`) with description, star count, reach and size, downloads and verifies them, and loads several at once. Stars shared between packs (same Gaia DR4 source id or id) are drawn, listed and searched once; each loaded pack is a layer in the sidebar that can be switched off without losing stars that another visible layer also has. The star inspector shows which layers a star belongs to.
+- Published packs: white dwarfs within 500 pc, everything within 100 pc, the Koïnon trade-route and homeworld slice, red dwarfs within 1000 pc, luminous giants to 5000 pc, a representative Milky Way sample to 5000 pc (about 1 million stars) and a three-star fictional example.
+- `tools/galaxy-pack`: a standard-library Python tool to build packs from your own JSON/CSV stars (also fictional), from any Gaia DR4 ADQL selection (resumable download over ESA TAP), from recipes, or from a Galaxy Simulator catalogue; `info` and `verify` inspect packs. `scripts/release_library.sh` packs, archives and publishes the library.
+- `.gspack` files have their own Finder icon, open the app on double-click or drop, and have a Quick Look preview (summary, spectral mix and a top-down star map).
+- The Koïnon world is an optional add-on: "Tillägg…" in the app menu downloads the Koïnon pack (star chart, homeworlds, their nebulae and which stars are visible from the homeworlds, about 300 kB) from the `koinon-latest` release, and can update or remove it. Without it the app shows only the real sky, with Solen and the Solborna colonies; the Koïnon menu items and sidebar section appear only with the pack.
+- `scripts/package_app.sh` builds and zips the public app and refuses when `scripts/check_public_bundle.sh` finds Koïnon content anywhere in the bundle (compiled code included). `scripts/release_koinon.sh` packages and publishes the pack.
+- Surface view through PlanetKit for every planet with a FAB code: PlanetKit draws the ground under your feet, the air (blue day sky, twilight, haze towards the horizon) and the star's disc. The app's night sky (stars, Milky Way, nebulae, moons and planets) is drawn behind it in PlanetKit's camera, and PlanetKit dims it through the air. Which stars, moons and planets are visible follows PlanetKit's limiting magnitude for the star's altitude.
+- You land where you looked from orbit, in PlanetKit's latitude/longitude, so the terrain under the camera is the terrain you stand on.
+
+### Fixed
+- The system, planet and surface views no longer stutter when star names are shown: the named stars of the sky are sorted once per sky, not on every redraw of the labels (which scanned the whole sky 20 times a second on the main thread).
+
+### Added
+- `GALAXY_LOG_FPS=1` also logs the world views' frame rate and longest frame gap.
+
+### Changed
+- Planets with a catalogue pole (Jorden towards Polaris) keep it in PlanetKit's planet and surface views: PlanetKit's world is turned about the ecliptic normal so its tilt points at the true pole, and the sky, the star and the moons follow.
+- PlanetKit 0.7.0 (from 0.6.0): prograde orbits and correct J2000 positions for Sol in PlanetKit, the shared latitude/longitude convention, and the public surface-view API. The app's views are unchanged.
+- PlanetKit 0.8.1 (from 0.7.0): planets and the star are rendered in HDR with bloom, so the star's glow is now PlanetKit's and a planet in front of the star also hides its glow (the app's own glow sprite is gone). Gas giants no longer get a bright spot at the poles.
+- Solsystemet is `"Sol"` to PlanetKit, as in PlanetGen (PlanetKit no longer treats `"sun"` as Sol), so the Sol planets keep PlanetKit's catalogue look and seeds.
+- The tests check PlanetKit's shared stellar model against its reference cases (`StellarFixtures`).
+
 ## [0.10.0] - 2026-12-15 (15)
 
 ### Added
@@ -161,7 +189,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/henriok/GalaxySimulator/compare/v0.10.0...v0.11.0
 [0.3.1]: https://github.com/henriok/GalaxySimulator/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/henriok/GalaxySimulator/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/henriok/GalaxySimulator/compare/v0.1.0...v0.2.0

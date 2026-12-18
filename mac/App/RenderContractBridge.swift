@@ -3,6 +3,13 @@ import PlanetCore
 
 /// The app's planets as PlanetKit render-contract facts (no Metal, so the smoke tests can check them).
 enum RenderContractBridge {
+    /// Whether PlanetKit renders this planet (a valid FAB code).
+    /// `defaults write se.wannheden.galaxysimulator GSBuiltInPlanets -bool YES` keeps the built-in planet renderer.
+    static func handles(_ planet: Planet) -> Bool {
+        guard !UserDefaults.standard.bool(forKey: "GSBuiltInPlanets"), let fab = planet.fab else { return false }
+        return FABCode(fab) != nil
+    }
+
     /// Render-contract facts for a planet (henriok/PlanetKit#18). Bodies PlanetKit's catalogue knows (Solsystemet,
     /// matched by id and FAB code) keep the catalogue's radius, tilt and rings, so every app renders them alike.
     static func facts(for planet: Planet, star: StarSystem.Star) -> BodyFacts? {
@@ -21,7 +28,11 @@ enum RenderContractBridge {
     }
 
     /// The star id seeds are derived from: the catalog id ("sun" for the Sun), else the star's name.
-    static func contractStarId(_ star: StarSystem.Star) -> String { star.catalogId ?? star.name }
+    static func contractStarId(_ star: StarSystem.Star) -> String {
+        // PlanetKit 0.8: Sol's id is the language-neutral "Sol" (exact case); the app's catalog id is "sun".
+        if star.catalogId == "sun" { return PlanetCore.PlanetSystem.solStarId }
+        return star.catalogId ?? star.name
+    }
 
     static func contractSystem(_ star: StarSystem.Star) -> PlanetCore.PlanetSystem {
         PlanetCore.PlanetSystem(name: star.name, starId: contractStarId(star), starTemperatureK: Float(star.teffK),

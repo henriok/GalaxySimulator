@@ -42,7 +42,7 @@ struct Nebula: Sendable, Decodable, Identifiable {
     let positionLy: [Double]
     let seed: UInt32
     let aliases: [String]
-    /// Closest Koinon homeworld (Niva or Tal'Ashan) and its distance; absent in older catalogs.
+    /// Closest Koinon homeworld and its distance; absent in older catalogs.
     let nearestHomeworld: NearestHomeworld?
 
     struct NearestHomeworld: Sendable, Decodable {

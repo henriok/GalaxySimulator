@@ -9,9 +9,9 @@ struct KoinonStar: Sendable, Decodable, Identifiable {
     let id: String
     let name: String
     let chartIndex: Int
-    /// Chart frame (origin at Niva). Absent in the public subset.
+    /// Chart frame (origin at the chart's origin star, `chartOrigin`). Absent in the public subset.
     let chartLy: [Double]?
-    let distanceFromNivaLy: Double?
+    let distanceFromOriginLy: Double?
     let positionLy: [Double]
     let distanceLy: Double
     let spectralClass: String?
@@ -51,23 +51,45 @@ struct KoinonCatalogFile: Decodable {
     struct Observer: Decodable { let key: String; let label: String }
     let schemaVersion: Int
     let observers: [Observer]?
+    let chartOrigin: String?
     let affiliationColors: [String: String]?
     let stars: [KoinonStar]
 }
 
 /// Label colours per affiliation, from koinon.json (set when the layer loads).
 nonisolated(unsafe) var koinonAffiliationColors: [String: String] = [:]
+/// Name of the chart's origin star (from the Koïnon pack); nil in the public subset.
+nonisolated(unsafe) var koinonChartOrigin: String?
+
+/// visibility.json in the Koïnon pack: naked-eye magnitudes from the homeworlds, by catalog id.
+struct KoinonVisibilityFile: Decodable {
+    struct Observer: Decodable { let key: String; let label: String }
+    let schemaVersion: Int
+    let observers: [Observer]
+    let stars: [String: [String: Double]]
+}
 
 enum KoinonCatalog {
+    /// The Koïnon content pack, if installed (or given with -GSPackDirectory-koinon).
+    static var pack: ContentPack? { ContentPackStore(id: "koinon").resolve() }
+
+    /// Observers and magnitudes for "Synlig från"; the public app only knows the Sun.
+    static func loadVisibility(_ url: URL) throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let file = try decoder.decode(KoinonVisibilityFile.self, from: Data(contentsOf: url))
+        guard file.schemaVersion == 1 else { throw CatalogError.invalid("Okänd synlighetsversion \(file.schemaVersion)") }
+        StarMetadata.observers = file.observers.map { ($0.key, $0.label) }
+        StarMetadata.packVisibility = file.stars
+    }
+
     static func load(_ url: URL) throws -> [KoinonStar] {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         let file = try decoder.decode(KoinonCatalogFile.self, from: Data(contentsOf: url))
         guard file.schemaVersion == 1 else { throw CatalogError.invalid("Okänd Koïnon-schemaversion \(file.schemaVersion)") }
-        if let observers = file.observers, !observers.isEmpty {
-            StarMetadata.observers = observers.map { ($0.key, $0.label) }
-        }
         koinonAffiliationColors = file.affiliationColors ?? [:]
+        koinonChartOrigin = file.chartOrigin
         return file.stars
     }
 

@@ -2,15 +2,34 @@ import SwiftUI
 
 actor CatalogService {
     private var catalog: Catalog?
+    private var merged: MergedCatalog?
     func load(_ directory: URL) throws -> ([RenderStar], [StarMetadata]) {
         let loaded = try Catalog(directory: directory)
         catalog = loaded
+        merged = nil
         let labels = try loaded.stars.filter(\.labelable).compactMap { try loaded.metadata(at: Int($0.index)) }
         return (loaded.stars, labels)
     }
-    func search(_ query: String) throws -> [StarMetadata] { try catalog?.search(query) ?? [] }
-    func details(_ index: Int) throws -> StarMetadata? { try catalog?.metadata(at: index) }
-    func renderIndices(ids: [String]) throws -> [String: Int] { try catalog?.renderIndices(ids: ids) ?? [:] }
+    /// Merges the loaded star packs into the base catalogue (base render indices are unchanged).
+    /// Returns all stars, the extra labels from the packs and the layer list; a pack that fails is reported, not fatal.
+    func setPacks(_ urls: [URL]) throws -> (stars: [RenderStar], labels: [StarMetadata], layers: [MergedCatalog.Layer], failures: [String]) {
+        guard let catalog else { return ([], [], [], []) }
+        var packs: [StarPack] = [], failures: [String] = []
+        for url in urls {
+            do { packs.append(try StarPack(url: url)) } catch { failures.append("\(url.lastPathComponent): \(error.localizedDescription)") }
+        }
+        let result = try MergedCatalog(base: catalog, packs: packs)
+        merged = result
+        let labels = try result.namedPackStars.compactMap { try result.metadata(at: $0) }
+        return (result.stars, labels, result.layers, failures)
+    }
+    func search(_ query: String) throws -> [StarMetadata] { try merged?.search(query) ?? catalog?.search(query) ?? [] }
+    func details(_ index: Int) throws -> StarMetadata? { try merged?.metadata(at: index) ?? catalog?.metadata(at: index) }
+    func layerTitles(_ index: Int) -> [String] { merged?.layerTitles(at: index) ?? [] }
+    func renderIndices(ids: [String]) throws -> [String: Int] {
+        if let merged { return merged.renderIndices(ids: ids) }
+        return try catalog?.renderIndices(ids: ids) ?? [:]
+    }
 }
 
 /// What the pointer or a label refers to: a star render index or a nebula array index.
@@ -39,6 +58,9 @@ final class AppModel {
     /// Catalog render index -> Koinon entry for the real stars that appear in the chart.
     var koinonByRenderIndex: [Int: KoinonStar] = [:]
     var koinonError: String?
+    /// The installed Koïnon content pack (nil: the public app with only Solen and the Solborna colonies).
+    var koinonPack: ContentPack?
+    var packUpdater = PackUpdater(id: "koinon")
     /// The 100 curated planet systems, keyed by catalog render index.
     var planetSystems: [PlanetSystem] = []
     var planetByIndex: [Int: PlanetSystem] = [:]
@@ -76,6 +98,19 @@ final class AppModel {
     /// System, planet and surface views and the transitions between them.
     let world = WorldState()
     private let service = CatalogService()
+    /// Star catalogue packs (.gspack): the library, the loaded set and the visible layers.
+    var starLibrary = StarLibraryModel()
+    var starPacksLoading = false
+    /// .gspack files opened before the base catalogue finished loading.
+    var pendingOpenURLs: [URL] = []
+    /// Bumped when `stars` is replaced by a merge, so caches keyed on the count also notice same-size changes.
+    var starsGeneration = 0
+    /// Stars of the base catalogue (render indices below this are base stars).
+    var baseStarCount = 0
+    func catalogServiceSetPacks(_ urls: [URL]) async throws -> (stars: [RenderStar], labels: [StarMetadata], layers: [MergedCatalog.Layer], failures: [String]) {
+        try await service.setPacks(urls)
+    }
+    func layerTitles(_ index: Int) async -> [String] { await service.layerTitles(index) }
     private var searchTask: Task<Void, Never>?
     private var flight: Task<Void, Never>?
 
@@ -92,12 +127,18 @@ final class AppModel {
             // Startup profiling: catalog load time and size, visible in Console / stderr.
             FileHandle.standardError.write(Data("Catalog loaded (\(resolved.source.rawValue) \(resolved.directory.path)): \(stars.count) stars, \(names.count) labels in \(started.duration(to: .now))\n".utf8))
             self.stars = stars
+            baseStarCount = stars.count
             namedStars = names.sorted {
                 (stars[$0.index].magnitude ?? 100) < (stars[$1.index].magnitude ?? 100)
             }
             // The Koinon layer is optional. It is drawn independently of the star filters.
             do {
-                koinon = try KoinonCatalog.load(directory.appendingPathComponent("koinon.json"))
+                // The full Koïnon world comes from the optional content pack; the bundle has only Solen and its colonies.
+                let pack = KoinonCatalog.pack
+                koinonPack = pack
+                koinon = try KoinonCatalog.load(pack?.file("koinon.json") ?? directory.appendingPathComponent("koinon.json"))
+                if let pack { try KoinonCatalog.loadVisibility(pack.file("visibility.json")) }
+                FileHandle.standardError.write(Data("Koinon layer: \(koinon.count) stars (\(pack.map { "pack \($0.version)" } ?? "public subset"))\n".utf8))
                 // Links are keyed by catalog id: render indices differ between the full and starter catalogs.
                 let koinonIndices = try await service.renderIndices(ids: koinon.compactMap { $0.catalogLink?.id })
                 koinon = koinon.map { $0.resolvingLink(koinonIndices) }
@@ -119,7 +160,7 @@ final class AppModel {
             refreshCount()
         } catch { self.error = error.localizedDescription }
         // The nebula layer is optional: a missing or invalid file must not block the star map.
-        do { nebulae = try NebulaCatalog.load(directory.appendingPathComponent("nebulae.json")) }
+        do { nebulae = try NebulaCatalog.load(koinonPack?.file("nebulae.json") ?? directory.appendingPathComponent("nebulae.json")) }
         catch { nebulaError = "Nebulosakatalogen kunde inte laddas: \(error.localizedDescription)" }
         // Host star parameters (Teff, luminosity, spectral class) for the generated exoplanet systems.
         var hosts: [Int: StellarParameters] = [:]
@@ -129,6 +170,9 @@ final class AppModel {
         let surveyIds = (try? StarSystemCatalog.load(directory.appendingPathComponent("systems")))?.compactMap(\.star.catalogId) ?? []
         let surveyIndices = (try? await service.renderIndices(ids: surveyIds)) ?? [:]
         world.load(directory: directory, planetSystems: planetSystems, stars: stars, hosts: hosts, catalogIndices: surveyIndices)
+        // Star packs are appended after the base stars, so every index resolved above stays valid.
+        if error == nil, !starLibrary.loadedURLs.isEmpty { await applyStarPacks() }
+        if let pending = pendingOpenURLs.isEmpty ? nil : pendingOpenURLs { pendingOpenURLs = []; pending.forEach(openStarPack) }
         loading = false
         if error == nil { catalogUpdater.launched(with: resolved) }
         // Hidden launch argument for screenshots and tests: -GSInitialView system:sol | planet:sol/earth | surface:sol/earth,
@@ -239,6 +283,7 @@ final class AppModel {
     var nebulaError: String?
     /// Render index -> display name for the world-view sky labels (built once from namedStars).
     @ObservationIgnored var skyNameCache: [Int: String]?
+    @ObservationIgnored var skyLabelCache: (key: SkyLabelKey, stars: [SkyStar])?
 
     func refreshCount() { hover(nil); visibleCount = stars.reduce(0) { $0 + (filter.includes($1) ? 1 : 0) } }
     func search() {

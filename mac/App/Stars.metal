@@ -1,10 +1,10 @@
 #include <metal_stdlib>
 using namespace metal;
 
-// Layout must match GPUStar and Uniforms in MetalView.swift (48 and 144 bytes).
+// Layout must match GPUStar and Uniforms in MetalView.swift (48 and 160 bytes).
 // info = (render index, flags, rgba, extinction A_G as float bits).
 struct Star { float4 high; float4 low; uint4 info; };
-struct Uniforms { float4x4 matrix; float4 originHigh; float4 originLow; float4 viewport; float4 filters; uint4 options; };
+struct Uniforms { float4x4 matrix; float4 originHigh; float4 originLow; float4 viewport; float4 filters; uint4 options; uint4 layers; };
 struct VertexOut { float4 position [[position]]; float2 uv; float3 color; float alpha; };
 
 // Mirror of keepsInThinnedCore in SceneMath.swift; fullRadius < 0 disables thinning.
@@ -34,6 +34,8 @@ vertex VertexOut starVertex(uint vertexID [[vertex_id]], uint instanceID [[insta
     // Filters run per frame on the GPU: distance, magnitude, reliable distance and name mode.
     bool visible = star.low.w <= u.filters.x && star.high.w <= u.filters.y
         && (!u.options.x || (flags & 1))
+        // Catalogue layers (bits 8...31): visible when any of the star's layers is on; no layer bits = always.
+        && ((flags >> 8) == 0 || ((flags >> 8) & u.layers.x) != 0)
         && (!u.options.y || (u.options.y == 1 ? (flags & 2) : (flags & 4)))
         && keepsInThinnedCore(star.low.w, star.high.xyz + star.low.xyz, star.high.w, as_type<float>(star.info.w), flags & 18, u.filters.z, centres, uint(u.filters.w));
     // High/low float pairs keep precision relative to the double-precision camera target.

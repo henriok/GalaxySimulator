@@ -19,7 +19,6 @@
    "name": "Alfa Centauri A",
    "chart_index": 346,
    "chart_ly": null,
-   "distance_from_niva_ly": null,
    "position_ly": [
     -1.6464,
     -1.3758,
@@ -43,14 +42,14 @@
     "id": "simbad-3396054",
     "render_index": 2,
     "offset_ly": 0.0045
-   }
+   },
+   "distance_from_origin_ly": null
   },
   {
    "id": "koinon-347",
    "name": "Alfa Centauri B",
    "chart_index": 347,
    "chart_ly": null,
-   "distance_from_niva_ly": null,
    "position_ly": [
     -1.6421,
     -1.3606,
@@ -74,14 +73,14 @@
     "id": "simbad-3396297",
     "render_index": 3,
     "offset_ly": 0.0161
-   }
+   },
+   "distance_from_origin_ly": null
   },
   {
    "id": "koinon-348",
    "name": "Solen",
    "chart_index": 348,
    "chart_ly": null,
-   "distance_from_niva_ly": null,
    "position_ly": [
     0.0,
     0.0,
@@ -105,14 +104,14 @@
     "id": "sun",
     "render_index": 0,
     "offset_ly": 0.0
-   }
+   },
+   "distance_from_origin_ly": null
   },
   {
    "id": "koinon-349",
    "name": "Tau Ceti",
    "chart_index": 349,
    "chart_ly": null,
-   "distance_from_niva_ly": null,
    "position_ly": [
     10.2756,
     5.0498,
@@ -136,7 +135,8 @@
     "id": "gaia-dr4-2452378776434477184",
     "render_index": 42,
     "offset_ly": 0.0354
-   }
+   },
+   "distance_from_origin_ly": null
   }
  ]
 }

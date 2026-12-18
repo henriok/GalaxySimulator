@@ -2,15 +2,26 @@ import SwiftUI
 
 @main
 struct GalaxySimulatorApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel()
     var body: some Scene {
         WindowGroup {
             ContentView(model: model)
                 .frame(minWidth: 900, minHeight: 600)
                 .preferredColorScheme(.dark)
-                .task { await model.load() }
+                .task {
+                    AppDelegate.openPacks = { [model] urls in
+                        if model.loading { model.pendingOpenURLs += urls } else { urls.forEach(model.openStarPack) }
+                    }
+                    AppDelegate.flush()
+                    await model.load()
+                }
+                .sheet(isPresented: $model.starLibrary.presented) { StarLibrarySheet(model: model) }
                 .sheet(isPresented: $model.catalogUpdater.presented) {
                     CatalogUpdateSheet(updater: model.catalogUpdater, source: model.catalogSource, starCount: model.stars.count)
+                }
+                .sheet(isPresented: $model.packUpdater.presented) {
+                    PackSheet(updater: model.packUpdater, loaded: model.koinonPack)
                 }
         }
         .defaultSize(width: 1280, height: 820)
@@ -18,13 +29,17 @@ struct GalaxySimulatorApp: App {
             CommandGroup(after: .appInfo) {
                 OpenWindowButton(title: "Om data och källor…", id: "data-sources")
                 Button("Sök efter ny stjärnkatalog…") { model.catalogUpdater.check(interactive: true) }
+                Button("Tillägg…") { model.packUpdater.open() }
+                Button("Stjärnbibliotek…") { model.starLibrary.open() }.keyboardShortcut("b", modifiers: [.command, .shift])
             }
             CommandGroup(after: .toolbar) {
                 Button("Återställ kamera") { model.reset() }.keyboardShortcut("0")
                 Toggle("Visa namn", isOn: $model.labelsEnabled).keyboardShortcut("l")
                 Toggle("Visa nebulosor", isOn: $model.nebulaFilter.enabled).keyboardShortcut("n", modifiers: [.command, .shift])
-                Toggle("Visa Koïnon", isOn: $model.koinonFilter.enabled).keyboardShortcut("k", modifiers: [.command, .shift])
-                Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).keyboardShortcut("l", modifiers: [.command, .shift])
+                if model.koinonPack != nil {
+                    Toggle("Visa Koïnon", isOn: $model.koinonFilter.enabled).keyboardShortcut("k", modifiers: [.command, .shift])
+                    Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).keyboardShortcut("l", modifiers: [.command, .shift])
+                }
                 Toggle("Visa planetsystem", isOn: $model.showPlanets).keyboardShortcut("p", modifiers: [.command, .shift])
                 Toggle("Visa stjärninformation", isOn: $model.showInspector).keyboardShortcut("i")
                 Divider()
@@ -41,6 +56,26 @@ struct GalaxySimulatorApp: App {
         // Never reopen on launch: restored alone it would replace the main window.
         .restorationBehavior(.disabled)
         .defaultLaunchBehavior(.suppressed)
+    }
+}
+
+/// .gspack files opened from Finder or dropped on the Dock icon go to the running window (no new window per file).
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    static var openPacks: (([URL]) -> Void)?
+    private static var waiting: [URL] = []
+
+    static func flush() {
+        guard let openPacks, !waiting.isEmpty else { return }
+        let urls = waiting; waiting = []
+        openPacks(urls)
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let packs = urls.filter { $0.pathExtension.lowercased() == StarPack.fileExtension }
+        guard !packs.isEmpty else { return }
+        Self.waiting += packs
+        Self.flush()
     }
 }
 
@@ -193,8 +228,8 @@ struct ContentView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(star.name).font(.callout.bold()).lineLimit(2)
                             Text(koinonSummary(star)).foregroundStyle(koinonColor(star.affiliation))
-                            Text((star.distanceFromNivaLy.map { "\($0.formatted(.number.precision(.fractionLength(0)))) ljusår från Niva · " } ?? "") + "\(star.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår från Solen")
-                            if !model.focusPoint.isSun, model.focusPoint.name != "Niva" {
+                            Text((star.distanceFromOriginLy.flatMap { d in koinonChartOrigin.map { "\(d.formatted(.number.precision(.fractionLength(0)))) ljusår från \($0) · " } } ?? "") + "\(star.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår från Solen")
+                            if !model.focusPoint.isSun, model.focusPoint.name != koinonChartOrigin {
                                 Text("\(model.focusDistance(star).formatted(.number.precision(.fractionLength(1)))) ljusår \(model.focusPoint.fromText)")
                             }
                             Text("Klicka på stjärnan eller namnet för att välja").foregroundStyle(.secondary)
@@ -332,27 +367,31 @@ struct ContentView: View {
                     if let error = model.nebulaError { Text(error).font(.caption).foregroundStyle(.yellow) }
                 }
                 Divider()
-                VStack(alignment: .leading, spacing: 10) {
-                    Toggle("Koïnon", isOn: $model.koinonFilter.enabled).font(.headline)
-                    Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).disabled(!model.koinonFilter.enabled)
-                    Toggle("Namn på alla Koïnon-stjärnor", isOn: $model.koinonFilter.allNames).disabled(!model.koinonFilter.showsNames)
-                    let homeworlds = model.koinon.filter(\.homeworld)
-                    Text("\(model.koinon.count) stjärnor · \(homeworlds.count) hemvärldar").font(.caption).foregroundStyle(.secondary)
-                    ForEach(homeworlds) { star in
-                        Button { model.focus(star) } label: {
-                            HStack(spacing: 6) {
-                                Circle().fill(koinonColor(star.affiliation)).frame(width: 8, height: 8)
-                                Text(star.name)
-                                Spacer()
-                                Text(star.affiliation ?? "").font(.caption).foregroundStyle(.secondary)
-                            }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                        }.buttonStyle(.plain).disabled(!model.koinonFilter.enabled)
-                    }
-                    Text("Fiktiva stjärnor ur Koïnon-kartan. Solen, α Centauri A/B och Tau Ceti är de riktiga katalogstjärnorna. Koïnon-namnen styrs här, oberoende av \"Visa namn\" (⇧⌘L).")
-                        .font(.caption).foregroundStyle(.secondary)
-                    if let error = model.koinonError { Text(error).font(.caption).foregroundStyle(.yellow) }
-                }
+                StarLayersSection(model: model)
                 Divider()
+                if model.koinonPack != nil {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Toggle("Koïnon", isOn: $model.koinonFilter.enabled).font(.headline)
+                        Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).disabled(!model.koinonFilter.enabled)
+                        Toggle("Namn på alla Koïnon-stjärnor", isOn: $model.koinonFilter.allNames).disabled(!model.koinonFilter.showsNames)
+                        let homeworlds = model.koinon.filter(\.homeworld)
+                        Text("\(model.koinon.count) stjärnor · \(homeworlds.count) hemvärldar").font(.caption).foregroundStyle(.secondary)
+                        ForEach(homeworlds) { star in
+                            Button { model.focus(star) } label: {
+                                HStack(spacing: 6) {
+                                    Circle().fill(koinonColor(star.affiliation)).frame(width: 8, height: 8)
+                                    Text(star.name)
+                                    Spacer()
+                                    Text(star.affiliation ?? "").font(.caption).foregroundStyle(.secondary)
+                                }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                            }.buttonStyle(.plain).disabled(!model.koinonFilter.enabled)
+                        }
+                        Text("Fiktiva stjärnor ur Koïnon-kartan. Solen, α Centauri A/B och Tau Ceti är de riktiga katalogstjärnorna. Koïnon-namnen styrs här, oberoende av \"Visa namn\" (⇧⌘L).")
+                            .font(.caption).foregroundStyle(.secondary)
+                        if let error = model.koinonError { Text(error).font(.caption).foregroundStyle(.yellow) }
+                    }
+                    Divider()
+                }
                 // Planet systems: hiding the rings only affects the map; the inspector still lists planets.
                 VStack(alignment: .leading, spacing: 10) {
                     Toggle("Planetsystem", isOn: $model.showPlanets).font(.headline)
@@ -380,6 +419,7 @@ struct ContentView: View {
                     Text("Inga kända planeter: systemet genereras med FAB-modellen när du öppnar det.").font(.caption).foregroundStyle(.secondary)
                 }
                 focusRows(metadata)
+                StarLayerMembership(model: model, index: metadata.index)
                 ForEach([("catalog_name", "Katalog"), ("source_type", "Källa"), ("layer", "Lager"), ("spectral_class", "Spektralklass"),
                          ("constellation", "Stjärnbild"), ("distance_ly", "Avstånd från Solen (ly)"), ("distance_quality", "Avståndskvalitet"),
                          ("distance_source", "Avståndskälla"), ("apparent_magnitude", "Magnitud från Jorden"),
@@ -488,7 +528,7 @@ struct ContentView: View {
             ("Hemvärld", star.homeworld ? "Ja" : nil),
             ("Tillhörighet", star.affiliation), ("Kolonityp", star.colonyClass.map(koinonColonyTitle)),
             ("Beskrivning", star.description), ("Spektralklass", star.spectralClass),
-            ("Avstånd från Niva (ly)", star.distanceFromNivaLy?.formatted(.number.precision(.fractionLength(1)))),
+            (koinonChartOrigin.map { "Avstånd från \($0) (ly)" } ?? "Avstånd från kartans origo (ly)", star.distanceFromOriginLy?.formatted(.number.precision(.fractionLength(1)))),
             ("Massa (solmassor)", star.massSolar?.formatted(format)), ("Luminositet (solluminositeter)", star.luminositySolar?.formatted(format)),
             ("Absolut magnitud (Mv)", star.absMagV?.formatted(.number.precision(.fractionLength(2))))]
         ForEach(rows.compactMap { row in row.1.map { (row.0, $0) } }, id: \.0) { title, value in

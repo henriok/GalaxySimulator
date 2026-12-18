@@ -1,0 +1,20 @@
+{
+  "pack": {
+    "id": "example-fictional",
+    "title": "Exempel: påhittade stjärnor",
+    "summary": "Ett litet exempel som visar hur man packar egna stjärnor.",
+    "description": "Tre påhittade stjärnor nära Solen. Kopiera filen och ändra för att bygga en egen katalog.",
+    "category": "Exempel",
+    "author": "Galaxy Simulator",
+    "version": "1",
+    "license": "CC0-1.0"
+  },
+  "stars": [
+    {"id": "aurora", "name": "Aurora", "ra_deg": 120.5, "dec_deg": 22.1, "distance_ly": 42,
+     "spectral_class": "G5V", "absolute_magnitude": 5.1, "notes": "Gul dvärg med en påhittad planet."},
+    {"id": "ember", "name": "Ember", "x_ly": -30.0, "y_ly": 12.5, "z_ly": 8.0,
+     "temperature_k": 3300, "absolute_magnitude": 11.5, "aliases": ["GS-Ember"]},
+    {"id": "vigil", "name": "Vigil", "ra_deg": 301.2, "dec_deg": -40.3, "distance_pc": 60,
+     "spectral_class": "B3V", "apparent_magnitude": 4.2, "color_hex": "#a8c0ff"}
+  ]
+}

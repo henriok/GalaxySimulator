@@ -141,16 +141,30 @@ func pickSky(_ point: CGPoint, stars: [SkyStar], nebulae: [SkyNebula], projectio
     return nebula.map { .nebula($0.0) }
 }
 
+/// What the cached sky-label candidates depend on.
+struct SkyLabelKey: Equatable { let system: String?; let sky: Int; let names: Int; let koinon: Int; let koinonHash: Int }
+
 /// A sky label: text, anchor point and the object it names.
 struct SkyLabel: Sendable { let text: String; let point: CGPoint; let rect: CGRect; let pick: SkyPick; let koinon: Bool }
 
 /// Names for the brighter named background stars (and Koinon names), brightest first, without overlaps.
 func skyLabels(stars: [SkyStar], names: [Int: String], koinonNames: [Int: String], projection: SkyProjection,
                maxLabels: Int = 60) -> [SkyLabel] {
+    skyLabels(candidates: namedSkyStars(stars: stars, names: names, koinonNames: koinonNames),
+              names: names, koinonNames: koinonNames, projection: projection, maxLabels: maxLabels)
+}
+
+/// The named stars of a sky, brightest first: the expensive part of the labels (the whole sky is scanned and sorted).
+func namedSkyStars(stars: [SkyStar], names: [Int: String], koinonNames: [Int: String]) -> [SkyStar] {
+    stars.filter { names[$0.renderIndex] != nil || koinonNames[$0.renderIndex] != nil }
+        .sorted { $0.magnitude < $1.magnitude }
+}
+
+/// Places labels for precomputed candidates (see `namedSkyStars`); cheap enough to run every overlay tick.
+func skyLabels(candidates: [SkyStar], names: [Int: String], koinonNames: [Int: String], projection: SkyProjection,
+               maxLabels: Int = 60) -> [SkyLabel] {
     var labels: [SkyLabel] = []
     var occupied: [CGRect] = []
-    let candidates = stars.filter { names[$0.renderIndex] != nil || koinonNames[$0.renderIndex] != nil }
-        .sorted { $0.magnitude < $1.magnitude }
     for star in candidates where star.magnitude <= min(projection.magnitudeLimit, 3.5) || koinonNames[star.renderIndex] != nil {
         guard labels.count < maxLabels, let p = projection.project(star.direction) else { continue }
         let koinon = names[star.renderIndex] == nil

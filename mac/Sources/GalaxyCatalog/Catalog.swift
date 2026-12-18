@@ -23,6 +23,19 @@ public struct RenderStar: Sendable {
     /// Earth-line G-band extinction A_G (mag), 0 when unknown; used by the "Jämn täthet" M_G0 rule.
     public var extinction: Float = 0
 
+    public init(position: SIMD3<Double>, distance: Float, magnitude: Float?, rgba: UInt32, flags: UInt32, index: UInt32,
+                extinction: Float = 0) {
+        self.position = position; self.distance = distance; self.magnitude = magnitude
+        self.rgba = rgba; self.flags = flags; self.index = index; self.extinction = extinction
+    }
+
+    /// Bits 8...31 of `flags`: membership of loaded catalogue layers (bit 8 = the base catalogue, then one per star pack).
+    public static let layerShift: UInt32 = 8
+    public var layers: UInt32 { flags >> Self.layerShift }
+    public func with(flags: UInt32, index: UInt32? = nil) -> RenderStar {
+        RenderStar(position: position, distance: distance, magnitude: magnitude, rgba: rgba, flags: flags,
+                   index: index ?? self.index, extinction: extinction)
+    }
     public var reliableDistance: Bool { flags & 1 != 0 }
     public var labelable: Bool { flags & 2 != 0 }
     public var commonName: Bool { flags & 4 != 0 }
@@ -38,16 +51,22 @@ public struct StarMetadata: Sendable {
     public let fields: [String: String]
     public let aliases: [String]
 
-    /// Naked-eye observers (keys of the apparent_mag_<key> columns) with Swedish labels, in display order.
-    /// The Sun by default; the app replaces the list with the observers of its world-building layer.
-    nonisolated(unsafe) public static var observers: [(key: String, label: String)] = [("sun", "Solen/Jorden")]
+    /// Extra naked-eye observers with Swedish labels, in display order (from an optional content pack; the Sun
+    /// always comes first from the catalog's own `visible_from` / `apparent_mag_sun`).
+    nonisolated(unsafe) public static var observers: [(key: String, label: String)] = []
+    /// Magnitudes (<= 6.5) from the pack's observers, by catalog id.
+    nonisolated(unsafe) public static var packVisibility: [String: [String: Double]] = [:]
 
     /// "Synlig från" text: observers with m <= 6.5 and their apparent magnitude, or nil if none.
     public var visibleFromDescription: String? {
-        let keys = Set((fields["visible_from"] ?? "").split(separator: ",").map(String.init))
-        let parts = Self.observers.filter { keys.contains($0.key) }.map { observer -> String in
-            guard let magnitude = Double(fields["apparent_mag_\(observer.key)"] ?? "") else { return observer.label }
-            return "\(observer.label) (\(String(format: "%.1f", magnitude)) mag)"
+        var parts: [String] = []
+        if (fields["visible_from"] ?? "").split(separator: ",").contains("sun") {
+            parts.append(Double(fields["apparent_mag_sun"] ?? "").map { "Solen/Jorden (\(String(format: "%.1f", $0)) mag)" } ?? "Solen/Jorden")
+        }
+        let pack = Self.packVisibility[id] ?? [:]
+        for observer in Self.observers {
+            guard let magnitude = pack[observer.key] else { continue }
+            parts.append("\(observer.label) (\(String(format: "%.1f", magnitude)) mag)")
         }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
@@ -158,6 +177,15 @@ public final class Catalog {
             }
         }
         return result
+    }
+
+    /// Catalog id of every render index, in render order.
+    public func allIds() throws -> [String] {
+        var ids = Array(repeating: "", count: stars.count)
+        for row in try query("SELECT render_index, id FROM stars") {
+            if let raw = row["render_index"], let index = Int(raw), ids.indices.contains(index) { ids[index] = row["id"] ?? "" }
+        }
+        return ids
     }
 
     public func search(_ text: String, limit: Int = 20) throws -> [StarMetadata] {

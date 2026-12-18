@@ -34,6 +34,20 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
+    // Opt-in profiling: GALAXY_LOG_FPS=1 prints frames per second and the longest frame gap once a second.
+    private static let logFPS = ProcessInfo.processInfo.environment["GALAXY_LOG_FPS"] == "1"
+    private var fpsWindow = (start: Date(), last: Date(), frames: 0, worst: 0.0)
+    private func logFrame() {
+        guard Self.logFPS else { return }
+        let now = Date()
+        fpsWindow.worst = max(fpsWindow.worst, now.timeIntervalSince(fpsWindow.last))
+        fpsWindow.last = now; fpsWindow.frames += 1
+        let elapsed = now.timeIntervalSince(fpsWindow.start)
+        guard elapsed >= 1 else { return }
+        FileHandle.standardError.write(Data("world fps \(Int((Double(fpsWindow.frames) / elapsed).rounded())) worst \(Int(fpsWindow.worst * 1000)) ms\n".utf8))
+        fpsWindow = (now, now, 0, 0)
+    }
+
     /// Catalog stars (the Sun included) as ICRS directions and magnitudes from the displayed system's position.
     private func updateSkyStars(device: MTLDevice, system: StarSystem) {
         guard skyStarSource != system.id || skyBuffer == nil, !model.stars.isEmpty else { return }
@@ -72,6 +86,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
 
     func draw(in view: MTKView) {
         world.tick()
+        logFrame()
         guard let device = view.device, let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
               let command = queue.makeCommandBuffer() else { return }
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
@@ -97,7 +112,14 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
                 }
                 drawPlanet(frame, system: system, planet: planet)
             case .surface(_, let id):
-                if let planet = system.planets.first(where: { $0.id == id }) { drawSurface(frame, system: system, planet: planet) }
+                guard let planet = system.planets.first(where: { $0.id == id }) else { break }
+                if PlanetKitBridge.handles(planet), let planetKit,
+                   drawPlanetKitSurface(frame, view: view, command: command, pass: pass, bridge: planetKit, system: system, planet: planet) {
+                    command.present(drawable)
+                    command.commit()
+                    return
+                }
+                drawSurface(frame, system: system, planet: planet)
             case .galaxy: break
             }
         }

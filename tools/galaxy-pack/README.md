@@ -1,0 +1,107 @@
+# galaxy-pack – star catalogue packs for Galaxy Simulator
+
+A star pack is a single `.gspack` file (a SQLite database with a fixed layout) that Galaxy Simulator opens
+directly: double-click it, drag it onto the app, or use **Stjärnbibliotek… → Öppna fil…** (⇧⌘B). Several packs can
+be loaded at once; stars that appear in more than one pack (same Gaia DR4 source id or same star id) are drawn
+once, and every pack is a layer you can switch on and off in the sidebar without losing shared stars.
+Finder shows a pack icon and Quick Look (space bar) shows a summary and a top-down map.
+
+Only Python 3 (standard library) is needed.
+
+```bash
+alias galaxy-pack="python3 tools/galaxy-pack/galaxy_pack.py"
+```
+
+## Your own stars (for example fictional ones)
+
+Write JSON (see [`examples/fictional.json`](examples/fictional.json)) or CSV with one star per row:
+
+```json
+{
+  "pack": {"id": "my-stars", "title": "Mina stjärnor", "summary": "En liten egen katalog.", "version": "1"},
+  "stars": [
+    {"id": "aurora", "name": "Aurora", "ra_deg": 120.5, "dec_deg": 22.1, "distance_ly": 42,
+     "spectral_class": "G5V", "absolute_magnitude": 5.1}
+  ]
+}
+```
+
+```bash
+galaxy-pack create my-stars.json -o my-stars.gspack
+```
+
+Per star:
+
+| Field | Meaning |
+| --- | --- |
+| `id` or `name` | required; unique within the pack |
+| position | `x_ly`/`y_ly`/`z_ly` (light years, ICRS equatorial, Sun at origin), **or** `ra_deg`/`dec_deg` with `distance_ly` or `distance_pc` |
+| brightness | `apparent_magnitude` or `absolute_magnitude` (the other is derived) |
+| colour | `spectral_class`, `temperature_k`, `bp_rp` or `color_hex` (whatever is given; the rest is estimated) |
+| optional | `mass_solar`, `luminosity_solar`, `notes`, `aliases` (list), `catalog_name`, `gaia_dr4_id` |
+
+Set `gaia_dr4_id` when a star is a real Gaia star: it then merges with the same star in other packs.
+
+## From Gaia DR4
+
+Any ADQL condition on `gaiadr4.gaia_source`. The download goes through ESA's TAP service in resumable
+pieces (cached in `builds/Library/fetch/<id>/`); interrupt and run the same command again to continue.
+
+```bash
+galaxy-pack gaia --id local-50pc --title "Allt inom 50 pc" \
+  --where "parallax >= 20 AND unreliable_astrometry = 'false'" -o local-50pc.gspack
+```
+
+The library's own selections are recipes in [`recipes/`](recipes/):
+
+```bash
+galaxy-pack recipe tools/galaxy-pack/recipes/white-dwarfs-500pc.json -o white-dwarfs-500pc.gspack
+```
+
+Gaia CSV files you already have (`source_id, ra, dec, parallax, parallax_error, phot_g_mean_mag, bp_rp, ag, teff`
+columns): `galaxy-pack from-csv folder/ --id … --title … -o out.gspack`.
+
+## From a Galaxy Simulator catalogue
+
+```bash
+galaxy-pack from-catalog path/to/catalog/metadata.sqlite --where "distance_ly < 50" --aliases \
+  --id near-50ly --title "Inom 50 ljusår" -o near-50ly.gspack
+```
+
+## Inspect and check
+
+```bash
+galaxy-pack info  some.gspack
+galaxy-pack verify some.gspack
+```
+
+## The library
+
+`scripts/release_library.sh` packs every recipe whose fetch is complete, archives each pack (lzfse Apple Archive),
+and with `--publish` uploads them to the GitHub release `library-<date>` and the index `library.json` to
+`library-latest`, which the app reads. Extra pack files can be given on the command line.
+
+| Pack | Stars | Download |
+| --- | ---: | ---: |
+| Vita dvärgar inom 500 pc | 163,925 | 22 MB |
+| Solgrannskapet – allt inom 100 pc | 286,347 | 42 MB |
+| Koïnon – handelsstråk och hemvärldar | 351,208 | 52 MB |
+| Röda dvärgar inom 1000 pc (2.8 % sample) | 509,719 | 74 MB |
+| Ljusstarka jättar ut till 5000 pc | 943,350 | 136 MB |
+| Vintergatan ut till 5000 pc (0.45 % sample) | 988,767 | 143 MB |
+| Exempel: påhittade stjärnor | 3 | 2 kB |
+
+## File format (version 1)
+
+SQLite 3, `PRAGMA application_id = 1196643403` ('GSPK'), `user_version = 1`.
+
+- `info(key, value)`: `format` = `gspack`, `format_version`, `id`, `title`, `summary`, `version`, `star_count`,
+  `max_distance_ly`, `spectral_counts` (JSON) and optional `description`, `category`, `author`, `license`, `source`.
+- `stars`: `id` (primary key; `gaia-dr4-<source_id>` for Gaia stars), `name`, `catalog_name`, `x_ly`, `y_ly`, `z_ly`,
+  `distance_ly`, `ra_deg`, `dec_deg`, `parallax_mas`, `parallax_error_mas`, `apparent_magnitude`,
+  `absolute_magnitude`, `bp_rp`, `temperature_k`, `spectral_class`, `color_hex`, `mass_solar`, `luminosity_solar`,
+  `extinction_ag_mag`, `distance_reliable`, `source`, `notes`.
+- `aliases(star_id, alias, priority)`: extra searchable names.
+
+Gaia stars leave `catalog_name` empty; the app shows "Gaia DR4 <source_id>".
+Gaia DR4 data: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO.

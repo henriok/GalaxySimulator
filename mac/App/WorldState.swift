@@ -1,3 +1,4 @@
+import PlanetCore
 import SwiftUI
 import simd
 
@@ -64,6 +65,13 @@ final class WorldState {
         // exactly where you looked, with the same day or night.
         if let planet = currentPlanet {
             let world = simd_normalize(worldDirection ?? camera.position)
+            if RenderContractBridge.handles(planet) {
+                // PlanetKit planets: its lat/lon convention, under the orientation drawn last frame.
+                let point = GeoCoordinate(direction: planetOrientation.transpose * world)
+                observerLat = point.latitudeDeg; observerLon = point.longitudeDeg
+                go(to: .surface(s, p), app: app)
+                return
+            }
             let icrs4 = worldEclipticFrame.transpose * SIMD4<Float>(SIMD3<Float>(world), 0)
             let icrs = SIMD3<Double>(Double(icrs4.x), Double(icrs4.y), Double(icrs4.z))
             let angle = spinAngle(rotationHours: planet.rotationHours, days: days)

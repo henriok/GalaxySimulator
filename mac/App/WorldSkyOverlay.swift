@@ -15,7 +15,8 @@ struct WorldSkyLabels: View {
                 if world.showSkyNames || model.koinonFilter.showsNames {
                     let names = world.showSkyNames ? model.skyStarNames : [:]
                     let koinon = model.koinonFilter.showsNames ? model.skyKoinonNames : [:]
-                    for label in skyLabels(stars: world.sky, names: names, koinonNames: koinon, projection: projection) {
+                    let candidates = model.skyLabelCandidates(names: names, koinon: koinon)
+                    for label in skyLabels(candidates: candidates, names: names, koinonNames: koinon, projection: projection) {
                         let color = label.koinon ? Color(red: 0.55, green: 0.85, blue: 1) : Color.white.opacity(0.75)
                         context.draw(context.resolve(Text(label.text).font(.system(size: 11)).foregroundStyle(color)),
                                      at: CGPoint(x: label.rect.minX + 2, y: label.rect.midY), anchor: .leading)
@@ -33,6 +34,15 @@ struct WorldSkyLabels: View {
 }
 
 extension AppModel {
+    /// Named sky stars, brightest first, rebuilt only when the sky or the names change (not on every overlay tick).
+    func skyLabelCandidates(names: [Int: String], koinon: [Int: String]) -> [SkyStar] {
+        let key = SkyLabelKey(system: world.displayed.systemID, sky: world.sky.count, names: names.count,
+                              koinon: koinon.count, koinonHash: koinon.keys.reduce(0, ^))
+        if let cache = skyLabelCache, cache.key == key { return cache.stars }
+        let stars = namedSkyStars(stars: world.sky, names: names, koinonNames: koinon)
+        skyLabelCache = (key, stars)
+        return stars
+    }
     /// Common names (or labelled names) of the catalog stars, by render index, for the sky labels.
     var skyStarNames: [Int: String] {
         if let cached = skyNameCache { return cached }

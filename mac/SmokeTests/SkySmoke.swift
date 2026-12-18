@@ -93,7 +93,7 @@ func skySmoke(root: URL, catalog: Catalog) throws {
     // Nebula angular size = size / distance: halving the distance doubles the (small) angle.
     let a = nebulaAngularRadius(radiusLy: 1, distanceLy: 1000), b = nebulaAngularRadius(radiusLy: 1, distanceLy: 500)
     try require(abs(b / a - 2) < 1e-4 && abs(a - 0.001) < 1e-6, "Nebula angular size scaling")
-    if let orion = try NebulaCatalog.load(root.appendingPathComponent("mac/Catalog/nebulae.json")).first(where: { $0.name.contains("Orion") }) {
+    if let orion = try NebulaCatalog.load(koinonLayer(root, "nebulae.json")).first(where: { $0.name.contains("Orion") }) {
         let items = skyNebulae([orion], originLy: .zero) { _ in true }
         let near = skyNebulae([orion], originLy: SIMD3(orion.positionLy[0], orion.positionLy[1], orion.positionLy[2]) * 0.5) { _ in true }
         if let far = items.first, let close = near.first { try require(abs(close.angularRadius / far.angularRadius - 2) < 0.05, "Orion size from halfway") }
