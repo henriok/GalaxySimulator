@@ -76,7 +76,8 @@ Tests: `scripts/test_mac.sh` runs against the starter by default, against `GS_CA
 - `scripts/release_catalog.sh <catalogVersion>`: builds the archive (`aa archive -a lzfse`), writes the manifest, creates the GitHub release `catalog-<version>` with `gh release create`, uploads both files and re-points `catalog-latest`.
 - Schema changes bump `schemaVersion`; the app refuses catalogs with a newer schema and asks for an app update.
 
-### 5. App release (signing, notarisation, Sparkle)
+### 5. App release (signing, notarisation, Sparkle) – done 2026-12-18
+- Done: `scripts/release_app.sh [--publish]` builds the public app, signs it (Developer ID: Stendahls.net AB, hardened runtime, Sparkle helpers inside out), notarises and staples it, signs the zip with Sparkle's EdDSA key and prepends it to `appcast.xml` on the fixed release `appcast` (uploaded last). The private key is in the login keychain (account `galaxysimulator`) with a backup in 1Password (Private vault, "Galaxy Simulator Sparkle EdDSA key"); restore with `generate_keys --account galaxysimulator -f <file>`. Builds run from DerivedData never start the updater.
 - Developer ID signing and hardened runtime in the Release configuration; follow the `notarize-mac-app` skill.
 - Add Sparkle (Swift package), `SUFeedURL` pointing at `appcast.xml` on GitHub Pages or a release asset, EdDSA key stored in 1Password (never in the repo), public key in Info.plist.
 - `scripts/release_app.sh <version>`: archive, sign, notarise, staple, zip, sign the update, append to the appcast, `gh release create v<version>`.
@@ -102,7 +103,7 @@ Licences: MIT for code, CC BY-SA 4.0 for the derived catalog.
 2. Starter catalog contents: is ~50 ly plus Koïnon and bright named stars enough?
 3. Minimum macOS: the app targets macOS 27; keep that?
 4. (Answered: see "Public vs. private content".)
-5. Sparkle feed location: GitHub Pages (needs Pages enabled) or a release asset.
+5. ~~Sparkle feed location~~ – a release asset (`appcast` release), decided 2026-12-18.
 
 ## Public vs. private content
 

@@ -4,6 +4,11 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-18 (17)
+
+### Added
+- Automatic app updates: the app checks for new versions once a day (it asks the first time) and "Sök efter uppdateringar…" in the app menu checks now. Updates are downloaded, checked against the release signature and installed with a restart.
+
 ### Changed
 - PlanetKit 0.8.2: in the system view, moons and small bodies are sized relative to their planet, so Pluto, Charon and Pluto's small moons keep their size order and no longer overlap. Styx, Nix, Kerberos and Hydra are airless, cratered ice bodies instead of ocean worlds.
 
@@ -189,7 +194,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/henriok/GalaxySimulator/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/henriok/GalaxySimulator/compare/v0.10.0...v0.11.0
 [0.3.1]: https://github.com/henriok/GalaxySimulator/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/henriok/GalaxySimulator/compare/v0.2.0...v0.3.0

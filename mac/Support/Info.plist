@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>SUFeedURL</key>
+	<string>https://github.com/henriok/GalaxySimulator/releases/download/appcast/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>6j+krrmGNneiFC9+h1QF93Cz8fFdswBdsb+UMrwdQq4=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

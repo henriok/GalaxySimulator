@@ -28,6 +28,7 @@ struct GalaxySimulatorApp: App {
         .commands {
             CommandGroup(after: .appInfo) {
                 OpenWindowButton(title: "Om data och källor…", id: "data-sources")
+                CheckForUpdatesButton()
                 Button("Sök efter ny stjärnkatalog…") { model.catalogUpdater.check(interactive: true) }
                 Button("Tillägg…") { model.packUpdater.open() }
                 Button("Stjärnbibliotek…") { model.starLibrary.open() }.keyboardShortcut("b", modifiers: [.command, .shift])
@@ -69,6 +70,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let openPacks, !waiting.isEmpty else { return }
         let urls = waiting; waiting = []
         openPacks(urls)
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        _ = AppUpdates.shared
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
