@@ -4,6 +4,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-18 (19)
+
 ### Fixed
 - With star packs loaded, an empty search box no longer lists (and marks with dashed rings) twenty arbitrary pack stars.
 
@@ -202,7 +204,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.12.2...HEAD
+[0.12.2]: https://github.com/henriok/GalaxySimulator/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/henriok/GalaxySimulator/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/henriok/GalaxySimulator/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/henriok/GalaxySimulator/compare/v0.10.0...v0.11.0
