@@ -4,6 +4,9 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Changed
+- PlanetKit 0.8.2: in the system view, moons and small bodies are sized relative to their planet, so Pluto, Charon and Pluto's small moons keep their size order and no longer overlap. Styx, Nix, Kerberos and Hydra are airless, cratered ice bodies instead of ocean worlds.
+
 ## [0.11.0] - 2026-12-17 (16)
 
 ### Added
