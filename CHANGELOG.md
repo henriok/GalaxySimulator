@@ -4,6 +4,9 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Fixed
+- With star packs loaded, an empty search box no longer lists (and marks with dashed rings) twenty arbitrary pack stars.
+
 ## [0.12.1] - 2026-12-18 (18)
 
 ### Added

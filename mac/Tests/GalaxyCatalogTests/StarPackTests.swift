@@ -74,6 +74,9 @@ final class StarPackTests: XCTestCase {
         XCTAssertEqual(dream.id, "pack-a:dream")
         XCTAssertEqual(dream.fields["layer"], "A")
         XCTAssertEqual(try merged.search("1234567890123").first?.id, "gaia-dr4-1234567890123")
+        // An empty query must not list every pack star (LIKE '%%').
+        XCTAssertTrue(try merged.search("").isEmpty)
+        XCTAssertTrue(try merged.search("  ").isEmpty)
         XCTAssertEqual(try merged.metadata(at: newIndex)?.fields["catalog_name"], "Gaia DR4 1234567890123")
         XCTAssertTrue(merged.namedPackStars.contains(dream.index))
     }

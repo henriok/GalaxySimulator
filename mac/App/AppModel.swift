@@ -291,6 +291,8 @@ final class AppModel {
         let query = query
         nebulaResults = NebulaCatalog.search(nebulae, query)
         koinonResults = koinonFilter.enabled ? KoinonCatalog.search(koinon, query) : []
+        // No query, no hits: clear at once instead of after the debounce.
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { results = []; return }
         searchTask = Task {
             do {
                 try await Task.sleep(for: .milliseconds(180))

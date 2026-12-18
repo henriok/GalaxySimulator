@@ -127,6 +127,9 @@ public final class StarPack: @unchecked Sendable {
 
     /// Ids of stars matching a name, catalogue name or alias (case-insensitive substring).
     public func search(_ text: String, limit: Int) throws -> [String] {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        // An empty pattern would be LIKE '%%' and match every star in the pack.
+        guard !text.isEmpty, limit > 0 else { return [] }
         let escaped = text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "%", with: "\\%")
             .replacingOccurrences(of: "_", with: "\\_")
         let like = "%" + escaped + "%"

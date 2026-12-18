@@ -101,6 +101,7 @@ public final class MergedCatalog: @unchecked Sendable {
 
     /// Base results first, then pack matches; each star once.
     public func search(_ text: String, limit: Int = 20) throws -> [StarMetadata] {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return [] }
         var results = try base.search(text, limit: limit)
         var seen = Set(results.map(\.index))
         for pack in packs where results.count < limit {
