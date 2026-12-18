@@ -59,7 +59,7 @@ if [[ "$PUBLISH" == "--publish" ]]; then
     gh release download appcast -R "$REPO" -p appcast.xml -O "$APPCAST" 2>/dev/null || true
     python3 - "$APPCAST" "$VERSION" "$BUILD" "$MINIMUM" "$SIGNATURE" \
         "https://github.com/$REPO/releases/download/v$VERSION/$(basename "$ZIP")" \
-        "https://github.com/$REPO/releases/tag/v$VERSION" <<'EOF'
+        "$(python3 "$ROOT/scripts/changelog_html.py" "$ROOT/CHANGELOG.md" "$VERSION")" <<'EOF'
 import re, sys
 from email.utils import formatdate
 from pathlib import Path
@@ -72,7 +72,7 @@ old = re.sub(rf"<item>(?:(?!</item>).)*<sparkle:version>{re.escape(build)}</spar
 item = (f"<item>\n<title>Galaxy Simulator {version}</title>\n<pubDate>{formatdate(usegmt=True)}</pubDate>\n"
         f"<sparkle:version>{build}</sparkle:version>\n<sparkle:shortVersionString>{version}</sparkle:shortVersionString>\n"
         f"<sparkle:minimumSystemVersion>{minimum}</sparkle:minimumSystemVersion>\n"
-        f"<sparkle:releaseNotesLink>{notes}</sparkle:releaseNotesLink>\n"
+        f"<description><![CDATA[{notes}]]></description>\n"
         f'<enclosure url="{url}" type="application/octet-stream" {signature}/>\n</item>\n')
 marker = "<channel>\n<title>Galaxy Simulator</title>\n"
 start = old.index(marker) + len(marker)
