@@ -83,6 +83,14 @@ galaxy-pack info  some.gspack
 galaxy-pack verify some.gspack
 ```
 
+## Black holes (Gaia DR4)
+
+`black_holes.py` builds a small annotated pack from `builds/BlackHoles/bh_two_body_orbit.csv` (ESA TAP table `gaiadr4.bh_two_body_orbit`) plus literature X-ray binaries. See `docs/black-holes-pack.md`.
+
+```bash
+python3 tools/galaxy-pack/black_holes.py 2026.12.19 -o builds/Library/packs/black-holes.gspack
+```
+
 ## The library
 
 The naked-eye pack is not a Gaia recipe: Gaia saturates on the brightest stars and ESA's TAP service cannot

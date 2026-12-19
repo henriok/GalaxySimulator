@@ -49,6 +49,8 @@ func worldColonyTitle(_ colony: String) -> String {
     case "Arkopol": "Arkopol (rymdkoloni)"
     case "Outpost": "Utpost"
     case "Base": "Bas"
+    case "Dormant black hole": "Vilande svart hål"
+    case "X-ray black hole": "Röntgenaktivt svart hål"
     default: colony
     }
 }

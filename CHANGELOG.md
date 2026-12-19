@@ -5,6 +5,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ## [Unreleased]
 
 ### Added
+- Star library: "Svarta hål inom 5 kpc", the 26 dormant black holes from Gaia DR4 (among them Gaia BH21, the closest known at about 650 light years, with a white dwarf companion) and 11 black-hole X-ray binaries such as Cygnus X-1 and V404 Cygni. Each system is shown as its visible companion star, with the black hole's mass, orbital period and companion type in the star panel; its system view shows no invented planets.
 - Star library: "Koïnon – stjärnkartan", the Koïnon world as a downloadable star pack (356 stars). Solen, α Centauri A/B and Tau Ceti are the real catalogue stars and get their Koïnon affiliation, colony type and homeworld status in the star panel, without being drawn twice. Combine it with "Koïnon – handelsstråk och hemvärldar".
 - Star packs can carry world-building fields (affiliation, colony type, homeworld, description) and affiliation colours, and can annotate a real catalogue star through `catalog_id` (galaxy-pack tool). Homeworlds are listed in the sidebar, labelled with "Visa världsnamn" (⇧⌘L) and used as extra centres for "Jämn täthet".
 

@@ -207,7 +207,9 @@ final class AppModel {
         // PlanetForge invents a deterministic FAB system from the star, except around stars with known planets
         // that the app does not list (those stay planetless rather than contradict observations).
         let stellar = StellarParameters(metadata: metadata)
-        var system = knownPlanetHosts.contains(metadata.id)
+        let blackHoleCompanion = worldTags.entries[index]?.tag.colonyClass?.hasPrefix("Dormant black hole") == true
+            || worldTags.entries[index]?.tag.colonyClass?.hasPrefix("X-ray black hole") == true
+        var system = knownPlanetHosts.contains(metadata.id) || blackHoleCompanion
             ? StarSystem.starOnly(id: "star-\(index)", name: name, renderIndex: index, catalogId: metadata.id,
                                   stellar: stellar, positionLy: stars[index].position)
             : StarSystem.forged(id: "star-\(index)", name: name, renderIndex: index, catalogId: metadata.id,
