@@ -4,6 +4,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-19 (22)
+
 ### Added
 - Star library: "Nebulosor ut till 5 kpc", 825 nebulae out to 16,300 light years, among them the Eagle and Omega nebulae, W3, NGC 7538 and hundreds of HII regions from the WISE catalogue (Anderson et al. 2014). It can be loaded together with the standard nebula pack; shared nebulae are shown once.
 - Star packs can carry nebulae. Hiding a pack in the sidebar hides its nebulae too, and the library shows how many nebulae a pack has.
@@ -227,7 +229,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/henriok/GalaxySimulator/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/henriok/GalaxySimulator/compare/v0.12.3...v0.13.0
 [0.12.3]: https://github.com/henriok/GalaxySimulator/compare/v0.12.2...v0.12.3
 [0.12.2]: https://github.com/henriok/GalaxySimulator/compare/v0.12.1...v0.12.2
