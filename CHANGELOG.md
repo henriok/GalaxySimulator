@@ -4,6 +4,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.12.3] - 2026-12-19 (20)
+
 ### Added
 - Star library: "Synligt för blotta ögat – ner till magnitud 6.5", every catalogued star brighter than magnitude 6.5 seen from Earth (11,481 stars). Bright stars that saturate Gaia, such as Acrux, Alioth, Dubhe and Mirfak, come from Hipparcos via HYG v4.1 (CC BY-SA 4.0), now credited in "Om data och källor".
 
@@ -207,7 +209,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.12.2...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.12.3...HEAD
+[0.12.3]: https://github.com/henriok/GalaxySimulator/compare/v0.12.2...v0.12.3
 [0.12.2]: https://github.com/henriok/GalaxySimulator/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/henriok/GalaxySimulator/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/henriok/GalaxySimulator/compare/v0.11.0...v0.12.0
