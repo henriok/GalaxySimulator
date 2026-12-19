@@ -39,10 +39,14 @@ struct WorldOverlay: View {
         GeometryReader { geometry in
             ZStack(alignment: .topLeading) {
                 WorldSkyLabels(model: model).allowsHitTesting(false)
-                if case .system = world.displayed { systemLabels(size: geometry.size).allowsHitTesting(false) }
+                if case .system = world.displayed, world.currentSystem?.blackHole == nil {
+                    systemLabels(size: geometry.size).allowsHitTesting(false)
+                }
                 VStack(alignment: .leading, spacing: 10) {
                     WorldBreadcrumb(model: model)
-                    if case .system = world.level {
+                    if case .system = world.level, let hole = world.currentSystem?.blackHole {
+                        blackHoleToggles(hole)
+                    } else if case .system = world.level {
                         Text("Ej skalenligt: avstånd logaritmiskt komprimerade, storlekar kraftigt förstorade")
                             .font(.caption).padding(.horizontal, 10).padding(.vertical, 5)
                             .background(.ultraThinMaterial, in: Capsule())
@@ -63,6 +67,21 @@ struct WorldOverlay: View {
                 if case .surface = world.level { surfaceHUD.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing) }
             }
         }
+    }
+
+    /// Black-hole system: PlanetKit's disk (X-ray binaries only) and companion toggles.
+    private func blackHoleToggles(_ hole: BlackHoleInfo) -> some View {
+        let world = model.world
+        return HStack(spacing: 12) {
+            if hole.accreting {
+                Toggle("Visa ackretionsskiva", isOn: Binding(get: { world.showAccretionDisk }, set: { world.showAccretionDisk = $0 }))
+            }
+            Toggle("Visa följeslagare", isOn: Binding(get: { world.showCompanion }, set: { world.showCompanion = $0 }))
+            Text("Linsning beräknad; avstånd, storlekar och snabba omlopp ej skalenliga").foregroundStyle(.secondary)
+        }
+        .toggleStyle(.checkbox).font(.caption)
+        .padding(.horizontal, 10).padding(.vertical, 5)
+        .background(.ultraThinMaterial, in: Capsule())
     }
 
     /// "Visa stjärnnamn", the world names of loaded packs and "Visa nebulosor" for the background sky.

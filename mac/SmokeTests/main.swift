@@ -179,6 +179,27 @@ func worldTagSmoke(catalog: Catalog) throws {
     print("PASS: Koinon pack (\(world.tags.count) tagged stars, \(labels.count) labels around Niva)")
 }
 
+/// Black-hole pack descriptions -> mass, period and eccentricity for PlanetKit's BlackHoleRenderer.
+func blackHoleSmoke() throws {
+    let dormant = StarPack.WorldTag(name: "Gaia-BH1", affiliation: "Gaia DR4 (vilande)", colonyClass: "Dormant black hole", homeworld: false,
+                                    description: "Vilande stjärnmasse-svart hål (8.7 M☉) med Elliptical (0.93 M☉) P = 185.42 d e = 0.432 Upptäckt med Gaia DR4 (Gaia-BH1).")
+    let xray = StarPack.WorldTag(name: "Cyg X-1", affiliation: "Röntgendubbelstjärna", colonyClass: "X-ray black hole", homeworld: false,
+                                 description: "Stjärnmasse-svart hål (~21.2 M☉) i röntgendubbelstjärna med HDE 226868 (O9.7 Iab). Omloppsperiod 5.600 dygn. Första kända.")
+    let noPeriod = StarPack.WorldTag(name: "GRS 1716−249", affiliation: nil, colonyClass: "X-ray black hole", homeworld: false,
+                                     description: "Stjärnmasse-svart hål (~6 M☉) i röntgendubbelstjärna med okänd donor.")
+    let star = StarPack.WorldTag(name: "Niva", affiliation: "Solborna", colonyClass: "I-planet", homeworld: false, description: nil)
+    guard let a = BlackHoleInfo(tag: dormant), let b = BlackHoleInfo(tag: xray), let c = BlackHoleInfo(tag: noPeriod) else {
+        try require(false, "Black-hole tags parse"); return
+    }
+    try require(a.kind == .dormant && !a.accreting && a.massSolar == 8.7 && a.periodDays == 185.42 && a.eccentricity == 0.432, "Gaia BH1 fields")
+    try require(b.kind == .xray && b.accreting && b.massSolar == 21.2 && b.periodDays == 5.6 && b.eccentricity == nil, "Cyg X-1 fields")
+    try require(c.massSolar == 6 && c.periodDays == nil && c.separationAu(companionMassSolar: 1) == nil, "No period, no separation")
+    try require(BlackHoleInfo(tag: star) == nil, "Ordinary world tags are not black holes")
+    // Gaia BH1: a ≈ 1.4 AU (El-Badry et al. 2023).
+    try require(abs((a.separationAu(companionMassSolar: 0.93) ?? 0) - 1.4) < 0.05, "Kepler separation of Gaia BH1")
+    print("PASS: black-hole tags (Gaia BH1 a = \(String(format: "%.2f", a.separationAu(companionMassSolar: 0.93)!)) AU)")
+}
+
 /// Search markers: on-screen rings and edge arrows for hits behind the camera.
 func searchMarkerSmoke() throws {
     let camera = OrbitCamera(), size = CGSize(width: 512, height: 512)
@@ -564,6 +585,7 @@ do {
     try require(dark == 0, "GPU magnitude filter failed")
     try nebulaSmoke(root: root, device: device, library: library, queue: queue, stars: catalog.stars)
     try worldTagSmoke(catalog: catalog)
+    try blackHoleSmoke()
     try searchMarkerSmoke()
     try focusSmoke(root: root, catalog: catalog)
     try thinningSmoke(root: root, catalog: catalog, device: device, library: library, queue: queue)

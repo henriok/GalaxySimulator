@@ -17,6 +17,9 @@ final class WorldState {
     var days: Double = 0
     var speed: Double = 1
     var paused = false
+    /// Black-hole systems: PlanetKit's accretion disk (X-ray binaries) and the companion star.
+    var showAccretionDisk = true
+    var showCompanion = true
     var selectedPlanet: String?
     var hoveredPlanet: String?
     var hoverPoint = CGPoint.zero
@@ -143,6 +146,11 @@ final class WorldState {
     // MARK: Cameras for each level
 
     func systemCamera(_ system: StarSystem) -> WorldCamera {
+        // Black hole: radius in Schwarzschild radii (PlanetKit's BlackHoleRenderer clamps to 4.5...200).
+        if let hole = system.blackHole {
+            // Accreting: from above the disk, so its far side is lensed up over the shadow. Dormant: low, near the plane.
+            return WorldCamera(target: .zero, radius: 70, yaw: 0.3, pitch: hole.accreting ? 0.42 : 0.22, minRadius: 4.5, maxRadius: 200)
+        }
         let outer = system.planets.map { SchematicScale.orbitRadius(au: $0.semiMajorAxisAu, innermost: system.innermostAu) }.max() ?? 10
         return WorldCamera(target: .zero, radius: max(outer * 1.55, 14), yaw: 0.3, pitch: 0.55, minRadius: 1.5, maxRadius: outer * 5 + 40)
     }

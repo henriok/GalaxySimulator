@@ -4,6 +4,12 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Black holes in the system view, rendered by PlanetKit 0.9: open the system for a star in the "Svarta hål inom 5 kpc" pack and the dark companion is drawn with computed gravitational lensing, shadow and photon ring. X-ray binaries (Cyg X-1, V404 Cyg, A0620−00 and others) have an accretion disk, brighter and bluer on the approaching side; tight low-mass systems show the donor star filling its Roche lobe and a gas stream. The visible star orbits the hole and is lensed into arcs when it passes behind. The disk and the companion can be switched off, and the panel shows the hole's mass, Schwarzschild radius, period and separation.
+
+### Fixed
+- Opening a view with many star packs loaded no longer freezes the app for minutes while nebula lighting is computed.
+
 ## [0.14.0] - 2026-12-19 (22)
 
 ### Added

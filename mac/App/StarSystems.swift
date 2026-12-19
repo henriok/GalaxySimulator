@@ -37,7 +37,8 @@ struct StarSystem: Sendable, Decodable, Identifiable {
     var knownHostWithoutData = false
     /// Catalog ICRS position of the system (ly), the origin of its sky. Filled in when the system is loaded.
     var originLy: SIMD3<Double> = .zero
-
+    /// Black-hole binary (black-holes pack): the star is the visible companion, the hole is at the origin.
+    var blackHole: BlackHoleInfo?
     private enum CodingKeys: String, CodingKey { case id, name, star, planets }
 }
 

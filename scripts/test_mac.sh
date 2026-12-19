@@ -35,6 +35,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/SceneInteraction.swift" \
     "$ROOT/mac/App/Nebulae.swift" \
     "$ROOT/mac/App/WorldTags.swift" \
+    "$ROOT/mac/App/BlackHoles.swift" \
     "$ROOT/mac/App/Planets.swift" \
     "$ROOT/mac/App/NebulaRenderer.swift" \
     "$ROOT/mac/App/AppModel.swift" \

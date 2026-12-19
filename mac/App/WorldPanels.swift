@@ -1,3 +1,4 @@
+import PlanetRender
 import SwiftUI
 
 /// Swedish info panel for a planet in the system and planet views.
@@ -104,7 +105,16 @@ struct SystemInfoPanel: View {
             Text(system.name).font(.title3.bold())
             Text([system.star.name, system.star.spectralClass].compactMap { $0 }.joined(separator: " · ")).foregroundStyle(.secondary)
             Text(starSummary).font(.caption).foregroundStyle(.secondary)
-            if system.planets.isEmpty {
+            if let hole = system.blackHole {
+                Text(hole.accreting ? "Svart hål i röntgendubbelstjärna" : "Vilande svart hål").font(.callout.bold())
+                Text(blackHoleSummary(hole)).font(.caption)
+                Text(hole.accreting
+                     ? "Hålet drar gas från följeslagaren till en het ackretionsskiva. Skivan är ljusare och blåare på den sida som rör sig mot dig."
+                     : "Hålet sväljer nästan ingen gas och syns bara genom att det böjer ljuset bakom sig och drar följeslagaren i bana. Gaia hittade det genom stjärnans vinglande.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Text("Renderat av PlanetKit: ljusstrålar följs genom Schwarzschild-metriken, så skuggan, fotonringen och linsningen är beräknade, inte målade.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            } else if system.planets.isEmpty {
                 if system.knownHostWithoutData {
                     Text("Kända planeter saknas i appen").font(.callout.bold())
                     Text("Stjärnan har bekräftade exoplaneter i NASA Exoplanet Archive, men systemet är inte bland de 100 som appen visar. Inga planeter hittas på här.")
@@ -134,6 +144,16 @@ struct SystemInfoPanel: View {
         }
         .padding(16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+    }
+    /// "10,2 M☉ · Schwarzschildradie 30 km · P = 173 d · e = 0,03 · a ≈ 1,4 AU".
+    private func blackHoleSummary(_ hole: BlackHoleInfo) -> String {
+        let short = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...3))
+        var parts = ["\(hole.massSolar.formatted(short)) M☉",
+                     "Schwarzschildradie \(BlackHolePhysics.schwarzschildRadiusKm(massSolar: hole.massSolar).formatted(short)) km"]
+        if let period = hole.periodDays { parts.append("P = \(period.formatted(short)) d") }
+        if let e = hole.eccentricity { parts.append("e = \(e.formatted(short))") }
+        if let a = hole.separationAu(companionMassSolar: system.star.massSolar ?? 1) { parts.append("a ≈ \(a.formatted(short)) AU") }
+        return parts.joined(separator: " · ")
     }
     /// "5772 K · 1 solradie · 1 solluminositet".
     private var starSummary: String {

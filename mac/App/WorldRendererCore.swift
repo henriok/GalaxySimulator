@@ -18,6 +18,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     private var nebulaFilterKey: NebulaFilter?
     private var startTime = Date()
     var planetKit: PlanetKitBridge?
+    var blackHoles: BlackHoleBridge?
 
     init(view: MTKView, model: AppModel, world: WorldState) throws {
         guard let device = view.device, let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary() else {
@@ -30,6 +31,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         ringBuffer = ring.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
         super.init()
         planetKit = PlanetKitBridge(device: device, view: view)
+        blackHoles = BlackHoleBridge(device: device, view: view)
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
@@ -103,7 +105,28 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         encoder.setFrontFacing(.counterClockwise)
         if let system {
             switch world.displayed {
-            case .system: drawSystem(frame, system: system)
+            case .system:
+                if let info = system.blackHole, let blackHoles {
+                    encoder.endEncoding()
+                    // PlanetKit draws its own (lensed) sky here, so there are no app sky labels or picks to place.
+                    world.skyProjection = nil
+                    if blackHoles.encode(view, command: command, pass: pass, system: system, info: info, camera: world.camera,
+                                         days: world.days, showDisk: world.showAccretionDisk, showCompanion: world.showCompanion) {
+                        command.present(drawable)
+                        command.commit()
+                        return
+                    }
+                    // Fallback: a fresh encoder for the schematic system.
+                    pass.colorAttachments[0].loadAction = .clear
+                    guard let retry = command.makeRenderCommandEncoder(descriptor: pass) else { return }
+                    retry.setFrontFacing(.counterClockwise)
+                    drawSystem(WorldFrame(encoder: retry, size: frame.size, scale: frame.scale, time: frame.time), system: system)
+                    retry.endEncoding()
+                    command.present(drawable)
+                    command.commit()
+                    return
+                }
+                drawSystem(frame, system: system)
             case .planet(_, let id):
                 guard let planet = system.planets.first(where: { $0.id == id }) else { break }
                 if PlanetKitBridge.handles(planet), let planetKit,

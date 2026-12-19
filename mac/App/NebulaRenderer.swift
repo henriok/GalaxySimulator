@@ -51,7 +51,9 @@ let nebulaMaxLights = 4
 
 /// The brightest real stars in and around each irregular nebula, ranked by the flux they deliver
 /// to the cloud center. Intensity 1 corresponds to absolute magnitude -2 (a typical B star).
-/// Shells (PN, SNR) and dark clouds are not lit. Computed once per catalog, O(nebulae × stars).
+/// Shells (PN, SNR) and dark clouds are not lit. Computed once per catalog: stars too faint to pass the score
+/// threshold anywhere are skipped, and the rest look up only the nebulae in their grid cell (millions of pack
+/// stars × hundreds of nebulae would otherwise stall the main thread for minutes).
 func nebulaLights(nebulae: [Nebula], stars: [RenderStar]) -> [[NebulaLight]] {
     var result = Array(repeating: [NebulaLight](), count: nebulae.count)
     let targets = nebulae.indices.filter { !nebulae[$0].shell && nebulae[$0].type != .dark }
@@ -59,19 +61,31 @@ func nebulaLights(nebulae: [Nebula], stars: [RenderStar]) -> [[NebulaLight]] {
     let centers = targets.map { nebulae[$0].scenePosition }
     let reach = targets.map { max(nebulae[$0].boundingRadius * 2.5, 5) }
     let softening = targets.map { max(nebulae[$0].boundingRadius * 0.35, 0.3) }
+    let minScore = 0.005
+    // score <= intensity = 10^(-0.4 (M + 2)), so stars fainter than this absolute magnitude never count.
+    let faintest = -2 - 2.5 * log10(minScore)
+    // Uniform grid over the targets' reach boxes.
+    let cell = 50.0
+    func key(_ p: SIMD3<Double>) -> SIMD3<Int32> { SIMD3(Int32((p.x / cell).rounded(.down)), Int32((p.y / cell).rounded(.down)), Int32((p.z / cell).rounded(.down))) }
+    var grid: [SIMD3<Int32>: [Int]] = [:]
+    for t in targets.indices {
+        let lo = key(centers[t] - SIMD3(repeating: reach[t])), hi = key(centers[t] + SIMD3(repeating: reach[t]))
+        for x in lo.x...hi.x { for y in lo.y...hi.y { for z in lo.z...hi.z { grid[SIMD3(x, y, z), default: []].append(t) } } }
+    }
     var candidates = Array(repeating: [(score: Double, light: NebulaLight)](), count: targets.count)
     for star in stars where !star.isSun {
         guard let magnitude = star.magnitude, star.distance > 0 else { continue }
+        let absolute = Double(magnitude) - 5 * log10(Double(star.distance) / 3.26156 / 10)
+        guard absolute < faintest else { continue }
         let position = scenePosition(star)
-        for t in targets.indices {
+        guard let nearby = grid[key(position)] else { continue }
+        for t in nearby {
             let delta = position - centers[t]
-            guard abs(delta.x) < reach[t], abs(delta.y) < reach[t], abs(delta.z) < reach[t] else { continue }
             let squared = simd_length_squared(delta)
             guard squared < reach[t] * reach[t] else { continue }
-            let absolute = Double(magnitude) - 5 * log10(Double(star.distance) / 3.26156 / 10)
             let intensity = min(pow(10, -0.4 * (absolute + 2)), 4)
             let score = intensity / (1 + squared / (softening[t] * softening[t]))
-            guard score > 0.005 else { continue }
+            guard score > minScore else { continue }
             let srgb = SIMD3<Float>(Float(star.rgba & 255), Float((star.rgba >> 8) & 255), Float((star.rgba >> 16) & 255)) / 255
             let linear = SIMD3<Float>(pow(srgb.x, 2.2), pow(srgb.y, 2.2), pow(srgb.z, 2.2))
             candidates[t].append((score, NebulaLight(position: SIMD4(SIMD3<Float>(delta), 0), color: SIMD4(linear, Float(intensity)))))

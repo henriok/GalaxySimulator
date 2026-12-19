@@ -268,7 +268,8 @@ def main() -> None:
             "Gaia BH21 vid ~650 ljusår (199 pc) är det närmaste kända – med en vit dvärg som följeslagare. "
             "Paketet märker varje synlig följeslagare (Gaia-källa) med massa, bana och typ. "
             "Kompletteras med klassiska röntgendubbelstjärnor inom samma radie (Cyg X-1, V404 Cyg, A0620−00 m.fl.). "
-            "Stjärnsystem-vyn visar följeslagaren tills PlanetKit kan rita accretionsskivor och gravitationslinsering."
+            "Stjärnsystem-vyn ritar det svarta hålet med PlanetKit: beräknad gravitationslinsning, och accretionsskiva "
+            "för röntgendubbelstjärnorna."
         ),
         "source": "Gaia DR4 gaiadr4.bh_two_body_orbit (Mazeh et al. 2026); BlackCAT / dynamiska massor för röntgensystem",
         "license": "Gaia DR4 CC BY-SA 3.0 IGO (ESA/Gaia/DPAC)",
