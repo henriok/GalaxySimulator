@@ -9,6 +9,10 @@ final class StarLibraryModel {
 
     var presented = false
     var remote = Remote.idle
+    /// True while the index is being fetched again; the current list stays on screen meanwhile.
+    var refreshing = false
+    /// When the published index was last fetched successfully.
+    var fetchedAt: Date?
     /// Installed pack id -> file and info.
     var installed: [String: (url: URL, info: StarPack.Info)] = [:]
     /// Packs merged into the map, in load order (each gets a layer bit).
@@ -48,17 +52,28 @@ final class StarLibraryModel {
     func open() {
         presented = true
         refreshInstalled()
-        if case .loaded = remote { return }
+        // Reuse a recent index; fetch again when it is missing or older than five minutes.
+        if case .loaded = remote, let fetchedAt, Date().timeIntervalSince(fetchedAt) < 300 { return }
         fetchIndex()
     }
 
+    /// Fetches the published index. With a list already shown it stays visible (`refreshing`) and is kept on failure.
     func fetchIndex() {
-        remote = .loading
+        guard !refreshing else { return }
+        refreshInstalled()
+        let hasList = { if case .loaded = self.remote { return true } else { return false } }()
+        if hasList { refreshing = true } else { remote = .loading }
         let override = UserDefaults.standard.string(forKey: "GSStarLibraryURL").flatMap(URL.init(string:))
         let library = library
         Task {
-            do { remote = .loaded(try await library.fetchIndex(url: override ?? StarLibrary.indexURL)) }
-            catch { remote = .failed(error.localizedDescription) }
+            defer { refreshing = false }
+            do {
+                remote = .loaded(try await library.fetchIndex(url: override ?? StarLibrary.indexURL))
+                fetchedAt = Date()
+            } catch {
+                if hasList { message = "Biblioteket kunde inte uppdateras: \(error.localizedDescription)" }
+                else { remote = .failed(error.localizedDescription) }
+            }
         }
     }
 

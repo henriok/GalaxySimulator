@@ -75,6 +75,11 @@ struct StarLibrarySheet: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+                if library.refreshing { ProgressView().controlSize(.small) }
+                Button { library.fetchIndex() } label: { Label("Uppdatera", systemImage: "arrow.clockwise") }
+                    .help("Hämta listan över stjärnpaket på nytt (⌘R)")
+                    .keyboardShortcut("r", modifiers: .command)
+                    .disabled(library.refreshing || library.remote == .loading)
                 Button("Öppna fil…") { importing = true }
                 Button("Klar") { dismiss() }.keyboardShortcut(.defaultAction)
             }.padding(20)
