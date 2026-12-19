@@ -4,7 +4,10 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-19 (21)
+
 ### Added
+- Star library: a "Uppdatera" button (⌘R) fetches the list of star packs again, keeping the current list on screen while it loads. Reopening the window also fetches it again when the list is more than five minutes old.
 - Star library: "Svarta hål inom 5 kpc", the 26 dormant black holes from Gaia DR4 (among them Gaia BH21, the closest known at about 650 light years, with a white dwarf companion) and 11 black-hole X-ray binaries such as Cygnus X-1 and V404 Cygni. Each system is shown as its visible companion star, with the black hole's mass, orbital period and companion type in the star panel; its system view shows no invented planets.
 - Star library: "Koïnon – stjärnkartan", the Koïnon world as a downloadable star pack (356 stars). Solen, α Centauri A/B and Tau Ceti are the real catalogue stars and get their Koïnon affiliation, colony type and homeworld status in the star panel, without being drawn twice. Combine it with "Koïnon – handelsstråk och hemvärldar".
 - Star packs can carry world-building fields (affiliation, colony type, homeworld, description) and affiliation colours, and can annotate a real catalogue star through `catalog_id` (galaxy-pack tool). Homeworlds are listed in the sidebar, labelled with "Visa världsnamn" (⇧⌘L) and used as extra centres for "Jämn täthet".
@@ -217,7 +220,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.12.3...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/henriok/GalaxySimulator/compare/v0.12.3...v0.13.0
 [0.12.3]: https://github.com/henriok/GalaxySimulator/compare/v0.12.2...v0.12.3
 [0.12.2]: https://github.com/henriok/GalaxySimulator/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/henriok/GalaxySimulator/compare/v0.12.0...v0.12.1
