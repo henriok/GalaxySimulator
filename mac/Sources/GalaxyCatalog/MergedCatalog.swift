@@ -16,12 +16,28 @@ public final class MergedCatalog: @unchecked Sendable {
         /// Stars in the layer, and how many of those no earlier layer had.
         public let starCount: Int
         public let newStars: Int
+        /// Nebulae in the layer.
+        public let nebulaCount: Int
+
+        public init(id: String, title: String, bit: Int, starCount: Int, newStars: Int, nebulaCount: Int = 0) {
+            self.id = id; self.title = title; self.bit = bit
+            self.starCount = starCount; self.newStars = newStars; self.nebulaCount = nebulaCount
+        }
+    }
+
+    /// A nebula from the loaded packs with the layers that carry it (bit k = the k-th pack, as for stars).
+    public struct MergedNebula: Sendable {
+        public let nebula: StarPack.Nebula
+        public var layers: UInt32
     }
 
     public let base: Catalog
     public let packs: [StarPack]
     public private(set) var stars: [RenderStar]
     public private(set) var layers: [Layer]
+    /// Nebulae from all packs, once per id (the first pack's record wins), in load order.
+    public private(set) var nebulae: [MergedNebula] = []
+    private var nebulaIndex: [String: Int] = [:]
     /// Labelled pack stars (render index, pack) that the base catalogue does not name.
     public private(set) var namedPackStars: [Int] = []
     /// World-building fields by render index (the first pack that tags a star wins), with the tagging layer's bit.
@@ -87,7 +103,17 @@ public final class MergedCatalog: @unchecked Sendable {
             if let tag { worldTags[index] = (tag, bit) }
             added += 1
         }
-        layers.append(Layer(id: pack.info.id, title: pack.info.title, bit: bit, starCount: count, newStars: added))
+        let packNebulae = try pack.nebulae()
+        for nebula in packNebulae {
+            if let existing = nebulaIndex[nebula.id] {
+                nebulae[existing].layers |= 1 << UInt32(bit)
+            } else {
+                nebulaIndex[nebula.id] = nebulae.count
+                nebulae.append(MergedNebula(nebula: nebula, layers: 1 << UInt32(bit)))
+            }
+        }
+        layers.append(Layer(id: pack.info.id, title: pack.info.title, bit: bit, starCount: count, newStars: added,
+                            nebulaCount: packNebulae.count))
     }
 
     public func metadata(at index: Int) throws -> StarMetadata? {

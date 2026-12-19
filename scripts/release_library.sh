@@ -63,11 +63,13 @@ for file in files:
     packs.append({
         "id": info["id"], "title": info["title"], "summary": info["summary"],
         "description": info.get("description"), "category": info.get("category"), "version": info["version"],
-        "starCount": int(info["star_count"]), "maxDistanceLy": float(info["max_distance_ly"]),
+        "starCount": int(info["star_count"]), "nebulaCount": int(info.get("nebula_count", 0)),
+        "maxDistanceLy": float(info["max_distance_ly"]),
         "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "url": url,
-        "minAppVersion": "0.11.0", "archive": name, "uploaded": same,
+        # Nebula packs need the app that reads the nebulae table; older apps would show them as empty packs.
+        "minAppVersion": "0.14.0" if int(info.get("nebula_count", 0)) else "0.11.0", "archive": name, "uploaded": same,
     })
-    print(f"{info['id']:22} {int(info['star_count']):>9,} stars  {len(data)/1e6:7.1f} MB  {'(published)' if same else url}")
+    print(f"{info['id']:22} {int(info['star_count']):>9,} stars {int(info.get('nebula_count', 0)):>5} nebulae  {len(data)/1e6:7.1f} MB  {'(published)' if same else url}")
 index = {"schemaVersion": 1, "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
          "packs": sorted(packs, key=lambda p: p["starCount"])}
 (out / "library.pending.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")

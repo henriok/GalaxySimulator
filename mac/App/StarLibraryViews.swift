@@ -21,9 +21,7 @@ struct StarLayersSection: View {
                                      set: { model.setLayerVisible(layer.id, $0) })) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(layer.id == "base" ? "Grundkatalog (\(model.catalogLabel))" : layer.title).lineLimit(2)
-                        Text(layer.id == "base" || layer.newStars == layer.starCount
-                             ? "\(layer.starCount.formatted()) stjärnor"
-                             : "\(layer.starCount.formatted()) stjärnor · \(layer.newStars.formatted()) nya")
+                        Text(layerDetails(layer))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -36,6 +34,17 @@ struct StarLayersSection: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
+    }
+
+    private func layerDetails(_ layer: MergedCatalog.Layer) -> String {
+        var parts: [String] = []
+        if layer.id == "base" || layer.starCount > 0 {
+            parts.append(layer.id == "base" || layer.newStars == layer.starCount
+                         ? "\(layer.starCount.formatted()) stjärnor"
+                         : "\(layer.starCount.formatted()) stjärnor · \(layer.newStars.formatted()) nya")
+        }
+        if layer.nebulaCount > 0 { parts.append("\(layer.nebulaCount.formatted()) nebulosor") }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -118,6 +127,7 @@ struct StarLibrarySheet: View {
         let description: String?
         let category: String?
         let starCount: Int
+        let nebulaCount: Int
         let maxDistanceLy: Double
         let installedVersion: String?
         let remote: StarLibrary.Entry?
@@ -131,14 +141,16 @@ struct StarLibrarySheet: View {
             for entry in index.packs {
                 seen.insert(entry.id)
                 result.append(Row(id: entry.id, title: entry.title, summary: entry.summary, description: entry.description,
-                                  category: entry.category, starCount: entry.starCount, maxDistanceLy: entry.maxDistanceLy,
+                                  category: entry.category, starCount: entry.starCount, nebulaCount: entry.nebulaCount ?? 0,
+                                  maxDistanceLy: entry.maxDistanceLy,
                                   installedVersion: library.installed[entry.id]?.info.version, remote: entry))
             }
         }
         for (id, pack) in library.installed.sorted(by: { $0.value.info.title < $1.value.info.title }) where !seen.contains(id) {
             let info = pack.info
             result.append(Row(id: id, title: info.title, summary: info.summary, description: info.description,
-                              category: info.category ?? "Egna paket", starCount: info.starCount, maxDistanceLy: info.maxDistanceLy,
+                              category: info.category ?? "Egna paket", starCount: info.starCount, nebulaCount: info.nebulaCount,
+                              maxDistanceLy: info.maxDistanceLy,
                               installedVersion: info.version, remote: nil))
         }
         return result
@@ -170,7 +182,8 @@ struct StarLibrarySheet: View {
     }
 
     private func details(_ row: Row) -> String {
-        var parts = [row.category, "\(row.starCount.formatted()) stjärnor",
+        var parts = [row.category, row.starCount > 0 ? "\(row.starCount.formatted()) stjärnor" : nil,
+                     row.nebulaCount > 0 ? "\(row.nebulaCount.formatted()) nebulosor" : nil,
                      "ut till \(Int(row.maxDistanceLy).formatted()) ly"].compactMap { $0 }
         if let remote = row.remote { parts.append(ByteCountFormatter.string(fromByteCount: remote.bytes, countStyle: .file)) }
         if let version = row.installedVersion { parts.append("installerad v\(version)") }

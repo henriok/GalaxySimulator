@@ -23,7 +23,8 @@ actor CatalogService {
         let labels = try result.namedPackStars.compactMap { try result.metadata(at: $0) }
         let tags = WorldTagIndex(entries: result.worldTags.mapValues { WorldTagIndex.Entry(tag: $0.tag, bit: $0.bit) },
                                  colors: result.affiliationColors)
-        return StarPackMerge(stars: result.stars, labels: labels, layers: result.layers, failures: failures, worldTags: tags)
+        return StarPackMerge(stars: result.stars, labels: labels, layers: result.layers, failures: failures, worldTags: tags,
+                             nebulae: result.nebulae.compactMap(Nebula.init))
     }
     func search(_ query: String) throws -> [StarMetadata] { try merged?.search(query) ?? catalog?.search(query) ?? [] }
     func details(_ index: Int) throws -> StarMetadata? { try merged?.metadata(at: index) ?? catalog?.metadata(at: index) }
@@ -41,6 +42,8 @@ struct StarPackMerge: Sendable {
     var layers: [MergedCatalog.Layer] = []
     var failures: [String] = []
     var worldTags = WorldTagIndex()
+    /// Nebulae from the loaded packs, once per id, with their layer bits.
+    var nebulae: [Nebula] = []
 }
 
 /// What the pointer or a label refers to: a star render index or a nebula array index.
@@ -148,9 +151,11 @@ final class AppModel {
             filter.maxMagnitude = catalogMaxMagnitude
             refreshCount()
         } catch { self.error = error.localizedDescription }
-        // The nebula layer is optional: a missing or invalid file must not block the star map.
-        do { nebulae = try NebulaCatalog.load(directory.appendingPathComponent("nebulae.json")) }
-        catch { nebulaError = "Nebulosakatalogen kunde inte laddas: \(error.localizedDescription)" }
+        // Nebulae come from star packs (applyStarPacks). A development override can still point at a JSON catalogue.
+        if let path = UserDefaults.standard.string(forKey: "GSNebulaCatalog") {
+            do { nebulae = try NebulaCatalog.load(URL(fileURLWithPath: path)) }
+            catch { nebulaError = "Nebulosakatalogen kunde inte laddas: \(error.localizedDescription)" }
+        }
         // Host star parameters (Teff, luminosity, spectral class) for the generated exoplanet systems.
         var hosts: [Int: StellarParameters] = [:]
         for system in planetSystems {
@@ -357,6 +362,17 @@ final class AppModel {
     func reset() { stopFlight(); camera = OrbitCamera(); focusPoint = .sun }
     /// Distances and visibility from the Sun again; the camera stays where it is.
     func resetFocus() { focusPoint = .sun }
+    /// Replaces the nebula list (from the loaded packs). Picks are array indices, so they are cleared; the selected
+    /// nebula stays selected when the new list still has it.
+    func setNebulae(_ list: [Nebula]) {
+        let selectedID = selectedNebula?.id
+        nebulae = list
+        hoveredNebula = nil
+        nebulaResults = NebulaCatalog.search(nebulae, query)
+        selectedNebula = selectedID.flatMap { id in list.first { $0.id == id } }
+        world.selectedSky = nil; world.hoveredSky = nil
+    }
+
     /// Distance (ly) from the focus point to a catalog star.
     func focusDistance(_ index: Int) -> Double? {
         stars.indices.contains(index) ? focusPoint.distanceLy(to: stars[index].position) : nil

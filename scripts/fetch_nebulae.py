@@ -43,6 +43,24 @@ import homeworlds as _homeworlds
 HOMEWORLDS = dict(_homeworlds.NEBULA_SPHERES)
 MAX_LY = max([SUN_LY] + [math.dist(p, (0, 0, 0)) + r for p, r in HOMEWORLDS.values()])
 MAX_PC = MAX_LY / PARSEC_TO_LY
+DEFAULT_SUN_LY = SUN_LY
+
+
+def configure(radius_ly: float, homeworlds: bool = True) -> None:
+    """Sets the heliocentric coverage radius (and whether the private homeworld spheres apply)."""
+    global SUN_LY, HOMEWORLDS, MAX_LY, MAX_PC
+    SUN_LY = radius_ly
+    HOMEWORLDS = dict(_homeworlds.NEBULA_SPHERES) if homeworlds else {}
+    MAX_LY = max([SUN_LY] + [math.dist(p, (0, 0, 0)) + r for p, r in HOMEWORLDS.values()])
+    MAX_PC = MAX_LY / PARSEC_TO_LY
+
+
+def cache_name(name: str) -> str:
+    """Distance-limited queries of a wider build are cached separately from the default 4500 ly ones."""
+    if SUN_LY == DEFAULT_SUN_LY and HOMEWORLDS == dict(_homeworlds.NEBULA_SPHERES):
+        return name
+    stem, dot, suffix = name.rpartition(".")
+    return f"{stem}-{MAX_PC:.0f}pc{dot}{suffix}"
 # Beyond 2000 ly only keep catalogue PNe whose distance interval is tighter than this fraction.
 FAR_PN_MAX_REL_ERR = 0.4
 TYPES = ("emission", "reflection", "dark", "planetary", "snr")
@@ -333,9 +351,57 @@ def catalogue_hii(fb_rows: list[dict[str, str]], sharpless_rows: list[dict[str, 
     return result
 
 
+def catalogue_wise_hii(rows: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """WISE HII regions (Anderson et al. 2014, class K: known distance) for wide builds.
+
+    Only distances good to 35% are used; the WISE radius (arcsec) gives the physical size. Sharpless/RCW names
+    from the HIIName column become the display name, so objects already present from other sources merge.
+    """
+    import re
+    result = []
+    for row in rows:
+        dist_kpc, err_kpc = number(row.get("Dist")), number(row.get("e_Dist"))
+        ra, dec, radius = number(row.get("_RA.icrs")), number(row.get("_DE.icrs")), number(row.get("Rad"))
+        wise = (row.get("WISE") or "").strip()
+        if (row.get("Cl") or "").strip() != "K" or None in (dist_kpc, ra, dec, radius) or not wise or radius <= 0:
+            continue
+        err_kpc = err_kpc if err_kpc is not None else 0.3 * dist_kpc
+        if err_kpc > 0.35 * dist_kpc:
+            continue
+        names = [part.strip() for part in (row.get("HIIName") or "").split(";") if part.strip()]
+        common = []
+        for part in names:
+            if match := re.fullmatch(r"S(\d+)", part):
+                common.append(f"Sh 2-{match.group(1)}")
+            elif not part.startswith("G"):
+                common.append(re.sub(r"^(RCW|NGC|IC|W)(\d)", r"\1 \2", part))
+        dist = dist_kpc * 1000
+        size = physical_size_ly(dist, 2 * radius / 60)
+        method = (row.get("Meth") or "").strip() or "kinematic"
+        designation = f"WISE G{wise.lstrip('G')}"
+        result.append(make_object(
+            designation.lower().replace(" ", "-"), common[0] if common else designation, "emission", (ra, dec),
+            dist, err_kpc * 1000, f"Anderson et al. 2014 ({method}, 2014ApJS..212....1A)", err_kpc <= 0.15 * dist_kpc,
+            (size, size * 0.8, size * 0.7), "WISE radius (Anderson et al. 2014)", False,
+            [*common[1:], designation, *(n for n in names if n.startswith("G"))], "catalogue"))
+    return result
+
+
 def identifier_key(value: str) -> str:
     """SIMBAD pads identifiers ('SH  2-27'); compare case- and whitespace-insensitively."""
     return " ".join(value.upper().split())
+
+
+def merge_key(value: str) -> str:
+    """Looser key for merging sources: 'M17', 'M 17' and 'Sh2-106', 'Sh 2-106' are the same object."""
+    return "".join(value.upper().split())
+
+
+def inside_existing(item: dict[str, Any], objects: list[dict[str, Any]]) -> bool:
+    """A WISE region whose centre lies well inside an already listed HII region is part of it."""
+    return any(other["type"] == "emission" and
+               math.dist(item["position_ly"], other["position_ly"]) < 0.4 * max(other["size_ly"][0], item["size_ly"][0])
+               for other in objects)
 
 
 def simbad_coordinates(identifiers: list[str], offline: bool) -> tuple[dict[str, tuple[float, float]], dict[str, Any]]:
@@ -355,14 +421,14 @@ def simbad_coordinates(identifiers: list[str], offline: bool) -> tuple[dict[str,
 
 def build(offline: bool) -> dict[str, Any]:
     sources = []
-    gs, provenance = fetch("gs2021_tablea2.tsv", [vizier_url(base, "J/A+A/656/A51/tablea2",
+    gs, provenance = fetch(cache_name("gs2021_tablea2.tsv"), [vizier_url(base, "J/A+A/656/A51/tablea2",
         ["PNG", "Plx", "e_Plx", "Dist", "b_Dist", "B_Dist", "Radang", "Radphys", "Morph"], {"Dist": f"<{MAX_PC:.0f}"})
         for base in VIZIER], offline)
     sources.append({**provenance, "catalogue": "J/A+A/656/A51/tablea2", "reference": "González-Santamaría et al. 2021, A&A 656, A51"})
     gs_names, provenance = fetch("gs2021_tablea1.tsv", [vizier_url(base, "J/A+A/656/A51/tablea1",
         ["PNG", "OName", "GaiaEDR3", "Group", "RA_ICRS", "DE_ICRS"], {}) for base in VIZIER], offline)
     sources.append({**provenance, "catalogue": "J/A+A/656/A51/tablea1", "reference": "González-Santamaría et al. 2021, A&A 656, A51"})
-    cw, provenance = fetch("cw2021_tablea1.tsv", [vizier_url(base, "J/A+A/656/A110/tablea1",
+    cw, provenance = fetch(cache_name("cw2021_tablea1.tsv"), [vizier_url(base, "J/A+A/656/A110/tablea1",
         ["PNG", "Name", "Rel", "pnRAdeg", "pnDEdeg", "pnRad", "pnStat", "rcomb", "b_rcomb", "B_rcomb"],
         {"rcomb": f"<{MAX_PC:.0f}"}) for base in VIZIER], offline)
     sources.append({**provenance, "catalogue": "J/A+A/656/A110/tablea1", "reference": "Chornay & Walton 2021, A&A 656, A110"})
@@ -378,6 +444,13 @@ def build(offline: bool) -> dict[str, Any]:
     sources.append({**provenance, "catalogue": "J/AJ/150/147", "reference": "Foster & Brunt 2015, AJ 150, 147"})
     sh2, provenance = fetch("sharpless1959.tsv", [vizier_url(base, "VII/20", ["Sh2", "Diam"], {}) for base in VIZIER], offline)
     sources.append({**provenance, "catalogue": "VII/20", "reference": "Sharpless 1959, ApJS 4, 257"})
+    wise: list[dict[str, Any]] = []
+    if SUN_LY > DEFAULT_SUN_LY:
+        data, provenance = fetch(cache_name("anderson2014_wise_hii.tsv"), [vizier_url(base, "J/ApJS/212/1",
+            ["WISE", "Cl", "Rad", "HIIName", "Dist", "e_Dist", "Meth", "_RA.icrs", "_DE.icrs"],
+            {"Dist": f"<{MAX_PC / 1000:.2f}"}) for base in VIZIER], offline)
+        sources.append({**provenance, "catalogue": "J/ApJS/212/1", "reference": "Anderson et al. 2014, ApJS 212, 1"})
+        wise = catalogue_wise_hii(parse_tsv(data))
     coordinates, provenance = simbad_coordinates(curated_ids, offline)
     sources.append({**provenance, "catalogue": "SIMBAD basic/ident", "reference": "Wenger et al. 2000, A&AS 143, 9"})
     for path in CURATED:
@@ -385,12 +458,16 @@ def build(offline: bool) -> dict[str, Any]:
                         "catalogue": "curated literature list"})
 
     objects = curated_objects(coordinates)
-    taken = {identifier_key(alias) for item in objects for alias in [item["name"], *item["aliases"]]}
+    taken = {merge_key(alias) for item in objects for alias in [item["name"], *item["aliases"]]}
     for item in [*planetary_nebulae(parse_tsv(gs), parse_tsv(gs_names), parse_tsv(cw)),
-                 *catalogue_snrs(parse_tsv(rl), parse_tsv(green)), *catalogue_hii(parse_tsv(fb), parse_tsv(sh2))]:
-        if not any(identifier_key(alias) in taken for alias in [item["name"], *item["aliases"]]):
-            objects.append(item)
-            taken.update(identifier_key(alias) for alias in [item["name"], *item["aliases"]])
+                 *catalogue_snrs(parse_tsv(rl), parse_tsv(green)), *catalogue_hii(parse_tsv(fb), parse_tsv(sh2)),
+                 *wise]:
+        if any(merge_key(alias) in taken for alias in [item["name"], *item["aliases"]]):
+            continue
+        if item["distance_source"].startswith("Anderson") and inside_existing(item, objects):
+            continue
+        objects.append(item)
+        taken.update(merge_key(alias) for alias in [item["name"], *item["aliases"]])
     objects = [item for item in objects if in_coverage(item["position_ly"]) and (
         item["type"] != "planetary" or item["distance_ly"] <= 2000
         or item["distance_err_ly"] <= FAR_PN_MAX_REL_ERR / 2 * item["distance_ly"])]
@@ -410,7 +487,11 @@ def main() -> None:
     parser.add_argument("--offline", action="store_true", help="use cached source files only")
     parser.add_argument("--output", type=Path, default=None,
                         help="default: data/nebulae.json (public) or Koinon-data/data/nebulae.json (private)")
+    parser.add_argument("--radius-ly", type=float, default=DEFAULT_SUN_LY,
+                        help=f"heliocentric coverage radius (default {DEFAULT_SUN_LY:.0f}); wider builds add WISE HII regions")
+    parser.add_argument("--no-homeworlds", action="store_true", help="ignore the private homeworld spheres")
     args = parser.parse_args()
+    configure(args.radius_ly, homeworlds=not args.no_homeworlds)
     output = args.output or (_homeworlds.KOINON_DATA / "data/nebulae.json" if HOMEWORLDS else OUTPUT)
     catalog = build(args.offline)
     output.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + "\n")

@@ -111,6 +111,48 @@ final class StarPackTests: XCTestCase {
         XCTAssertEqual(merged.affiliationColors["Velari"], "#7fb2ff")
     }
 
+    /// Writes a nebula-only pack with tools/galaxy-pack/nebulae.py from a small nebula catalogue.
+    private func makeNebulaPack(id: String, nebulae: [[String: Any]]) throws -> URL {
+        let input = temporary.appendingPathComponent("\(id)-nebulae.json")
+        try JSONSerialization.data(withJSONObject: ["objects": nebulae]).write(to: input)
+        let output = temporary.appendingPathComponent("\(id).gspack")
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+        process.arguments = [repository.appendingPathComponent("tools/galaxy-pack/nebulae.py").path, input.path,
+                             "-o", output.path, "--id", id, "--title", id.uppercased(), "--version", "1"]
+        process.standardOutput = FileHandle.nullDevice
+        try process.run(); process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 0)
+        return output
+    }
+
+    private func nebula(_ id: String, _ type: String, distance: Double) -> [String: Any] {
+        ["id": id, "name": id.uppercased(), "type": type, "ra_deg": 10.0, "dec_deg": 5.0, "position_ly": [distance, 0, 0],
+         "distance_ly": distance, "distance_err_ly": 10, "distance_source": "test", "distance_reliable": true,
+         "size_ly": [4, 3, 2], "size_source": "test", "shell": type == "planetary", "seed": 123, "aliases": ["Alias \(id)"]]
+    }
+
+    func testNebulaPacksMergeByIdWithLayers() throws {
+        let base = try Catalog(directory: repository.appendingPathComponent("mac/Catalog"))
+        let near = try StarPack(url: makeNebulaPack(id: "neb-near", nebulae: [nebula("m42", "emission", distance: 1300),
+                                                                              nebula("ngc7293", "planetary", distance: 650)]))
+        let wide = try StarPack(url: makeNebulaPack(id: "neb-wide", nebulae: [nebula("m42", "emission", distance: 1300),
+                                                                              nebula("m16", "emission", distance: 5700)]))
+        XCTAssertEqual(near.info.starCount, 0)
+        XCTAssertEqual(near.info.nebulaCount, 2)
+        XCTAssertEqual(near.info.nebulaCounts, ["emission": 1, "planetary": 1])
+        let first = try XCTUnwrap(near.nebulae().first { $0.id == "ngc7293" })
+        XCTAssertTrue(first.shell)
+        XCTAssertEqual(first.size, SIMD3(4, 3, 2))
+        XCTAssertEqual(first.aliases, ["Alias ngc7293"])
+
+        let merged = try MergedCatalog(base: base, packs: [near, wide])
+        XCTAssertEqual(merged.stars.count, base.stars.count, "nebula-only packs add no stars")
+        XCTAssertEqual(merged.nebulae.map(\.nebula.id), ["m42", "ngc7293", "m16"], "shared nebulae appear once")
+        XCTAssertEqual(merged.nebulae.map(\.layers), [0b110, 0b010, 0b100])
+        XCTAssertEqual(merged.layers.map(\.nebulaCount), [0, 2, 2])
+    }
+
     func testRejectsOtherFiles() throws {
         let file = temporary.appendingPathComponent("bad.gspack")
         try Data("not a pack".utf8).write(to: file)

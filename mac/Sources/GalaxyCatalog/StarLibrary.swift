@@ -13,6 +13,8 @@ public struct StarLibrary: Sendable {
         public let category: String?
         public let version: String
         public let starCount: Int
+        /// Nebulae in the pack (absent in older indexes).
+        public let nebulaCount: Int?
         public let maxDistanceLy: Double
         public let bytes: Int64
         public let sha256: String

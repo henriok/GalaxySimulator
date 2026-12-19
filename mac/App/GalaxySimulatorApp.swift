@@ -342,6 +342,11 @@ struct ContentView: View {
                     Text("Nebulosor är kraftigt förstärkta för att synas. Storlek och form är fysiska (ljusår), men inre struktur och orientering är påhittade.")
                         .font(.caption).foregroundStyle(.secondary)
                     if let error = model.nebulaError { Text(error).font(.caption).foregroundStyle(.yellow) }
+                    if model.nebulae.isEmpty, !model.loading {
+                        Text("Inga nebulosor inladdade. Hämta paketet Nebulosor (eller Nebulosor ut till 5 kpc) i biblioteket.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Button("Bibliotek…") { model.starLibrary.open() }.controlSize(.small)
+                    }
                 }
                 Divider()
                 StarLayersSection(model: model)

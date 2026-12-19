@@ -44,10 +44,28 @@ struct Nebula: Sendable, Decodable, Identifiable {
     let aliases: [String]
     /// Closest homeworld and its distance (older private catalogs); the app prefers the loaded packs' homeworlds.
     let nearestHomeworld: NearestHomeworld?
+    /// Pack layers carrying the nebula (bit k = k-th loaded pack); 0 = always shown (JSON catalogues).
+    var layers: UInt32 = 0
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, type, raDeg, decDeg, distanceLy, distanceErrLy, distanceSource, distanceReliable, sizeLy,
+             sizeSource, shell, positionLy, seed, aliases, nearestHomeworld
+    }
 
     struct NearestHomeworld: Sendable, Decodable {
         let name: String
         let distanceLy: Double
+    }
+
+    /// From a star pack's `nebulae` table; nil for an unknown type.
+    init?(_ merged: MergedCatalog.MergedNebula) {
+        let row = merged.nebula
+        guard let kind = NebulaKind(rawValue: row.type) else { return nil }
+        id = row.id; name = row.name; type = kind; raDeg = row.raDeg; decDeg = row.decDeg
+        distanceLy = row.distanceLy; distanceErrLy = row.distanceErrLy; distanceSource = row.distanceSource
+        distanceReliable = row.distanceReliable; sizeLy = [row.size.x, row.size.y, row.size.z]; sizeSource = row.sizeSource
+        shell = row.shell; positionLy = [row.position.x, row.position.y, row.position.z]; seed = row.seed
+        aliases = row.aliases; nearestHomeworld = nil; layers = merged.layers
     }
     /// Same axis swap as scenePosition(_:) for stars.
     var scenePosition: SIMD3<Double> { SIMD3(positionLy[0], positionLy[2], -positionLy[1]) }
@@ -105,5 +123,9 @@ struct NebulaFilter: Equatable {
     var enabled = true
     var kinds = Set(NebulaKind.allCases)
     var brightness: Float = 0.1
-    func includes(_ nebula: Nebula) -> Bool { enabled && kinds.contains(nebula.type) }
+    /// Visible pack layers (as RenderFilter.layerMask); nebulae of hidden packs are not drawn.
+    var layerMask: UInt32 = .max
+    func includes(_ nebula: Nebula) -> Bool {
+        enabled && kinds.contains(nebula.type) && (nebula.layers == 0 || nebula.layers & layerMask != 0)
+    }
 }

@@ -91,6 +91,17 @@ galaxy-pack verify some.gspack
 python3 tools/galaxy-pack/black_holes.py 2026.12.19 -o builds/Library/packs/black-holes.gspack
 ```
 
+## Nebulae
+
+Packs can carry nebulae too (an optional `nebulae` table; a pack may hold only nebulae). `nebulae.py` builds the
+library's two nebula packs from `scripts/fetch_nebulae.py`, or packs your own nebula catalogue JSON (same fields
+as `data/nebulae.json`). See `docs/nebulae.md`.
+
+```bash
+python3 tools/galaxy-pack/nebulae.py --offline        # nebulae + nebulae-5kpc into builds/Library/packs/
+python3 tools/galaxy-pack/nebulae.py my-nebulae.json -o my-nebulae.gspack --id my-nebulae --title "Mina nebulosor"
+```
+
 ## The library
 
 The naked-eye pack is not a Gaia recipe: Gaia saturates on the brightest stars and ESA's TAP service cannot
@@ -117,6 +128,8 @@ and with `--publish` uploads them to the GitHub release `library-<date>` and the
 | Ljusstarka jättar ut till 5000 pc | 943,350 | 136 MB |
 | Vintergatan ut till 5000 pc (0.45 % sample) | 988,767 | 143 MB |
 | Exempel: påhittade stjärnor | 3 | 2 kB |
+| Nebulosor (226 nebulosor, 4500 ly) | 0 | 60 kB |
+| Nebulosor ut till 5 kpc (825 nebulosor) | 0 | 150 kB |
 
 ## File format (version 1)
 
@@ -131,6 +144,10 @@ SQLite 3, `PRAGMA application_id = 1196643403` ('GSPK'), `user_version = 1`.
   `extinction_ag_mag`, `distance_reliable`, `source`, `notes`; optionally followed by the world columns `affiliation`,
   `colony_class`, `homeworld` (1/0), `description` (readers must not require them).
 - `aliases(star_id, alias, priority)`: extra searchable names.
+- `nebulae` (optional, app 0.14.0+): `id`, `name`, `type` (emission, reflection, dark, planetary, snr), `ra_deg`,
+  `dec_deg`, `x_ly`, `y_ly`, `z_ly`, `distance_ly`, `distance_err_ly`, `distance_source`, `distance_reliable`,
+  `size_x_ly`, `size_y_ly`, `size_z_ly` (full extents), `size_source`, `shell`, `seed`, `aliases` (JSON array).
+  Info keys `nebula_count` and `nebula_counts` (JSON per type).
 
 Gaia stars leave `catalog_name` empty; the app shows "Gaia DR4 <source_id>".
 Gaia DR4 data: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO.

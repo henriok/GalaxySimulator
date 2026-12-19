@@ -50,8 +50,10 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
 
     /// Catalog stars (the Sun included) as ICRS directions and magnitudes from the displayed system's position.
     private func updateSkyStars(device: MTLDevice, system: StarSystem) {
-        guard skyStarSource != system.id || skyBuffer == nil, !model.stars.isEmpty else { return }
-        skyStarSource = system.id
+        // Rebuilt when the system changes or star packs (stars and nebulae) are loaded or removed.
+        let source = "\(system.id)#\(model.starsGeneration)"
+        guard skyStarSource != source || skyBuffer == nil, !model.stars.isEmpty else { return }
+        skyStarSource = source
         let stars = skyStars(model.stars, originLy: system.originLy)
         world.sky = stars
         world.skyNebulae = skyNebulae(model.nebulae, originLy: system.originLy) { _ in true }

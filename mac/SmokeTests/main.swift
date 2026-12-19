@@ -6,8 +6,22 @@ import simd
 
 /// Nebula layer: catalog, search, picking, labels and an offscreen render of each type.
 func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue, stars: [RenderStar]) throws {
-    let nebulae = try NebulaCatalog.load(root.appendingPathComponent("mac/Catalog/nebulae.json"))
+    let nebulae = try NebulaCatalog.load(root.appendingPathComponent("data/nebulae.json"))
     try require(nebulae.count > 50, "Expected nebula catalog")
+    // The library pack (tools/galaxy-pack/nebulae.py) must carry the same nebulae as the JSON source.
+    let packURL = root.appendingPathComponent("builds/Library/packs/nebulae.gspack")
+    if FileManager.default.fileExists(atPath: packURL.path) {
+        let pack = try StarPack(url: packURL)
+        let fromPack = try pack.nebulae().compactMap { Nebula(MergedCatalog.MergedNebula(nebula: $0, layers: 2)) }
+        try require(Set(fromPack.map(\.id)) == Set(nebulae.map(\.id)), "Nebula pack matches data/nebulae.json")
+        if let a = fromPack.first(where: { $0.id == "m42" }), let b = nebulae.first(where: { $0.id == "m42" }) {
+            try require(a.positionLy == b.positionLy && a.sizeLy == b.sizeLy && a.seed == b.seed && a.aliases == b.aliases,
+                        "Nebula pack record equals the JSON record")
+        }
+        var hidden = NebulaFilter(); hidden.layerMask = 1
+        try require(fromPack.allSatisfy { !hidden.includes($0) }, "Hidden pack layer hides its nebulae")
+        print("Nebula pack: \(fromPack.count) nebulae, layer filter OK")
+    }
     try require(MemoryLayout<GPUNebula>.stride == 80, "Nebula GPU record alignment")
     try require(MemoryLayout<NebulaUniforms>.stride == 176, "Nebula uniform alignment")
     try require(MemoryLayout<NebulaLight>.stride == 32, "Nebula light alignment")

@@ -4,6 +4,13 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Star library: "Nebulosor ut till 5 kpc", 825 nebulae out to 16,300 light years, among them the Eagle and Omega nebulae, W3, NGC 7538 and hundreds of HII regions from the WISE catalogue (Anderson et al. 2014). It can be loaded together with the standard nebula pack; shared nebulae are shown once.
+- Star packs can carry nebulae. Hiding a pack in the sidebar hides its nebulae too, and the library shows how many nebulae a pack has.
+
+### Changed
+- Nebulae no longer ship with the app. The standard set (226 nebulae within 4,500 light years) is the pack "Nebulosor" in the star library; without a nebula pack the nebula section points to the library.
+
 ## [0.13.0] - 2026-12-19 (21)
 
 ### Added

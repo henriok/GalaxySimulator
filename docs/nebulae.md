@@ -1,8 +1,44 @@
 # Nebula catalog
 
-`scripts/fetch_nebulae.py` builds `data/nebulae.json` (copied to `mac/Catalog/nebulae.json` by the
-build and test scripts). Raw VizieR/SIMBAD responses are cached with sha256 provenance in
-`data/nebula_sources/`, so `--offline` reproduces the catalog.
+Nebulae are not part of the app bundle (since 0.14.0). They ship as two downloadable library packs
+(`.gspack` files with a `nebulae` table, see below), built by `tools/galaxy-pack/nebulae.py`:
+
+| Pack | Coverage | Objects (2026-12-19) |
+| --- | --- | --- |
+| `nebulae` – Nebulosor | 4500 ly (1.38 kpc) from the Sun | 226: 31 emission, 12 reflection, 20 dark, 138 PN, 25 SNR |
+| `nebulae-5kpc` – Nebulosor ut till 5 kpc | 16 300 ly (5 kpc) | 825: 277 emission, 12 reflection, 21 dark, 405 PN, 110 SNR |
+
+Nebula ids are global, so the two packs can be loaded together: shared nebulae appear once, and a
+nebula stays visible while any visible pack carries it (same layer rule as stars). The packs are
+built from public sources only (`GALAXY_PUBLIC=1 --no-homeworlds`).
+
+`scripts/fetch_nebulae.py` builds the catalogue JSON (`data/nebulae.json` is the 4500 ly source of
+the standard pack and the smoke tests; `--radius-ly` widens the sphere). Raw VizieR/SIMBAD responses
+are cached with sha256 provenance in `data/nebula_sources/` (distance-limited queries of wider builds
+get a `-<pc>pc` suffix), so `--offline` reproduces the catalogue. A development build can still read a
+JSON catalogue directly: `defaults write se.wannheden.galaxysimulator GSNebulaCatalog <path>`.
+
+    python3 tools/galaxy-pack/nebulae.py [--offline]     # both packs into builds/Library/packs/
+    scripts/release_library.sh --publish ...             # publish with the other library packs
+
+### The `nebulae` table
+
+Optional in any pack (a pack may also have only nebulae, `star_count` 0). Columns: `id`, `name`,
+`type` (emission, reflection, dark, planetary, snr), `ra_deg`, `dec_deg`, `x_ly`/`y_ly`/`z_ly`
+(ICRS Cartesian, as stars), `distance_ly`, `distance_err_ly`, `distance_source`, `distance_reliable`,
+`size_x_ly`/`size_y_ly`/`size_z_ly` (full extents), `size_source`, `shell`, `seed`, `aliases` (JSON
+array). Info keys `nebula_count` and `nebula_counts` (JSON per type). Library entries for nebula
+packs require app 0.14.0.
+
+## Wider coverage (nebulae-5kpc)
+
+Beyond 4500 ly the wide pack adds WISE HII regions with known distances (Anderson et al. 2014,
+J/ApJS/212/1, class K, distance error ≤ 35 %; size from the WISE radius). Sharpless and RCW names
+become display names; a WISE region whose centre lies well inside an already listed HII region is
+treated as part of it. Distances beyond a few thousand light-years are mostly kinematic and less
+certain than the Gaia/maser distances of the standard pack.
+
+## Private homeworld spheres (Koïnon data only)
 
 ## Coverage (2026-12-06)
 

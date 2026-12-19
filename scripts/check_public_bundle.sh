@@ -16,5 +16,7 @@ while IFS= read -r -d '' file; do
 done < <(find "$APP" -type f -print0)
 # Koïnon is a downloadable star pack: no chart in the bundle.
 if [[ -e "$APP/Contents/Resources/Catalog/koinon.json" ]]; then echo "Bundle still carries koinon.json" >&2; found=1; fi
+# Nebulae are downloadable packs: no nebula catalogue in the bundle.
+if [[ -e "$APP/Contents/Resources/Catalog/nebulae.json" ]]; then echo "Bundle still carries nebulae.json" >&2; found=1; fi
 (( found == 0 )) && echo "Public bundle check passed: no Koinon content in $(basename "$APP")"
 exit "$found"

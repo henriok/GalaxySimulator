@@ -6,7 +6,8 @@ SMOKE="$BUILD_ROOT/SmokeTests"
 mkdir -p "$SMOKE" "$BUILD_ROOT/ModuleCache"
 source "$ROOT/scripts/koinon_source.sh"
 rm -f "$ROOT/mac/Catalog/koinon.json"
-cp "$NEBULAE" "$ROOT/mac/Catalog/nebulae.json"
+# Nebulae are star packs in the library now (tools/galaxy-pack/nebulae.py), not part of the bundle.
+rm -f "$ROOT/mac/Catalog/nebulae.json"
 cp "$ROOT/data/exoplanets/systems.json" "$ROOT/mac/Catalog/planets.json"
 # Star-system descriptions (data/systems/*.json) for the system, planet and surface views.
 rm -rf "$ROOT/mac/Catalog/systems" && mkdir -p "$ROOT/mac/Catalog/systems"

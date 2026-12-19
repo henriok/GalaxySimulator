@@ -52,6 +52,21 @@ WORLD_COLUMNS = [
 ]
 ALL_COLUMNS = COLUMN_NAMES + [c[0] for c in WORLD_COLUMNS]
 REQUIRED_INFO = ("id", "title", "summary", "version")
+# Optional `nebulae` table (app 0.14.0+): one row per nebula, positions in the same ICRS light-year frame as stars.
+# A pack may carry only nebulae (star_count 0). Ids are global (e.g. "m42", "pn-g036.1-57.1"), so packs merge.
+NEBULA_TYPES = ("emission", "reflection", "dark", "planetary", "snr")
+NEBULA_COLUMNS = [
+    ("id", "TEXT PRIMARY KEY"), ("name", "TEXT NOT NULL"), ("type", "TEXT NOT NULL"),
+    ("ra_deg", "REAL NOT NULL"), ("dec_deg", "REAL NOT NULL"),
+    ("x_ly", "REAL NOT NULL"), ("y_ly", "REAL NOT NULL"), ("z_ly", "REAL NOT NULL"),
+    ("distance_ly", "REAL NOT NULL"), ("distance_err_ly", "REAL NOT NULL"),
+    ("distance_source", "TEXT NOT NULL"), ("distance_reliable", "INTEGER NOT NULL"),
+    ("size_x_ly", "REAL NOT NULL"), ("size_y_ly", "REAL NOT NULL"), ("size_z_ly", "REAL NOT NULL"),  # full extents
+    ("size_source", "TEXT NOT NULL"), ("shell", "INTEGER NOT NULL"),  # 1 for PN and SNR shells
+    ("seed", "INTEGER NOT NULL"),       # orientation and noise seed (0..2^32-1)
+    ("aliases", "TEXT NOT NULL"),       # JSON array of other names
+]
+NEBULA_NAMES = [c[0] for c in NEBULA_COLUMNS]
 
 
 class PackWriter:
@@ -79,6 +94,31 @@ class PackWriter:
         self.count, self.max_distance, self.seen = 0, 0.0, set()
         self.named = 0
         self.spectral: dict[str, int] = {}
+        self.nebula_count, self.nebula_ids = 0, set()
+        self.nebula_kinds: dict[str, int] = {}
+
+    def add_nebula(self, nebula: dict) -> bool:
+        """Adds one nebula (keys as NEBULA_COLUMNS; `aliases` a list); duplicate ids are skipped and return False."""
+        nid = nebula["id"]
+        if nid in self.nebula_ids:
+            return False
+        if nebula["type"] not in NEBULA_TYPES:
+            raise ValueError(f"nebula {nid}: unknown type {nebula['type']!r}")
+        for key in ("x_ly", "y_ly", "z_ly", "distance_ly", "size_x_ly", "size_y_ly", "size_z_ly"):
+            if not math.isfinite(nebula[key]):
+                raise ValueError(f"nebula {nid}: {key} is not finite")
+        if min(nebula["size_x_ly"], nebula["size_y_ly"], nebula["size_z_ly"]) <= 0:
+            raise ValueError(f"nebula {nid}: sizes must be positive")
+        if not self.nebula_ids:
+            self.db.execute("CREATE TABLE nebulae (" + ", ".join(f"{n} {t}" for n, t in NEBULA_COLUMNS) + ")")
+        self.nebula_ids.add(nid)
+        row = {**nebula, "aliases": json.dumps(list(nebula.get("aliases") or []), ensure_ascii=False),
+               "distance_reliable": int(bool(nebula["distance_reliable"])), "shell": int(bool(nebula["shell"]))}
+        self.db.execute(f"INSERT INTO nebulae VALUES ({','.join('?' * len(NEBULA_NAMES))})", [row[n] for n in NEBULA_NAMES])
+        self.nebula_count += 1
+        self.max_distance = max(self.max_distance, nebula["distance_ly"])
+        self.nebula_kinds[nebula["type"]] = self.nebula_kinds.get(nebula["type"], 0) + 1
+        return True
 
     def add(self, star: dict, aliases: list[tuple[str, int]] = ()) -> bool:
         """Adds one star; duplicates (same id) are skipped and return False."""
@@ -106,8 +146,8 @@ class PackWriter:
         return True
 
     def close(self) -> dict:
-        if self.count == 0:
-            raise ValueError("a pack needs at least one star")
+        if self.count == 0 and self.nebula_count == 0:
+            raise ValueError("a pack needs at least one star or nebula")
         self.db.execute("CREATE INDEX aliases_alias ON aliases(alias COLLATE NOCASE)")
         self.db.execute("CREATE INDEX aliases_star ON aliases(star_id)")
         self.db.execute("CREATE INDEX stars_name ON stars(name COLLATE NOCASE)")
@@ -117,6 +157,9 @@ class PackWriter:
                 "max_distance_ly": f"{self.max_distance:.1f}",
                 "spectral_counts": json.dumps(dict(sorted(self.spectral.items()))),
                 "created": self.info.get("created") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        if self.nebula_count:
+            info["nebula_count"] = str(self.nebula_count)
+            info["nebula_counts"] = json.dumps({k: self.nebula_kinds[k] for k in NEBULA_TYPES if k in self.nebula_kinds})
         self.db.executemany("INSERT INTO info VALUES (?, ?)", [(k, str(v)) for k, v in info.items()])
         self.db.commit()
         self.db.execute("VACUUM")
@@ -148,4 +191,17 @@ def verify(path: Path) -> dict:
                          "OR distance_ly IS NULL OR distance_ly < 0 OR color_hex IS NULL").fetchone()[0]
         if bad:
             raise ValueError(f"{bad} stars lack position, distance or colour")
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        nebulae = db.execute("SELECT COUNT(*) FROM nebulae").fetchone()[0] if "nebulae" in tables else 0
+        if str(nebulae) != info.get("nebula_count", "0"):
+            raise ValueError("nebula_count does not match the nebulae table")
+        if nebulae:
+            if [r[1] for r in db.execute("PRAGMA table_info(nebulae)")] != NEBULA_NAMES:
+                raise ValueError("unexpected nebula columns")
+            kinds = ",".join(f"'{k}'" for k in NEBULA_TYPES)
+            if db.execute(f"SELECT COUNT(*) FROM nebulae WHERE type NOT IN ({kinds}) OR size_x_ly <= 0 "
+                          "OR size_y_ly <= 0 OR size_z_ly <= 0").fetchone()[0]:
+                raise ValueError("nebulae with unknown type or non-positive size")
+        if count == 0 and nebulae == 0:
+            raise ValueError("pack has neither stars nor nebulae")
     return info

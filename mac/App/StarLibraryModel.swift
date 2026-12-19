@@ -133,6 +133,7 @@ extension AppModel {
             starsGeneration += 1
             starLibrary.layers = result.layers
             worldTags = result.worldTags
+            if UserDefaults.standard.string(forKey: "GSNebulaCatalog") == nil { setNebulae(result.nebulae) }
             let labelNames = Dictionary(result.labels.map { ($0.index, $0.name) }, uniquingKeysWith: { a, _ in a })
             worldNames = result.worldTags.entries.mapValues { $0.tag.name ?? "" }.merging(labelNames) { tag, label in tag.isEmpty ? label : tag }
                 .filter { result.worldTags.entries[$0.key] != nil && !$0.value.isEmpty }
@@ -145,13 +146,14 @@ extension AppModel {
             filter.maxDistance = max(filter.maxDistance, catalogMaxDistance)
             if filter.maxDistance > catalogMaxDistance { filter.maxDistance = catalogMaxDistance }
             applyLayerMask()
-            FileHandle.standardError.write(Data("Star packs: \(result.layers.count - 1) loaded, \(stars.count) stars in \(started.duration(to: .now))\n".utf8))
+            FileHandle.standardError.write(Data("Star packs: \(result.layers.count - 1) loaded, \(stars.count) stars, \(nebulae.count) nebulae in \(started.duration(to: .now))\n".utf8))
         } catch { starLibrary.message = "Stjärnpaketen kunde inte laddas: \(error.localizedDescription)" }
     }
 
     /// Visible layers and the "Jämn täthet" centres of their homeworlds.
     func applyLayerMask() {
         filter.layerMask = starLibrary.layerMask
+        nebulaFilter.layerMask = starLibrary.layerMask
         filter.homeworldCentres = homeworldThinningCentres(visibleWorldTags, stars: stars)
         refreshCount()
     }

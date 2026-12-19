@@ -24,6 +24,10 @@ public final class StarPack: @unchecked Sendable {
         public let starCount: Int
         public let maxDistanceLy: Double
         public let spectralCounts: [String: Int]
+        /// Nebulae in the optional `nebulae` table (0 for star-only packs).
+        public let nebulaCount: Int
+        public let nebulaCounts: [String: Int]
+        public let minAppVersion: String?
 
         init(_ values: [String: String]) throws {
             guard values["format"] == "gspack", values["format_version"] == String(StarPack.formatVersion) else {
@@ -39,6 +43,49 @@ public final class StarPack: @unchecked Sendable {
             maxDistanceLy = values["max_distance_ly"].flatMap(Double.init) ?? 0
             spectralCounts = values["spectral_counts"].flatMap { $0.data(using: .utf8) }
                 .flatMap { try? JSONDecoder().decode([String: Int].self, from: $0) } ?? [:]
+            nebulaCount = values["nebula_count"].flatMap(Int.init) ?? 0
+            nebulaCounts = values["nebula_counts"].flatMap { $0.data(using: .utf8) }
+                .flatMap { try? JSONDecoder().decode([String: Int].self, from: $0) } ?? [:]
+            minAppVersion = values["min_app_version"]
+        }
+    }
+
+    /// One nebula row (optional `nebulae` table): ICRS light-year position, full extents, display fields.
+    public struct Nebula: Sendable, Equatable {
+        public let id: String
+        public let name: String
+        public let type: String
+        public let raDeg: Double
+        public let decDeg: Double
+        public let position: SIMD3<Double>
+        public let distanceLy: Double
+        public let distanceErrLy: Double
+        public let distanceSource: String
+        public let distanceReliable: Bool
+        public let size: SIMD3<Double>
+        public let sizeSource: String
+        public let shell: Bool
+        public let seed: UInt32
+        public let aliases: [String]
+    }
+
+    /// The pack's nebulae, in file order; empty without a `nebulae` table. Invalid rows are skipped.
+    public func nebulae() throws -> [Nebula] {
+        guard info.nebulaCount > 0 else { return [] }
+        return try query("SELECT * FROM nebulae", []).compactMap { row in
+            func number(_ key: String) -> Double? { row[key].flatMap(Double.init).flatMap { $0.isFinite ? $0 : nil } }
+            guard let id = row["id"], let name = row["name"], let type = row["type"],
+                  let ra = number("ra_deg"), let dec = number("dec_deg"),
+                  let x = number("x_ly"), let y = number("y_ly"), let z = number("z_ly"), let distance = number("distance_ly"),
+                  let sx = number("size_x_ly"), let sy = number("size_y_ly"), let sz = number("size_z_ly"),
+                  sx > 0, sy > 0, sz > 0 else { return nil }
+            let aliases = row["aliases"].flatMap { $0.data(using: .utf8) }
+                .flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? []
+            return Nebula(id: id, name: name, type: type, raDeg: ra, decDeg: dec, position: SIMD3(x, y, z),
+                          distanceLy: distance, distanceErrLy: number("distance_err_ly") ?? 0,
+                          distanceSource: row["distance_source"] ?? "", distanceReliable: row["distance_reliable"] == "1",
+                          size: SIMD3(sx, sy, sz), sizeSource: row["size_source"] ?? "", shell: row["shell"] == "1",
+                          seed: row["seed"].flatMap { UInt32(exactly: Double($0) ?? -1) } ?? 0, aliases: aliases)
         }
     }
 
