@@ -42,6 +42,15 @@ STAR_COLUMNS = [
     ("notes", "TEXT", False),
 ]
 COLUMN_NAMES = [c[0] for c in STAR_COLUMNS]
+# Optional world-building columns after the core ones (older packs lack them; readers must not require them).
+# A pack may also annotate stars that another layer already has (same id): the app shows these fields on that star.
+WORLD_COLUMNS = [
+    ("affiliation", "TEXT"),            # faction or people the star belongs to
+    ("colony_class", "TEXT"),           # e.g. "Core world", "I-planet"
+    ("homeworld", "INTEGER"),           # 1 for a homeworld: labelled, listed and used as a thinning centre
+    ("description", "TEXT"),            # one line for the inspector
+]
+ALL_COLUMNS = COLUMN_NAMES + [c[0] for c in WORLD_COLUMNS]
 REQUIRED_INFO = ("id", "title", "summary", "version")
 
 
@@ -64,7 +73,8 @@ class PackWriter:
         self.db.execute("PRAGMA application_id = 1196643403")  # 'GSPK'
         self.db.execute("PRAGMA user_version = %d" % FORMAT_VERSION)
         self.db.execute("CREATE TABLE info (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-        self.db.execute("CREATE TABLE stars (" + ", ".join(f"{n} {t}" for n, t, _ in STAR_COLUMNS) + ")")
+        self.db.execute("CREATE TABLE stars (" + ", ".join([f"{n} {t}" for n, t, _ in STAR_COLUMNS]
+                                                          + [f"{n} {t}" for n, t in WORLD_COLUMNS]) + ")")
         self.db.execute("CREATE TABLE aliases (star_id TEXT NOT NULL, alias TEXT NOT NULL, priority INTEGER NOT NULL)")
         self.count, self.max_distance, self.seen = 0, 0.0, set()
         self.named = 0
@@ -84,8 +94,8 @@ class PackWriter:
         if not re.match(r"^#[0-9a-fA-F]{6}$", star["color_hex"]):
             raise ValueError(f"star {sid}: color_hex must look like #rrggbb")
         self.seen.add(sid)
-        self.db.execute(f"INSERT INTO stars VALUES ({','.join('?' * len(COLUMN_NAMES))})",
-                        [star.get(n) for n in COLUMN_NAMES])
+        self.db.execute(f"INSERT INTO stars VALUES ({','.join('?' * len(ALL_COLUMNS))})",
+                        [star.get(n) for n in ALL_COLUMNS])
         if aliases:
             self.db.executemany("INSERT INTO aliases VALUES (?,?,?)", [(sid, a, p) for a, p in aliases if a])
         self.count += 1
@@ -129,7 +139,7 @@ def verify(path: Path) -> dict:
         if info.get("format") != FORMAT or info.get("format_version") != str(FORMAT_VERSION):
             raise ValueError("not a version 1 .gspack file")
         columns = [r[1] for r in db.execute("PRAGMA table_info(stars)")]
-        if columns[:len(COLUMN_NAMES)] != COLUMN_NAMES:
+        if columns[:len(COLUMN_NAMES)] != COLUMN_NAMES or columns[len(COLUMN_NAMES):] not in ([], ALL_COLUMNS[len(COLUMN_NAMES):]):
             raise ValueError("unexpected star columns")
         count = db.execute("SELECT COUNT(*) FROM stars").fetchone()[0]
         if str(count) != info.get("star_count"):

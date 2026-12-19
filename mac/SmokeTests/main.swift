@@ -6,7 +6,7 @@ import simd
 
 /// Nebula layer: catalog, search, picking, labels and an offscreen render of each type.
 func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue, stars: [RenderStar]) throws {
-    let nebulae = try NebulaCatalog.load(koinonLayer(root, "nebulae.json"))
+    let nebulae = try NebulaCatalog.load(root.appendingPathComponent("mac/Catalog/nebulae.json"))
     try require(nebulae.count > 50, "Expected nebula catalog")
     try require(MemoryLayout<GPUNebula>.stride == 80, "Nebula GPU record alignment")
     try require(MemoryLayout<NebulaUniforms>.stride == 176, "Nebula uniform alignment")
@@ -25,14 +25,12 @@ func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCo
                               ("Trifid", "Trifidnebulosan (M20)"), ("Omega Nebula", "Omeganebulosan (M17)"),
                               ("Pipe", "Pipenebulosan")] as [(String, String?)] {
         // M17 lies 6,500 ly away, beyond the public 4,500 ly nebula horizon.
-        if query == "Omega Nebula" && !koinonPrivate { continue }
+        if query == "Omega Nebula" && !nebulae.contains(where: { $0.name.hasPrefix("Omeganebulosan") }) { continue }
         let hits = NebulaCatalog.search(nebulae, query)
         try require(!hits.isEmpty, "Nebula search: \(query)")
         if let expected { try require(hits.first?.name == expected, "Nebula search \(query) -> \(hits.first?.name ?? "-")") }
     }
     try require(NebulaCatalog.search(nebulae, "Supernovarest").allSatisfy { $0.type == .snr }, "Type search returns that type")
-    try require(!koinonPrivate || nebulae.contains { $0.nearestHomeworld?.name == "Tal'Ashan" && $0.nearestHomeworld!.distanceLy < 1500 },
-                "Nebulae near Tal'Ashan")
     // Culling: from the default view most of the far catalogue is sub-pixel or off-screen,
     // but the selected nebula always survives.
     let overview = OrbitCamera(), drawableSize = CGSize(width: 2560, height: 1600)
@@ -99,13 +97,6 @@ func sqliteCount(_ database: URL, _ sql: String) throws -> Int {
     return count
 }
 
-/// The JSON layers name catalog stars by id; render indices differ between the starter and full catalogs.
-func loadKoinon(_ root: URL, _ catalog: Catalog) throws -> [KoinonStar] {
-    let stars = try KoinonCatalog.load(koinonLayer(root, "koinon.json"))
-    let indices = try catalog.renderIndices(ids: stars.compactMap { $0.catalogLink?.id })
-    return stars.map { $0.resolvingLink(indices) }
-}
-
 func loadPlanets(_ root: URL, _ catalog: Catalog) throws -> [PlanetSystem] {
     let systems = try PlanetCatalog.load(root.appendingPathComponent("mac/Catalog/planets.json"))
     let indices = try catalog.renderIndices(ids: systems.map(\.starId))
@@ -117,93 +108,67 @@ func renderIndex(_ catalog: Catalog, _ id: String) throws -> Int {
     return index
 }
 
-/// Koinon layer: catalog, links to real stars, search, labels and picking.
-/// The full checks need the private chart (henriok/Koinon-data); the public subset only gets the link checks.
-/// The smoke test runs with the Koïnon pack when scripts/test_mac.sh built one (private repo present).
+/// The Koinon chart pack (GS_KOINON_PACK, built by scripts/test_mac.sh from the private repo) merged into the catalog.
 nonisolated var koinonPrivate: Bool { ProcessInfo.processInfo.environment["GS_KOINON_PACK"] != nil }
-/// A JSON layer from the Koïnon pack when testing with it, else the public one in mac/Catalog.
-func koinonLayer(_ root: URL, _ name: String) -> URL {
-    ProcessInfo.processInfo.environment["GS_KOINON_PACK"].map { URL(fileURLWithPath: $0).appendingPathComponent(name) }
-        ?? root.appendingPathComponent("mac/Catalog/\(name)")
+
+struct WorldFixture {
+    let merged: MergedCatalog
+    let tags: [Int: StarPack.WorldTag]
+    let names: [Int: String]
+    func index(_ name: String) -> Int? { names.first { $0.value == name }?.key }
 }
 
-func koinonSmoke(root: URL, catalog: Catalog) throws {
-    let stars = try loadKoinon(root, catalog)
-    if !koinonPrivate {
-        try require(stars.count == 4 && stars.allSatisfy(\.isReal), "Public Koinon subset: Solen and the Solborna colonies")
-        try require(stars.allSatisfy { $0.chartLy == nil && $0.distanceFromOriginLy == nil }, "Public subset has no chart frame")
-        for star in stars {
-            let linkedID = try catalog.metadata(at: star.catalogLink!.renderIndex)?.id
-            try require(linkedID == star.catalogLink!.id, "\(star.name) link id matches catalog")
-        }
-        print("PASS: Koinon public subset (\(stars.count) stars)")
-        return
+func loadWorld(_ catalog: Catalog) throws -> WorldFixture? {
+    guard let path = ProcessInfo.processInfo.environment["GS_KOINON_PACK"] else { return nil }
+    let merged = try MergedCatalog(base: catalog, packs: [try StarPack(url: URL(fileURLWithPath: path))])
+    let tags = merged.worldTags.mapValues(\.tag)
+    var names: [Int: String] = [:]
+    for (index, tag) in tags { names[index] = tag.name }
+    return WorldFixture(merged: merged, tags: tags, names: names)
+}
+
+/// World tags from the Koinon pack: real stars annotated in place, homeworlds, labels and thinning centres.
+func worldTagSmoke(catalog: Catalog) throws {
+    guard let world = try loadWorld(catalog) else { print("SKIP: Koinon pack (private repo missing)"); return }
+    let merged = world.merged
+    try require(merged.layers.last?.starCount == 356, "Koinon pack has 356 stars")
+    try require(merged.stars.count == catalog.stars.count + 352, "Only the fictional stars are added")
+    // The real chart stars sit on their catalogue stars; α Cen B has no affiliation of its own, only the layer.
+    let packBit = UInt32(1) << UInt32(merged.layers.last!.bit)
+    for id in ["sun", "simbad-3396054", "simbad-3396297", "gaia-dr4-2452378776434477184"] {
+        guard let index = try catalog.renderIndices(ids: [id])[id] else { try require(false, "\(id) missing from the catalog"); continue }
+        try require(merged.stars[index].layers & packBit != 0, "\(id) belongs to the Koinon layer")
+        try require(id == "simbad-3396297" || world.tags[index]?.affiliation == "Solborna", "\(id) carries its Koinon affiliation")
     }
-    try require(stars.count == 356, "Expected 356 Koinon stars, got \(stars.count)")
-    try require(stars.filter(\.homeworld).count == 9, "Expected nine homeworlds")
-    try require(Set(stars.map(\.id)).count == stars.count, "Koinon ids are unique")
-    let real = stars.filter(\.isReal)
-    try require(real.count == 4, "Four real chart stars are linked")
-    for star in real {
-        let link = star.catalogLink!
-        let catalogStar = catalog.stars[link.renderIndex]
-        let offset = simd_distance(scenePosition(catalogStar), star.scenePosition)
-        try require(offset < 0.5, "\(star.name) lies on its catalog star (\(offset) ly)")
-        let linkedID = try catalog.metadata(at: link.renderIndex)?.id
-        try require(linkedID == link.id, "\(star.name) link id matches catalog")
-    }
-    let niva = try { () -> KoinonStar in
-        guard let found = stars.first(where: { $0.name == "Niva" }) else { throw CatalogError.invalid("Niva missing") }
-        return found
-    }()
-    try require(abs(niva.distanceLy - 1250) < 0.1 && niva.distanceFromOriginLy == 0, "Niva is 1250 ly from the Sun")
-    for (query, expected) in [("niva", "Niva"), ("tal'ashan", "Tal'Ashan"), ("karga", "Karga Vagga"), ("Rukhan", "Karga Vagga")] {
-        try require(KoinonCatalog.search(stars, query).first?.name == expected, "Koinon search \(query)")
-    }
-    try require(KoinonCatalog.search(stars, "Kyrosin").allSatisfy { $0.affiliation?.contains("Kyrosin") == true }, "Affiliation search")
+    let sun = try catalog.renderIndices(ids: ["sun"])["sun"]!
+    try require(world.tags[sun]?.homeworld == true && world.names[sun] == "Solen", "Solen is a Koinon homeworld")
+    try require(world.tags.values.filter(\.homeworld).count == 9, "Nine homeworlds")
+    let centres = homeworldThinningCentres(world.tags, stars: merged.stars)
+    try require(centres.count == 8 && centres.count <= thinningMaxCentres, "Eight thinning centres besides the Sun")
+    try require(nearestWorldHomeworld(world.tags, stars: merged.stars, names: world.names, to: SIMD3(10, 20, 30))?.name == "Solen",
+                "Nearest homeworld near the Sun")
+    guard let niva = world.index("Niva") else { try require(false, "Niva missing"); return }
+    try require(abs(Double(merged.stars[niva].distance) - 1250) < 1, "Niva is 1250 ly from the Sun")
     var camera = OrbitCamera()
-    camera.target = niva.scenePosition; camera.radius = 30
+    camera.target = scenePosition(merged.stars[niva]); camera.radius = 30
     let size = CGSize(width: 512, height: 512)
-    let filter = KoinonFilter()
-    let index = stars.firstIndex { $0.id == niva.id }!
-    try require(nearestKoinonStar(stars, filter: filter, camera: camera, point: CGPoint(x: 256, y: 256), size: size) == index,
-                "Centered Niva is pickable")
-    try require(nearestKoinonStar(stars, filter: KoinonFilter(enabled: false), camera: camera, point: CGPoint(x: 256, y: 256), size: size) == nil,
-                "Hidden layer is not pickable")
-    let labels = sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: true, filter: SceneFilter(), camera: camera,
-                             size: size, koinon: stars, koinonFilter: filter, selectedKoinon: niva.id)
-    try require(labels.first?.hit == .koinon(index), "Selected Koinon star is labelled first")
-    try require(labels.allSatisfy { label in label.koinon.map { !stars[$0].isReal || stars[$0].homeworld } ?? true },
-                "Only real homeworlds (the Sun) get a Koinon label on a catalog star")
-    // The Sun is a Koinon homeworld: listed, searchable, labelled at the origin and the nearest homeworld near the Sun.
-    let sunIndex = try { () -> Int in
-        guard let found = stars.firstIndex(where: { $0.name == "Solen" && $0.homeworld && $0.catalogLink?.id == "sun" }) else {
-            throw CatalogError.invalid("The Sun must be a linked Koinon homeworld")
-        }
-        return found
-    }()
-    try require(stars.filter(\.homeworld).contains { $0.id == stars[sunIndex].id }, "The Sun is in the homeworld list")
-    try require(KoinonCatalog.search(stars, "Solen").first?.id == stars[sunIndex].id, "Koinon search finds the Sun")
-    let sunLabels = sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: false, filter: SceneFilter(), camera: OrbitCamera(),
-                                size: size, koinon: stars, koinonFilter: filter)
-    try require(sunLabels.contains { $0.hit == .koinon(sunIndex) }, "The Sun gets its Koinon homeworld label")
-    try require(nearestKoinonHomeworld(stars, to: SIMD3(10, 20, 30))?.name == "Solen", "Nearest homeworld near the Sun is the Sun")
-    let tal = stars.first { $0.name == "Tal'Ashan" }!
-    try require(nearestKoinonHomeworld(stars, to: SIMD3(tal.positionLy[0], tal.positionLy[1], tal.positionLy[2]) + 2)?.name == "Tal'Ashan", "Nearest homeworld near Tal'Ashan")
-    // Koinon names are independent of the general label switch.
-    let koinonOnly = sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: false, filter: SceneFilter(), camera: camera,
-                                 size: size, koinon: stars, koinonFilter: filter)
-    try require(koinonOnly.contains { $0.hit == .koinon(index) }, "Koinon names show with general labels off")
-    var noNames = filter; noNames.names = false
-    try require(sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: true, filter: SceneFilter(), camera: camera,
-                            size: size, koinon: stars, koinonFilter: noNames).allSatisfy { $0.koinon == nil },
-                "Koinon names off hides them even with general labels on")
-    var hiddenLayer = filter; hiddenLayer.enabled = false
-    try require(sceneLabels(stars: [], namedStars: [], selectedIndex: nil, enabled: true, filter: SceneFilter(), camera: camera,
-                            size: size, koinon: stars, koinonFilter: hiddenLayer).allSatisfy { $0.koinon == nil },
-                "Hidden Koinon layer has no labels")
-    print("PASS: Koinon layer (\(stars.count) stars, \(labels.count) labels around Niva)")
-    let ahead = searchMarker(id: "a", position: niva.scenePosition, kind: .koinon, hidden: false, camera: camera, size: size)
+    let labels = sceneLabels(stars: merged.stars, namedStars: [], selectedIndex: nil, enabled: false, filter: SceneFilter(),
+                             camera: camera, size: size, worldTags: world.tags, worldNames: world.names, worldLabels: true)
+    try require(labels.contains { $0.index == niva && $0.world?.homeworld == true }, "Niva gets a world label")
+    let off = sceneLabels(stars: merged.stars, namedStars: [], selectedIndex: nil, enabled: true, filter: SceneFilter(),
+                          camera: camera, size: size, worldTags: world.tags, worldNames: world.names, worldLabels: false)
+    try require(off.allSatisfy { $0.world == nil }, "World names off hides them")
+    try require(nearestSceneStar(stars: merged.stars, filter: SceneFilter(), camera: camera, point: CGPoint(x: 256, y: 256), size: size) == niva,
+                "Centered Niva is pickable as an ordinary star")
+    var thinned = SceneFilter(); thinned.reliableOnly = false; thinned.thinCore = true; thinned.fullRadius = 0
+    try require(world.tags.keys.allSatisfy { thinned.includes(merged.stars[$0]) }, "World stars survive density thinning")
+    print("PASS: Koinon pack (\(world.tags.count) tagged stars, \(labels.count) labels around Niva)")
+}
+
+/// Search markers: on-screen rings and edge arrows for hits behind the camera.
+func searchMarkerSmoke() throws {
+    let camera = OrbitCamera(), size = CGSize(width: 512, height: 512)
+    let ahead = searchMarker(id: "a", position: camera.target, kind: .star, hidden: false, camera: camera, size: size)
     try require(ahead?.onScreen == true && abs(ahead!.point.x - 256) < 1, "Search marker on a visible hit")
     let behind = searchMarker(id: "b", position: camera.position - camera.forward * 100 + camera.right * 10, kind: .star,
                               hidden: false, camera: camera, size: size)
@@ -234,11 +199,9 @@ func focusSmoke(root: URL, catalog: Catalog) throws {
                                           positionLy: .zero, focus: remote)!
     try require(abs(sunFromRemote - 12.747) < 0.01, "Sun seen from 1250 ly \(sunFromRemote)")
     // Private build: the focus formula reproduces the pipeline's apparent_mag_niva.
-    let koinon = try loadKoinon(root, catalog)
     if let catalogNiva = sirius.1.fields["apparent_mag_niva"].flatMap(Double.init),
-       let chartNiva = koinon.first(where: { $0.name == "Niva" }) {
-        let niva = FocusPoint(id: chartNiva.id, name: chartNiva.name,
-                              positionLy: SIMD3(chartNiva.positionLy[0], chartNiva.positionLy[1], chartNiva.positionLy[2]))
+       let world = try loadWorld(catalog), let nivaIndex = world.index("Niva") {
+        let niva = FocusPoint(id: "niva", name: "Niva", positionLy: world.merged.stars[nivaIndex].position)
         let fromNiva = apparentMagnitude(absolute: absolute, positionLy: sirius.0.position, focus: niva)!
         try require(abs(fromNiva - catalogNiva) < 0.05, "Niva focus matches apparent_mag_niva (\(fromNiva) vs \(catalogNiva))")
     }
@@ -339,8 +302,8 @@ func planetSmoke(root: URL, catalog: Catalog) throws {
 /// Thinned core: CPU counts, smooth density at the 100 pc seam, and GPU agreement on a vertex-only pass.
 func thinningSmoke(root: URL, catalog: Catalog, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue) throws {
     var filter = SceneFilter(); filter.reliableOnly = false; filter.thinCore = true
-    let koinon = try loadKoinon(root, catalog)
-    filter.homeworldCentres = homeworldThinningCentres(koinon)
+    let world = try loadWorld(catalog)
+    filter.homeworldCentres = world.map { homeworldThinningCentres($0.tags, stars: $0.merged.stars) } ?? []
     try require(filter.homeworldCentres.count == (koinonPrivate ? 8 : 0) && filter.homeworldCentres.count <= thinningMaxCentres, "Homeworld thinning centres")
     let kept = catalog.stars.filter { filter.includes($0) }
     // Homeworld bubbles: the catalog already holds the 30 ly taper, so the default slider keeps (almost) all of them.
@@ -586,7 +549,8 @@ do {
     try require(lit > 100, "Expected rendered stars, got \(lit) lit pixels")
     try require(dark == 0, "GPU magnitude filter failed")
     try nebulaSmoke(root: root, device: device, library: library, queue: queue, stars: catalog.stars)
-    try koinonSmoke(root: root, catalog: catalog)
+    try worldTagSmoke(catalog: catalog)
+    try searchMarkerSmoke()
     try focusSmoke(root: root, catalog: catalog)
     try thinningSmoke(root: root, catalog: catalog, device: device, library: library, queue: queue)
     try planetSmoke(root: root, catalog: catalog)

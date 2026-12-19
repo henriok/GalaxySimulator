@@ -65,12 +65,12 @@ struct WorldOverlay: View {
         }
     }
 
-    /// "Visa stjärnnamn", "Visa Koïnon-namn" and "Visa nebulosor" for the background sky.
+    /// "Visa stjärnnamn", the world names of loaded packs and "Visa nebulosor" for the background sky.
     private var skyToggles: some View {
         let world = model.world
         return HStack(spacing: 12) {
             Toggle("Visa stjärnnamn", isOn: Binding(get: { world.showSkyNames }, set: { world.showSkyNames = $0 }))
-            Toggle("Visa Koïnon-namn", isOn: $model.koinonFilter.names).disabled(!model.koinonFilter.enabled)
+            if !model.worldTags.isEmpty { Toggle("Visa världsnamn", isOn: $model.showWorldNames) }
             Toggle("Visa nebulosor", isOn: Binding(get: { world.showSkyNebulae && model.nebulaFilter.enabled },
                                                    set: { world.showSkyNebulae = $0; if $0 { model.nebulaFilter.enabled = true } }))
         }

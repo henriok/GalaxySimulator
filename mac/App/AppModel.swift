@@ -12,8 +12,8 @@ actor CatalogService {
     }
     /// Merges the loaded star packs into the base catalogue (base render indices are unchanged).
     /// Returns all stars, the extra labels from the packs and the layer list; a pack that fails is reported, not fatal.
-    func setPacks(_ urls: [URL]) throws -> (stars: [RenderStar], labels: [StarMetadata], layers: [MergedCatalog.Layer], failures: [String]) {
-        guard let catalog else { return ([], [], [], []) }
+    func setPacks(_ urls: [URL]) throws -> StarPackMerge {
+        guard let catalog else { return StarPackMerge() }
         var packs: [StarPack] = [], failures: [String] = []
         for url in urls {
             do { packs.append(try StarPack(url: url)) } catch { failures.append("\(url.lastPathComponent): \(error.localizedDescription)") }
@@ -21,7 +21,9 @@ actor CatalogService {
         let result = try MergedCatalog(base: catalog, packs: packs)
         merged = result
         let labels = try result.namedPackStars.compactMap { try result.metadata(at: $0) }
-        return (result.stars, labels, result.layers, failures)
+        let tags = WorldTagIndex(entries: result.worldTags.mapValues { WorldTagIndex.Entry(tag: $0.tag, bit: $0.bit) },
+                                 colors: result.affiliationColors)
+        return StarPackMerge(stars: result.stars, labels: labels, layers: result.layers, failures: failures, worldTags: tags)
     }
     func search(_ query: String) throws -> [StarMetadata] { try merged?.search(query) ?? catalog?.search(query) ?? [] }
     func details(_ index: Int) throws -> StarMetadata? { try merged?.metadata(at: index) ?? catalog?.metadata(at: index) }
@@ -32,9 +34,17 @@ actor CatalogService {
     }
 }
 
+/// The base catalogue merged with the loaded star packs.
+struct StarPackMerge: Sendable {
+    var stars: [RenderStar] = []
+    var labels: [StarMetadata] = []
+    var layers: [MergedCatalog.Layer] = []
+    var failures: [String] = []
+    var worldTags = WorldTagIndex()
+}
+
 /// What the pointer or a label refers to: a star render index or a nebula array index.
-/// Koinon hits index the Koinon star array.
-enum SceneHit: Equatable { case star(Int), nebula(Int), koinon(Int) }
+enum SceneHit: Equatable { case star(Int), nebula(Int) }
 
 @MainActor @Observable
 final class AppModel {
@@ -50,17 +60,12 @@ final class AppModel {
     var hoveredResult: String?
     var selectedNebula: Nebula?
     var hoveredNebula: Nebula?
-    var koinon: [KoinonStar] = []
-    var koinonFilter = KoinonFilter()
-    var koinonResults: [KoinonStar] = []
-    var selectedKoinon: KoinonStar?
-    var hoveredKoinon: KoinonStar?
-    /// Catalog render index -> Koinon entry for the real stars that appear in the chart.
-    var koinonByRenderIndex: [Int: KoinonStar] = [:]
-    var koinonError: String?
-    /// The installed Koïnon content pack (nil: the public app with only Solen and the Solborna colonies).
-    var koinonPack: ContentPack?
-    var packUpdater = PackUpdater(id: "koinon")
+    /// World-building fields from the loaded star packs (the Koïnon pack's affiliations and homeworlds).
+    var worldTags = WorldTagIndex()
+    /// Names of homeworlds and affiliated stars, independent of the general "Visa namn".
+    var showWorldNames = true
+    /// Display names of the tagged stars (the pack's name, e.g. "Solen"), set with `worldTags`.
+    var worldNames: [Int: String] = [:]
     /// The 100 curated planet systems, keyed by catalog render index.
     var planetSystems: [PlanetSystem] = []
     var planetByIndex: [Int: PlanetSystem] = [:]
@@ -88,7 +93,7 @@ final class AppModel {
     var catalogLabel: String {
         switch catalogSource?.source {
         case .installed: "katalog \(catalogSource?.version ?? "")"
-        case .launchArgument: catalogSource?.directory.path.contains("Koinon-data") == true ? "privat Koïnon-katalog" : "utvecklingskatalog"
+        case .launchArgument: catalogSource?.directory.path.contains("Koinon-data") == true ? "privat katalog" : "utvecklingskatalog"
         default: "startkatalog"
         }
     }
@@ -107,7 +112,7 @@ final class AppModel {
     var starsGeneration = 0
     /// Stars of the base catalogue (render indices below this are base stars).
     var baseStarCount = 0
-    func catalogServiceSetPacks(_ urls: [URL]) async throws -> (stars: [RenderStar], labels: [StarMetadata], layers: [MergedCatalog.Layer], failures: [String]) {
+    func catalogServiceSetPacks(_ urls: [URL]) async throws -> StarPackMerge {
         try await service.setPacks(urls)
     }
     func layerTitles(_ index: Int) async -> [String] { await service.layerTitles(index) }
@@ -131,22 +136,6 @@ final class AppModel {
             namedStars = names.sorted {
                 (stars[$0.index].magnitude ?? 100) < (stars[$1.index].magnitude ?? 100)
             }
-            // The Koinon layer is optional. It is drawn independently of the star filters.
-            do {
-                // The full Koïnon world comes from the optional content pack; the bundle has only Solen and its colonies.
-                let pack = KoinonCatalog.pack
-                koinonPack = pack
-                koinon = try KoinonCatalog.load(pack?.file("koinon.json") ?? directory.appendingPathComponent("koinon.json"))
-                if let pack { try KoinonCatalog.loadVisibility(pack.file("visibility.json")) }
-                FileHandle.standardError.write(Data("Koinon layer: \(koinon.count) stars (\(pack.map { "pack \($0.version)" } ?? "public subset"))\n".utf8))
-                // Links are keyed by catalog id: render indices differ between the full and starter catalogs.
-                let koinonIndices = try await service.renderIndices(ids: koinon.compactMap { $0.catalogLink?.id })
-                koinon = koinon.map { $0.resolvingLink(koinonIndices) }
-                // "Jämn täthet" thins each homeworld bubble with the Sun's rule (the Sun itself is the origin).
-                filter.homeworldCentres = homeworldThinningCentres(koinon)
-                koinonByRenderIndex = Dictionary(koinon.compactMap { star in star.catalogLink.map { ($0.renderIndex, star) } },
-                                                 uniquingKeysWith: { first, _ in first })
-            } catch { koinonError = "Koïnon-katalogen kunde inte laddas: \(error.localizedDescription)" }
             if let systems = try? PlanetCatalog.load(directory.appendingPathComponent("planets.json")),
                let planetIndices = try? await service.renderIndices(ids: systems.map(\.starId)) {
                 planetSystems = systems.compactMap { $0.resolving(planetIndices) }
@@ -160,7 +149,7 @@ final class AppModel {
             refreshCount()
         } catch { self.error = error.localizedDescription }
         // The nebula layer is optional: a missing or invalid file must not block the star map.
-        do { nebulae = try NebulaCatalog.load(koinonPack?.file("nebulae.json") ?? directory.appendingPathComponent("nebulae.json")) }
+        do { nebulae = try NebulaCatalog.load(directory.appendingPathComponent("nebulae.json")) }
         catch { nebulaError = "Nebulosakatalogen kunde inte laddas: \(error.localizedDescription)" }
         // Host star parameters (Teff, luminosity, spectral class) for the generated exoplanet systems.
         var hosts: [Int: StellarParameters] = [:]
@@ -176,7 +165,7 @@ final class AppModel {
         loading = false
         if error == nil { catalogUpdater.launched(with: resolved) }
         // Hidden launch argument for screenshots and tests: -GSInitialView system:sol | planet:sol/earth | surface:sol/earth,
-        // system:star:<renderIndex> | system:koinon:<id or name> (a star system generated on demand).
+        // system:star:<renderIndex> | system:named:<star name> (a star system generated on demand).
         if let argument = UserDefaults.standard.string(forKey: "GSInitialView") {
             // Optional simulation clock offset in days (e.g. 0.5 for local night), for screenshots.
             world.days += UserDefaults.standard.double(forKey: "GSInitialDays")
@@ -189,7 +178,7 @@ final class AppModel {
         }
     }
 
-    /// Launch argument -> level, generating on-demand systems for `system:star:<index>` and `system:koinon:<id>`.
+    /// Launch argument -> level, generating on-demand systems for `system:star:<index>` and `system:named:<name>`.
     /// Deeper paths work too: `surface:exo-<star id>/<planet id>`.
     private func resolveLaunchLevel(_ argument: String) async -> WorldLevel? {
         let parts = argument.split(separator: ":").map(String.init)
@@ -201,8 +190,9 @@ final class AppModel {
         }
         if parts.count == 3, parts[0] == "system" {
             if parts[1] == "star", let index = Int(parts[2]) { return await ensureSystem(renderIndex: index).map(WorldLevel.system) }
-            if parts[1] == "koinon", let star = koinon.first(where: { $0.id == parts[2] || $0.name.compare(parts[2], options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }) {
-                return await ensureSystem(koinon: star).map(WorldLevel.system)
+            // A star by name, from the base catalogue or a loaded pack (e.g. system:named:Niva with the Koïnon pack).
+            if parts[1] == "named", let hit = try? await service.search(parts[2]).first {
+                return await ensureSystem(renderIndex: hit.index).map(WorldLevel.system)
             }
         }
         return WorldLevel(argument: argument)
@@ -226,28 +216,13 @@ final class AppModel {
         world.add(system)
         return system.id
     }
-    /// The system for a Koinon star: the real catalog star for linked chart stars, else one built from koinon.json.
-    func ensureSystem(koinon star: KoinonStar) async -> String? {
-        if let link = star.catalogLink { return await ensureSystem(renderIndex: link.renderIndex) }
-        let id = "koinon-\(star.id)"
-        if world.system(id) == nil {
-            world.add(.starOnly(id: id, name: star.name, renderIndex: nil, catalogId: nil, koinonId: star.id,
-                                stellar: StellarParameters(koinon: star),
-                                positionLy: SIMD3(star.positionLy[0], star.positionLy[1], star.positionLy[2])))
-        }
-        return id
-    }
     /// "Visa stjärnsystemet" for any catalog star (generated on demand when needed).
     func openSystem(renderIndex index: Int) {
         Task { if let id = await ensureSystem(renderIndex: index) { openSystem(id) } }
     }
-    func openSystem(koinon star: KoinonStar) {
-        Task { if let id = await ensureSystem(koinon: star) { openSystem(id) } }
-    }
     /// ⇧⌘S and the galaxy button: the selected star's system, else Solsystemet.
     func openSelectedSystem() {
         if let selected { openSystem(renderIndex: selected.index) }
-        else if let star = selectedKoinon { openSystem(koinon: star) }
         else { openSystem("sol") }
     }
     /// Shows a catalog star in the galaxy view (leaving the world views first).
@@ -255,10 +230,6 @@ final class AppModel {
         guard stars.indices.contains(index) else { return }
         world.level = .galaxy; world.displayed = .galaxy; world.fade = 0
         Task { if let metadata = try? await service.details(index) { focus(metadata) } }
-    }
-    func showInGalaxy(koinon star: KoinonStar) {
-        world.level = .galaxy; world.displayed = .galaxy; world.fade = 0
-        focus(star)
     }
     /// Metadata for a render index (sky star cards in the world views).
     func details(_ index: Int) async -> StarMetadata? { try? await service.details(index) }
@@ -290,7 +261,6 @@ final class AppModel {
         searchTask?.cancel()
         let query = query
         nebulaResults = NebulaCatalog.search(nebulae, query)
-        koinonResults = koinonFilter.enabled ? KoinonCatalog.search(koinon, query) : []
         // No query, no hits: clear at once instead of after the debounce.
         guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { results = []; return }
         searchTask = Task {
@@ -309,7 +279,6 @@ final class AppModel {
         hoverIndex = hit
         hovered = nil
         hoveredNebula = nil
-        hoveredKoinon = nil
         guard let hit else { return }
         hoverTask = Task {
             do {
@@ -322,15 +291,6 @@ final class AppModel {
                     hovered = metadata
                 case .nebula(let index):
                     hoveredNebula = nebulae.indices.contains(index) ? nebulae[index] : nil
-                case .koinon(let index):
-                    // Real chart stars (the Sun's homeworld label) show the catalog star's card, with its Koinon line.
-                    if koinon.indices.contains(index), let link = koinon[index].catalogLink {
-                        let metadata = try await service.details(link.renderIndex)
-                        guard !Task.isCancelled, hoverIndex == hit else { return }
-                        hovered = metadata
-                    } else {
-                        hoveredKoinon = koinon.indices.contains(index) ? koinon[index] : nil
-                    }
                 }
             } catch { /* Hover must not interrupt exploration with an error panel. */ }
         }
@@ -340,17 +300,12 @@ final class AppModel {
         switch hit {
         case .star(let index):
             Task {
-                do { selected = try await service.details(index); selectedNebula = nil; selectedKoinon = nil }
+                do { selected = try await service.details(index); selectedNebula = nil }
                 catch { self.error = error.localizedDescription }
             }
         case .nebula(let index):
             guard nebulae.indices.contains(index) else { return }
-            selectedNebula = nebulae[index]; selected = nil; selectedKoinon = nil
-        case .koinon(let index):
-            guard koinon.indices.contains(index) else { return }
-            // Real chart stars are catalog objects: select the catalog star, which shows the Koinon fields too.
-            if let link = koinon[index].catalogLink { pick(.star(link.renderIndex)); return }
-            selectedKoinon = koinon[index]; selected = nil; selectedNebula = nil
+            selectedNebula = nebulae[index]; selected = nil
         }
     }
     func focus(_ metadata: StarMetadata) {
@@ -358,7 +313,6 @@ final class AppModel {
         hover(nil)
         selected = metadata
         selectedNebula = nil
-        selectedKoinon = nil
         let star = stars[metadata.index]
         filter.maxDistance = max(filter.maxDistance, ceil(star.distance))
         if let magnitude = star.magnitude { filter.maxMagnitude = max(filter.maxMagnitude, magnitude) }
@@ -370,25 +324,18 @@ final class AppModel {
     }
     func focus(_ nebula: Nebula) {
         hover(nil)
-        selectedNebula = nebula; selected = nil; selectedKoinon = nil
+        selectedNebula = nebula; selected = nil
         nebulaFilter.enabled = true
         nebulaFilter.kinds.insert(nebula.type)
         // Frame the whole object: its largest extent fills about two thirds of the view.
         fly(to: nebula.scenePosition, radius: max(3, nebula.boundingRadius * 3.2))
     }
-    func focus(_ star: KoinonStar) {
-        hover(nil)
-        if let link = star.catalogLink {
-            Task {
-                do { if let metadata = try await service.details(link.renderIndex) { focus(metadata) } }
-                catch { self.error = error.localizedDescription }
-            }
-            return
+    /// Flies to a star by render index (homeworld list, world-view cards).
+    func focus(renderIndex index: Int) {
+        Task {
+            do { if let metadata = try await service.details(index) { focus(metadata) } }
+            catch { self.error = error.localizedDescription }
         }
-        selectedKoinon = star; selected = nil; selectedNebula = nil
-        koinonFilter.enabled = true
-        focusPoint = FocusPoint(id: star.id, name: star.name, positionLy: SIMD3(star.positionLy[0], star.positionLy[1], star.positionLy[2]))
-        fly(to: star.scenePosition, radius: 18)
     }
     private func fly(to end: SIMD3<Double>, radius endRadius: Double) {
         flight?.cancel()
@@ -412,16 +359,23 @@ final class AppModel {
     func focusDistance(_ index: Int) -> Double? {
         stars.indices.contains(index) ? focusPoint.distanceLy(to: stars[index].position) : nil
     }
-    func focusDistance(_ star: KoinonStar) -> Double {
-        focusPoint.distanceLy(to: SIMD3(star.positionLy[0], star.positionLy[1], star.positionLy[2]))
-    }
     func focusDistance(_ nebula: Nebula) -> Double {
         focusPoint.distanceLy(to: SIMD3(nebula.positionLy[0], nebula.positionLy[1], nebula.positionLy[2]))
     }
-    /// Nearest homeworld among all Koinon homeworlds (the Sun included); falls back to the catalog field.
+    /// Nearest visible homeworld from the loaded packs (the Sun included); falls back to the nebula catalog's field.
     func nearestHomeworld(_ nebula: Nebula) -> (name: String, distanceLy: Double)? {
         let position = SIMD3(nebula.positionLy[0], nebula.positionLy[1], nebula.positionLy[2])
-        return nearestKoinonHomeworld(koinon, to: position) ?? nebula.nearestHomeworld.map { ($0.name, $0.distanceLy) }
+        return nearestWorldHomeworld(visibleWorldTags, stars: stars, names: worldNames, to: position)
+            ?? nebula.nearestHomeworld.map { ($0.name, $0.distanceLy) }
+    }
+    /// World tags of the visible pack layers.
+    var visibleWorldTags: [Int: StarPack.WorldTag] { worldTags.visible(starLibrary.layerMask) }
+    /// Visible homeworlds, by name, for the sidebar list.
+    var homeworlds: [(index: Int, name: String, tag: StarPack.WorldTag)] {
+        let names = worldNames
+        return visibleWorldTags.filter(\.value.homeworld)
+            .map { (index: $0.key, name: names[$0.key] ?? "Hemvärld", tag: $0.value) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
     /// Apparent magnitude of a catalog star from the focus point (M_G0 from apparent_mag_sun); nil for the focus itself.
     func focusMagnitude(_ metadata: StarMetadata) -> Double? {

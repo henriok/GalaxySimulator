@@ -50,6 +50,9 @@ def pack_info(args, defaults: dict) -> dict:
             info[key] = value
     info.setdefault("version", "1")
     info.setdefault("summary", info.get("title", ""))
+    # Affiliation label colours ({"Velari": "#7fb2ff"}) are stored as JSON text in the info table.
+    if isinstance(info.get("affiliation_colors"), dict):
+        info["affiliation_colors"] = json.dumps(info["affiliation_colors"], ensure_ascii=False)
     return info
 
 

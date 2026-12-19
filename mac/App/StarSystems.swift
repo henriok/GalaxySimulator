@@ -17,8 +17,6 @@ struct StarSystem: Sendable, Decodable, Identifiable {
         /// Catalog ICRS position (ly); nil for survey files (taken from the catalog star) and the Sun.
         var positionLy: [Double]? = nil
         var massSolar: Double? = nil
-        /// Koinon chart id for fictional Koinon stars.
-        var koinonId: String? = nil
 
         var physical: StellarParameters {
             StellarParameters(teffK: teffK, luminositySolar: luminositySolar, radiusSolar: radiusSolar,

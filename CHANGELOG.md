@@ -4,6 +4,13 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Star library: "Koïnon – stjärnkartan", the Koïnon world as a downloadable star pack (356 stars). Solen, α Centauri A/B and Tau Ceti are the real catalogue stars and get their Koïnon affiliation, colony type and homeworld status in the star panel, without being drawn twice. Combine it with "Koïnon – handelsstråk och hemvärldar".
+- Star packs can carry world-building fields (affiliation, colony type, homeworld, description) and affiliation colours, and can annotate a real catalogue star through `catalog_id` (galaxy-pack tool). Homeworlds are listed in the sidebar, labelled with "Visa världsnamn" (⇧⌘L) and used as extra centres for "Jämn täthet".
+
+### Removed
+- The "Tillägg…" Koïnon add-on, its own sidebar section and the separate Koïnon star layer. An installed add-on copy is removed on launch and the star library opens with a pointer to the Koïnon packs.
+
 ## [0.12.3] - 2026-12-19 (20)
 
 ### Added

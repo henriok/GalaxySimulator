@@ -111,7 +111,9 @@ def star_from_custom(entry: dict, pack_id: str) -> dict:
     if not local:
         raise ValueError("every star needs an id or a name")
     gaia = str(entry.get("gaia_dr4_id") or "").strip()
-    star_id = f"gaia-dr4-{gaia}" if gaia else (local if ":" in local else f"{pack_id}:{local}")
+    # catalog_id names a star of the app's catalogue (e.g. "sun"), so the pack's fields land on that star.
+    catalog_id = str(entry.get("catalog_id") or "").strip()
+    star_id = catalog_id or (f"gaia-dr4-{gaia}" if gaia else (local if ":" in local else f"{pack_id}:{local}"))
     distance = number("distance_ly")
     if distance is None and number("distance_pc") is not None:
         distance = number("distance_pc") * LY_PER_PC
@@ -138,4 +140,8 @@ def star_from_custom(entry: dict, pack_id: str) -> dict:
         "mass_solar": number("mass_solar"), "luminosity_solar": number("luminosity_solar"),
         "distance_reliable": int(entry.get("distance_reliable", 1) not in (0, "0", False, "false")),
         "source": entry.get("source") or "custom", "notes": entry.get("notes") or None,
+        # Optional world-building fields (see WORLD_COLUMNS); a real catalogue star is tagged through its id.
+        "affiliation": entry.get("affiliation") or None, "colony_class": entry.get("colony_class") or None,
+        "homeworld": 1 if entry.get("homeworld") in (1, "1", True, "true") else None,
+        "description": entry.get("description") or None,
     })

@@ -18,9 +18,10 @@ final class StarPackTests: XCTestCase {
     override func tearDownWithError() throws { try? FileManager.default.removeItem(at: temporary) }
 
     /// Writes a pack with the galaxy-pack tool from a JSON star list.
-    private func makePack(id: String, title: String, stars: [[String: Any]]) throws -> URL {
+    private func makePack(id: String, title: String, stars: [[String: Any]], info: [String: Any] = [:]) throws -> URL {
         let input = temporary.appendingPathComponent("\(id).json")
-        let body: [String: Any] = ["pack": ["id": id, "title": title, "summary": "Test", "version": "1"], "stars": stars]
+        let pack = ["id": id, "title": title, "summary": "Test", "version": "1"].merging(info) { first, _ in first }
+        let body: [String: Any] = ["pack": pack, "stars": stars]
         try JSONSerialization.data(withJSONObject: body).write(to: input)
         let output = temporary.appendingPathComponent("\(id).gspack")
         let process = Process()
@@ -79,6 +80,35 @@ final class StarPackTests: XCTestCase {
         XCTAssertTrue(try merged.search("  ").isEmpty)
         XCTAssertEqual(try merged.metadata(at: newIndex)?.fields["catalog_name"], "Gaia DR4 1234567890123")
         XCTAssertTrue(merged.namedPackStars.contains(dream.index))
+    }
+
+    /// World tags: a pack annotates the base catalogue's Sun (catalog_id) without adding a star, and tags its own stars.
+    func testWorldTagsAnnotateBaseStars() throws {
+        let base = try Catalog(directory: repository.appendingPathComponent("mac/Catalog"))
+        let url = try makePack(id: "world", title: "Världen", stars: [
+            ["id": "sol", "catalog_id": "sun", "name": "Solen", "x_ly": 0, "y_ly": 0, "z_ly": 0, "absolute_magnitude": 4.83,
+             "affiliation": "Solborna", "homeworld": true, "description": "Hem"],
+            ["id": "niva", "name": "Nyvärld", "x_ly": 40, "y_ly": 0, "z_ly": 0, "absolute_magnitude": 4,
+             "affiliation": "Velari", "colony_class": "Outpost"],
+            ["id": "plain", "name": "Vanlig", "x_ly": 0, "y_ly": 40, "z_ly": 0, "absolute_magnitude": 4],
+        ], info: ["affiliation_colors": ["Velari": "#7fb2ff"]])
+        let pack = try StarPack(url: url)
+        XCTAssertEqual(pack.affiliationColors["Velari"], "#7fb2ff")
+        XCTAssertEqual(Set(try pack.worldTags().keys), ["sun", "world:niva"])
+        let merged = try MergedCatalog(base: base, packs: [pack])
+        XCTAssertEqual(merged.stars.count, base.stars.count + 2, "the Sun is annotated, not duplicated")
+        let sun = try XCTUnwrap(merged.renderIndices(ids: ["sun"])["sun"])
+        let sunTag = try XCTUnwrap(merged.worldTags[sun])
+        XCTAssertTrue(sunTag.tag.homeworld)
+        XCTAssertEqual(sunTag.tag.affiliation, "Solborna")
+        XCTAssertEqual(sunTag.bit, 1)
+        XCTAssertEqual(merged.stars[sun].layers, 0b11, "the Sun is now in the base and the world layer")
+        let niva = try XCTUnwrap(merged.renderIndices(ids: ["world:niva"])["world:niva"])
+        XCTAssertEqual(merged.worldTags[niva]?.tag.colonyClass, "Outpost")
+        XCTAssertNotEqual(merged.stars[niva].flags & 16, 0, "tagged stars survive density thinning")
+        let plain = try XCTUnwrap(merged.renderIndices(ids: ["world:plain"])["world:plain"])
+        XCTAssertNil(merged.worldTags[plain])
+        XCTAssertEqual(merged.affiliationColors["Velari"], "#7fb2ff")
     }
 
     func testRejectsOtherFiles() throws {

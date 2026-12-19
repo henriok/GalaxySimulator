@@ -12,7 +12,7 @@ struct SceneFilter {
     /// Inside this radius (ly) every star is kept when the core is thinned.
     var fullRadius: Float = 30
 
-    /// Koinon homeworld positions (catalog ICRS ly). Their bubbles are thinned with the same rule as the Sun's core.
+    /// Homeworld positions from the loaded packs (catalog ICRS ly). Their bubbles are thinned with the same rule as the Sun's core.
     var homeworldCentres: [SIMD3<Double>] = []
 
     /// GPU encoding of the thinning: full radius, or -1 when off.
@@ -46,7 +46,7 @@ let thinningFaintLimit: Float = 16
 /// stars brighter than a limit that rises logarithmically from M = 16 at `fullRadius` to the outer field's
 /// M = +0.5 at 100 pc, so the density falls smoothly into the outer field. Mirrored in Stars.metal.
 /// `distance` is from the Sun (for the absolute magnitude); `centreDistance` is to the nearest centre (the Sun or a
-/// Koinon homeworld), so the homeworld bubbles fade with exactly the same profile as the Sun's core. `extinction`
+/// homeworld from a star pack), so the homeworld bubbles fade with exactly the same profile as the Sun's core. `extinction`
 /// (A_G, 0 inside 100 pc) makes the limit an M_G0 limit like the catalog's bubble taper.
 func keepsInThinnedCore(distance: Float, centreDistance: Float? = nil, magnitude: Float?, extinction: Float = 0,
                         named: Bool, fullRadius: Float) -> Bool {

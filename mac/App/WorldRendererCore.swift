@@ -52,7 +52,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     private func updateSkyStars(device: MTLDevice, system: StarSystem) {
         guard skyStarSource != system.id || skyBuffer == nil, !model.stars.isEmpty else { return }
         skyStarSource = system.id
-        let stars = skyStars(model.stars, originLy: system.originLy) + koinonSkyStars(model.koinon, originLy: system.originLy)
+        let stars = skyStars(model.stars, originLy: system.originLy)
         world.sky = stars
         world.skyNebulae = skyNebulae(model.nebulae, originLy: system.originLy) { _ in true }
         world.skyGalacticCentre = galacticDirections(originLy: system.originLy).centre

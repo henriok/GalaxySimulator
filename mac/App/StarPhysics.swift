@@ -6,7 +6,7 @@ let solarRadiusAu = 0.00465047
 /// Nominal solar effective temperature (K).
 let solarTeffK = 5772.0
 
-/// Physical parameters of a host star, from the catalog, Koinon chart or a survey file.
+/// Physical parameters of a host star, from the catalog, a star pack or a survey file.
 struct StellarParameters: Equatable, Sendable {
     var teffK: Double
     var luminositySolar: Double
@@ -67,11 +67,6 @@ extension StellarParameters {
         self = .derive(teffK: Double(f["temperature_k"] ?? ""), spectralClass: f["spectral_class"].flatMap { $0.isEmpty ? nil : $0 },
                        luminositySolar: Double(f["luminosity_solar"] ?? ""), massSolar: Double(f["mass_solar"] ?? ""),
                        absoluteMagnitude: Double(f["absolute_magnitude"] ?? ""))
-    }
-    /// From a fictional Koinon chart star (teff_k, spectral_class, luminosity_solar, mass_solar, abs_mag_v).
-    init(koinon star: KoinonStar) {
-        self = .derive(teffK: star.teffK, spectralClass: star.spectralClass, luminositySolar: star.luminositySolar,
-                       massSolar: star.massSolar, absoluteMagnitude: star.absMagV)
     }
 }
 

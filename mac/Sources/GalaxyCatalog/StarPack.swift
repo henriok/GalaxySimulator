@@ -77,6 +77,42 @@ public final class StarPack: @unchecked Sendable {
     /// Reads only the info table (Finder previews, library listings).
     public static func info(at url: URL) throws -> Info { try StarPack(url: url).info }
 
+    /// World-building fields of one star (optional columns `affiliation`, `colony_class`, `homeworld`, `description`).
+    public struct WorldTag: Sendable, Equatable {
+        public let name: String?
+        public let affiliation: String?
+        public let colonyClass: String?
+        public let homeworld: Bool
+        public let description: String?
+    }
+
+    /// Stars with world-building fields, by id; empty for packs without those columns.
+    public func worldTags() throws -> [String: WorldTag] {
+        let columns = Set(try query("PRAGMA table_info(stars)", []).compactMap { $0["name"] })
+        guard columns.isSuperset(of: ["affiliation", "colony_class", "homeworld", "description"]) else { return [:] }
+        var result: [String: WorldTag] = [:]
+        for row in try query("""
+            SELECT id, name, affiliation, colony_class, homeworld, description FROM stars
+            WHERE affiliation IS NOT NULL OR colony_class IS NOT NULL OR homeworld = 1
+            """, []) {
+            guard let id = row["id"] else { continue }
+            result[id] = WorldTag(name: row["name"], affiliation: row["affiliation"], colonyClass: row["colony_class"],
+                                  homeworld: row["homeworld"] == "1", description: row["description"])
+        }
+        return result
+    }
+
+    /// Label colours per affiliation (info key `affiliation_colors`, a JSON object of "#rrggbb").
+    public var affiliationColors: [String: String] {
+        guard let json = infoValue("affiliation_colors")?.data(using: .utf8),
+              let colors = try? JSONDecoder().decode([String: String].self, from: json) else { return [:] }
+        return colors
+    }
+
+    private func infoValue(_ key: String) -> String? {
+        (try? query("SELECT value FROM info WHERE key = ?", [key]))?.first?["value"]
+    }
+
     deinit { sqlite3_close(database) }
 
     /// All stars, in file order.

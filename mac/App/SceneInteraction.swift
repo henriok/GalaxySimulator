@@ -8,17 +8,18 @@ struct SceneLabel {
     let rect: CGRect
     /// Index into the nebula array for nebula labels.
     var nebula: Int? = nil
-    /// Index into the Koinon array for Koinon labels.
-    var koinon: Int? = nil
-    var hit: SceneHit { koinon.map(SceneHit.koinon) ?? nebula.map(SceneHit.nebula) ?? .star(index) }
+    /// A world-building label (homeworld, colony) from a star pack, drawn in the affiliation's colour.
+    var world: StarPack.WorldTag? = nil
+    var hit: SceneHit { nebula.map(SceneHit.nebula) ?? .star(index) }
 }
 
 func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex: Int?, enabled: Bool,
                  filter: SceneFilter, camera: OrbitCamera, size: CGSize,
                  nebulae: [Nebula] = [], nebulaFilter: NebulaFilter = NebulaFilter(), selectedNebula: String? = nil,
-                 koinon: [KoinonStar] = [], koinonFilter: KoinonFilter = KoinonFilter(enabled: false), selectedKoinon: String? = nil,
+                 worldTags: [Int: StarPack.WorldTag] = [:], worldNames: [Int: String] = [:], worldLabels: Bool = false,
                  planetHosts: [(index: Int, name: String)] = []) -> [SceneLabel] {
-    guard enabled || koinonFilter.showsNames || selectedIndex != nil || selectedNebula != nil || selectedKoinon != nil else { return [] }
+    let showsWorld = worldLabels && !worldTags.isEmpty
+    guard enabled || showsWorld || selectedIndex != nil || selectedNebula != nil else { return [] }
     var labels: [SceneLabel] = []
     func place(_ label: SceneLabel) -> Bool {
         guard !labels.contains(where: { $0.rect.intersects(label.rect) }) else { return false }
@@ -35,27 +36,18 @@ func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex:
     }
     // Selected objects first so they always win collisions.
     if let selectedName { placeStar(selectedName) }
-    // Koinon names: selected first, then homeworlds, then affiliated colonies, then (optionally) the rest.
-    // They follow the Koinon "names" switch, not the general star/nebula `enabled` flag.
-    // Fictional stars only; real chart stars are labelled by the star layer, except real homeworlds (the Sun),
-    // which get their Koinon homeworld label at the catalog star unless the star layer already labels it as selected.
-    if koinonFilter.enabled {
-        func rank(_ star: KoinonStar) -> Int {
-            star.id == selectedKoinon ? 0 : star.homeworld ? 1 : star.affiliation != nil ? 2 : 3
-        }
-        let order = koinon.indices.filter { index in
-            let star = koinon[index]
-            if let link = star.catalogLink, !star.homeworld || link.renderIndex == selectedIndex { return false }
-            return star.id == selectedKoinon || (koinonFilter.showsNames && (rank(star) < 3 || koinonFilter.allNames))
-        }.sorted { rank(koinon[$0]) != rank(koinon[$1]) ? rank(koinon[$0]) < rank(koinon[$1]) : $0 < $1 }
+    // World names (homeworlds first, then affiliated colonies) follow their own switch, not the general `enabled`.
+    if showsWorld {
+        let order = worldTags.filter { $0.value.isProminent && $0.key != selectedIndex && stars.indices.contains($0.key) }
+            .sorted { a, b in a.value.homeworld != b.value.homeworld ? a.value.homeworld : a.key < b.key }
         var placed = 0
-        for index in order where placed < 80 {
-            guard let point = camera.project(koinon[index].scenePosition, size: size) else { continue }
-            let star = koinon[index]
-            let font = star.homeworld ? NSFont.systemFont(ofSize: 12, weight: .semibold) : NSFont.systemFont(ofSize: 11)
-            let measured = (star.name as NSString).size(withAttributes: [.font: font])
+        for (index, tag) in order where placed < 80 {
+            let star = stars[index]
+            guard filter.includes(star), let name = worldNames[index], let point = camera.project(scenePosition(star), size: size) else { continue }
+            let font = tag.homeworld ? NSFont.systemFont(ofSize: 12, weight: .semibold) : NSFont.systemFont(ofSize: 11)
+            let measured = (name as NSString).size(withAttributes: [.font: font])
             let rect = CGRect(x: point.x + 8, y: point.y - 8, width: measured.width + 5, height: measured.height + 4)
-            if place(SceneLabel(index: -1, name: star.name, rect: rect, koinon: index)) { placed += 1 }
+            if place(SceneLabel(index: index, name: name, rect: rect, world: tag)) { placed += 1 }
         }
     }
     var nebulaOrder = nebulae.indices.filter { nebulaFilter.includes(nebulae[$0]) && (enabled || nebulae[$0].id == selectedNebula) }
@@ -89,9 +81,8 @@ func sceneLabels(stars: [RenderStar], namedStars: [StarMetadata], selectedIndex:
                                                                                      width: measured.width + 5, height: measured.height + 4)))
         }
     }
-    var starCount = labels.filter { $0.nebula == nil && $0.koinon == nil }.count
-    let placedStars = Set(labels.compactMap { $0.nebula == nil && $0.koinon == nil ? $0.index : nil })
-        .union(labels.compactMap { $0.koinon.flatMap { koinon[$0].catalogLink?.renderIndex } })
+    var starCount = labels.filter { $0.nebula == nil && $0.world == nil }.count
+    let placedStars = Set(labels.compactMap { $0.nebula == nil ? $0.index : nil })
     for metadata in namedStars where enabled && metadata.index != selectedName?.index && !placedStars.contains(metadata.index) {
         if starCount >= 120 { break }
         let before = labels.count
@@ -106,20 +97,8 @@ func sceneLabels(model: AppModel, size: CGSize) -> [SceneLabel] {
     sceneLabels(stars: model.stars, namedStars: model.namedStars, selectedIndex: model.selected?.index,
                 enabled: model.labelsEnabled, filter: model.filter, camera: model.camera, size: size,
                 nebulae: model.nebulae, nebulaFilter: model.nebulaFilter, selectedNebula: model.selectedNebula?.id,
-                koinon: model.koinon, koinonFilter: model.koinonFilter, selectedKoinon: model.selectedKoinon?.id,
+                worldTags: model.visibleWorldTags, worldNames: model.worldNames, worldLabels: model.showWorldNames,
                 planetHosts: model.showPlanets ? model.planetSystems.map { ($0.renderIndex, $0.host) } : [])
-}
-
-/// Nearest fictional Koinon star within 9 points; real chart stars are picked through the star layer.
-func nearestKoinonStar(_ stars: [KoinonStar], filter: KoinonFilter, camera: OrbitCamera, point: CGPoint, size: CGSize) -> Int? {
-    guard filter.enabled else { return nil }
-    var best: (Int, Double)?
-    for index in stars.indices where !stars[index].isReal {
-        guard let screen = camera.project(stars[index].scenePosition, size: size) else { continue }
-        let distance = hypot(screen.x - point.x, screen.y - point.y)
-        if distance < 9 && distance < (best?.1 ?? 9) { best = (index, distance) }
-    }
-    return best?.0
 }
 
 func nearestSceneStar(stars: [RenderStar], filter: SceneFilter, camera: OrbitCamera, point: CGPoint, size: CGSize) -> Int? {
@@ -157,7 +136,7 @@ struct SearchMarker {
     /// The catalog filters hide this star, so it is marked but not drawn.
     let hidden: Bool
     let kind: Kind
-    enum Kind { case star, nebula, koinon }
+    enum Kind { case star, nebula }
 }
 
 func searchMarker(id: String, position: SIMD3<Double>, kind: SearchMarker.Kind, hidden: Bool,
@@ -187,12 +166,6 @@ func searchMarkers(model: AppModel, size: CGSize) -> [SearchMarker] {
     for nebula in model.nebulaResults {
         if let marker = searchMarker(id: nebula.id, position: nebula.scenePosition, kind: .nebula,
                                      hidden: !model.nebulaFilter.includes(nebula), camera: model.camera, size: size) { markers.append(marker) }
-    }
-    // Real chart stars sit on their catalog star; skip those already marked as catalog search hits.
-    let starHits = Set(model.results.map(\.index))
-    for star in model.koinonResults where star.catalogLink.map({ !starHits.contains($0.renderIndex) }) ?? true {
-        if let marker = searchMarker(id: star.id, position: star.scenePosition, kind: .koinon,
-                                     hidden: !model.koinonFilter.enabled, camera: model.camera, size: size) { markers.append(marker) }
     }
     return markers
 }

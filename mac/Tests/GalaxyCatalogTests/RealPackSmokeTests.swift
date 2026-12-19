@@ -35,5 +35,11 @@ final class RealPackSmokeTests: XCTestCase {
         print("SMOKE downloaded \(entry.id) \(pack.info.starCount) stars")
         XCTAssertEqual(pack.info.starCount, entry.starCount)
         XCTAssertEqual(library.installed()[entry.id]?.lastPathComponent, file.lastPathComponent)
+        if entry.id == "koinon" {
+            let tags = try pack.worldTags()
+            XCTAssertEqual(tags["sun"]?.homeworld, true, "the Koïnon pack tags the catalogue's Sun")
+            XCTAssertNotNil(tags["gaia-dr4-2452378776434477184"], "and Tau Ceti")
+            XCTAssertFalse(pack.affiliationColors.isEmpty)
+        }
     }
 }

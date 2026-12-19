@@ -38,9 +38,17 @@ Per star:
 | position | `x_ly`/`y_ly`/`z_ly` (light years, ICRS equatorial, Sun at origin), **or** `ra_deg`/`dec_deg` with `distance_ly` or `distance_pc` |
 | brightness | `apparent_magnitude` or `absolute_magnitude` (the other is derived) |
 | colour | `spectral_class`, `temperature_k`, `bp_rp` or `color_hex` (whatever is given; the rest is estimated) |
-| optional | `mass_solar`, `luminosity_solar`, `notes`, `aliases` (list), `catalog_name`, `gaia_dr4_id` |
+| optional | `mass_solar`, `luminosity_solar`, `notes`, `aliases` (list), `catalog_name`, `gaia_dr4_id`, `catalog_id` |
+| world | `affiliation`, `colony_class`, `homeworld` (true/false), `description` |
 
 Set `gaia_dr4_id` when a star is a real Gaia star: it then merges with the same star in other packs.
+Set `catalog_id` to the app's id of a real catalogue star (for example `sun`, `simbad-3396054`) to annotate that star
+instead of adding a new one.
+
+The world fields turn a pack into a world-building layer: the app shows them in the inspector, labels homeworlds and
+affiliated stars (Visa världsnamn, ⇧⌘L), lists homeworlds in the sidebar, and uses homeworlds as extra centres for
+"Jämn täthet". Label colours per affiliation go in the pack info: `"pack": {"affiliation_colors": {"Velari": "#7fb2ff"}}`.
+The Koïnon chart pack (`koinon_chart.py`, from the private Koinon-data repo) is built this way.
 
 ## From Gaia DR4
 
@@ -107,11 +115,13 @@ and with `--publish` uploads them to the GitHub release `library-<date>` and the
 SQLite 3, `PRAGMA application_id = 1196643403` ('GSPK'), `user_version = 1`.
 
 - `info(key, value)`: `format` = `gspack`, `format_version`, `id`, `title`, `summary`, `version`, `star_count`,
-  `max_distance_ly`, `spectral_counts` (JSON) and optional `description`, `category`, `author`, `license`, `source`.
+  `max_distance_ly`, `spectral_counts` (JSON) and optional `description`, `category`, `author`, `license`, `source`,
+  `affiliation_colors` (JSON object, affiliation -> `#rrggbb`).
 - `stars`: `id` (primary key; `gaia-dr4-<source_id>` for Gaia stars), `name`, `catalog_name`, `x_ly`, `y_ly`, `z_ly`,
   `distance_ly`, `ra_deg`, `dec_deg`, `parallax_mas`, `parallax_error_mas`, `apparent_magnitude`,
   `absolute_magnitude`, `bp_rp`, `temperature_k`, `spectral_class`, `color_hex`, `mass_solar`, `luminosity_solar`,
-  `extinction_ag_mag`, `distance_reliable`, `source`, `notes`.
+  `extinction_ag_mag`, `distance_reliable`, `source`, `notes`; optionally followed by the world columns `affiliation`,
+  `colony_class`, `homeworld` (1/0), `description` (readers must not require them).
 - `aliases(star_id, alias, priority)`: extra searchable names.
 
 Gaia stars leave `catalog_name` empty; the app shows "Gaia DR4 <source_id>".

@@ -12,12 +12,13 @@ struct WorldSkyLabels: View {
                 _ = tick
                 let world = model.world
                 guard let projection = world.skyProjection else { return }
-                if world.showSkyNames || model.koinonFilter.showsNames {
+                let showsWorld = model.showWorldNames && !model.worldTags.isEmpty
+                if world.showSkyNames || showsWorld {
                     let names = world.showSkyNames ? model.skyStarNames : [:]
-                    let koinon = model.koinonFilter.showsNames ? model.skyKoinonNames : [:]
-                    let candidates = model.skyLabelCandidates(names: names, koinon: koinon)
-                    for label in skyLabels(candidates: candidates, names: names, koinonNames: koinon, projection: projection) {
-                        let color = label.koinon ? Color(red: 0.55, green: 0.85, blue: 1) : Color.white.opacity(0.75)
+                    let worldNames = showsWorld ? model.skyWorldNames : [:]
+                    let candidates = model.skyLabelCandidates(names: names, world: worldNames)
+                    for label in skyLabels(candidates: candidates, names: names, worldNames: worldNames, projection: projection) {
+                        let color = label.world ? Color(red: 0.55, green: 0.85, blue: 1) : Color.white.opacity(0.75)
                         context.draw(context.resolve(Text(label.text).font(.system(size: 11)).foregroundStyle(color)),
                                      at: CGPoint(x: label.rect.minX + 2, y: label.rect.midY), anchor: .leading)
                     }
@@ -35,11 +36,11 @@ struct WorldSkyLabels: View {
 
 extension AppModel {
     /// Named sky stars, brightest first, rebuilt only when the sky or the names change (not on every overlay tick).
-    func skyLabelCandidates(names: [Int: String], koinon: [Int: String]) -> [SkyStar] {
+    func skyLabelCandidates(names: [Int: String], world worldNames: [Int: String]) -> [SkyStar] {
         let key = SkyLabelKey(system: world.displayed.systemID, sky: world.sky.count, names: names.count,
-                              koinon: koinon.count, koinonHash: koinon.keys.reduce(0, ^))
+                              world: worldNames.count, worldHash: worldNames.keys.reduce(0, ^))
         if let cache = skyLabelCache, cache.key == key { return cache.stars }
-        let stars = namedSkyStars(stars: world.sky, names: names, koinonNames: koinon)
+        let stars = namedSkyStars(stars: world.sky, names: names, worldNames: worldNames)
         skyLabelCache = (key, stars)
         return stars
     }
@@ -54,13 +55,10 @@ extension AppModel {
         skyNameCache = names
         return names
     }
-    /// Koinon names: linked chart stars by render index, fictional ones by -1 - index.
-    var skyKoinonNames: [Int: String] {
+    /// World names (homeworlds and colonies of the visible packs) by render index.
+    var skyWorldNames: [Int: String] {
         var names: [Int: String] = [:]
-        for (index, star) in koinon.enumerated() {
-            guard koinonFilter.allNames || star.homeworld || star.colonyClass != nil else { continue }
-            if let link = star.catalogLink { names[link.renderIndex] = star.name } else { names[-1 - index] = star.name }
-        }
+        for (index, tag) in visibleWorldTags where tag.isProminent { names[index] = worldNames[index] }
         return names
     }
     func skyPoint(_ pick: SkyPick, projection: SkyProjection) -> CGPoint? {
@@ -118,10 +116,9 @@ struct SkyObjectCard: View {
         }
     }
 
-    private var koinonStar: KoinonStar? {
+    private var worldTag: StarPack.WorldTag? {
         guard case .star(let index) = pick else { return nil }
-        if index < 0 { return model.koinon.indices.contains(-1 - index) ? model.koinon[-1 - index] : nil }
-        return model.koinonByRenderIndex[index]
+        return model.visibleWorldTags[index]
     }
     private var skyStar: SkyStar? {
         guard case .star(let index) = pick else { return nil }
@@ -131,7 +128,6 @@ struct SkyObjectCard: View {
         switch pick {
         case .nebula(let index): return model.nebulae[index].name
         case .star(let index):
-            if index < 0 { return koinonStar?.name ?? "Stjärna" }
             return metadata.map { $0.fields["common_name"].flatMap { $0.isEmpty ? nil : $0 } ?? $0.name } ?? "Stjärna"
         }
     }
@@ -139,9 +135,8 @@ struct SkyObjectCard: View {
         switch pick {
         case .nebula(let index): return model.nebulae[index].type.title
         case .star:
-            let spectral = metadata?.fields["spectral_class"].flatMap { $0.isEmpty ? nil : $0 } ?? koinonStar?.spectralClass
-            let koinon = koinonStar.map { "Koïnon: \($0.name)" }
-            let parts = [spectral.map { "Spektralklass \($0)" }, koinon].compactMap { $0 }
+            let spectral = metadata?.fields["spectral_class"].flatMap { $0.isEmpty ? nil : $0 }
+            let parts = [spectral.map { "Spektralklass \($0)" }, worldTag?.summary].compactMap { $0 }
             return parts.isEmpty ? nil : parts.joined(separator: " · ")
         }
     }
@@ -162,17 +157,15 @@ struct SkyObjectCard: View {
             guard let star = skyStar else { return [] }
             var rows = [("Avstånd från \(here)", "\(star.distanceLy.formatted(ly)) ljusår"),
                         ("Skenbar magnitud härifrån", "\(star.magnitude.formatted(mag)) mag")]
-            let fromSun: Double? = index >= 0 ? (model.stars.indices.contains(index) ? Double(model.stars[index].distance) : nil)
-                : koinonStar?.distanceLy
-            if let fromSun, !(index >= 0 && model.stars[index].isSun) { rows.append(("Avstånd från Solen", "\(fromSun.formatted(ly)) ljusår")) }
+            let fromSun: Double? = model.stars.indices.contains(index) ? Double(model.stars[index].distance) : nil
+            if let fromSun, !model.stars[index].isSun { rows.append(("Avstånd från Solen", "\(fromSun.formatted(ly)) ljusår")) }
             return rows
         }
     }
     private func openSystem(_ index: Int) {
-        if index < 0, let star = koinonStar { model.openSystem(koinon: star) }
-        else if index >= 0 { model.openSystem(renderIndex: index) }
+        if index >= 0 { model.openSystem(renderIndex: index) }
     }
     private func showInGalaxy(_ index: Int) {
-        if index < 0, let star = koinonStar { model.showInGalaxy(koinon: star) } else { model.showInGalaxy(renderIndex: index) }
+        model.showInGalaxy(renderIndex: index)
     }
 }

@@ -14,9 +14,7 @@ while IFS= read -r -d '' file; do
         found=1
     fi
 done < <(find "$APP" -type f -print0)
-# The bundled chart must be the public subset (Solen and the Solborna colonies).
-CHART="$APP/Contents/Resources/Catalog/koinon.json"
-COUNT="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["stars"]))' "$CHART")"
-if (( COUNT > 10 )); then echo "Bundled koinon.json has $COUNT stars (expected the public subset)" >&2; found=1; fi
+# Koïnon is a downloadable star pack: no chart in the bundle.
+if [[ -e "$APP/Contents/Resources/Catalog/koinon.json" ]]; then echo "Bundle still carries koinon.json" >&2; found=1; fi
 (( found == 0 )) && echo "Public bundle check passed: no Koinon content in $(basename "$APP")"
 exit "$found"

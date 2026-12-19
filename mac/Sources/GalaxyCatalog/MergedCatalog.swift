@@ -24,6 +24,11 @@ public final class MergedCatalog: @unchecked Sendable {
     public private(set) var layers: [Layer]
     /// Labelled pack stars (render index, pack) that the base catalogue does not name.
     public private(set) var namedPackStars: [Int] = []
+    /// World-building fields by render index (the first pack that tags a star wins), with the tagging layer's bit.
+    /// Tags also apply to stars of earlier layers, e.g. the Koïnon pack's Solen on the base catalogue's Sun.
+    public private(set) var worldTags: [Int: (tag: StarPack.WorldTag, bit: Int)] = [:]
+    /// Affiliation label colours from all loaded packs ("#rrggbb").
+    public private(set) var affiliationColors: [String: String] = [:]
     private var gaiaIndex: [UInt64: Int32] = [:]
     private var otherIndex: [String: Int32] = [:]
     /// For appended stars: (owning pack, id), index = render index - base.count.
@@ -58,32 +63,44 @@ public final class MergedCatalog: @unchecked Sendable {
         let mask = UInt32(1) << (RenderStar.layerShift + UInt32(bit))
         var added = 0, count = 0
         let packStars = try pack.stars()
+        let tags = try pack.worldTags()
+        affiliationColors.merge(pack.affiliationColors) { first, _ in first }
         stars.reserveCapacity(stars.count + packStars.count)
         for star in packStars {
             count += 1
+            let tag = tags[star.id]
+            // Tagged stars are never removed by "Jämn täthet".
+            let kept: UInt32 = tag == nil ? 0 : 16
             if let existing = lookup(star.id) {
-                stars[existing] = stars[existing].with(flags: stars[existing].flags | mask)
+                stars[existing] = stars[existing].with(flags: stars[existing].flags | mask | kept)
+                if let tag, worldTags[existing] == nil { worldTags[existing] = (tag, bit) }
                 continue
             }
             let index = stars.count
             // Flags: reliable distance, labelable + common name for named stars, then the layer.
-            let flags = (star.reliable ? 1 : 0) | (star.named ? 6 : 0) | mask
+            let flags = (star.reliable ? 1 : 0) | (star.named ? 6 : 0) | mask | kept
             stars.append(RenderStar(position: star.position, distance: star.distance, magnitude: star.magnitude,
                                     rgba: star.rgba, flags: flags, index: UInt32(index), extinction: star.extinction))
             insert(star.id, Int32(index))
             appended.append((packIndex, star.id))
             if star.named { namedPackStars.append(index) }
+            if let tag { worldTags[index] = (tag, bit) }
             added += 1
         }
         layers.append(Layer(id: pack.info.id, title: pack.info.title, bit: bit, starCount: count, newStars: added))
     }
 
     public func metadata(at index: Int) throws -> StarMetadata? {
-        if index < base.stars.count { return try base.metadata(at: index) }
-        let slot = index - base.stars.count
-        guard appended.indices.contains(slot) else { return nil }
-        let (pack, id) = appended[slot]
-        return try packs[pack].metadata(id: id, index: index)
+        let metadata: StarMetadata?
+        if index < base.stars.count {
+            metadata = try base.metadata(at: index)
+        } else {
+            let slot = index - base.stars.count
+            guard appended.indices.contains(slot) else { return nil }
+            let (pack, id) = appended[slot]
+            metadata = try packs[pack].metadata(id: id, index: index)
+        }
+        return metadata
     }
 
     /// Titles of the layers a star belongs to (for the inspector).

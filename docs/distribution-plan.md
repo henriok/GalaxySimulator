@@ -155,17 +155,21 @@ Decided 2026-12-14:
 
 1 → 2 → 3 (app can run from Application Support), 4 (first catalog release), 5 (first public app release), 6 and 7 alongside. Estimated as one longer session for 1–4 and one for 5–6.
 
-## Koïnon as a content pack (2026-12-16)
+## Koïnon as star packs (2026-12-19)
 
-The app bundle and the public catalogs carry no Koïnon world. The world is a separate content pack:
+The app bundle and the public catalogs carry no Koïnon world. Koïnon is two ordinary star packs in the library
+(Stjärnbibliotek…), replacing the 0.11–0.12 "Tillägg…" content pack:
+
+| Pack | Contents |
+|---|---|
+| `koinon` – Koïnon – stjärnkartan | The 356 chart stars with the world columns (`affiliation`, `colony_class`, `homeworld`, `description`) and `affiliation_colors`. Solen, α Centauri A/B and Tau Ceti keep their catalogue ids, so they annotate the base catalogue's stars instead of being added |
+| `koinon-slice` – handelsstråk och hemvärldar | The Gaia DR4 corridors, homeworld bubbles and homeworld skies (~351k stars) |
 
 | Part | Where |
 |---|---|
-| Pack contents | `koinon.json` (full chart, `chart_origin`), `nebulae.json` (with homeworld fields), `visibility.json` (homeworld magnitudes ≤ 6.5 by catalog id), `pack.json` |
-| Build | `scripts/build_koinon_pack.py <version>` from `Koinon-data` |
-| Release | `scripts/release_koinon.sh <version> --publish`: archive in `koinon-<version>`, `koinon-manifest.json` in `koinon-latest` |
-| App | `ContentPackStore` / `PackDownloader` (GalaxyCatalog), `PackUpdater` and "Tillägg…" (`PackUpdates.swift`); installed under `Application Support/Galaxy Simulator/Packs/koinon/<version>/` |
-| Development | `build_mac.sh` builds `builds/KoinonPack/dev` and sets the user default `GSPackDirectory-koinon` when `Koinon-data` is present |
+| Build | `tools/galaxy-pack/koinon_chart.py <version>` from `Koinon-data` → `builds/Library/private/koinon.gspack` |
+| Release | `scripts/release_library.sh --publish … builds/Library/private/koinon.gspack` (with the other extra packs) |
+| App | World tags in `MergedCatalog.worldTags`, shown by `WorldTags.swift`: inspector rows, labels (Visa världsnamn, ⇧⌘L), the homeworld list and the "Jämn täthet" centres. The old add-on copy (`Application Support/Galaxy Simulator/Packs/koinon`) is removed on launch and the library opens with a hint |
 | Guard | `scripts/package_app.sh` runs `scripts/check_public_bundle.sh` on the Release app before zipping |
 
 The 0.10.0 release zip was rebuilt on 2026-12-16 with the public layers (the first upload carried the private chart).

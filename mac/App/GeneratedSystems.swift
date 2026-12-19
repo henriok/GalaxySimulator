@@ -70,13 +70,13 @@ extension StarSystem {
         return result
     }
 
-    /// A star on its own, generated on demand for any catalog or Koinon star without known planets.
+    /// A star on its own, generated on demand for any catalog or pack star without known planets.
     /// No planets are invented; the UI says "Inga kända planeter".
-    static func starOnly(id: String, name: String, renderIndex: Int?, catalogId: String?, koinonId: String? = nil,
+    static func starOnly(id: String, name: String, renderIndex: Int?, catalogId: String?,
                          stellar: StellarParameters, positionLy: SIMD3<Double>) -> StarSystem {
         let star = Star(name: name, renderIndex: renderIndex, catalogId: catalogId, spectralClass: stellar.spectralClass,
                         teffK: stellar.teffK, radiusSolar: stellar.radiusSolar, luminositySolar: stellar.luminositySolar, color: nil,
-                        positionLy: [positionLy.x, positionLy.y, positionLy.z], massSolar: stellar.massSolar, koinonId: koinonId)
+                        positionLy: [positionLy.x, positionLy.y, positionLy.z], massSolar: stellar.massSolar)
         var result = StarSystem(id: id, name: name, star: star, planets: [])
         result.generated = true
         result.originLy = positionLy

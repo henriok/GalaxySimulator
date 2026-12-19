@@ -41,21 +41,6 @@ func skyStars(_ stars: [RenderStar], originLy: SIMD3<Double>, limit: Double = wo
     return result
 }
 
-/// Fictional Koinon chart stars (no catalog link) in the sky from `originLy`; their render index is
-/// encoded as -1 - (Koinon array index) so picking can tell them apart.
-func koinonSkyStars(_ stars: [KoinonStar], originLy: SIMD3<Double>, limit: Double = worldSkyMagnitudeLimit) -> [SkyStar] {
-    stars.enumerated().compactMap { index, star in
-        guard star.catalogLink == nil, let absolute = star.absMagV, star.positionLy.count == 3 else { return nil }
-        let offset = SIMD3(star.positionLy[0], star.positionLy[1], star.positionLy[2]) - originLy
-        let distance = simd_length(offset)
-        guard distance >= 0.01 else { return nil }
-        let magnitude = apparentMagnitude(absolute: absolute, distanceLy: distance)
-        guard magnitude <= limit else { return nil }
-        let color = star.teffK.map(blackbodyColor) ?? SIMD3(1, 1, 1)
-        return SkyStar(direction: offset / distance, magnitude: magnitude, color: color, renderIndex: -1 - index, distanceLy: distance)
-    }
-}
-
 /// A nebula as seen from a system: ICRS direction, angular semi-axis (rad) and catalog index.
 struct SkyNebula: Sendable {
     var direction: SIMD3<Double>
@@ -142,39 +127,39 @@ func pickSky(_ point: CGPoint, stars: [SkyStar], nebulae: [SkyNebula], projectio
 }
 
 /// What the cached sky-label candidates depend on.
-struct SkyLabelKey: Equatable { let system: String?; let sky: Int; let names: Int; let koinon: Int; let koinonHash: Int }
+struct SkyLabelKey: Equatable { let system: String?; let sky: Int; let names: Int; let world: Int; let worldHash: Int }
 
 /// A sky label: text, anchor point and the object it names.
-struct SkyLabel: Sendable { let text: String; let point: CGPoint; let rect: CGRect; let pick: SkyPick; let koinon: Bool }
+struct SkyLabel: Sendable { let text: String; let point: CGPoint; let rect: CGRect; let pick: SkyPick; let world: Bool }
 
-/// Names for the brighter named background stars (and Koinon names), brightest first, without overlaps.
-func skyLabels(stars: [SkyStar], names: [Int: String], koinonNames: [Int: String], projection: SkyProjection,
+/// Names for the brighter named background stars (and world names from star packs), brightest first, without overlaps.
+func skyLabels(stars: [SkyStar], names: [Int: String], worldNames: [Int: String], projection: SkyProjection,
                maxLabels: Int = 60) -> [SkyLabel] {
-    skyLabels(candidates: namedSkyStars(stars: stars, names: names, koinonNames: koinonNames),
-              names: names, koinonNames: koinonNames, projection: projection, maxLabels: maxLabels)
+    skyLabels(candidates: namedSkyStars(stars: stars, names: names, worldNames: worldNames),
+              names: names, worldNames: worldNames, projection: projection, maxLabels: maxLabels)
 }
 
 /// The named stars of a sky, brightest first: the expensive part of the labels (the whole sky is scanned and sorted).
-func namedSkyStars(stars: [SkyStar], names: [Int: String], koinonNames: [Int: String]) -> [SkyStar] {
-    stars.filter { names[$0.renderIndex] != nil || koinonNames[$0.renderIndex] != nil }
+func namedSkyStars(stars: [SkyStar], names: [Int: String], worldNames: [Int: String]) -> [SkyStar] {
+    stars.filter { names[$0.renderIndex] != nil || worldNames[$0.renderIndex] != nil }
         .sorted { $0.magnitude < $1.magnitude }
 }
 
 /// Places labels for precomputed candidates (see `namedSkyStars`); cheap enough to run every overlay tick.
-func skyLabels(candidates: [SkyStar], names: [Int: String], koinonNames: [Int: String], projection: SkyProjection,
+func skyLabels(candidates: [SkyStar], names: [Int: String], worldNames: [Int: String], projection: SkyProjection,
                maxLabels: Int = 60) -> [SkyLabel] {
     var labels: [SkyLabel] = []
     var occupied: [CGRect] = []
-    for star in candidates where star.magnitude <= min(projection.magnitudeLimit, 3.5) || koinonNames[star.renderIndex] != nil {
+    for star in candidates where star.magnitude <= min(projection.magnitudeLimit, 3.5) || worldNames[star.renderIndex] != nil {
         guard labels.count < maxLabels, let p = projection.project(star.direction) else { continue }
-        let koinon = names[star.renderIndex] == nil
-        let text = names[star.renderIndex] ?? koinonNames[star.renderIndex]!
+        let world = names[star.renderIndex] == nil
+        let text = names[star.renderIndex] ?? worldNames[star.renderIndex]!
         let width = Double(text.count) * 6.4 + 6
         let rect = CGRect(x: p.x + 6, y: p.y - 8, width: width, height: 15)
         guard rect.minX >= 0, rect.maxX <= projection.size.width, rect.minY >= 0, rect.maxY <= projection.size.height,
               !occupied.contains(where: { $0.intersects(rect) }) else { continue }
         occupied.append(rect)
-        labels.append(SkyLabel(text: text, point: p, rect: rect, pick: .star(star.renderIndex), koinon: koinon))
+        labels.append(SkyLabel(text: text, point: p, rect: rect, pick: .star(star.renderIndex), world: world))
     }
     return labels
 }

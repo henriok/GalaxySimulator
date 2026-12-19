@@ -77,23 +77,23 @@ func skySmoke(root: URL, catalog: Catalog) throws {
     // Galactic centre from Sol is Sgr A*; from Niva it is GC - Niva.
     let gc = galacticDirections(originLy: .zero).centre
     try require(simd_dot(gc, galacticCentre) > 0.99999, "Galactic centre from Sol")
-    let koinon = try loadKoinon(root, catalog)
-    if let niva = koinon.first(where: { $0.name == "Niva" }) {
-    let nivaPosition = SIMD3(niva.positionLy[0], niva.positionLy[1], niva.positionLy[2])
+    if let world = try loadWorld(catalog), let nivaIndex = world.index("Niva") {
+    let nivaPosition = world.merged.stars[nivaIndex].position
     let gcNiva = galacticDirections(originLy: nivaPosition).centre
     try require(abs(simd_length(gcNiva) - 1) < 1e-9 && simd_dot(gcNiva, simd_normalize(galacticCentrePositionLy - nivaPosition)) > 0.99999,
                 "Galactic centre from Niva")
-    // Niva's system from koinon.json, its sky from position_ly: Solen shows up in the direction of the Sun.
-    let nivaSystem = StarSystem.starOnly(id: "koinon-\(niva.id)", name: niva.name, renderIndex: nil, catalogId: nil, koinonId: niva.id,
-                                         stellar: StellarParameters(koinon: niva), positionLy: nivaPosition)
-    try require(nivaSystem.planets.isEmpty && abs(nivaSystem.star.teffK - (niva.teffK ?? 0)) < 1, "Niva system")
+    // Niva's system, generated from the pack's star; its sky shows Solen in the direction of the Sun.
+    let metadata = try world.merged.metadata(at: nivaIndex)!
+    let nivaSystem = StarSystem.starOnly(id: "named:Niva", name: "Niva", renderIndex: nivaIndex, catalogId: metadata.id,
+                                         stellar: StellarParameters(metadata: metadata), positionLy: nivaPosition)
+    try require(nivaSystem.planets.isEmpty && nivaSystem.star.teffK > 2000, "Niva system")
     let sunFromNiva = skyStars(catalog.stars, originLy: nivaPosition, limit: 30).first { $0.renderIndex == 0 }
     try require(sunFromNiva.map { simd_dot($0.direction, -simd_normalize(nivaPosition)) > 0.99999 } == true, "Solen direction from Niva")
-    } else { try require(!koinonPrivate, "Niva missing from the private chart") }
+    } else { try require(!koinonPrivate, "Niva missing from the Koinon pack") }
     // Nebula angular size = size / distance: halving the distance doubles the (small) angle.
     let a = nebulaAngularRadius(radiusLy: 1, distanceLy: 1000), b = nebulaAngularRadius(radiusLy: 1, distanceLy: 500)
     try require(abs(b / a - 2) < 1e-4 && abs(a - 0.001) < 1e-6, "Nebula angular size scaling")
-    if let orion = try NebulaCatalog.load(koinonLayer(root, "nebulae.json")).first(where: { $0.name.contains("Orion") }) {
+    if let orion = try NebulaCatalog.load(root.appendingPathComponent("mac/Catalog/nebulae.json")).first(where: { $0.name.contains("Orion") }) {
         let items = skyNebulae([orion], originLy: .zero) { _ in true }
         let near = skyNebulae([orion], originLy: SIMD3(orion.positionLy[0], orion.positionLy[1], orion.positionLy[2]) * 0.5) { _ in true }
         if let far = items.first, let close = near.first { try require(abs(close.angularRadius / far.angularRadius - 2) < 0.05, "Orion size from halfway") }
