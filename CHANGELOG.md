@@ -4,6 +4,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-20 (23)
+
 ### Added
 - Black holes in the system view, rendered by PlanetKit 0.10: open the system for a star in the "Svarta hål inom 5 kpc" pack and the dark companion is drawn with computed gravitational lensing, shadow and photon ring. X-ray binaries (Cyg X-1, V404 Cyg, A0620−00 and others) have an accretion disk, brighter and bluer on the approaching side; tight low-mass systems show the donor star filling its Roche lobe and a gas stream. The visible star orbits the hole on its real eccentric orbit (Gaia BH3 e = 0.73), following the app's clock, and is lensed into arcs when it passes behind. The lensed background is the app's own sky from that system: Milky Way, nebulae and catalog stars, with star names and clicks as in other views. The disk and the companion can be switched off, and the panel shows the hole's mass, Schwarzschild radius, period and separation.
 
@@ -235,7 +237,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/henriok/GalaxySimulator/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/henriok/GalaxySimulator/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/henriok/GalaxySimulator/compare/v0.12.3...v0.13.0
 [0.12.3]: https://github.com/henriok/GalaxySimulator/compare/v0.12.2...v0.12.3
