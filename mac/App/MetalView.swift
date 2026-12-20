@@ -44,11 +44,30 @@ final class StarMetalView: MTKView {
     }
     override func mouseMoved(with event: NSEvent) {
         let now = Date()
-        guard now.timeIntervalSince(lastHoverCheck) >= 0.05 else { return }
+        guard now.timeIntervalSince(lastHoverCheck) >= 0.05, let model else { return }
         lastHoverCheck = now
         let point = scenePoint(event)
-        model?.hover(hit(at: point), at: point)
+        // Labels are cheap and take priority; the star search scans the whole catalogue, so it runs off the main
+        // thread (latest pointer wins) and never blocks drawing.
+        if let label = sceneLabels(model: model, size: bounds.size).first(where: { $0.rect.contains(point) }) {
+            hoverSearch?.cancel(); model.hover(label.hit, at: point); return
+        }
+        hoverSearch?.cancel()
+        let stars = model.stars, filter = model.filter, camera = model.camera, size = bounds.size
+        let nebulae = model.nebulae, nebulaFilter = model.nebulaFilter
+        let start = CACurrentMediaTime()
+        hoverSearch = Task { [weak self] in
+            let hit = await Task.detached(priority: .userInitiated) { () -> SceneHit? in
+                if let star = nearestSceneStar(stars: stars, filter: filter, camera: camera, point: point, size: size) { return .star(star) }
+                return sceneNebula(nebulae: nebulae, filter: nebulaFilter, camera: camera, point: point, size: size).map(SceneHit.nebula)
+            }.value
+            guard !Task.isCancelled, let self, let model = self.model else { return }
+            if Self.logHover { FileHandle.standardError.write(Data("galaxy hover \(Int((CACurrentMediaTime() - start) * 1000)) ms\n".utf8)) }
+            model.hover(hit, at: point)
+        }
     }
+    private var hoverSearch: Task<Void, Never>?
+    private static let logHover = ProcessInfo.processInfo.environment["GALAXY_LOG_FPS"] == "1"
     override func mouseExited(with event: NSEvent) { model?.hover(nil) }
     override func resignFirstResponder() -> Bool { model?.hover(nil); return super.resignFirstResponder() }
     override var acceptsFirstResponder: Bool { true }

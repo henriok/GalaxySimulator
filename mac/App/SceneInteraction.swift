@@ -101,14 +101,43 @@ func sceneLabels(model: AppModel, size: CGSize) -> [SceneLabel] {
                 planetHosts: model.showPlanets ? model.planetSystems.map { ($0.renderIndex, $0.host) } : [])
 }
 
+/// Nearest visible star within 9 px of a screen point. Runs on every hover over millions of stars, so the
+/// screen-distance test comes first as three dot products (no projection, no filter), the filter only runs on
+/// the few stars near the pointer, and the catalogue is split across the cores.
 func nearestSceneStar(stars: [RenderStar], filter: SceneFilter, camera: OrbitCamera, point: CGPoint, size: CGSize) -> Int? {
-    var best: (Int, Double)?
-    for star in stars where filter.includes(star) {
-        guard let screen = camera.project(scenePosition(star), size: size) else { continue }
-        let distance = hypot(screen.x - point.x, screen.y - point.y)
-        if distance < 9 && distance < (best?.1 ?? 9) { best = (Int(star.index), distance) }
+    guard size.height > 0, !stars.isEmpty else { return nil }
+    let position = camera.position, f = camera.forward, r = camera.right, u = camera.up
+    let scale = Double(size.height) / (2 * tan(Double.pi / 6))
+    // Pointer offsets in the image plane at unit depth; a star at depth z is within 9 px when its offset from the
+    // pointer ray, (o·r − a z, o·u − b z), is shorter than 9 z / scale.
+    let a = (Double(point.x) - Double(size.width) / 2) / scale, b = -(Double(point.y) - Double(size.height) / 2) / scale
+    let k = 9 / scale
+    let chunks = min(max(ProcessInfo.processInfo.activeProcessorCount, 1), 16)
+    let chunkSize = (stars.count + chunks - 1) / chunks
+    var results = [(index: Int, distance: Double)?](repeating: nil, count: chunks)
+    stars.withUnsafeBufferPointer { all in
+        results.withUnsafeMutableBufferPointer { out in
+            DispatchQueue.concurrentPerform(iterations: chunks) { chunk in
+                var best: (Int, Double)?
+                let lower = chunk * chunkSize, upper = min(lower + chunkSize, all.count)
+                guard lower < upper else { return }
+                for i in lower..<upper {
+                    let star = all[i]
+                    let o = SIMD3(star.position.x, star.position.z, -star.position.y) - position
+                    let z = simd_dot(o, f)
+                    guard z > 0.001 else { continue }
+                    let dx = simd_dot(o, r) - a * z, dy = simd_dot(o, u) - b * z
+                    let limit = k * z
+                    guard dx * dx + dy * dy < limit * limit else { continue }
+                    let distance = (dx * dx + dy * dy).squareRoot() / z * scale
+                    guard distance < (best?.1 ?? 9), filter.includes(star) else { continue }
+                    best = (Int(star.index), distance)
+                }
+                out[chunk] = best.map { (index: $0.0, distance: $0.1) }
+            }
+        }
     }
-    return best?.0
+    return results.compactMap { $0 }.min { $0.distance < $1.distance }?.index
 }
 
 /// The nebula whose projected bounding sphere contains the point; the smallest (most specific) wins.
