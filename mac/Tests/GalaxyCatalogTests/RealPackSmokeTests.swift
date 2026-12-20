@@ -22,6 +22,33 @@ final class RealPackSmokeTests: XCTestCase {
         if let last = try merged.metadata(at: merged.stars.count - 1) { print("SMOKE last=\(last.name)") }
     }
 
+    /// Opt-in preservation regression against the rebuilt private slice and public starter/companion.
+    func testRealKoinonPreservation() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let catalog = env["GS_SMOKE_CATALOG"], let slice = env["GS_KOINON_SLICE"],
+              let companion = env["GS_KOINON_COMPANION"] else { throw XCTSkip("opt-in") }
+        let base = try Catalog(directory: URL(fileURLWithPath: catalog))
+        let pack = try StarPack(url: URL(fileURLWithPath: slice))
+        let local = try StarPack(url: URL(fileURLWithPath: companion))
+        XCTAssertEqual(pack.info.starCount, 352876)
+        let merged = try MergedCatalog(base: base, packs: [local, pack])
+        XCTAssertEqual(merged.layers.last?.newStars, 341847)
+        for (id, niva, origin) in [
+            ("sun", 12.587420689106839, "solar_reference"),
+            ("gaia-dr4-598180818531935232", 16.019477049445715, "dr4_nss_parallax"),
+            ("gaia-dr4-1000166358456525568", 15.28689224339292, "dr4_parallax")
+        ] {
+            let index = try XCTUnwrap(merged.renderIndices(ids: [id])[id])
+            let metadata = try XCTUnwrap(merged.metadata(at: index))
+            XCTAssertEqual(try XCTUnwrap(metadata.fields["apparent_mag_niva"].flatMap(Double.init)), niva, accuracy: 1e-12)
+            XCTAssertEqual(metadata.fields["distance_source"], origin)
+            XCTAssertEqual(metadata.id, id)
+        }
+        let sun = try XCTUnwrap(merged.search("Sun").first { $0.id == "sun" })
+        XCTAssertEqual(try XCTUnwrap(sun.fields["apparent_mag_niva"].flatMap(Double.init)), 12.587420689106839, accuracy: 1e-12)
+        XCTAssertTrue(sun.aliases.contains("Sun"))
+    }
+
     /// GS_SMOKE_LIBRARY=1: fetches the published library.json and installs its smallest pack through the app code.
     func testPublishedLibraryDownload() async throws {
         guard ProcessInfo.processInfo.environment["GS_SMOKE_LIBRARY"] == "1" else { throw XCTSkip("opt-in") }

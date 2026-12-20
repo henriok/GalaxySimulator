@@ -97,6 +97,20 @@ class PackWriter:
         self.nebula_count, self.nebula_ids = 0, set()
         self.nebula_kinds: dict[str, int] = {}
 
+    def annotate(self, star_id: str, fields: dict, aliases=(), render_flags: int = 0) -> None:
+        """Preserves arbitrary source fields (including nulls) without adding a render row.
+
+        Fields override inspector metadata of the same global ID in any earlier layer.
+        Alias priorities and source render flags are retained independently of render ownership.
+        """
+        self.db.execute("CREATE TABLE IF NOT EXISTS star_metadata "
+                        "(star_id TEXT PRIMARY KEY, fields_json TEXT NOT NULL, render_flags INTEGER NOT NULL)")
+        self.db.execute("CREATE TABLE IF NOT EXISTS metadata_aliases "
+                        "(star_id TEXT NOT NULL, alias TEXT NOT NULL, priority INTEGER NOT NULL)")
+        self.db.execute("INSERT INTO star_metadata VALUES (?,?,?)",
+                        (star_id, json.dumps(fields, ensure_ascii=False, allow_nan=False), render_flags))
+        self.db.executemany("INSERT INTO metadata_aliases VALUES (?,?,?)", [(star_id, a, p) for a, p in aliases])
+
     def add_nebula(self, nebula: dict) -> bool:
         """Adds one nebula (keys as NEBULA_COLUMNS; `aliases` a list); duplicate ids are skipped and return False."""
         nid = nebula["id"]
@@ -148,6 +162,9 @@ class PackWriter:
     def close(self) -> dict:
         if self.count == 0 and self.nebula_count == 0:
             raise ValueError("a pack needs at least one star or nebula")
+        if self.db.execute("SELECT 1 FROM sqlite_master WHERE name = 'star_metadata'").fetchone():
+            self.db.execute("CREATE INDEX metadata_aliases_star ON metadata_aliases(star_id, priority)")
+            self.db.execute("CREATE INDEX metadata_aliases_alias ON metadata_aliases(alias COLLATE NOCASE)")
         self.db.execute("CREATE INDEX aliases_alias ON aliases(alias COLLATE NOCASE)")
         self.db.execute("CREATE INDEX aliases_star ON aliases(star_id)")
         self.db.execute("CREATE INDEX stars_name ON stars(name COLLATE NOCASE)")
@@ -202,6 +219,19 @@ def verify(path: Path) -> dict:
             if db.execute(f"SELECT COUNT(*) FROM nebulae WHERE type NOT IN ({kinds}) OR size_x_ly <= 0 "
                           "OR size_y_ly <= 0 OR size_z_ly <= 0").fetchone()[0]:
                 raise ValueError("nebulae with unknown type or non-positive size")
+        if "star_metadata" in tables:
+            if "metadata_aliases" not in tables:
+                raise ValueError("metadata annotations lack aliases table")
+            annotation_count = db.execute("SELECT COUNT(*) FROM star_metadata").fetchone()[0]
+            if "metadata_count" in info and str(annotation_count) != info["metadata_count"]:
+                raise ValueError("metadata_count does not match annotations")
+            for sid, fields_json, flags in db.execute("SELECT star_id, fields_json, render_flags FROM star_metadata"):
+                fields = json.loads(fields_json)
+                if not isinstance(fields, dict) or fields.get("id", sid) != sid or not 0 <= flags <= 31:
+                    raise ValueError(f"invalid metadata annotation: {sid}")
+            if db.execute("SELECT COUNT(*) FROM metadata_aliases WHERE star_id NOT IN "
+                          "(SELECT star_id FROM star_metadata)").fetchone()[0]:
+                raise ValueError("orphan metadata aliases")
         if count == 0 and nebulae == 0:
             raise ValueError("pack has neither stars nor nebulae")
     return info

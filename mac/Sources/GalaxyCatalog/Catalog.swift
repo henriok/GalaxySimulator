@@ -63,6 +63,13 @@ public struct StarMetadata: Sendable {
         if (fields["visible_from"] ?? "").split(separator: ",").contains("sun") {
             parts.append(Double(fields["apparent_mag_sun"] ?? "").map { "Solen/Jorden (\(String(format: "%.1f", $0)) mag)" } ?? "Solen/Jorden")
         }
+        // Original Koïnon observer measurements remain useful without the old private base.
+        for (key, label) in [("niva", "Niva"), ("talashan", "Talashan"), ("kargavagga", "Kargavagga")]
+            where (fields["visible_from"] ?? "").split(separator: ",").contains(Substring(key)) {
+            if let magnitude = fields["apparent_mag_" + key].flatMap(Double.init) {
+                parts.append("\(label) (\(String(format: "%.1f", magnitude)) mag)")
+            }
+        }
         let pack = Self.packVisibility[id] ?? [:]
         for observer in Self.observers {
             guard let magnitude = pack[observer.key] else { continue }

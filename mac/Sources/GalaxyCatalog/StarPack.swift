@@ -116,6 +116,8 @@ public final class StarPack: @unchecked Sendable {
         }
         self.url = url
         database = handle
+        hasMetadata = try !Self.rows(handle, lock: lock,
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'star_metadata'", []).isEmpty
         info = try Info([:].merging(try Self.rows(handle, lock: lock, "SELECT key, value FROM info", []).compactMap { row in
             row["key"].flatMap { key in row["value"].map { (key, $0) } }
         }, uniquingKeysWith: { $1 }))
@@ -192,6 +194,36 @@ public final class StarPack: @unchecked Sendable {
         return result
     }
 
+    private let hasMetadata: Bool
+
+    /// Additive annotations can refer to stars owned by the base or a different pack.
+    public func metadataFlags() throws -> [String: UInt32] {
+        guard hasMetadata else { return [:] }
+        return Dictionary(uniqueKeysWithValues: try query("SELECT star_id, render_flags FROM star_metadata", []).compactMap {
+            guard let id = $0["star_id"], let flags = $0["render_flags"].flatMap(UInt32.init) else { return nil }
+            return (id, flags & 31)
+        })
+    }
+
+    /// Applies all source fields, including explicit nulls, without changing render ownership.
+    public func annotate(_ metadata: StarMetadata) throws -> StarMetadata {
+        guard hasMetadata, let json = try query("SELECT fields_json FROM star_metadata WHERE star_id = ?", [metadata.id])
+            .first?["fields_json"], let data = json.data(using: .utf8),
+              let values = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return metadata }
+        var fields = metadata.fields
+        for (key, value) in values {
+            if value is NSNull { fields.removeValue(forKey: key) }
+            else { fields[key] = String(describing: value) }
+        }
+        let aliases = try query("SELECT alias FROM metadata_aliases WHERE star_id = ? ORDER BY priority, alias", [metadata.id])
+            .compactMap { $0["alias"] }
+        let names = [fields["common_name"], fields["constellation_name"]].compactMap { $0 }.filter { !$0.isEmpty }
+        let name = Array(NSOrderedSet(array: names)).compactMap { $0 as? String }.joined(separator: " / ")
+        return StarMetadata(index: metadata.index, id: metadata.id,
+                            name: name.isEmpty ? fields["catalog_name"] ?? metadata.id : name,
+                            fields: fields, aliases: Array(NSOrderedSet(array: aliases + metadata.aliases)).compactMap { $0 as? String })
+    }
+
     /// Inspector metadata in the base catalogue's field names, so the existing UI shows pack stars unchanged.
     public func metadata(id: String, index: Int) throws -> StarMetadata? {
         guard var row = try query("SELECT * FROM stars WHERE id = ?", [id]).first else { return nil }
@@ -205,7 +237,7 @@ public final class StarPack: @unchecked Sendable {
         row["layer"] = info.title
         if let pc = row["distance_ly"].flatMap(Double.init) { row["distance_pc"] = String(pc / 3.261563777) }
         let name = row["name"].flatMap { $0.isEmpty ? nil : $0 } ?? row["catalog_name"] ?? id
-        return StarMetadata(index: index, id: id, name: name, fields: row, aliases: aliases)
+        return try annotate(StarMetadata(index: index, id: id, name: name, fields: row, aliases: aliases))
     }
 
     /// Ids of stars matching a name, catalogue name or alias (case-insensitive substring).
@@ -219,11 +251,23 @@ public final class StarPack: @unchecked Sendable {
         // Gaia ids: "Gaia DR4 123", "DR4 123" or the bare source id.
         let digits = text.split(separator: " ").last.map(String.init) ?? text
         let gaiaId = digits.allSatisfy(\.isNumber) && digits.count >= 6 ? "gaia-dr4-" + digits : ""
-        return try query("""
+        let annotationMatches: [String]
+        if hasMetadata {
+            annotationMatches = try query("""
+                SELECT star_id FROM star_metadata WHERE star_id = ?
+                  OR json_extract(fields_json, '$.common_name') LIKE ? ESCAPE '\\'
+                  OR json_extract(fields_json, '$.constellation_name') LIKE ? ESCAPE '\\'
+                  OR json_extract(fields_json, '$.catalog_name') LIKE ? ESCAPE '\\'
+                  OR star_id IN (SELECT star_id FROM metadata_aliases WHERE alias LIKE ? ESCAPE '\\')
+                ORDER BY star_id LIMIT ?
+                """, [gaiaId, like, like, like, like, String(limit)]).compactMap { $0["star_id"] }
+        } else { annotationMatches = [] }
+        let matches = try query("""
             SELECT id FROM stars WHERE id = ? OR name LIKE ? ESCAPE '\\' OR catalog_name LIKE ? ESCAPE '\\'
               OR id IN (SELECT star_id FROM aliases WHERE alias LIKE ? ESCAPE '\\')
             ORDER BY CASE WHEN name = ? COLLATE NOCASE THEN 0 ELSE 1 END, distance_ly LIMIT ?
             """, [gaiaId, like, like, like, text, String(limit)]).compactMap { $0["id"] }
+        return Array(NSOrderedSet(array: matches + annotationMatches)).compactMap { $0 as? String }.prefix(limit).map { $0 }
     }
 
     private func query(_ sql: String, _ arguments: [String]) throws -> [[String: String]] {

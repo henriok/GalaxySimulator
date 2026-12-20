@@ -46,7 +46,12 @@ out, repo, tag, files = Path(sys.argv[1]), sys.argv[2], sys.argv[3], [Path(f) fo
 index_path = out / "library.json"
 previous = {p["id"]: p for p in json.loads(index_path.read_text())["packs"]} if index_path.exists() else {}
 packs = []
+# Explicit extra files override the default pack with the same id (e.g. a rebuilt private slice).
+by_id = {}
 for file in files:
+    with sqlite3.connect(f"{file.resolve().as_uri()}?mode=ro", uri=True) as db:
+        by_id[dict(db.execute("SELECT key, value FROM info"))["id"]] = file
+for file in by_id.values():
     with sqlite3.connect(f"{file.resolve().as_uri()}?mode=ro", uri=True) as db:
         info = dict(db.execute("SELECT key, value FROM info"))
     name = f"{info['id']}-{info['version']}.gspack.aar"
@@ -67,7 +72,7 @@ for file in files:
         "maxDistanceLy": float(info["max_distance_ly"]),
         "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "url": url,
         # Nebula packs need the app that reads the nebulae table; older apps would show them as empty packs.
-        "minAppVersion": "0.14.0" if int(info.get("nebula_count", 0)) else "0.11.0", "archive": name, "uploaded": same,
+        "minAppVersion": "0.16.1" if info.get("metadata_schema") else ("0.14.0" if int(info.get("nebula_count", 0)) else "0.11.0"), "archive": name, "uploaded": same,
     })
     print(f"{info['id']:22} {int(info['star_count']):>9,} stars {int(info.get('nebula_count', 0)):>5} nebulae  {len(data)/1e6:7.1f} MB  {'(published)' if same else url}")
 index = {"schemaVersion": 1, "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

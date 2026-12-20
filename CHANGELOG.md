@@ -4,6 +4,14 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-20 (25)
+
+### Fixed
+- System view: with the habitable zone enabled, its planets are identified in the object list rather than with rings in the illustration.
+- Moons can hide the star in the planet and surface views; the same occlusion rule applies to all displayed moons.
+- Star close-up: the rendering explanation is in the help text instead of the information panel.
+- Koïnon – handelsstråk och hemvärldar: restored the 1,668 stars missing from the original catalogue. All original star metadata, alternative names and rendering flags are preserved, including stars shared with the starter catalogue or Solgrannskapet; the separate Koïnon world chart is unchanged.
+
 ## [0.16.0] - 2026-12-20 (24)
 
 ### Added
@@ -262,7 +270,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.16.1...HEAD
+[0.16.1]: https://github.com/henriok/GalaxySimulator/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/henriok/GalaxySimulator/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/henriok/GalaxySimulator/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/henriok/GalaxySimulator/compare/v0.13.0...v0.14.0

@@ -156,6 +156,55 @@ final class StarPackTests: XCTestCase {
         XCTAssertEqual(merged.layers.map(\.nebulaCount), [0, 2, 2])
     }
 
+    func testSourceAnnotationsOverrideEarlierOwnersWithoutDuplicates() throws {
+        let base = try Catalog(directory: repository.appendingPathComponent("mac/Catalog"))
+        let earlier = try makePack(id: "earlier", title: "Earlier", stars: [
+            ["id": "shared", "catalog_id": "gaia-dr4-1234567890123", "x_ly": 5, "y_ly": 0, "z_ly": 0]
+        ])
+        let url = try makePack(id: "annotations", title: "Annotations", stars: [
+            ["id": "other", "x_ly": 10, "y_ly": 0, "z_ly": 0]
+        ])
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+        process.arguments = ["-c", """
+            import sqlite3, json, sys
+            db = sqlite3.connect(sys.argv[1])
+            db.execute('CREATE TABLE star_metadata (star_id TEXT PRIMARY KEY, fields_json TEXT NOT NULL, render_flags INTEGER NOT NULL)')
+            db.execute('CREATE TABLE metadata_aliases (star_id TEXT, alias TEXT, priority INTEGER)')
+            for sid in ('sun', 'gaia-dr4-1234567890123'):
+                fields = dict(id=sid, common_name='Source name', apparent_mag_niva=5.125,
+                              visible_from='niva', mass_source='original', parallax_mas=None)
+                db.execute('INSERT INTO star_metadata VALUES (?,?,?)', (sid, json.dumps(fields), 16))
+                db.execute('INSERT INTO metadata_aliases VALUES (?,?,?)', (sid, 'Preserved alias', 2))
+            db.commit()
+            """, url.path]
+        try process.run(); process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 0)
+        let annotation = try StarPack(url: url)
+        let merged = try MergedCatalog(base: base, packs: [StarPack(url: earlier), annotation])
+        XCTAssertEqual(merged.stars.count, base.stars.count + 2)
+        for id in ["sun", "gaia-dr4-1234567890123"] {
+            let index = try XCTUnwrap(merged.renderIndices(ids: [id])[id])
+            let metadata = try XCTUnwrap(merged.metadata(at: index))
+            XCTAssertEqual(metadata.fields["mass_source"], "original")
+            XCTAssertEqual(metadata.fields["apparent_mag_niva"], "5.125")
+            XCTAssertNil(metadata.fields["parallax_mas"], "source null removes earlier inferred values")
+            XCTAssertTrue(metadata.aliases.contains("Preserved alias"))
+            XCTAssertEqual(metadata.visibleFromDescription, "Niva (5.1 mag)")
+            XCTAssertTrue(merged.stars[index].alwaysKept)
+        }
+        XCTAssertEqual(Set(try merged.search("Preserved alias").map(\.id)), ["sun", "gaia-dr4-1234567890123"])
+        XCTAssertEqual(Set(try merged.search("Source name").map(\.id)), ["sun", "gaia-dr4-1234567890123"])
+        XCTAssertTrue(try merged.search("Preserved alias", layers: 0b011).isEmpty)
+        XCTAssertTrue(try merged.search("%Source name").isEmpty, "SQL wildcards must be literal in annotation search")
+        XCTAssertEqual(try merged.search("Solen").first?.fields["mass_source"], "original")
+        // Flags also survive when the annotated star is supplied by a later pack.
+        let reversed = try MergedCatalog(base: base, packs: [annotation, StarPack(url: earlier)])
+        let index = try XCTUnwrap(reversed.renderIndices(ids: ["gaia-dr4-1234567890123"]).values.first)
+        XCTAssertTrue(reversed.stars[index].alwaysKept)
+        XCTAssertEqual(reversed.stars[index].position, SIMD3(5, 0, 0))
+    }
+
     func testRejectsOtherFiles() throws {
         let file = temporary.appendingPathComponent("bad.gspack")
         try Data("not a pack".utf8).write(to: file)

@@ -60,6 +60,12 @@ public final class MergedCatalog: @unchecked Sendable {
         gaiaIndex.reserveCapacity(ids.count)
         for (index, id) in ids.enumerated() { insert(id, Int32(index)) }
         for (offset, pack) in self.packs.enumerated() { try merge(pack, bit: offset + 1, packIndex: offset) }
+        // An annotation may target a later pack; apply flags after every render ID is indexed.
+        for pack in self.packs {
+            for (id, flags) in try pack.metadataFlags() {
+                if let index = lookup(id) { stars[index] = stars[index].with(flags: stars[index].flags | flags) }
+            }
+        }
     }
 
     private static func gaiaKey(_ id: String) -> UInt64? {
@@ -126,7 +132,10 @@ public final class MergedCatalog: @unchecked Sendable {
             let (pack, id) = appended[slot]
             metadata = try packs[pack].metadata(id: id, index: index)
         }
-        return metadata
+        guard var result = metadata else { return nil }
+        // First annotation wins, independently of which layer owns the render row.
+        for pack in packs.reversed() { result = try pack.annotate(result) }
+        return result
     }
 
     /// Titles of the layers a star belongs to (for the inspector).
@@ -146,7 +155,7 @@ public final class MergedCatalog: @unchecked Sendable {
     /// (bit 0 = base, bit k = the k-th pack), so hidden packs stay out of the results unless asked for.
     public func search(_ text: String, limit: Int = 20, layers: UInt32 = .max) throws -> [StarMetadata] {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return [] }
-        var results = layers & 1 != 0 ? try base.search(text, limit: limit) : []
+        var results = layers & 1 != 0 ? try base.search(text, limit: limit).compactMap { try metadata(at: $0.index) } : []
         var seen = Set(results.map(\.index))
         for (offset, pack) in packs.enumerated() where results.count < limit && layers & (1 << UInt32(offset + 1)) != 0 {
             for id in try pack.search(text, limit: limit) {
