@@ -52,8 +52,9 @@ final class StarSurfaceBridge {
     /// Draws the star into the view's pass. The app camera and PlanetKit's StarCamera use the same spherical
     /// convention (sin yaw cos pitch, sin pitch, cos yaw cos pitch), so yaw and pitch carry over unchanged.
     func encode(_ view: MTKView, command: MTLCommandBuffer, pass: MTLRenderPassDescriptor, system: StarSystem,
-                camera: WorldCamera, variabilityTime: Double, paused: Bool) -> Bool {
+                camera: WorldCamera, variabilityTime: Double, paused: Bool, realistic: Bool) -> Bool {
         guard let renderer = renderer(for: system) else { return false }
+        renderer.style = realistic ? .realistic : .cinematic
         renderer.camera.yaw = camera.yaw
         renderer.camera.pitch = camera.pitch
         renderer.camera.distanceRadii = min(StarCamera.distanceRange.upperBound, max(StarCamera.distanceRange.lowerBound, camera.radius))

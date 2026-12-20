@@ -27,6 +27,10 @@ final class WorldState {
     var showHabitableZone = UserDefaults.standard.bool(forKey: "GSShowHabitableZone") {
         didSet { UserDefaults.standard.set(showHabitableZone, forKey: "GSShowHabitableZone") }
     }
+    /// Star close-up: PlanetKit 0.14's cinematic look (default) or the physical, realistic one.
+    var realisticStar = UserDefaults.standard.bool(forKey: "GSRealisticStar") {
+        didSet { UserDefaults.standard.set(realisticStar, forKey: "GSRealisticStar") }
+    }
     /// Variable-star clock (wall seconds, stops while paused): one cycle per `displayCycleSeconds`, independent of the orbit clock.
     var variabilityTime = 0.0
     var selectedPlanet: String?

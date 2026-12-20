@@ -187,7 +187,8 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
                     encoder.endEncoding()
                     // On failure the ended pass has already cleared the frame to black.
                     _ = starSurface.encode(view, command: command, pass: pass, system: system, camera: world.camera,
-                                           variabilityTime: world.variabilityTime, paused: world.paused)
+                                           variabilityTime: world.variabilityTime, paused: world.paused,
+                                           realistic: world.realisticStar)
                     command.present(drawable)
                     command.commit()
                     return

@@ -52,6 +52,12 @@ struct WorldOverlay: View {
                             .font(.caption).padding(.horizontal, 10).padding(.vertical, 5)
                             .background(.ultraThinMaterial, in: Capsule())
                         systemToggles
+                    } else if case .star = world.level {
+                        Picker("Stil", selection: Binding(get: { world.realisticStar }, set: { world.realisticStar = $0 })) {
+                            Text("Filmisk").tag(false)
+                            Text("Realistisk").tag(true)
+                        }
+                        .pickerStyle(.segmented).labelsHidden().frame(width: 200).font(.caption)
                     }
                     skyToggles
                 }.padding(16)

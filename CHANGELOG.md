@@ -10,9 +10,10 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - Asteroid belts and debris disks (PlanetKit 0.12): Solsystemet has the main belt with its Kirkwood gaps and the Kuiper belt; Vega, Fomalhaut, β Pictoris and ε Eridani have their observed disks. The particles move on Kepler orbits with the app's clock. "Visa bälten och stoftskivor" switches them off.
 - Habitable zone: "Visa livszon" in the system view draws the zone where liquid water is possible (Kopparapu et al. 2014), warm to cool from the inner to the outer edge. Planets inside it get a green ring, and the planet panel says whether a planet is in the zone.
 - Star close-up (PlanetKit 0.11): double-click the star in the system view, or "Zooma in till …" in its panel, to see its surface up close: granulation, sunspot groups in belts that follow the activity cycle, faculae, differential rotation, flares, prominences, chromosphere and corona. Hot stars have a smooth surface, giants a few huge convection cells, and red dwarfs frequent flares. Variable stars pulsate in step with the light curve in the panel, and eclipsing binaries show their companion. Drag to rotate, scroll down to the photosphere or out to go back.
+- Star close-up styles (PlanetKit 0.14): "Filmisk" (default) with churning plasma, a burning limb, flame tongues riding in and out with the rotation and explosive flares; "Realistisk" keeps the physical telescope look. Prominences are now 3D loops anchored on the surface, glowing above the limb and dark filaments in front of the disc. The choice is remembered.
 
 ### Changed
-- PlanetKit 0.13.0 (was 0.10.0).
+- PlanetKit 0.14.0 (was 0.10.0).
 - The world views' clock shows elapsed time from time index 0 ("0 år 0 mån 0 d 00:00") instead of a calendar date. The date was never a real one: the clock started at 1 January 2001 while the planets' starting positions are only approximate. A year is 365.25 days and a month a twelfth of a year.
 
 ### Fixed

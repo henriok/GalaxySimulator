@@ -199,7 +199,9 @@ struct StarInfoPanel: View {
                         Text(note).font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Text("Renderat av PlanetKit. Ytans mönster är typiska för stjärnans temperatur och storlek, inte observerade; fläckar och utbrott är slumpade ur stjärnans namn, så de blir desamma varje gång. Rotation och utbrott är kraftigt uppsnabbade.")
+                Text(model.world.realisticStar
+                     ? "Renderat av PlanetKit i realistisk stil: randfördunkling, granulation och fläckar som en teleskopbild. Ytans mönster är typiska för stjärnans temperatur och storlek, inte observerade; fläckar och utbrott är slumpade ur stjärnans namn, så de blir desamma varje gång. Rotation och utbrott är kraftigt uppsnabbade."
+                     : "Renderat av PlanetKit i filmisk stil: plasma, flammor och utbrott är kraftigt överdrivna för dramatikens skull. Välj Realistisk för en mer fysikalisk bild. Ljusstyrkan följer ändå stjärnans variation, och rotation och utbrott är kraftigt uppsnabbade.")
                     .font(.caption2).foregroundStyle(.secondary)
             }.padding(16)
         }

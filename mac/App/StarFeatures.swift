@@ -134,7 +134,7 @@ enum StarFeatures {
                     : "Ibland blixtrar en fläckgrupp till när magnetfältet kopplas om."))
             }
             if s.prominenceCount > 0 {
-                notes.append(("Protuberanser och kromosfär", "Glödande vätgasbågar längs magnetfältet vid randen, och en tunn röd kromosfär (H-alfa) precis utanför fotosfären."))
+                notes.append(("Protuberanser och kromosfär", "Gasbågar i 3D längs magnetfältet, förankrade i fläckbältena och kring polerna, som följer stjärnans rotation. Vid randen lyser de i H-alfa; framför skivan syns de som mörka filament. Precis utanför fotosfären ligger en tunn röd kromosfär."))
             }
         } else {
             notes.append(("Strålningszon ända ut", "Heta stjärnor saknar yttre konvektionszon, så ytan är jämn: ingen granulation, inga fläckar eller utbrott. De roterar ofta snabbt."))
