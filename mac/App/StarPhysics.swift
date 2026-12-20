@@ -108,6 +108,22 @@ func blackbodyColor(teffK: Double) -> SIMD3<Float> {
     return linear / max(linear.max(), 1e-6)
 }
 
+/// The colour a star is *shown* in (disc, glow, companion), matching PlanetKit 0.14.1's `StarColor.display(kelvin:)`
+/// so the system view and PlanetKit's close-ups agree: the normalised sRGB blackbody raised to 5 (2.2 for hot,
+/// bluish stars), which pushes the pale hue towards the spectral-class colours. Lighting keeps `blackbodyColor`.
+/// Mirrored because PlanetKit keeps `StarColor` internal.
+func starDisplayColor(teffK: Double) -> SIMD3<Float> {
+    let t = min(max(teffK, 1000), 40_000) / 100
+    let r = t <= 66 ? 255 : 329.7 * pow(t - 60, -0.1332)
+    let g = t <= 66 ? 99.47 * log(t) - 161.12 : 288.12 * pow(t - 60, -0.0755)
+    let b = t >= 66 ? 255 : t <= 19 ? 0 : 138.52 * log(t - 10) - 305.04
+    var c = SIMD3<Double>(r, g, b).clamped(lowerBound: .zero, upperBound: SIMD3(repeating: 255)) / 255
+    c /= max(c.max(), 0.001)
+    let e = c.z > c.x ? 2.2 : 5.0
+    let tint = SIMD3<Float>(Float(pow(c.x, e)), Float(pow(c.y, e)), Float(pow(c.z, e)))
+    return tint / max(tint.max(), 0.001)
+}
+
 /// Angular radius (radians) of a star of `radiusSolar` seen from `distanceAu`: atan(R / d).
 func stellarAngularRadius(radiusSolar: Double, distanceAu: Double) -> Double {
     atan(radiusSolar * solarRadiusAu / max(distanceAu, 1e-6))
