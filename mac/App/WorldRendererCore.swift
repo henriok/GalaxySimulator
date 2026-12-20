@@ -20,6 +20,8 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     var planetKit: PlanetKitBridge?
     var blackHoles: BlackHoleBridge?
     let skyCube = SkyCubeCache()
+    /// Orbit line points of the displayed system (see `drawSystem`).
+    var orbitCache: (id: String, points: [[SIMD4<Float>]]) = ("", [])
 
     init(view: MTKView, model: AppModel, world: WorldState) throws {
         guard let device = view.device, let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary() else {
@@ -181,14 +183,17 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         let starColor = system.star.lightColor
         var uniforms = worldUniforms(f, camera: camera, light: .zero, lightRadius: 1, lightColor: starColor, ambient: 0.025, exposure: 1)
         setWorld(f, &uniforms)
-        // Orbits.
+        // Orbits: they only depend on the system, so the line points are built once per system.
         f.encoder.setRenderPipelineState(pipelines.line)
         f.encoder.setDepthStencilState(pipelines.depthRead)
-        for planet in system.planets {
-            var points: [SIMD4<Float>] = (0...160).map { i in
-                let p = orbitPoint(planet, innermost: system.innermostAu, fraction: Double(i) / 160)
-                return SIMD4(SIMD3<Float>(p), 1)
-            }
+        let innermost = system.innermostAu
+        if orbitCache.id != system.id {
+            orbitCache = (system.id, system.planets.map { planet in
+                (0...160).map { i in SIMD4(SIMD3<Float>(orbitPoint(planet, innermost: innermost, fraction: Double(i) / 160)), 1) }
+            })
+        }
+        for (index, planet) in system.planets.enumerated() where index < orbitCache.points.count {
+            var points = orbitCache.points[index]
             let selected = planet.id == world.selectedPlanet || planet.id == world.hoveredPlanet
             var color = selected ? SIMD4<Float>(1, 0.85, 0.4, 0.9) : SIMD4<Float>(0.45, 0.65, 1, 0.35)
             f.encoder.setVertexBytes(&points, length: MemoryLayout<SIMD4<Float>>.stride * points.count, index: 0)
@@ -206,7 +211,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         drawMesh(f, meshes.sphere, object: &star, pipeline: pipelines.planet)
         // Planets with their tilt, spin, rings and moons.
         for planet in system.planets {
-            let center = SIMD3<Float>(schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days))
+            let center = SIMD3<Float>(schematicPlanetPosition(planet, innermost: innermost, days: world.days))
             let radius = Float(SchematicScale.planetRadius(earthRadii: planet.radiusEarth))
             let summary = PlanetKitBridge.handles(planet) ? planetKit?.summaryTexture(for: planet, system: system) : nil
             drawBody(f, planet: planet, systemID: system.id, center: center, radius: radius, detail: 5, uniforms: &uniforms, moons: true,

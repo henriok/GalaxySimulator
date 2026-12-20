@@ -66,18 +66,25 @@ func keplerPosition(meanAnomaly: Double, eccentricity e: Double) -> SIMD2<Double
     return SIMD2(cos(E) - e, sqrt(1 - e * e) * sin(E))
 }
 
-/// Schematic world position of a planet at `days` since the epoch.
+/// Schematic world position of a planet at `days` since the epoch. The true distance from the star is compressed at
+/// each point (not the semi-major axis), so eccentric orbits keep the right order: Pluto's perihelion (29.7 AU) stays
+/// outside Uranus and just inside Neptune, as in reality.
 func schematicPlanetPosition(_ planet: Planet, innermost: Double, days: Double) -> SIMD3<Double> {
     let mean = (planet.meanAnomalyDeg ?? 0) * .pi / 180 + 2 * .pi * days / planet.periodDays
     let p = keplerPosition(meanAnomaly: mean.truncatingRemainder(dividingBy: 2 * .pi), eccentricity: planet.eccentricity)
-    let r = SchematicScale.orbitRadius(au: planet.semiMajorAxisAu, innermost: innermost)
+    let distance = max(simd_length(p), 1e-9)
+    let r = SchematicScale.orbitRadius(au: planet.semiMajorAxisAu * distance, innermost: innermost) / distance
     let inclination = planet.inclinationDeg * .pi / 180
     // Prograde (counter-clockwise seen from +Y): x = cos, z = -sin.
     return SIMD3(p.x * r, -p.y * r * sin(inclination), -p.y * r * cos(inclination))
 }
 
 extension StarSystem {
-    var innermostAu: Double { planets.map(\.semiMajorAxisAu).min() ?? 1 }
+    var innermostAu: Double {
+        var smallest = Double.infinity
+        for index in planets.indices { smallest = min(smallest, planets[index].semiMajorAxisAu) }
+        return smallest.isFinite ? smallest : 1
+    }
 }
 
 /// ICRS unit vector for right ascension / declination (degrees). Same axes as RenderStar.position.
