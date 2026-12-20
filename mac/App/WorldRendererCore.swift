@@ -19,6 +19,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     private var startTime = Date()
     var planetKit: PlanetKitBridge?
     var blackHoles: BlackHoleBridge?
+    let skyCube = SkyCubeCache()
 
     init(view: MTKView, model: AppModel, world: WorldState) throws {
         guard let device = view.device, let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary() else {
@@ -108,14 +109,16 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
             case .system:
                 if let info = system.blackHole, let blackHoles {
                     encoder.endEncoding()
-                    // PlanetKit draws its own (lensed) sky here, so there are no app sky labels or picks to place.
-                    world.skyProjection = nil
+                    let sky = bakeBlackHoleSky(view: view, command: command, system: system)
                     if blackHoles.encode(view, command: command, pass: pass, system: system, info: info, camera: world.camera,
-                                         days: world.days, showDisk: world.showAccretionDisk, showCompanion: world.showCompanion) {
+                                         days: world.days, showDisk: world.showAccretionDisk, showCompanion: world.showCompanion,
+                                         sky: sky) {
+                        publishBlackHoleSkyProjection(frame, bridge: blackHoles, drawableSize: view.drawableSize)
                         command.present(drawable)
                         command.commit()
                         return
                     }
+                    world.skyProjection = nil
                     // Fallback: a fresh encoder for the schematic system.
                     pass.colorAttachments[0].loadAction = .clear
                     guard let retry = command.makeRenderCommandEncoder(descriptor: pass) else { return }
