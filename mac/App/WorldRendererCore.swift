@@ -21,6 +21,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     private var startTime = Date()
     var planetKit: PlanetKitBridge?
     var blackHoles: BlackHoleBridge?
+    var starSurface: StarSurfaceBridge?
     let skyCube = SkyCubeCache()
     /// Orbit line points of the displayed system (see `drawSystem`).
     var orbitCache: (id: String, points: [[SIMD4<Float>]]) = ("", [])
@@ -39,6 +40,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         super.init()
         planetKit = PlanetKitBridge(device: device, view: view)
         blackHoles = BlackHoleBridge(device: device, view: view)
+        starSurface = StarSurfaceBridge(device: device, view: view)
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
@@ -178,6 +180,18 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
                     return
                 }
                 drawSurface(frame, system: system, planet: planet)
+            case .star:
+                // PlanetKit's close-up star fills the frame (corona to the edges); no app sky behind it.
+                world.skyProjection = nil
+                if let starSurface {
+                    encoder.endEncoding()
+                    // On failure the ended pass has already cleared the frame to black.
+                    _ = starSurface.encode(view, command: command, pass: pass, system: system, camera: world.camera,
+                                           variabilityTime: world.variabilityTime, paused: world.paused)
+                    command.present(drawable)
+                    command.commit()
+                    return
+                }
             case .galaxy: break
             }
         }
@@ -197,10 +211,9 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
                       viewport: SIMD4(Float(f.size.width) * f.scale, Float(f.size.height) * f.scale, f.scale, exposure))
     }
 
-    /// Schematic star radius in the system view (world units): relative to the radius, compressed
-    /// (Solen 1, a late M dwarf ~0.55, a giant up to 3). Labelled "ej skalenligt".
+    /// Schematic star radius in the system view (world units), see `SchematicScale.starRadius`.
     static func schematicStarRadius(_ star: StarSystem.Star) -> Float {
-        Float(min(max(pow(max(star.radiusSolar, 0.01), 0.25), 0.45), 3))
+        Float(SchematicScale.starRadius(radiusSolar: star.radiusSolar))
     }
 
     // MARK: System view

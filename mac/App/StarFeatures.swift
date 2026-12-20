@@ -115,4 +115,31 @@ enum StarFeatures {
             "En följeslagare passerar framför stjärnan en gång per varv, så ljuset dyker regelbundet."
         }
     }
+
+    /// What the close-up shows for this surface (PlanetKit's StarSurface), as titled notes for the star panel.
+    static func surfaceNotes(_ s: StarSurface, radiusSolar: Double) -> [(String, String)] {
+        var notes: [(String, String)] = []
+        if s.convective {
+            notes.append(("Granulation", radiusSolar > 5
+                ? "Konvektionsceller: het gas stiger i cellernas mitt och sjunker i de mörka kanterna. Hos en jätte är cellerna jättelika, bara ett fåtal över hela skivan."
+                : "Konvektionsceller, ungefär 1 000 km stora på Solen: het gas stiger i mitten och sjunker i de mörka kanterna."))
+            if s.spotGroupCount > 0 {
+                let latitude = Int((s.spotLatitudeRadians * 180 / .pi).rounded())
+                notes.append(("Solfläckar", "\(s.spotGroupCount) fläckgrupper i bälten kring \(latitude)° latitud. Fläckarna är svalare områden där magnetfältet hindrar konvektionen. De ligger i par lutade mot ekvatorn (Joys lag) och vandrar mot ekvatorn under cykeln (Spörers lag). Vid randen syns ljusa faculae."))
+            }
+            notes.append(("Differentiell rotation", "Ekvatorn roterar snabbare än polerna (\(Int((s.differentialRotation * 100).rounded())) % långsammare vid polen), så fläckarna glider isär med tiden."))
+            if s.flareRate > 0 {
+                notes.append(("Utbrott", s.flareRate >= 2
+                    ? "En aktiv röd dvärg: korta, kraftiga utbrott nära fläckgrupperna, flera i minuten här."
+                    : "Ibland blixtrar en fläckgrupp till när magnetfältet kopplas om."))
+            }
+            if s.prominenceCount > 0 {
+                notes.append(("Protuberanser och kromosfär", "Glödande vätgasbågar längs magnetfältet vid randen, och en tunn röd kromosfär (H-alfa) precis utanför fotosfären."))
+            }
+        } else {
+            notes.append(("Strålningszon ända ut", "Heta stjärnor saknar yttre konvektionszon, så ytan är jämn: ingen granulation, inga fläckar eller utbrott. De roterar ofta snabbt."))
+        }
+        notes.append(("Korona", "Den heta, tunna yttre atmosfären, med strålar längs ekvatorn och plymer vid polerna."))
+        return notes
+    }
 }

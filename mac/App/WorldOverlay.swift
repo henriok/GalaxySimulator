@@ -23,6 +23,7 @@ struct WorldBreadcrumb: View {
         var result: [(String, WorldLevel)] = [("Galax", .galaxy)]
         guard let system = world.currentSystem else { return result }
         result.append((system.name, .system(system.id)))
+        if case .star = world.level { result.append((system.star.name, world.level)) }
         if let planet = world.currentPlanet, let p = world.level.planetID {
             result.append((planet.name, .planet(system.id, p)))
             if case .surface = world.level { result.append(("Ytan", world.level)) }
@@ -116,6 +117,7 @@ struct WorldOverlay: View {
     private var helpText: String {
         switch model.world.level {
         case .system: "Dra: rotera · Skift-dra: panorera · Rulla: zooma · Klicka: välj planet eller stjärna · Dubbelklicka: åk dit · Esc: tillbaka"
+        case .star: "Dra: rotera · Rulla: zooma (ut: tillbaka till systemet) · Esc: tillbaka"
         case .planet: "Dra: rotera · Rulla: zooma (in till ytan) · Klicka på en stjärna: info · Dubbelklicka: landa där · Esc: tillbaka"
         case .surface: "Dra: titta runt · Rulla: synfält (ut: lämna ytan) · Klicka på en stjärna: info · Esc: tillbaka"
         case .galaxy: ""
@@ -182,6 +184,9 @@ struct WorldOverlay: View {
         case .planet:
             guard let system = world.currentSystem, let planet = world.currentPlanet else { return nil }
             return AnyView(PlanetInfoPanel(model: model, system: system, planet: planet))
+        case .star:
+            guard let system = world.currentSystem else { return nil }
+            return AnyView(StarInfoPanel(model: model, system: system))
         default: return nil
         }
     }

@@ -193,11 +193,13 @@ final class AppModel {
             guard path.count == 2, let index = Int(path[0]), let id = await ensureSystem(renderIndex: index) else { return nil }
             return parts[0] == "planet" ? .planet(id, path[1]) : .surface(id, path[1])
         }
-        if parts.count == 3, parts[0] == "system" {
-            if parts[1] == "star", let index = Int(parts[2]) { return await ensureSystem(renderIndex: index).map(WorldLevel.system) }
+        if parts.count == 3, parts[0] == "system" || parts[0] == "star" {
+            let star = parts[0] == "star"
+            func wrap(_ id: String) -> WorldLevel { star ? .star(id) : .system(id) }
+            if parts[1] == "star", let index = Int(parts[2]) { return await ensureSystem(renderIndex: index).map(wrap) }
             // A star by name, from the base catalogue or a loaded pack (e.g. system:named:Niva with the Koïnon pack).
             if parts[1] == "named", let hit = try? await service.search(parts[2]).first {
-                return await ensureSystem(renderIndex: hit.index).map(WorldLevel.system)
+                return await ensureSystem(renderIndex: hit.index).map(wrap)
             }
         }
         return WorldLevel(argument: argument)
@@ -250,7 +252,8 @@ final class AppModel {
         world.level = level; world.displayed = level
         world.speed = WorldState.defaultSpeed(level)
         if let system = world.system(level.systemID) {
-            world.camera = level.depth == 1 ? world.systemCamera(system) : world.planetCamera(level)
+            world.camera = level.isStar ? world.starCamera(system)
+                : level.depth == 1 ? world.systemCamera(system) : world.planetCamera(level)
             world.selectedPlanet = level.planetID
         }
     }

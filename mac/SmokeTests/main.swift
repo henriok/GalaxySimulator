@@ -206,6 +206,13 @@ func starFeatureSmoke() throws {
     try require(StarFeatures.variability(aliases: ["Gaia DR4 1", "V* del Cep"])?.kind == .cepheid, "δ Cephei is a Cepheid")
     try require(StarFeatures.variability(aliases: ["Sheliak"])?.hasCompanion == true, "β Lyrae has a drawn companion")
     try require(StarFeatures.variability(aliases: ["Vega", "* alf Lyr"]) == nil, "Vega is steady")
+    // Star close-up level: parsed from the launch argument, sits beside the planet level under the system.
+    try require(WorldLevel(argument: "star:sol") == .star("sol") && WorldLevel.star("sol").parent == .system("sol")
+                && WorldLevel.star("sol").depth == 2 && WorldLevel.star("sol").planetID == nil, "star level")
+    let sunNotes = StarFeatures.surfaceNotes(.typical(temperatureK: 5772), radiusSolar: 1).map(\.0)
+    let vegaNotes = StarFeatures.surfaceNotes(.typical(temperatureK: 9600, radiusSolar: 2.4), radiusSolar: 2.4).map(\.0)
+    try require(sunNotes.contains("Solfläckar") && !vegaNotes.contains("Solfläckar") && vegaNotes.contains("Strålningszon ända ut"),
+                "surface notes follow convection")
     try require(StarFeatures.belts(aliases: ["* alf Lyr"]).first?.id == "vega-disk", "Vega's debris disk")
     for (alias, v) in StarFeatures.variables {
         try require(v.periodDays > 0 && v.amplitudeMag >= 0 && (v.kind != .eclipsing || v.primaryDepth > 0), "variability of \(alias)")

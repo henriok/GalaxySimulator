@@ -111,6 +111,10 @@ struct SystemInfoPanel: View {
             Text(system.name).font(.title3.bold())
             Text([system.star.name, system.star.spectralClass].compactMap { $0 }.joined(separator: " · ")).foregroundStyle(.secondary)
             Text(starSummary).font(.caption).foregroundStyle(.secondary)
+            if system.blackHole == nil {
+                Button("Zooma in till \(system.star.name)") { model.world.go(to: .star(system.id), app: model) }
+                    .disabled(model.world.isTransitioning)
+            }
             if let variable = system.variability { VariableStarSection(model: model, variable: variable) }
             if !system.belts.isEmpty {
                 Text(system.belts.map { "\(beltTitle($0)) \($0.innerAU.formatted(.number.precision(.significantDigits(1...3))))–\($0.outerAU.formatted(.number.precision(.significantDigits(1...3)))) AE" }
@@ -171,6 +175,36 @@ struct SystemInfoPanel: View {
     private var starSummary: String {
         let short = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...3))
         return "\(Int(system.star.teffK.rounded())) K · \(system.star.radiusSolar.formatted(short)) solradier · \(system.star.luminositySolar.formatted(short)) solluminositeter"
+    }
+}
+
+/// Star close-up (PlanetKit's StarSurfaceRenderer): what the surface shows and why, for this star's type.
+struct StarInfoPanel: View {
+    let model: AppModel
+    let system: StarSystem
+    var body: some View {
+        let surface = StarSurfaceBridge.surface(system)
+        let short = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...3))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(system.star.name).font(.title3.bold())
+                Text([system.star.spectralClass, "\(Int(system.star.teffK.rounded())) K",
+                      "\(system.star.radiusSolar.formatted(short)) solradier"].compactMap { $0 }.joined(separator: " · "))
+                    .foregroundStyle(.secondary)
+                if let variable = system.variability { VariableStarSection(model: model, variable: variable) }
+                Divider()
+                ForEach(StarFeatures.surfaceNotes(surface, radiusSolar: system.star.radiusSolar), id: \.0) { title, note in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.callout.bold())
+                        Text(note).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Text("Renderat av PlanetKit. Ytans mönster är typiska för stjärnans temperatur och storlek, inte observerade; fläckar och utbrott är slumpade ur stjärnans namn, så de blir desamma varje gång. Rotation och utbrott är kraftigt uppsnabbade.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }.padding(16)
+        }
+        .frame(maxHeight: 560)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
     }
 }
 

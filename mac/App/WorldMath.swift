@@ -14,27 +14,29 @@ func elapsedTimeText(days: Double) -> String {
     return "\(sign)\(years) år \(months) mån \(dayCount) d " + String(format: "%02d:%02d", hours, minutes)
 }
 
-/// The view hierarchy: Galax › Stjärnsystem › Planet › Ytan.
+/// The view hierarchy: Galax › Stjärnsystem › Planet › Ytan, and Galax › Stjärnsystem › Stjärnan (close-up of the star).
 enum WorldLevel: Equatable, Sendable {
     case galaxy
     case system(String)
     case planet(String, String)
     case surface(String, String)
+    case star(String)
 
     var depth: Int {
-        switch self { case .galaxy: 0; case .system: 1; case .planet: 2; case .surface: 3 }
+        switch self { case .galaxy: 0; case .system: 1; case .planet, .star: 2; case .surface: 3 }
     }
     var systemID: String? {
-        switch self { case .galaxy: nil; case .system(let s), .planet(let s, _), .surface(let s, _): s }
+        switch self { case .galaxy: nil; case .system(let s), .planet(let s, _), .surface(let s, _), .star(let s): s }
     }
     var planetID: String? {
         switch self { case .planet(_, let p), .surface(_, let p): p; default: nil }
     }
+    var isStar: Bool { if case .star = self { true } else { false } }
     /// One step up the hierarchy.
     var parent: WorldLevel {
         switch self {
         case .galaxy, .system: .galaxy
-        case .planet(let s, _): .system(s)
+        case .planet(let s, _), .star(let s): .system(s)
         case .surface(let s, let p): .planet(s, p)
         }
     }
@@ -49,6 +51,7 @@ enum WorldLevel: Equatable, Sendable {
         case ("system", 1...): self = .system(path[0])
         case ("planet", 2...): self = .planet(path[0], path[1])
         case ("surface", 2...): self = .surface(path[0], path[1])
+        case ("star", 1...): self = .star(path[0])
         default: return nil
         }
     }
@@ -56,6 +59,11 @@ enum WorldLevel: Equatable, Sendable {
 
 /// Schematic ("ej skalenligt") scales for the system view. World units: the star's displayed radius is 1.
 enum SchematicScale {
+    /// Schematic star radius in the system view (world units): relative to the radius, compressed
+    /// (Solen 1, a late M dwarf ~0.55, a giant up to 3). Labelled "ej skalenligt".
+    static func starRadius(radiusSolar: Double) -> Double {
+        min(max(pow(max(radiusSolar, 0.01), 0.25), 0.45), 3)
+    }
     /// Logarithmically compressed orbital radius relative to the innermost planet: the order and the
     /// inner/outer contrast survive without the empty space (Merkurius 7, Jorden 10, Neptunus 28 star radii).
     static func orbitRadius(au: Double, innermost: Double) -> Double {
@@ -176,7 +184,7 @@ func planetPoleICRS(_ planet: Planet) -> SIMD3<Double> {
 
 extension WorldLevel {
     /// Key for per-level settings that do not depend on which system or planet (time speed).
-    var speedKey: Int { switch self { case .galaxy, .system: 0; case .planet: 1; case .surface: 2 } }
+    var speedKey: Int { switch self { case .galaxy, .system: 0; case .planet: 1; case .surface: 2; case .star: 3 } }
 }
 
 /// Orbit angle (radians) of a planet's moon at `days`: Kepler period from the distance and the planet's mass.

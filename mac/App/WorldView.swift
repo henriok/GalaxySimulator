@@ -35,6 +35,13 @@ final class WorldMetalView: MTKView {
         }
         return best?.0
     }
+    /// Whether a screen point is on the star (with a margin) in the system view.
+    func pickStar(at point: CGPoint) -> Bool {
+        guard let world, case .system = world.level, let system = world.currentSystem, system.blackHole == nil,
+              let screen = world.camera.project(.zero, size: bounds.size) else { return false }
+        let r = world.camera.projectedRadius(.zero, radius: Double(WorldRenderer.schematicStarRadius(system.star)), size: bounds.size)
+        return hypot(screen.x - point.x, screen.y - point.y) < max(14, r * 1.3)
+    }
 
     override func mouseDown(with event: NSEvent) {
         dragged = false
@@ -44,6 +51,7 @@ final class WorldMetalView: MTKView {
             switch world.level {
             case .system(let s):
                 if let id = pickPlanet(at: point(event)) { world.selectedPlanet = id; world.go(to: .planet(s, id), app: model) }
+                else if pickStar(at: point(event)) { world.go(to: .star(s), app: model) }
             case .planet:
                 let ray = world.camera.ray(point(event), size: bounds.size)
                 if let t = raySphere(origin: world.camera.position, ray: ray, center: .zero, radius: 1) {
@@ -61,7 +69,7 @@ final class WorldMetalView: MTKView {
             let scale = world.surfaceFieldOfView / 70 * 0.004
             world.lookYaw -= event.deltaX * scale
             world.lookPitch = min(1.5, max(-0.6, world.lookPitch + event.deltaY * scale))
-        } else if event.modifierFlags.contains(.shift) {
+        } else if event.modifierFlags.contains(.shift), !world.level.isStar {
             world.camera.pan(dx: event.deltaX, dy: event.deltaY)
         } else {
             // Rotation slows down close to the planet surface.
@@ -70,7 +78,8 @@ final class WorldMetalView: MTKView {
         }
     }
     override func rightMouseDragged(with event: NSEvent) {
-        guard let world, world.level.depth < 3 else { return }
+        // The star close-up always looks at the star's centre: no panning there.
+        guard let world, world.level.depth < 3, !world.level.isStar else { return }
         world.camera.pan(dx: event.deltaX, dy: event.deltaY)
     }
     override func mouseUp(with event: NSEvent) {
@@ -79,6 +88,8 @@ final class WorldMetalView: MTKView {
         if case .system = world.level, let planet = pickPlanet(at: p) {
             world.selectedPlanet = planet; world.selectedSky = nil; return
         }
+        // Clicking the star shows the system panel (with "Zooma in till stjärnan").
+        if pickStar(at: p) { world.selectedPlanet = nil; world.selectedSky = nil; return }
         if let pick = pickSkyObject(at: p) { world.selectedSky = pick; return }
         world.selectedSky = nil
         if case .system = world.level { world.selectedPlanet = nil }
@@ -123,6 +134,11 @@ final class WorldMetalView: MTKView {
                 world.camera.radius = world.camera.minRadius
                 return
             }
+            world.camera.radius = min(world.camera.maxRadius, max(world.camera.minRadius, next))
+        case .star:
+            // Same exponential approach as on a planet, towards the photosphere (radius 1).
+            let next = 1 + (world.camera.radius - 1) * exp(amount)
+            if next > world.camera.maxRadius && amount > 0 { world.goUp(app: model); return }
             world.camera.radius = min(world.camera.maxRadius, max(world.camera.minRadius, next))
         default:
             let next = world.camera.radius * exp(amount)

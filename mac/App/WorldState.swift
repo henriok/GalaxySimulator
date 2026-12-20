@@ -166,10 +166,19 @@ final class WorldState {
         case .galaxy, .system: 7
         case .planet: 1.0 / 24
         case .surface: 1.0 / 1440
+        case .star: 1
         }
     }
 
     // MARK: Cameras for each level
+
+    /// Star close-up: distances in star radii (PlanetKit's StarCamera range 1.15–200). An eclipsing pair starts
+    /// outside the companion's orbit.
+    func starCamera(_ system: StarSystem) -> WorldCamera {
+        var distance = 4.5
+        if let v = system.variability, v.hasCompanion { distance = max(distance, v.separationRadii * 3) }
+        return WorldCamera(target: .zero, radius: distance, yaw: 0.3, pitch: 0.2, minRadius: 1.15, maxRadius: 200)
+    }
 
     func systemCamera(_ system: StarSystem) -> WorldCamera {
         // Black hole: radius in Schwarzschild radii (PlanetKit's BlackHoleRenderer clamps to 4.5...200).
@@ -251,7 +260,12 @@ final class WorldState {
             default:
                 if deeper {
                     camera.target = startCamera.target + (destination - startCamera.target) * smooth
-                    let close = from.depth == 1 ? SchematicScale.planetRadius(earthRadii: currentPlanetRadius(target)) * 2.2 : 1.03
+                    let close: Double
+                    if case .star = target, let system = currentSystem {
+                        close = SchematicScale.starRadius(radiusSolar: system.star.radiusSolar) * 1.6
+                    } else {
+                        close = from.depth == 1 ? SchematicScale.planetRadius(earthRadii: currentPlanetRadius(target)) * 2.2 : 1.03
+                    }
                     camera.radius = exp(log(startCamera.radius) + (log(close) - log(startCamera.radius)) * smooth)
                     if from.depth == 2 { camera.pitch += (0.1 - camera.pitch) * 0.1 }
                 } else {
@@ -285,9 +299,17 @@ final class WorldState {
             } else if let planetID = from.planetID, let planet = system.planets.first(where: { $0.id == planetID }) {
                 final.target = schematicPlanetPosition(planet, innermost: system.innermostAu, days: days)
                 final.radius = SchematicScale.planetRadius(earthRadii: planet.radiusEarth) * 2.2
+            } else if case .star = from {
+                // Back from the star: start right at it, then pull out into the system.
+                final.radius = SchematicScale.starRadius(radiusSolar: system.star.radiusSolar) * 2.5
             }
             camera = final
             selectedPlanet = from.planetID
+        case .star(let id):
+            guard let system = system(id) else { return }
+            var final = starCamera(system)
+            final.radius = min(final.radius * 4, final.maxRadius)
+            camera = final
         case .planet:
             var final = planetCamera(target)
             final.radius = deeper ? 14 : 1.05
@@ -306,6 +328,8 @@ final class WorldState {
             if !deeper { final.radius = max(start.radius * 18, final.radius * 0.5) }
         } else if case .planet = target {
             final = planetCamera(target)
+        } else if case .star(let id) = target, let system = system(id) {
+            final = starCamera(system)
         }
         let startPitch = lookPitch
         for step in 1...steps {
