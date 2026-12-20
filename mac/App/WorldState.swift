@@ -24,6 +24,9 @@ final class WorldState {
     var showBelts = UserDefaults.standard.object(forKey: "GSShowBelts") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showBelts, forKey: "GSShowBelts") }
     }
+    var showOrbits = UserDefaults.standard.object(forKey: "GSShowOrbits") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showOrbits, forKey: "GSShowOrbits") }
+    }
     var showHabitableZone = UserDefaults.standard.bool(forKey: "GSShowHabitableZone") {
         didSet { UserDefaults.standard.set(showHabitableZone, forKey: "GSShowHabitableZone") }
     }

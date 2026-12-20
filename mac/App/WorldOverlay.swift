@@ -96,6 +96,7 @@ struct WorldOverlay: View {
     private var systemToggles: some View {
         let world = model.world
         return HStack(spacing: 12) {
+            Toggle("Visa omloppsbanor", isOn: Binding(get: { world.showOrbits }, set: { world.showOrbits = $0 }))
             Toggle("Visa livszon", isOn: Binding(get: { world.showHabitableZone }, set: { world.showHabitableZone = $0 }))
             if world.currentSystem?.belts.isEmpty == false {
                 Toggle("Visa bälten och stoftskivor", isOn: Binding(get: { world.showBelts }, set: { world.showBelts = $0 }))
@@ -112,8 +113,10 @@ struct WorldOverlay: View {
         return HStack(spacing: 12) {
             Toggle("Visa stjärnnamn", isOn: Binding(get: { world.showSkyNames }, set: { world.showSkyNames = $0 }))
             if !model.worldTags.isEmpty { Toggle("Visa världsnamn", isOn: $model.showWorldNames) }
-            Toggle("Visa nebulosor", isOn: Binding(get: { world.showSkyNebulae && model.nebulaFilter.enabled },
-                                                   set: { world.showSkyNebulae = $0; if $0 { model.nebulaFilter.enabled = true } }))
+            if model.hasActiveNebulae {
+                Toggle("Visa nebulosor", isOn: Binding(get: { world.showSkyNebulae && model.nebulaFilter.enabled },
+                                                       set: { world.showSkyNebulae = $0; if $0 { model.nebulaFilter.enabled = true } }))
+            }
         }
         .toggleStyle(.checkbox).font(.caption)
         .padding(.horizontal, 10).padding(.vertical, 5)

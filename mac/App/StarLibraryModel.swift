@@ -156,6 +156,7 @@ extension AppModel {
         nebulaFilter.layerMask = starLibrary.layerMask
         filter.homeworldCentres = homeworldThinningCentres(visibleWorldTags, stars: stars)
         refreshCount()
+        if !query.isEmpty { search() }
     }
 
     func setPackLoaded(_ id: String, _ on: Bool) {

@@ -5,11 +5,12 @@
     "summary": "Varje stjärna Gaia DR4 mätt inom 100 parsec (326 ljusår) från Solen.",
     "description": "En fullständig volymräkning av Solens närmaste grannskap: röda dvärgar, vita dvärgar, bruna dvärgar i gränslandet och de få ljusstarka grannarna. Bara källor med pålitlig astrometri.",
     "category": "Närområdet",
-    "version": "2026.12.17",
+    "version": "2026.12.20",
     "source": "Gaia DR4 (ESA/Gaia/DPAC)",
     "license": "CC BY-SA 3.0 IGO (ESA/Gaia/DPAC)"
   },
   "where": "parallax >= 10 AND unreliable_astrometry = 'false'",
   "parts": 64,
-  "min_snr": 5
+  "min_snr": 5,
+  "include_sun": true
 }

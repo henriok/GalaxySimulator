@@ -66,6 +66,10 @@ The library's own selections are recipes in [`recipes/`](recipes/):
 galaxy-pack recipe tools/galaxy-pack/recipes/white-dwarfs-500pc.json -o white-dwarfs-500pc.gspack
 ```
 
+Gaia cannot observe the Sun. A recipe whose selection covers it (everything within 100 pc, the Milky Way sample)
+sets `"include_sun": true` to add it as the star `sun`, which merges with the base catalogue's Sun; `naked_eye.py`
+always adds it.
+
 Gaia CSV files you already have (`source_id, ra, dec, parallax, parallax_error, phot_g_mean_mag, bp_rp, ag, teff`
 columns): `galaxy-pack from-csv folder/ --id … --title … -o out.gspack`.
 

@@ -4,4 +4,4 @@ See docs/gspack-format.md. `PackWriter` writes a pack; `star_from_gaia` and `sta
 rows into pack stars with positions, colours and derived physics.
 """
 from .format import FORMAT, FORMAT_VERSION, NEBULA_TYPES, PackWriter, read_info, verify  # noqa: F401
-from .physics import star_from_custom, star_from_gaia  # noqa: F401
+from .physics import SUN_ALIASES, star_from_custom, star_from_gaia, sun_star  # noqa: F401

@@ -243,7 +243,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
                 (0...160).map { i in SIMD4(SIMD3<Float>(orbitPoint(planet, innermost: innermost, fraction: Double(i) / 160)), 1) }
             })
         }
-        for (index, planet) in system.planets.enumerated() where index < orbitCache.points.count {
+        for (index, planet) in system.planets.enumerated() where world.showOrbits && index < orbitCache.points.count {
             var points = orbitCache.points[index]
             let selected = planet.id == world.selectedPlanet || planet.id == world.hoveredPlanet
             var color = selected ? SIMD4<Float>(1, 0.85, 0.4, 0.9) : SIMD4<Float>(0.45, 0.65, 1, 0.35)

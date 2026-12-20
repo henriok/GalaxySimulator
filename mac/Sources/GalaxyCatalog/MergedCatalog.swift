@@ -142,12 +142,13 @@ public final class MergedCatalog: @unchecked Sendable {
         return result
     }
 
-    /// Base results first, then pack matches; each star once.
-    public func search(_ text: String, limit: Int = 20) throws -> [StarMetadata] {
+    /// Base results first, then pack matches; each star once. Only layers in `layers` are searched
+    /// (bit 0 = base, bit k = the k-th pack), so hidden packs stay out of the results unless asked for.
+    public func search(_ text: String, limit: Int = 20, layers: UInt32 = .max) throws -> [StarMetadata] {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return [] }
-        var results = try base.search(text, limit: limit)
+        var results = layers & 1 != 0 ? try base.search(text, limit: limit) : []
         var seen = Set(results.map(\.index))
-        for pack in packs where results.count < limit {
+        for (offset, pack) in packs.enumerated() where results.count < limit && layers & (1 << UInt32(offset + 1)) != 0 {
             for id in try pack.search(text, limit: limit) {
                 guard let index = lookup(id), seen.insert(index).inserted, let metadata = try metadata(at: index) else { continue }
                 results.append(metadata)

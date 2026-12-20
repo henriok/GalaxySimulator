@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from gspack import PackWriter, read_info, star_from_custom, star_from_gaia, verify  # noqa: E402
+from gspack import SUN_ALIASES, PackWriter, read_info, star_from_custom, star_from_gaia, sun_star, verify  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -87,8 +87,12 @@ def gaia_rows(folders: list[Path]):
                 yield from csv.DictReader(f)
 
 
-def write_gaia(output: Path, info: dict, folders: list[Path], min_snr: float, limit: int | None) -> None:
+def write_gaia(output: Path, info: dict, folders: list[Path], min_snr: float, limit: int | None,
+               include_sun: bool = False) -> None:
     writer = PackWriter(output, {**info, "source": info.get("source", "Gaia DR4 (ESA/Gaia/DPAC)")})
+    # Gaia never observes the Sun; selections that cover it (recipe "include_sun") get it explicitly.
+    if include_sun:
+        writer.add(sun_star(), SUN_ALIASES)
     rows = gaia_rows(folders)
     if limit:
         # Keep the brightest N when a selection is too large.
@@ -158,7 +162,7 @@ def cmd_recipe(args) -> None:
     cache = ROOT / "builds/Library/fetch" / info["id"]
     if not PartitionedFetch(cache, recipe["where"]).run(parts=recipe.get("parts", 64), workers=args.workers):
         raise SystemExit("The Gaia fetch is incomplete; run the same command again to continue.")
-    write_gaia(output, info, [cache], recipe.get("min_snr", 5), recipe.get("limit"))
+    write_gaia(output, info, [cache], recipe.get("min_snr", 5), recipe.get("limit"), recipe.get("include_sun", False))
 
 
 def cmd_info(args) -> None:

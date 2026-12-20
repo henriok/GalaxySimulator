@@ -271,6 +271,10 @@ struct ContentView: View {
                             if let nebula = model.nebulaResults.first { model.focus(nebula) }
                             else if let first = model.results.first { model.focus(first) }
                         }
+                    if model.starLibrary.layers.contains(where: { model.starLibrary.hidden.contains($0.id) }) {
+                        Toggle("Utökad sökning (även avslagna paket)", isOn: $model.extendedSearch)
+                            .toggleStyle(.checkbox).font(.caption)
+                    }
                     ForEach(model.nebulaResults) { nebula in
                         Button { model.focus(nebula) } label: {
                             VStack(alignment: .leading) {
@@ -325,6 +329,8 @@ struct ContentView: View {
                         .font(.caption).foregroundStyle(.secondary)
                     if !model.focusPoint.isSun { Button("Fokus på Solen") { model.resetFocus() } }
                 }
+                // Only when an active (loaded and switched on) pack carries nebulae.
+                if model.hasActiveNebulae {
                 Divider()
                 VStack(alignment: .leading, spacing: 10) {
                     Toggle("Nebulosor", isOn: $model.nebulaFilter.enabled).font(.headline)
@@ -333,7 +339,7 @@ struct ContentView: View {
                                              set: { if $0 { model.nebulaFilter.kinds.insert(kind) } else { model.nebulaFilter.kinds.remove(kind) } })) {
                             HStack(spacing: 6) {
                                 Circle().fill(kind.labelColor).frame(width: 8, height: 8)
-                                Text("\(kind.pluralTitle) (\(model.nebulae.filter { $0.type == kind }.count))")
+                                Text("\(kind.pluralTitle) (\(model.nebulae.filter { $0.type == kind && ($0.layers == 0 || $0.layers & model.starLibrary.layerMask != 0) }.count))")
                             }
                         }
                     }.disabled(!model.nebulaFilter.enabled)
@@ -342,11 +348,7 @@ struct ContentView: View {
                     Text("Nebulosor är kraftigt förstärkta för att synas. Storlek och form är fysiska (ljusår), men inre struktur och orientering är påhittade.")
                         .font(.caption).foregroundStyle(.secondary)
                     if let error = model.nebulaError { Text(error).font(.caption).foregroundStyle(.yellow) }
-                    if model.nebulae.isEmpty, !model.loading {
-                        Text("Inga nebulosor inladdade. Hämta paketet Nebulosor (eller Nebulosor ut till 5 kpc) i biblioteket.")
-                            .font(.caption).foregroundStyle(.secondary)
-                        Button("Bibliotek…") { model.starLibrary.open() }.controlSize(.small)
-                    }
+                }
                 }
                 Divider()
                 StarLayersSection(model: model)

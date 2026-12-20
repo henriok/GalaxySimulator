@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from gspack import PackWriter, star_from_custom  # noqa: E402
+from gspack import SUN_ALIASES, PackWriter, star_from_custom, sun_star  # noqa: E402
 from gspack.physics import LY_PER_PC  # noqa: E402
 
 GREEK = {"Alp": "Alfa", "Bet": "Beta", "Gam": "Gamma", "Del": "Delta", "Eps": "Epsilon", "Zet": "Zeta",
@@ -148,7 +148,8 @@ def main() -> None:
         for index, alias, priority in db.execute("SELECT render_index, alias, priority FROM aliases"):
             if priority < 60:
                 aliases[index].append((alias, priority))
-        base = 0
+        # The Sun first: the brightest star in Earth's sky (the base catalogue's row is skipped below).
+        base = writer.add(sun_star(), SUN_ALIASES)
         for row in db.execute("SELECT * FROM stars WHERE apparent_magnitude <= ? AND id != 'sun' "
                               "AND x_ly IS NOT NULL ORDER BY apparent_magnitude", (limit,)):
             gaia = row["id"].startswith("gaia-dr4-")

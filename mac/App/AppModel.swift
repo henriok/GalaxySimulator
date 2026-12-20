@@ -26,7 +26,9 @@ actor CatalogService {
         return StarPackMerge(stars: result.stars, labels: labels, layers: result.layers, failures: failures, worldTags: tags,
                              nebulae: result.nebulae.compactMap(Nebula.init))
     }
-    func search(_ query: String) throws -> [StarMetadata] { try merged?.search(query) ?? catalog?.search(query) ?? [] }
+    func search(_ query: String, layers: UInt32 = .max) throws -> [StarMetadata] {
+        try merged?.search(query, layers: layers) ?? catalog?.search(query) ?? []
+    }
     func details(_ index: Int) throws -> StarMetadata? { try merged?.metadata(at: index) ?? catalog?.metadata(at: index) }
     func layerTitles(_ index: Int) -> [String] { merged?.layerTitles(at: index) ?? [] }
     func renderIndices(ids: [String]) throws -> [String: Int] {
@@ -79,6 +81,17 @@ final class AppModel {
     private var hoverIndex: SceneHit?
     private var hoverTask: Task<Void, Never>?
     var query = ""
+    /// Also search packs that are loaded but switched off (off by default: hidden layers stay out of the results).
+    var extendedSearch = UserDefaults.standard.bool(forKey: "GSExtendedSearch") {
+        didSet { UserDefaults.standard.set(extendedSearch, forKey: "GSExtendedSearch"); search() }
+    }
+    /// True when a loaded, switched-on layer carries nebulae (the sidebar's nebula section is hidden otherwise).
+    var hasActiveNebulae: Bool {
+        let mask = starLibrary.layerMask
+        return nebulae.contains { $0.layers == 0 || $0.layers & mask != 0 }
+    }
+    /// Layers the search looks in.
+    var searchLayers: UInt32 { extendedSearch ? .max : starLibrary.layerMask }
     var filter = SceneFilter()
     var camera = OrbitCamera()
     /// Reference point for distances and "Jordsynlighet": the Sun, or the star last flown to.
@@ -273,13 +286,14 @@ final class AppModel {
     func search() {
         searchTask?.cancel()
         let query = query
-        nebulaResults = NebulaCatalog.search(nebulae, query)
+        let layers = searchLayers
+        nebulaResults = NebulaCatalog.search(nebulae.filter { $0.layers == 0 || $0.layers & layers != 0 }, query)
         // No query, no hits: clear at once instead of after the debounce.
         guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { results = []; return }
         searchTask = Task {
             do {
                 try await Task.sleep(for: .milliseconds(180))
-                let hits = try await service.search(query)
+                let hits = try await service.search(query, layers: layers)
                 guard !Task.isCancelled else { return }
                 results = hits
             } catch is CancellationError {} catch { self.error = error.localizedDescription }

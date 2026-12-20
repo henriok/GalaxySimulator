@@ -77,6 +77,23 @@ def _complete(star: dict) -> dict:
     return star
 
 
+def sun_star() -> dict:
+    """The Sun as a pack star, with the base catalogue's id `sun` so it merges with (and annotates) that star.
+    Gaia cannot observe the Sun, so every pack whose selection covers it (within 100 pc, naked eye, the Milky Way
+    sample …) adds this row explicitly."""
+    return {
+        "id": "sun", "name": "Solen", "catalog_name": "Sol",
+        "x_ly": 0.0, "y_ly": 0.0, "z_ly": 0.0, "distance_ly": 0.0, "ra_deg": None, "dec_deg": None,
+        "parallax_mas": None, "parallax_error_mas": None, "apparent_magnitude": -26.74, "absolute_magnitude": 4.83,
+        "bp_rp": 0.82, "temperature_k": 5772.0, "spectral_class": "G2V", "color_hex": "#fff4d6",
+        "mass_solar": 1.0, "luminosity_solar": 1.0, "extinction_ag_mag": None, "distance_reliable": 1,
+        "source": "solar_reference", "notes": "IAU 2015 nominal solar values.",
+    }
+
+
+SUN_ALIASES = [("Sol", 0), ("Sun", 0)]
+
+
 def star_from_gaia(row: dict, min_snr: float = 5) -> dict | None:
     """A pack star from a Gaia DR4 gaia_source row (CSV strings or numbers); None without usable parallax."""
     parallax, error = _float(row.get("parallax")), _float(row.get("parallax_error"))

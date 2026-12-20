@@ -5,11 +5,12 @@
     "summary": "Ett representativt, kraftigt glesat urval av alla stjärnor ut till 5 kpc.",
     "description": "0,45 % slumpurval (Gaias random_index) av alla stjärnor med användbar parallax ut till 5000 parsec. Ger spiralarmarnas och den galaktiska skivans form utan att tynga datorn – runt en miljon stjärnor.",
     "category": "Vintergatan",
-    "version": "2026.12.17",
+    "version": "2026.12.20",
     "source": "Gaia DR4 (ESA/Gaia/DPAC)",
     "license": "CC BY-SA 3.0 IGO (ESA/Gaia/DPAC)"
   },
   "where": "parallax >= 0.2 AND parallax_over_error >= 5 AND unreliable_astrometry = 'false' AND MOD(random_index, 10000) < 45",
   "parts": 128,
-  "min_snr": 5
+  "min_snr": 5,
+  "include_sun": true
 }

@@ -78,6 +78,9 @@ final class StarPackTests: XCTestCase {
         // An empty query must not list every pack star (LIKE '%%').
         XCTAssertTrue(try merged.search("").isEmpty)
         XCTAssertTrue(try merged.search("  ").isEmpty)
+        // Only the given layers are searched: with pack A switched off its fictional star is not found.
+        XCTAssertTrue(try merged.search("Drömstjärnan", layers: 0b101).isEmpty)
+        XCTAssertEqual(try merged.search("Drömstjärnan", layers: 0b010).first?.id, "pack-a:dream")
         XCTAssertEqual(try merged.metadata(at: newIndex)?.fields["catalog_name"], "Gaia DR4 1234567890123")
         XCTAssertTrue(merged.namedPackStars.contains(dream.index))
     }
