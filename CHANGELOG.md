@@ -13,6 +13,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Fixed
 - System view: eccentric orbits are compressed point by point instead of by their semi-major axis, so Pluto's orbit no longer cuts inside Uranus; it now only just dips inside Neptune's, as it really does.
 - System view: orbit lines are computed once per system instead of every frame, which cuts the app's CPU use in Solsystemet by about two thirds.
+- System view: no more choppy first seconds after opening a system. The hidden galaxy view no longer rebuilds its star buffer behind it, PlanetKit planets skip the terrain mesh their map replaces anyway, and planet maps are built one at a time at low priority.
 
 ## [0.15.0] - 2026-12-20 (23)
 

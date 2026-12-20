@@ -116,7 +116,9 @@ final class StarRenderer: NSObject, MTKViewDelegate {
     }
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
     func draw(in view: MTKView) {
-        guard !model.stars.isEmpty else { return }
+        // Covered by the system, planet or surface view: MTKView can still draw on layout while paused,
+        // and rebuilding the star buffer then (e.g. after packs load) stalled the visible view.
+        guard !model.stars.isEmpty, model.world.displayed == .galaxy else { return }
         if starCount != model.stars.count || starGeneration != model.starsGeneration {
             starGeneration = model.starsGeneration
             let gpu = model.stars.map { star -> GPUStar in

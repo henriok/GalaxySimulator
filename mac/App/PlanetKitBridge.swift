@@ -122,16 +122,29 @@ final class PlanetKitBridge {
 
     private var summaries: [String: MTLTexture] = [:]
     private var pending: Set<String> = []
+    private var queued: [(id: String, spec: PlanetSpec)] = []
+    private var building = false
 
     /// The planet's PlanetKit colour map (clouds baked in) for the system view, or nil while it is built
     /// off the main actor (PlanetKit 0.5.0 SummaryBuilder); the built-in look shows until then.
+    /// Builds run one at a time at utility priority: building all planets of a system in parallel at
+    /// user-initiated priority starved the render loop for seconds (choppy frames until the maps were done).
     func summaryTexture(for planet: Planet, system: StarSystem) -> MTLTexture? {
         let id = "\(system.id)/\(planet.id)"
         if let texture = summaries[id] { return texture }
-        guard !pending.contains(id), let builder, let spec = Self.spec(for: planet, star: system.star) else { return nil }
+        guard !pending.contains(id), builder != nil, let spec = Self.spec(for: planet, star: system.star) else { return nil }
         pending.insert(id)
+        queued.append((id, spec))
+        buildNextSummary()
+        return nil
+    }
+
+    private func buildNextSummary() {
+        guard !building, !queued.isEmpty, let builder else { return }
+        let (id, spec) = queued.removeFirst()
+        building = true
         Task { [weak self] in
-            let summary = await builder.build(spec: spec, options: .standard)
+            let summary = await Task.detached(priority: .utility) { builder.buildSync(spec: spec, options: .standard) }.value
             guard let self else { return }
             self.pending.remove(id)
             if let texture = self.texture(summary) {
@@ -139,8 +152,9 @@ final class PlanetKitBridge {
                 if self.summaries.count > 96 { self.summaries.removeAll() }
                 self.summaries[id] = texture
             }
+            self.building = false
+            self.buildNextSummary()
         }
-        return nil
     }
 
     private func texture(_ summary: PlanetSummary) -> MTLTexture? {

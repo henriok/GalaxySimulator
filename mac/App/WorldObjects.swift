@@ -34,7 +34,8 @@ final class PlanetMeshCache {
         let device = self.device
         // Relief is exaggerated (about 8x for Jorden) so ranges read in 3D but stay schematic.
         let relief: Float = surface.hasOcean ? 0.012 : 0.02
-        Task.detached(priority: .userInitiated) {
+        // Utility priority: the render loop on the main thread must win over background mesh builds.
+        Task.detached(priority: .utility) {
             let mesh = buildPlanetMesh(terrain: TerrainModel(surface), subdivisions: detail, relief: relief)
             let vertices = mesh.vertices, indices = mesh.indices
             await MainActor.run {

@@ -5,11 +5,11 @@ import simd
 extension WorldRenderer {
     /// One planet: body (terrain mesh or procedural sphere), clouds, atmosphere, rings and optionally moons.
     func drawBody(_ f: WorldFrame, planet: Planet, systemID: String, center: SIMD3<Float>, radius: Float, detail: Int,
-                  uniforms: inout WorldUniforms, moons: Bool, summary: MTLTexture? = nil) {
+                  uniforms: inout WorldUniforms, moons: Bool, summary: MTLTexture? = nil, buildTerrain: Bool = true) {
         let tilt = rotation(axis: SIMD3(0, 0, 1), angle: Float((planet.axialTiltDeg ?? 0) * .pi / 180))
         let body = planetBodyRotation(planet, days: world.days)
         // A PlanetKit summary map replaces the built-in surface (and its clouds, which the map includes).
-        let terrain = summary == nil ? meshes.terrain(planet, systemID: systemID, detail: detail) : nil
+        let terrain = summary == nil && buildTerrain ? meshes.terrain(planet, systemID: systemID, detail: detail) : nil
         let mesh = terrain ?? meshes.sphere
         var object = planetObject(planet, model: translation(center) * body * scaling(radius), spin: body, center: center, radius: radius,
                                   seed: Float(stableHash(planet.id) % 1000) / 10, hasTerrainMesh: terrain != nil)

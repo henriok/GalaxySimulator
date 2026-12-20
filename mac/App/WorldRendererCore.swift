@@ -1,4 +1,5 @@
 import MetalKit
+import os
 import simd
 
 /// Renderer for the system, planet and surface views. The galaxy keeps its own StarRenderer.
@@ -49,8 +50,31 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         fpsWindow.last = now; fpsWindow.frames += 1
         let elapsed = now.timeIntervalSince(fpsWindow.start)
         guard elapsed >= 1 else { return }
-        FileHandle.standardError.write(Data("world fps \(Int((Double(fpsWindow.frames) / elapsed).rounded())) worst \(Int(fpsWindow.worst * 1000)) ms\n".utf8))
+        let shown = presentStats.withLock { stats -> String in
+            defer { stats = PresentStats(last: stats.last) }
+            return "shown \(stats.count) worst \(Int(stats.worst * 1000)) ms dropped \(stats.dropped) gpu \(Int(stats.gpuWorst * 1000)) ms"
+        }
+        FileHandle.standardError.write(Data("world fps \(Int((Double(fpsWindow.frames) / elapsed).rounded())) worst \(Int(fpsWindow.worst * 1000)) ms · \(shown)\n".utf8))
         fpsWindow = (now, now, 0, 0)
+    }
+
+    /// Frames that actually reached the screen (presentedTime), which can differ from draw callbacks.
+    private struct PresentStats: Sendable { var last = 0.0, count = 0, dropped = 0, worst = 0.0, gpuWorst = 0.0 }
+    private let presentStats = OSAllocatedUnfairLock(initialState: PresentStats())
+    private func trackPresentation(_ drawable: CAMetalDrawable, command: MTLCommandBuffer) {
+        let stats = presentStats
+        drawable.addPresentedHandler { d in
+            let t = d.presentedTime
+            stats.withLock { s in
+                if t == 0 { s.dropped += 1; return }
+                if s.last > 0 { s.worst = max(s.worst, t - s.last) }
+                s.last = t; s.count += 1
+            }
+        }
+        command.addCompletedHandler { c in
+            let gpu = c.gpuEndTime - c.gpuStartTime
+            stats.withLock { $0.gpuWorst = max($0.gpuWorst, gpu) }
+        }
     }
 
     /// Catalog stars (the Sun included) as ICRS directions and magnitudes from the displayed system's position.
@@ -96,6 +120,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         logFrame()
         guard let device = view.device, let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
               let command = queue.makeCommandBuffer() else { return }
+        if Self.logFPS { trackPresentation(drawable, command: command) }
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }
         let system = world.system(world.displayed.systemID)
@@ -213,9 +238,12 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         for planet in system.planets {
             let center = SIMD3<Float>(schematicPlanetPosition(planet, innermost: innermost, days: world.days))
             let radius = Float(SchematicScale.planetRadius(earthRadii: planet.radiusEarth))
-            let summary = PlanetKitBridge.handles(planet) ? planetKit?.summaryTexture(for: planet, system: system) : nil
+            let kit = PlanetKitBridge.handles(planet)
+            let summary = kit ? planetKit?.summaryTexture(for: planet, system: system) : nil
+            // PlanetKit planets wait for their map on the plain sphere: building a terrain mesh that the map
+            // replaces a moment later kept every core busy and made the first seconds choppy.
             drawBody(f, planet: planet, systemID: system.id, center: center, radius: radius, detail: 5, uniforms: &uniforms, moons: true,
-                     summary: summary)
+                     summary: summary, buildTerrain: !kit || planetKit == nil)
         }
         f.encoder.setCullMode(.none)
         drawGlows(f, [GlowInstance(center: SIMD4(0, 0, 0, 4.2 * starRadius), color: SIMD4(starColor, 0.9))], camera: camera)
