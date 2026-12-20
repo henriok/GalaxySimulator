@@ -4,6 +4,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-20 (24)
+
 ### Added
 - Pluto in Solsystemet: the dwarf planet on its real tilted, eccentric orbit, with Charon and the four small moons Styx, Nix, Kerberos and Hydra. PlanetKit renders it with the same seed as PlanetKit's Pluto–Charon sample and PlanetGen, and its surface has Sputnik Planitia (the heart), Cthulhu Macula and Tenzing Montes.
 - Variable stars (PlanetKit 0.13): over 30 known variables pulsate or are eclipsed in the system view, among them Betelgeuse, Antares, Mira, δ Cephei, Polaris, η Aquilae, Algol, β Lyrae (Sheliak) and ε Aurigae. The star swells, shrinks and changes colour over its cycle; eclipsing binaries show their companion passing in front. The planets' light follows the star in the system, planet and surface views. The panel shows the kind, real period and amplitude, and a light curve with the current phase. One cycle takes 4–12 seconds, independent of the orbit clock.
@@ -11,15 +13,21 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - Habitable zone: "Visa livszon" in the system view draws the zone where liquid water is possible (Kopparapu et al. 2014), warm to cool from the inner to the outer edge. Planets inside it get a green ring, and the planet panel says whether a planet is in the zone.
 - Star close-up (PlanetKit 0.11): double-click the star in the system view, or "Zooma in till …" in its panel, to see its surface up close: granulation, sunspot groups in belts that follow the activity cycle, faculae, differential rotation, flares, prominences, chromosphere and corona. Hot stars have a smooth surface, giants a few huge convection cells, and red dwarfs frequent flares. Variable stars pulsate in step with the light curve in the panel, and eclipsing binaries show their companion. Drag to rotate, scroll down to the photosphere or out to go back.
 - Star close-up styles (PlanetKit 0.14): "Filmisk" (default) with churning plasma, a burning limb, flame tongues riding in and out with the rotation and explosive flares; "Realistisk" keeps the physical telescope look. Prominences are now 3D loops anchored on the surface, glowing above the limb and dark filaments in front of the disc. The choice is remembered.
+- System view: "Visa omloppsbanor" switches the orbit lines off.
+- Search: "Utökad sökning (även avslagna paket)" also searches star packs that are loaded but switched off.
 
 ### Changed
-- PlanetKit 0.14.0 (was 0.10.0).
+- PlanetKit 0.14.1 (was 0.10.0). A star has the same colour in the system view and both close-up styles: G stars yellow-white, K orange, M red-orange, A/B white-blue.
+- Search only looks in switched-on star packs, unless "Utökad sökning" is on.
+- The nebula section in the sidebar, and "Visa nebulosor" in the sky views, only appear when a switched-on pack carries nebulae.
+- Star library: Solen is in "Solgrannskapet – allt inom 100 pc", "Vintergatan ut till 5000 pc" and "Synligt för blotta ögat" (version 2026.12.20). Gaia cannot observe the Sun, so it was missing from packs built from Gaia alone.
 - The world views' clock shows elapsed time from time index 0 ("0 år 0 mån 0 d 00:00") instead of a calendar date. The date was never a real one: the clock started at 1 January 2001 while the planets' starting positions are only approximate. A year is 365.25 days and a month a twelfth of a year.
 
 ### Fixed
 - System view: eccentric orbits are compressed point by point instead of by their semi-major axis, so Pluto's orbit no longer cuts inside Uranus; it now only just dips inside Neptune's, as it really does.
 - System view: orbit lines are computed once per system instead of every frame, which cuts the app's CPU use in Solsystemet by about two thirds.
 - System view: no more choppy first seconds after opening a system. The hidden galaxy view no longer rebuilds its star buffer behind it, PlanetKit planets skip the terrain mesh their map replaces anyway, and planet maps are built one at a time at low priority.
+- Galaxy view: moving the mouse over the galaxy with many star packs loaded no longer stalls the picture. Finding the star under the pointer is about five times faster and runs beside the drawing.
 
 ## [0.15.0] - 2026-12-20 (23)
 
@@ -254,7 +262,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/henriok/GalaxySimulator/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/henriok/GalaxySimulator/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/henriok/GalaxySimulator/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/henriok/GalaxySimulator/compare/v0.12.3...v0.13.0
