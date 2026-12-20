@@ -4,6 +4,9 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Pluto in Solsystemet: the dwarf planet on its real tilted, eccentric orbit, with Charon and the four small moons Styx, Nix, Kerberos and Hydra. PlanetKit renders it with the same seed as PlanetKit's Pluto–Charon sample and PlanetGen, and its surface has Sputnik Planitia (the heart), Cthulhu Macula and Tenzing Montes.
+
 ## [0.15.0] - 2026-12-20 (23)
 
 ### Added

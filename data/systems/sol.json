@@ -168,6 +168,25 @@
      "bands": {"count": 6, "colors": [[0.22, 0.38, 0.85], [0.30, 0.48, 0.92], [0.26, 0.42, 0.88]], "turbulence": 0.25,
                "storms": [{"name": "Stora mörka fläcken", "lat": -22, "lon": 60, "size_deg": 12, "color": [0.12, 0.2, 0.5],
                            "note": "En mörk, oval virvel på södra halvklotet; den kommer och går."}]},
-     "moons": [{"name": "Triton", "radius_km": 1353, "distance_km": 354760, "color": [0.85, 0.8, 0.78]}]}
+     "moons": [{"name": "Triton", "radius_km": 1353, "distance_km": 354760, "color": [0.85, 0.8, 0.78]}]},
+    {"id": "pluto", "fab": "DCA", "name": "Pluto", "type": "dwarf", "semi_major_axis_au": 39.482, "eccentricity": 0.2488,
+     "inclination_deg": 17.16, "period_days": 90560, "mean_anomaly_deg": 14.53, "radius_earth": 0.18652, "mass_earth": 0.00218,
+     "axial_tilt_deg": 122.53, "rotation_hours": -153.29, "north_pole": {"ra_deg": 132.993, "dec_deg": -6.163},
+     "description": "Dvärgplanet i Kuiperbältet med ett ljust hjärta av kväveis. Charon är så stor att de två kretsar kring en punkt mellan sig.",
+     "atmosphere": {"color": [0.45, 0.6, 0.95], "thickness": 0.05, "cloud_cover": 0.0},
+     "surface": {"seed": 39, "sea_level": -1.0, "roughness": 0.45, "craters": 0.4,
+                 "palette": {"low": [0.55, 0.38, 0.28], "high": [0.9, 0.86, 0.8]},
+                 "continents": [{"name": "Sputnik Planitia", "elevation": -0.35, "note": "Den västra loben av hjärtat: en slät, flera kilometer djup bassäng av långsamt kokande kväveis.",
+                                 "blobs": [[25, 175, 12], [15, 180, 9]]},
+                                {"name": "Cthulhu Macula", "elevation": 0.2, "note": "Ett långt, mörkt rödbrunt bälte längs ekvatorn, färgat av tholiner.",
+                                 "blobs": [[-5, 100, 14], [-10, 70, 12], [-8, 130, 10]]}],
+                 "ranges": [{"name": "Tenzing Montes", "height": 0.6, "width_deg": 3, "note": "Berg av vattenis, upp till sex kilometer höga, längs hjärtats sydvästra kant.",
+                             "points": [[-12, 175], [-8, 165], [-2, 160]]}],
+                 "regions": []},
+     "moons": [{"name": "Charon", "radius_km": 606, "distance_km": 19596, "color": [0.62, 0.6, 0.58]},
+               {"name": "Styx", "radius_km": 8, "distance_km": 42656, "color": [0.7, 0.7, 0.7]},
+               {"name": "Nix", "radius_km": 19, "distance_km": 48694, "color": [0.75, 0.75, 0.75]},
+               {"name": "Kerberos", "radius_km": 6, "distance_km": 57783, "color": [0.6, 0.6, 0.6]},
+               {"name": "Hydra", "radius_km": 19, "distance_km": 64738, "color": [0.78, 0.78, 0.78]}]}
   ]
 }

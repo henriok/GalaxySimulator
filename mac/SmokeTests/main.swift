@@ -255,7 +255,7 @@ func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) t
     // Render contract: Solsystemet's planets give PlanetKit's golden specs (same seed, FAB, star light as PlanetGen).
     let fixtures = try RenderContractFixtures.bundled
     try require(RenderContractBridge.contractStarId(sol.star) == "Sol", "Solen is PlanetKit's \"Sol\"")
-    for planet in sol.planets {
+    for planet in sol.planets where planet.type != .dwarf {
         guard let spec = RenderContractBridge.spec(for: planet, star: sol.star),
               let golden = fixtures.bodies.first(where: { $0.star.id == PlanetCore.PlanetSystem.solStarId && $0.facts.id == planet.id }) else {
             try require(false, "render contract: \(planet.id) has no spec or fixture"); continue
@@ -263,7 +263,12 @@ func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) t
         let diff = RenderContractFixtures.Expected(spec).differences(from: golden.expected)
         try require(diff.isEmpty, "render contract \(planet.id): \(diff.joined(separator: ", "))")
     }
-    try require(sol.star.name == "Solen" && sol.planets.count == 8, "Solen with eight planets")
+    try require(sol.star.name == "Solen" && sol.planets.filter { $0.type != .dwarf }.count == 8, "Solen with eight planets")
+    // Pluto: PlanetKit's own seed for the body id "pluto", so PlanetGen and PlanetKit's Pluto–Charon sample match.
+    if let pluto = sol.planets.first(where: { $0.id == "pluto" }) {
+        try require(pluto.type == .dwarf && pluto.moons?.first?.name == "Charon" && pluto.moons?.count == 5, "Pluto with Charon and four small moons")
+        try require(RenderContractBridge.spec(for: pluto, star: sol.star)?.seed == PlanetSeed.derive(starId: "Sol", bodyId: "pluto"), "Pluto's PlanetKit seed")
+    } else { try require(false, "Pluto missing") }
     try require(sol.planets.map(\.semiMajorAxisAu) == sol.planets.map(\.semiMajorAxisAu).sorted(), "Planets sorted outwards")
     guard let earth = sol.planets.first(where: { $0.id == "earth" }), let surface = earth.surface else { try require(false, "Jorden survey missing"); return }
     try require(earth.name == "Jorden" && surface.continents.count >= 6 && !surface.ranges.isEmpty, "Jorden survey features")
