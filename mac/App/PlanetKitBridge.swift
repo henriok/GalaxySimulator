@@ -52,20 +52,24 @@ final class PlanetKitBridge {
     }
 
     /// The camera, sun and clock for this frame. `surface` nil is the orbit (planet) view.
+    /// `starLight` is a variable star's light factor now: the planet is lit only by its star, so PlanetKit's
+    /// exposure follows it in stops (sky stars drawn by the app stay put).
     private func configure(_ planet: Planet, system: StarSystem, camera: WorldCamera, surface: SurfaceCamera?,
-                           toStar: SIMD3<Double>? = nil, spin: Double? = nil) -> PlanetRenderer? {
+                           toStar: SIMD3<Double>? = nil, spin: Double? = nil, starLight: Double? = nil) -> PlanetRenderer? {
         guard let renderer = renderer(for: planet, system: system) else { return nil }
         renderer.camera = Self.orbitCamera(camera)
         renderer.surface = surface
         if let toStar { renderer.sunDirection = toStar }
+        if let starLight { renderer.presentation.exposureEV = Float(log2(max(starLight, 0.01))) }
         // Spin angle in radians (the app's clock) -> PlanetKit time with spinSpeed 1.
         if let spin { renderer.time = spin }
         return renderer
     }
 
     func encode(_ view: MTKView, command: MTLCommandBuffer, pass: MTLRenderPassDescriptor, planet: Planet, system: StarSystem,
-                camera: WorldCamera, surface: SurfaceCamera? = nil, toStar: SIMD3<Double>, spin: Double) -> Bool {
-        guard let renderer = configure(planet, system: system, camera: camera, surface: surface, toStar: toStar, spin: spin) else { return false }
+                camera: WorldCamera, surface: SurfaceCamera? = nil, toStar: SIMD3<Double>, spin: Double, starLight: Double = 1) -> Bool {
+        guard let renderer = configure(planet, system: system, camera: camera, surface: surface, toStar: toStar, spin: spin,
+                                       starLight: starLight) else { return false }
         pass.colorAttachments[0].loadAction = .load
         // PlanetKit 0.8 neither needs nor writes the host's depth: it composites its HDR frame (bloom, tone map).
         do {

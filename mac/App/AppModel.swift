@@ -220,6 +220,9 @@ final class AppModel {
                                 stellar: stellar, positionLy: stars[index].position)
         system.knownHostWithoutData = knownPlanetHosts.contains(metadata.id)
         system.blackHole = blackHole
+        let names = [metadata.name] + metadata.aliases
+        system.variability = StarFeatures.variability(aliases: names)
+        system.belts = StarFeatures.belts(aliases: names)
         world.add(system)
         return system.id
     }

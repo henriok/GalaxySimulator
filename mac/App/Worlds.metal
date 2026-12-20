@@ -298,6 +298,81 @@ vertex LineOut lineVertex(uint id [[vertex_id]], constant float4 *points [[buffe
 
 fragment float4 lineFragment(LineOut in [[stage_in]]) { return in.color; }
 
+// ---------- Belts and debris disks (PlanetKit 0.12 orbits): Kepler on the GPU, schematic radius ----------
+
+// One particle: a (AU), e, inclination, node (rad); periapsis, mean anomaly at t = 0 (rad), period (days), size 0…1.
+struct BeltParticle { float4 orbit; float4 phase; };
+// x innermost AU (schematic scale), y days, z point size (px), w alpha; color.rgb.
+struct BeltUniforms { float4 info; float4 color; };
+
+struct BeltOut { float4 position [[position]]; float size [[point_size]]; float4 color; };
+
+vertex BeltOut beltVertex(uint id [[vertex_id]], constant BeltParticle *particles [[buffer(0)]],
+                          constant WorldUniforms &u [[buffer(1)]], constant BeltUniforms &b [[buffer(2)]]) {
+    BeltParticle p = particles[id];
+    float a = p.orbit.x, e = p.orbit.y;
+    // Mean anomaly now; float precision is enough for the display clock (days mod period).
+    float M = p.phase.y + 2 * M_PI_F * fract(b.info.y / p.phase.z);
+    float E = M;
+    for (int i = 0; i < 5; i++) E -= (E - e * sin(E) - M) / (1 - e * cos(E));
+    float2 q = float2(cos(E) - e, sqrt(1 - e * e) * sin(E));   // orbital plane, units of a
+    float rAU = a * length(q);
+    // Same log compression as the planets (SchematicScale.orbitRadius).
+    float r = 3 + 4 * log2(1 + rAU / max(b.info.x, 1e-4f));
+    float2 d = normalize(q);
+    // Rotate by the argument of periapsis, tilt by the inclination about the node line, turn by the node.
+    float w = p.phase.x, inc = p.orbit.z, node = p.orbit.w;
+    float2 v = float2(d.x * cos(w) - d.y * sin(w), d.x * sin(w) + d.y * cos(w)) * r;
+    float3 orbitPlane = float3(v.x, v.y * sin(inc), v.y * cos(inc));
+    float3 world = float3(orbitPlane.x * cos(node) - orbitPlane.z * sin(node), -orbitPlane.y,
+                          -(orbitPlane.x * sin(node) + orbitPlane.z * cos(node)));
+    BeltOut out;
+    out.position = u.viewProjection * float4(world, 1);
+    out.size = b.info.z * (0.6 + 1.4 * p.phase.w) * u.viewport.z;
+    out.color = float4(b.color.rgb, b.info.w * (0.5 + 0.5 * p.phase.w));
+    return out;
+}
+
+fragment float4 beltFragment(BeltOut in [[stage_in]], float2 c [[point_coord]]) {
+    float r = length(c - 0.5) * 2;
+    if (r > 1) discard_fragment();
+    return float4(in.color.rgb, in.color.a * (1 - r * r));
+}
+
+// ---------- Habitable zone: a soft annulus in the ecliptic (Kopparapu et al. 2014 limits) ----------
+
+// Schematic radii (world units): x optimistic inner, y conservative inner, z conservative outer, w optimistic outer.
+struct ZoneUniforms { float4 radii; float4 info; };   // info.x intensity
+
+struct ZoneOut { float4 position [[position]]; float2 plane; };
+
+vertex ZoneOut zoneVertex(uint id [[vertex_id]], constant WorldUniforms &u [[buffer(1)]], constant ZoneUniforms &z [[buffer(2)]]) {
+    const float2 corners[] = {float2(-1,-1), float2(1,-1), float2(-1,1), float2(-1,1), float2(1,-1), float2(1,1)};
+    float2 c = corners[id] * z.radii.w * 1.05;
+    ZoneOut out;
+    out.position = u.viewProjection * float4(c.x, 0, c.y, 1);
+    out.plane = c;
+    return out;
+}
+
+fragment float4 zoneFragment(ZoneOut in [[stage_in]], constant ZoneUniforms &z [[buffer(2)]]) {
+    float r = length(in.plane);
+    float4 R = z.radii;
+    if (r < R.x || r > R.w) discard_fragment();
+    // Warm at the inner edge, green in the middle, cool at the outer edge.
+    float t = saturate((r - R.x) / max(R.w - R.x, 1e-4f));
+    float3 warm = float3(1.0, 0.45, 0.2), green = float3(0.25, 1.0, 0.45), cool = float3(0.3, 0.55, 1.0);
+    float3 color = t < 0.5 ? mix(warm, green, t * 2) : mix(green, cool, t * 2 - 1);
+    bool conservative = r >= R.y && r <= R.z;
+    float alpha = z.info.x * (conservative ? 1.0 : 0.45);
+    // Soft optimistic edges; thin lines at the conservative limits.
+    float edge = min(r - R.x, R.w - r) / max(R.w - R.x, 1e-4f);
+    alpha *= smoothstep(0.0, 0.08, edge);
+    float px = fwidth(r) * 1.2;
+    float line = max(1 - abs(r - R.y) / px, 1 - abs(r - R.z) / px);
+    alpha += saturate(line) * 0.35;
+    return float4(color, alpha);
+}
 // ---------- Surface sky: a fullscreen sky gradient and the catalog stars as points ----------
 
 struct SkyUniforms {

@@ -80,8 +80,9 @@ extension WorldRenderer {
         let position = schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days)
         let toStar = simd_normalize(-position)
         let light = SIMD3<Float>(toStar * 400)
-        let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu)
-        let lightColor = stellarLight(teffK: system.star.teffK, insolation: flux)
+        let starNow = world.starLight(system)
+        let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu) * starNow.factor
+        let lightColor = stellarLight(teffK: starNow.teffK, insolation: flux)
         var uniforms = worldUniforms(f, camera: camera, light: light, lightRadius: 2, lightColor: lightColor, ambient: 0.012, exposure: 1)
         setWorld(f, &uniforms)
         // Detail follows the zoom: a finer mesh close to the surface.
@@ -117,12 +118,13 @@ extension WorldRenderer {
         let untwist4 = float4x4(untwist)
         let toStar = untwist * simd_normalize(-position)
         let light = SIMD3<Float>(toStar * 400)
-        let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu)
+        let starNow = world.starLight(system)
+        let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu) * starNow.factor
         let eye = SIMD3<Float>(matrices.position)
         // PlanetKit's camera in the app's uniforms (camera-relative view; the planet at the origin with radius 1).
         func uniforms(_ g: WorldFrame) -> WorldUniforms {
             var u = worldUniforms(g, camera: camera, light: light, lightRadius: 2,
-                                  lightColor: stellarLight(teffK: system.star.teffK, insolation: flux), ambient: 0.012, exposure: 1)
+                                  lightColor: stellarLight(teffK: starNow.teffK, insolation: flux), ambient: 0.012, exposure: 1)
             u.viewProjection = matrices.projection * matrices.view * translation(-eye)
             u.cameraPosition = SIMD4(eye, f.time)
             return u
@@ -153,7 +155,7 @@ extension WorldRenderer {
         f.encoder.endEncoding()
         world.planetOrientation = PlanetKitBridge.orientation(spec: Float(planet.axialTiltDeg ?? 0), spin: spin)
         _ = bridge.encode(view, command: command, pass: pass, planet: planet, system: system,
-                          camera: camera, toStar: toStar, spin: spin)
+                          camera: camera, toStar: toStar, spin: spin, starLight: starNow.factor)
         // Third pass on PlanetKit's colour and reversed-Z depth: moons in front and the star's glow.
         // PlanetKit 0.8 composites its finished (tone-mapped) frame and leaves the host's depth alone, so the moons in
         // front get a fresh reversed-Z depth of their own: they are in front of the planet, its air and the star.

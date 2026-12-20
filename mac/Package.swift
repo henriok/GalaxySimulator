@@ -8,7 +8,7 @@ let package = Package(
                .executable(name: "forge-stats", targets: ["ForgeStats"]),
                .executable(name: "catalog-check", targets: ["CatalogCheck"])],
     // PlanetKit owns the render contract and the system forge (PlanetForge), shared with PlanetGen.
-    dependencies: [.package(url: "https://github.com/henriok/PlanetKit.git", exact: "0.10.0")],
+    dependencies: [.package(url: "https://github.com/henriok/PlanetKit.git", exact: "0.13.0")],
     targets: [
         .systemLibrary(name: "CSQLite"),
         .target(name: "GalaxyCatalog", dependencies: ["CSQLite"]),

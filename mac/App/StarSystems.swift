@@ -1,4 +1,5 @@
 import Foundation
+import PlanetCore
 import simd
 
 /// A star system described like a passing survey ship would (data/systems/*.json, schema_version 1).
@@ -39,6 +40,9 @@ struct StarSystem: Sendable, Decodable, Identifiable {
     var originLy: SIMD3<Double> = .zero
     /// Black-hole binary (black-holes pack): the star is the visible companion, the hole is at the origin.
     var blackHole: BlackHoleInfo?
+    /// Known variable star (PlanetKit 0.13) and debris disks or belts (0.12), from the catalog aliases.
+    var variability: StarVariability?
+    var belts: [AsteroidBelt] = []
     private enum CodingKeys: String, CodingKey { case id, name, star, planets }
 }
 

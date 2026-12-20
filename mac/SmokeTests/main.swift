@@ -200,6 +200,19 @@ func blackHoleSmoke() throws {
     print("PASS: black-hole tags (Gaia BH1 a = \(String(format: "%.2f", a.separationAu(companionMassSolar: 0.93)!)) AU)")
 }
 
+/// Known variables and debris disks are found by catalog alias (GCVS "V* …", SIMBAD "* …") or common name.
+func starFeatureSmoke() throws {
+    try require(StarFeatures.variability(aliases: ["Betelgeuse", "HIP 27989"])?.kind == .semiRegular, "Betelgeuse is semi-regular")
+    try require(StarFeatures.variability(aliases: ["Gaia DR4 1", "V* del Cep"])?.kind == .cepheid, "δ Cephei is a Cepheid")
+    try require(StarFeatures.variability(aliases: ["Sheliak"])?.hasCompanion == true, "β Lyrae has a drawn companion")
+    try require(StarFeatures.variability(aliases: ["Vega", "* alf Lyr"]) == nil, "Vega is steady")
+    try require(StarFeatures.belts(aliases: ["* alf Lyr"]).first?.id == "vega-disk", "Vega's debris disk")
+    for (alias, v) in StarFeatures.variables {
+        try require(v.periodDays > 0 && v.amplitudeMag >= 0 && (v.kind != .eclipsing || v.primaryDepth > 0), "variability of \(alias)")
+    }
+    print("PASS: star features (\(StarFeatures.variables.count) variable aliases, \(StarFeatures.belts.count) disk aliases)")
+}
+
 /// Search markers: on-screen rings and edge arrows for hits behind the camera.
 func searchMarkerSmoke() throws {
     let camera = OrbitCamera(), size = CGSize(width: 512, height: 512)
@@ -594,6 +607,7 @@ do {
     try nebulaSmoke(root: root, device: device, library: library, queue: queue, stars: catalog.stars)
     try worldTagSmoke(catalog: catalog)
     try blackHoleSmoke()
+    try starFeatureSmoke()
     try searchMarkerSmoke()
     try focusSmoke(root: root, catalog: catalog)
     try thinningSmoke(root: root, catalog: catalog, device: device, library: library, queue: queue)

@@ -71,6 +71,8 @@ final class WorldPipelines {
     let ring: MTLRenderPipelineState
     let glow: MTLRenderPipelineState
     let line: MTLRenderPipelineState
+    let belt: MTLRenderPipelineState
+    let zone: MTLRenderPipelineState
     let sky: MTLRenderPipelineState
     let skyStar: MTLRenderPipelineState
     let skyNebula: MTLRenderPipelineState
@@ -114,6 +116,8 @@ final class WorldPipelines {
         ring = try make("ringVertex", "ringFragment", blend: 1)
         glow = try make("glowVertex", "glowFragment", blend: 2)
         line = try make("lineVertex", "lineFragment", blend: 3)
+        belt = try make("beltVertex", "beltFragment", blend: 3)
+        zone = try make("zoneVertex", "zoneFragment", blend: 1)
         sky = try make("skyVertex", "skyFragment", blend: 0)
         skyStar = try make("skyStarVertex", "skyStarFragment", blend: 2)
         skyNebula = try make("skyNebulaVertex", "skyNebulaFragment", blend: 1)

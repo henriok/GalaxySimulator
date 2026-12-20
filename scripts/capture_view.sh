@@ -16,6 +16,7 @@ let pid = Int(CommandLine.arguments[1])!
 let w = list.filter { ($0[kCGWindowOwnerPID as String] as? Int) == pid && ($0[kCGWindowLayer as String] as? Int) == 0 }
     .max { (($0[kCGWindowBounds as String] as? [String: Double])?["Width"] ?? 0) < (($1[kCGWindowBounds as String] as? [String: Double])?["Width"] ?? 0) }
 print(w?[kCGWindowNumber as String] as? Int ?? 0)' "$PID")"
-screencapture -x -o -l "$WID" "$OUT"
+# A window id of 0 would make screencapture grab the whole screen.
+[[ "$WID" != 0 ]] && screencapture -x -o -l "$WID" "$OUT" || echo "no window found" >&2
 kill "$PID" 2>/dev/null || true
 echo "$OUT"

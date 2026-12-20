@@ -42,6 +42,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/CatalogUpdates.swift" \
     "$ROOT/mac/App/StarPhysics.swift" \
     "$ROOT/mac/App/StarSystems.swift" \
+    "$ROOT/mac/App/StarFeatures.swift" \
     "$ROOT/mac/App/GeneratedSystems.swift" \
     "$ROOT/mac/App/ForgedSystems.swift" \
     "$ROOT/mac/App/ForgedPlanets.swift" \

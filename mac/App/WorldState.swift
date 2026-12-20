@@ -20,6 +20,15 @@ final class WorldState {
     /// Black-hole systems: PlanetKit's accretion disk (X-ray binaries) and the companion star.
     var showAccretionDisk = true
     var showCompanion = true
+    /// System view: asteroid/Kuiper belts and debris disks (PlanetKit 0.12) and the habitable zone (Kopparapu 2014).
+    var showBelts = UserDefaults.standard.object(forKey: "GSShowBelts") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showBelts, forKey: "GSShowBelts") }
+    }
+    var showHabitableZone = UserDefaults.standard.bool(forKey: "GSShowHabitableZone") {
+        didSet { UserDefaults.standard.set(showHabitableZone, forKey: "GSShowHabitableZone") }
+    }
+    /// Variable-star clock (wall seconds, stops while paused): one cycle per `displayCycleSeconds`, independent of the orbit clock.
+    var variabilityTime = 0.0
     var selectedPlanet: String?
     var hoveredPlanet: String?
     var hoverPoint = CGPoint.zero
@@ -112,6 +121,13 @@ final class WorldState {
             let stellar = hosts[system.renderIndex] ?? .derive(teffK: nil, spectralClass: nil, luminositySolar: nil, massSolar: nil, absoluteMagnitude: nil)
             loaded.append(.generated(from: system, stellar: stellar, positionLy: stars[system.renderIndex].position))
         }
+        // Known belts and variability by name (on-demand systems match all catalog aliases in AppModel).
+        for index in loaded.indices {
+            let names = [loaded[index].star.name, loaded[index].name, loaded[index].star.catalogId ?? ""]
+            if loaded[index].id == "sol" { loaded[index].belts = [.mainBelt, .kuiperBelt] }
+            else if loaded[index].belts.isEmpty { loaded[index].belts = StarFeatures.belts(aliases: names) }
+            loaded[index].variability = loaded[index].variability ?? StarFeatures.variability(aliases: names)
+        }
         systems = loaded
         systemByRenderIndex = Dictionary(loaded.compactMap { s in s.star.renderIndex.map { ($0, s.id) } }, uniquingKeysWith: { a, _ in a })
     }
@@ -127,7 +143,17 @@ final class WorldState {
         let now = Date()
         let dt = min(now.timeIntervalSince(lastTick), 0.1)
         lastTick = now
-        if !paused { days += dt * speed }
+        if !paused { days += dt * speed; variabilityTime += dt }
+    }
+
+    /// The displayed star's state now (luminosity, radius and temperature factors), nil for a steady star.
+    func starState(_ system: StarSystem) -> StarVariability.State? {
+        system.variability.map { $0.state(phase: $0.displayPhase(seconds: variabilityTime)) }
+    }
+    /// Light factor and effective temperature of the star now, for lighting planets (1 and Teff when steady).
+    func starLight(_ system: StarSystem) -> (factor: Double, teffK: Double) {
+        guard let state = starState(system) else { return (1, system.star.teffK) }
+        return (state.luminosity, system.star.teffK + state.temperatureOffsetK)
     }
 
     /// A comfortable time speed per level: orbits in the system, a day in seconds on the planet,
@@ -151,7 +177,8 @@ final class WorldState {
             // Accreting: from above the disk, so its far side is lensed up over the shadow. Dormant: low, near the plane.
             return WorldCamera(target: .zero, radius: 70, yaw: 0.3, pitch: hole.accreting ? 0.42 : 0.22, minRadius: 4.5, maxRadius: 200)
         }
-        let outer = system.planets.map { SchematicScale.orbitRadius(au: $0.semiMajorAxisAu, innermost: system.innermostAu) }.max() ?? 10
+        let orbits = system.planets.map(\.semiMajorAxisAu) + system.belts.map(\.outerAU)
+        let outer = orbits.map { SchematicScale.orbitRadius(au: $0, innermost: system.innermostAu) }.max() ?? 10
         return WorldCamera(target: .zero, radius: max(outer * 1.55, 14), yaw: 0.3, pitch: 0.55, minRadius: 1.5, maxRadius: outer * 5 + 40)
     }
     /// Planet close-up framed from the day side, about 50 degrees off the star direction so the

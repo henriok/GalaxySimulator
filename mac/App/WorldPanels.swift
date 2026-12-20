@@ -1,3 +1,4 @@
+import PlanetCore
 import PlanetRender
 import SwiftUI
 
@@ -92,6 +93,11 @@ struct PlanetInfoPanel: View {
             rows.append(("Rotation", hours < 0 ? "\(text) (baklänges)" : text))
         }
         if let temperature = planet.eqTempK { rows.append(("Jämviktstemperatur", "\(Int(temperature)) K")) }
+        switch habitability(planet, star: system.star) {
+        case 1: rows.append(("Livszon", "Inom den konservativa livszonen"))
+        case 0.5: rows.append(("Livszon", "I livszonens optimistiska marginal"))
+        default: break
+        }
         if let moons = planet.moons, !moons.isEmpty { rows.append(("Månar (urval)", moons.map(\.name).joined(separator: ", "))) }
         return rows
     }
@@ -105,6 +111,12 @@ struct SystemInfoPanel: View {
             Text(system.name).font(.title3.bold())
             Text([system.star.name, system.star.spectralClass].compactMap { $0 }.joined(separator: " · ")).foregroundStyle(.secondary)
             Text(starSummary).font(.caption).foregroundStyle(.secondary)
+            if let variable = system.variability { VariableStarSection(model: model, variable: variable) }
+            if !system.belts.isEmpty {
+                Text(system.belts.map { "\(beltTitle($0)) \($0.innerAU.formatted(.number.precision(.significantDigits(1...3))))–\($0.outerAU.formatted(.number.precision(.significantDigits(1...3)))) AE" }
+                        .joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             if let hole = system.blackHole {
                 Text(hole.accreting ? "Svart hål i röntgendubbelstjärna" : "Vilande svart hål").font(.callout.bold())
                 Text(blackHoleSummary(hole)).font(.caption)
@@ -159,6 +171,58 @@ struct SystemInfoPanel: View {
     private var starSummary: String {
         let short = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...3))
         return "\(Int(system.star.teffK.rounded())) K · \(system.star.radiusSolar.formatted(short)) solradier · \(system.star.luminositySolar.formatted(short)) solluminositeter"
+    }
+}
+
+/// Variable star (PlanetKit 0.13): kind, real period and amplitude, and the light curve with the current phase.
+struct VariableStarSection: View {
+    let model: AppModel
+    let variable: StarVariability
+    var body: some View {
+        let short = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...4))
+        let period = variable.periodDays < 2 ? "\((variable.periodDays * 24).formatted(short)) timmar"
+            : variable.periodDays < 1000 ? "\(variable.periodDays.formatted(short)) dygn"
+            : "\((variable.periodDays / 365.25).formatted(short)) år"
+        VStack(alignment: .leading, spacing: 4) {
+            Text(StarFeatures.title(variable.kind)).font(.callout.bold())
+            Text("Period \(period) · amplitud \(variable.amplitudeMag.formatted(short)) mag (bolometrisk)").font(.caption)
+            LightCurve(model: model, variable: variable).frame(height: 44)
+            Text(StarFeatures.explanation(variable.kind) + " En period visas på \(Int(variable.displayCycleSeconds)) sekunder.")
+                .font(.caption2).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Light curve over one cycle with a marker at the phase shown now.
+private struct LightCurve: View {
+    let model: AppModel
+    let variable: StarVariability
+    var body: some View {
+        let curve = variable.lightCurve(samples: 160)
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: model.world.paused)) { _ in
+            Canvas { context, size in
+                let low = curve.min() ?? 0, high = max(curve.max() ?? 1, low + 1e-6)
+                func point(_ i: Int, _ v: Double) -> CGPoint {
+                    CGPoint(x: size.width * Double(i) / Double(curve.count - 1), y: size.height * (1 - (v - low) / (high - low)) * 0.9 + 2)
+                }
+                var path = Path()
+                for (i, v) in curve.enumerated() { i == 0 ? path.move(to: point(i, v)) : path.addLine(to: point(i, v)) }
+                context.stroke(path, with: .color(.orange.opacity(0.85)), lineWidth: 1.5)
+                let phase = variable.displayPhase(seconds: model.world.variabilityTime)
+                let v = variable.state(phase: phase).luminosity
+                let p = point(Int((phase * Double(curve.count - 1)).rounded()), v)
+                context.fill(Path(ellipseIn: CGRect(x: p.x - 3.5, y: p.y - 3.5, width: 7, height: 7)), with: .color(.yellow))
+            }
+        }
+        .background(Color.black.opacity(0.2), in: RoundedRectangle(cornerRadius: 4))
+    }
+}
+
+func beltTitle(_ belt: AsteroidBelt) -> String {
+    switch belt.id {
+    case "main-belt": "Asteroidbältet"
+    case "kuiper-belt": "Kuiperbältet"
+    default: belt.composition == .dusty ? "Stoftskiva" : belt.composition == .icy ? "Isbälte" : "Asteroidbälte"
     }
 }
 

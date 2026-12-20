@@ -95,8 +95,9 @@ extension WorldRenderer {
         let angular = stellarAngularRadius(radiusSolar: system.star.radiusSolar, distanceAu: planet.semiMajorAxisAu)
         sky.sunDirection = SIMD4(SIMD3<Float>(sun), Float(max(angular, 0.02 * .pi / 180)))
         // Daylight follows the insolation (L / a²) and the star's blackbody colour: a red dwarf gives a dimmer, redder sky.
-        let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu)
-        let starColor = system.star.lightColor
+        let starNow = world.starLight(system)
+        let flux = insolation(luminositySolar: system.star.luminositySolar, distanceAu: planet.semiMajorAxisAu) * starNow.factor
+        let starColor = blackbodyColor(teffK: starNow.teffK)
         let brightness = Float(min(max(pow(flux, 0.25), 0.3), 1.4))
         let airColor = color3(atmosphere?.color, SIMD3(0.35, 0.6, 1)) * simd_mix(SIMD3(repeating: 1), starColor, SIMD3(repeating: 0.6)) * brightness
         // PlanetKit adds the sky light itself: the app's sky stays a night sky.
@@ -195,6 +196,7 @@ extension WorldRenderer {
         f.encoder.endEncoding()
         world.planetOrientation = PlanetKitBridge.orientation(spec: Float(planet.axialTiltDeg ?? 0), spin: spin)
         return bridge.encode(view, command: command, pass: pass, planet: planet, system: system,
-                             camera: camera, surface: observer, toStar: toStar, spin: spin)
+                             camera: camera, surface: observer, toStar: toStar, spin: spin,
+                             starLight: world.starLight(system).factor)
     }
 }

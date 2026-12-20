@@ -1,5 +1,6 @@
 import MetalKit
 import os
+import PlanetCore
 import simd
 
 /// Renderer for the system, planet and surface views. The galaxy keeps its own StarRenderer.
@@ -23,6 +24,8 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     let skyCube = SkyCubeCache()
     /// Orbit line points of the displayed system (see `drawSystem`).
     var orbitCache: (id: String, points: [[SIMD4<Float>]]) = ("", [])
+    /// Belt particles of the displayed system (PlanetKit's BeltParticles), built once per system.
+    var beltCache: (id: String, belts: [(buffer: MTLBuffer, count: Int, composition: AsteroidBelt.Composition)]) = ("", [])
 
     init(view: MTKView, model: AppModel, world: WorldState) throws {
         guard let device = view.device, let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary() else {
@@ -205,13 +208,20 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     func drawSystem(_ f: WorldFrame, system: StarSystem) {
         let camera = world.camera
         drawSpaceBackdrop(f, camera: camera, frame: Self.eclipticFrame, exposure: 1)
-        let starColor = system.star.lightColor
-        var uniforms = worldUniforms(f, camera: camera, light: .zero, lightRadius: 1, lightColor: starColor, ambient: 0.025, exposure: 1)
+        // Variable star (PlanetKit 0.13): size, colour and the planets' light follow its cycle.
+        let state = world.starState(system)
+        let variable = system.variability
+        let hasCompanion = variable?.hasCompanion == true && state != nil
+        // Eclipses with a drawn companion come from the occultation, not from dimming the disc.
+        let light = Float(hasCompanion ? 1 : state?.luminosity ?? 1)
+        let starColor = state.map { blackbodyColor(teffK: system.star.teffK + $0.temperatureOffsetK) } ?? system.star.lightColor
+        var uniforms = worldUniforms(f, camera: camera, light: .zero, lightRadius: 1, lightColor: starColor * light, ambient: 0.025, exposure: 1)
         setWorld(f, &uniforms)
+        let innermost = system.innermostAu
+        if world.showHabitableZone { drawHabitableZone(f, system: system) }
         // Orbits: they only depend on the system, so the line points are built once per system.
         f.encoder.setRenderPipelineState(pipelines.line)
         f.encoder.setDepthStencilState(pipelines.depthRead)
-        let innermost = system.innermostAu
         if orbitCache.id != system.id {
             orbitCache = (system.id, system.planets.map { planet in
                 (0...160).map { i in SIMD4(SIMD3<Float>(orbitPoint(planet, innermost: innermost, fraction: Double(i) / 160)), 1) }
@@ -227,13 +237,29 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         }
         f.encoder.setDepthStencilState(pipelines.depthOn)
         f.encoder.setCullMode(.back)
-        // The star: blackbody colour, schematic size by radius.
-        let starRadius = Self.schematicStarRadius(system.star)
+        // The star: blackbody colour, schematic size by radius (pulsating stars swell and shrink).
+        let starRadius = Self.schematicStarRadius(system.star) * Float(state?.radius ?? 1)
         var star = ObjectUniforms()
         star.model = scaling(starRadius); star.center = SIMD4(0, 0, 0, starRadius)
-        star.color0 = SIMD4(starColor * 1.3, 3)
+        let surface = state.map { Float(pow($0.luminosity / ($0.radius * $0.radius), 0.5)) } ?? 1
+        star.color0 = SIMD4(starColor * 1.3 * (hasCompanion ? 1 : surface), 3)
         star.params.w = 1.6
         drawMesh(f, meshes.sphere, object: &star, pipeline: pipelines.planet)
+        // Eclipsing companion (Algol B …): a cooler second star on its orbit, in the ecliptic, covering the primary.
+        var companion: (center: SIMD3<Float>, radius: Float, color: SIMD3<Float>)?
+        if hasCompanion, let variable, let state, let offset = variable.companionOffset(phase: state.companionPhase) {
+            // PlanetKit's frame looks along +z at phase 0; the app's default camera sits on +z too.
+            let center = SIMD3<Float>(offset) * starRadius
+            let radius = Float(variable.companionRadiusRatio) * starRadius
+            let color = blackbodyColor(teffK: variable.companionTemperatureK)
+                * Float(pow(variable.companionTemperatureK / system.star.teffK, 2))
+            var body = ObjectUniforms()
+            body.model = translation(center) * scaling(radius); body.center = SIMD4(center, radius)
+            body.color0 = SIMD4(color * 1.3, 3)
+            body.params.w = 1.6
+            drawMesh(f, meshes.sphere, object: &body, pipeline: pipelines.planet)
+            companion = (center, radius, color)
+        }
         // Planets with their tilt, spin, rings and moons.
         for planet in system.planets {
             let center = SIMD3<Float>(schematicPlanetPosition(planet, innermost: innermost, days: world.days))
@@ -245,8 +271,13 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
             drawBody(f, planet: planet, systemID: system.id, center: center, radius: radius, detail: 5, uniforms: &uniforms, moons: true,
                      summary: summary, buildTerrain: !kit || planetKit == nil)
         }
+        if world.showBelts { drawBelts(f, system: system) }
         f.encoder.setCullMode(.none)
-        drawGlows(f, [GlowInstance(center: SIMD4(0, 0, 0, 4.2 * starRadius), color: SIMD4(starColor, 0.9))], camera: camera)
+        // The glow follows the observed light (an eclipse dims it).
+        let glow = Float(state?.luminosity ?? 1)
+        var glows = [GlowInstance(center: SIMD4(0, 0, 0, 4.2 * starRadius), color: SIMD4(starColor, 0.9 * glow))]
+        if let companion { glows.append(GlowInstance(center: SIMD4(companion.center, 3 * companion.radius), color: SIMD4(companion.color, 0.5))) }
+        drawGlows(f, glows, camera: camera)
     }
 
     func orbitPoint(_ planet: Planet, innermost: Double, fraction: Double) -> SIMD3<Double> {

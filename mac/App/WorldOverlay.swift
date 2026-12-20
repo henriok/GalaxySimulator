@@ -50,6 +50,7 @@ struct WorldOverlay: View {
                         Text("Ej skalenligt: avstånd logaritmiskt komprimerade, storlekar kraftigt förstorade")
                             .font(.caption).padding(.horizontal, 10).padding(.vertical, 5)
                             .background(.ultraThinMaterial, in: Capsule())
+                        systemToggles
                     }
                     skyToggles
                 }.padding(16)
@@ -78,6 +79,20 @@ struct WorldOverlay: View {
             }
             Toggle("Visa följeslagare", isOn: Binding(get: { world.showCompanion }, set: { world.showCompanion = $0 }))
             Text("Linsning beräknad; avstånd, storlekar och snabba omlopp ej skalenliga").foregroundStyle(.secondary)
+        }
+        .toggleStyle(.checkbox).font(.caption)
+        .padding(.horizontal, 10).padding(.vertical, 5)
+        .background(.ultraThinMaterial, in: Capsule())
+    }
+
+    /// System view: the habitable zone and belts / debris disks (PlanetKit 0.12).
+    private var systemToggles: some View {
+        let world = model.world
+        return HStack(spacing: 12) {
+            Toggle("Visa livszon", isOn: Binding(get: { world.showHabitableZone }, set: { world.showHabitableZone = $0 }))
+            if world.currentSystem?.belts.isEmpty == false {
+                Toggle("Visa bälten och stoftskivor", isOn: Binding(get: { world.showBelts }, set: { world.showBelts = $0 }))
+            }
         }
         .toggleStyle(.checkbox).font(.caption)
         .padding(.horizontal, 10).padding(.vertical, 5)
@@ -135,6 +150,11 @@ struct WorldOverlay: View {
                     let center = schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days)
                     guard let point = world.camera.project(center, size: size) else { continue }
                     let r = world.camera.projectedRadius(center, radius: SchematicScale.planetRadius(earthRadii: planet.radiusEarth), size: size)
+                    if world.showHabitableZone, case let h = habitability(planet, star: system.star), h > 0 {
+                        let ring = r + 4
+                        context.stroke(Path(ellipseIn: CGRect(x: point.x - ring, y: point.y - ring, width: ring * 2, height: ring * 2)),
+                                       with: .color(Color.green.opacity(h >= 1 ? 0.85 : 0.45)), lineWidth: 1.2)
+                    }
                     let highlighted = planet.id == world.selectedPlanet || planet.id == world.hoveredPlanet
                     let text = Text(planet.name).font(.system(size: 12, weight: highlighted ? .semibold : .regular))
                         .foregroundStyle(highlighted ? Color.yellow : Color.white.opacity(0.8))
