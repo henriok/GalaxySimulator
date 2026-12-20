@@ -1,6 +1,19 @@
 import Foundation
 import simd
 
+/// Simulated time since the start (time index 0), not a calendar date: "3 år 2 mån 11 d 06:40".
+/// A year is 365.25 days and a month a twelfth of it (30.44 days), so the units mean the same in every system.
+func elapsedTimeText(days: Double) -> String {
+    let sign = days < 0 ? "−" : ""
+    let totalMinutes = Int((abs(days) * 1440).rounded(.down))
+    let yearMinutes = Int(365.25 * 1440), monthMinutes = yearMinutes / 12
+    let years = totalMinutes / yearMinutes
+    let months = totalMinutes % yearMinutes / monthMinutes
+    let rest = totalMinutes % yearMinutes % monthMinutes
+    let dayCount = rest / 1440, hours = rest % 1440 / 60, minutes = rest % 60
+    return "\(sign)\(years) år \(months) mån \(dayCount) d " + String(format: "%02d:%02d", hours, minutes)
+}
+
 /// The view hierarchy: Galax › Stjärnsystem › Planet › Ytan.
 enum WorldLevel: Equatable, Sendable {
     case galaxy

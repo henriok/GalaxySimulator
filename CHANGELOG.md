@@ -7,8 +7,10 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Pluto in Solsystemet: the dwarf planet on its real tilted, eccentric orbit, with Charon and the four small moons Styx, Nix, Kerberos and Hydra. PlanetKit renders it with the same seed as PlanetKit's Pluto–Charon sample and PlanetGen, and its surface has Sputnik Planitia (the heart), Cthulhu Macula and Tenzing Montes.
 
-### Fixed
-- System view: eccentric orbits are compressed point by point instead of by their semi-major axis, so Pluto's orbit no longer cuts inside Uranus; it now only just dips inside Neptune's, as it really does.
+### Changed
+- The world views' clock shows elapsed time from time index 0 ("0 år 0 mån 0 d 00:00") instead of a calendar date. The date was never a real one: the clock started at 1 January 2001 while the planets' starting positions are only approximate. A year is 365.25 days and a month a twelfth of a year.
+
+### Fixed are compressed point by point instead of by their semi-major axis, so Pluto's orbit no longer cuts inside Uranus; it now only just dips inside Neptune's, as it really does.
 - System view: orbit lines are computed once per system instead of every frame, which cuts the app's CPU use in Solsystemet by about two thirds.
 
 ## [0.15.0] - 2026-12-20 (23)

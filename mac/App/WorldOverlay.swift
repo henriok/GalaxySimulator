@@ -123,10 +123,7 @@ struct WorldOverlay: View {
             Text(dateText).monospacedDigit().foregroundStyle(.secondary)
         }
     }
-    private var dateText: String {
-        let date = Date(timeIntervalSinceReferenceDate: 0).addingTimeInterval(model.world.days * 86400)
-        return date.formatted(.dateTime.year().month(.abbreviated).day().hour().minute())
-    }
+    private var dateText: String { elapsedTimeText(days: model.world.days) }
 
     /// Names next to the planets in the system view.
     private func systemLabels(size: CGSize) -> some View {
