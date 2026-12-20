@@ -71,6 +71,38 @@ extension WorldRenderer {
         drawMesh(f, meshes.lowSphere, object: &m, pipeline: pipelines.planet)
     }
 
+    /// True when a moon disc on the sky overlaps the sun disc (surface / horizon frame).
+    func moonOccludesStarOnSky(sunDir: SIMD3<Double>, sunAngular: Double, moonDir: SIMD3<Double>, moonAngular: Double) -> Bool {
+        let a = simd_length(sunDir), b = simd_length(moonDir)
+        guard a > 1e-8, b > 1e-8 else { return false }
+        let sep = acos(min(1, max(-1, simd_dot(sunDir / a, moonDir / b))))
+        return sep < sunAngular + moonAngular * 1.05
+    }
+
+    /// True when a sphere (moon) lies on the segment from the observer to the star and can block it.
+    func moonOccludesStar(eye: SIMD3<Float>, star: SIMD3<Float>, moonCenter: SIMD3<Float>, moonRadius: Float) -> Bool {
+        let toStar = star - eye
+        let dist = simd_length(toStar)
+        guard dist > 1e-3 else { return false }
+        let dir = toStar / dist
+        let offset = moonCenter - eye
+        let along = simd_dot(offset, dir)
+        guard along > 0, along < dist else { return false }
+        return simd_length(offset - dir * along) < moonRadius * 1.02
+    }
+
+    /// Host star corona when PlanetKit's sun is off, or for the built-in planet renderer.
+    func drawStarCorona(_ f: WorldFrame, system: StarSystem, planet: Planet, light: SIMD3<Float>, flux: Double,
+                        starNow: (factor: Double, teffK: Double), camera: WorldCamera, depth: MTLDepthStencilState) {
+        f.encoder.setCullMode(.none)
+        let angular = stellarAngularRadius(radiusSolar: system.star.radiusSolar, distanceAu: planet.semiMajorAxisAu)
+        let disc = Float(400 * tan(max(angular, 0.0005)))
+        let color = stellarLight(teffK: starNow.teffK, insolation: flux)
+        let halo = Float(min(max(pow(flux, 0.25), 0.4), 2.5))
+        drawGlows(f, [GlowInstance(center: SIMD4(light, disc * 6 + 10 * halo), color: SIMD4(color, 0.9 * halo)),
+                      GlowInstance(center: SIMD4(light, disc * 1.25), color: SIMD4(color, 6))], camera: camera, depth: depth)
+    }
+
     // MARK: Planet view
 
     /// The planet at the origin with radius 1, lit by the star from its true schematic direction.
@@ -89,15 +121,7 @@ extension WorldRenderer {
         let detail = camera.radius < 2.2 ? world.meshDetail : 6
         world.planetOrientation = simd_double3x3(planetBodyRotation(planet, days: world.days))
         drawBody(f, planet: planet, systemID: system.id, center: .zero, radius: 1, detail: detail, uniforms: &uniforms, moons: true)
-        // The star at its true angular size seen from the planet (a bright core of radius 400 tan θ at
-        // distance 400), inside a wider glow whose size follows the brightness.
-        f.encoder.setCullMode(.none)
-        let angular = stellarAngularRadius(radiusSolar: system.star.radiusSolar, distanceAu: planet.semiMajorAxisAu)
-        let disc = Float(400 * tan(max(angular, 0.0005)))
-        let color = system.star.lightColor
-        let halo = Float(min(max(pow(flux, 0.25), 0.4), 2.5))
-        drawGlows(f, [GlowInstance(center: SIMD4(light, disc * 6 + 10 * halo), color: SIMD4(color, 0.9 * halo)),
-                      GlowInstance(center: SIMD4(light, disc * 1.25), color: SIMD4(color, 6))], camera: camera)
+        drawStarCorona(f, system: system, planet: planet, light: light, flux: flux, starNow: starNow, camera: camera, depth: pipelines.depthRead)
     }
 }
 
@@ -141,8 +165,12 @@ extension WorldRenderer {
                 moon.center = SIMD3(c.x, c.y, c.z)
                 return (item.offset, moon, simd_dot(moon.center - eye, axis))
             }
-        let behind = moons.filter { $0.depth > limb }.sorted { $0.depth > $1.depth }
-        let front = moons.filter { $0.depth <= limb }
+        let planetOccluder = SIMD4<Float>(0, 0, 0, 1)
+        let blocking = Set(moons.filter {
+            moonOccludesStar(eye: eye, star: light, moonCenter: $0.moon.center, moonRadius: $0.moon.radius)
+        }.map(\.index))
+        let behind = moons.filter { $0.depth > limb && !blocking.contains($0.index) }.sorted { $0.depth > $1.depth }
+        let afterKit = moons.filter { $0.depth <= limb || blocking.contains($0.index) }
 
         drawSpaceBackdrop(f, camera: camera, frame: untwist4 * Self.eclipticFrame, exposure: 1, lens: lens)
         if !behind.isEmpty {
@@ -150,15 +178,14 @@ extension WorldRenderer {
             setWorld(f, &u)
             f.encoder.setDepthStencilState(pipelines.depthOff)
             f.encoder.setCullMode(.back)
-            for m in behind { drawMoon(f, m.moon, index: m.index, occluder: SIMD4(0, 0, 0, 1)) }
+            for m in behind { drawMoon(f, m.moon, index: m.index, occluder: planetOccluder) }
         }
         f.encoder.endEncoding()
         world.planetOrientation = PlanetKitBridge.orientation(spec: Float(planet.axialTiltDeg ?? 0), spin: spin)
+        let drawSun = blocking.isEmpty
         _ = bridge.encode(view, command: command, pass: pass, planet: planet, system: system,
-                          camera: camera, toStar: toStar, spin: spin, starLight: starNow.factor)
-        // Third pass on PlanetKit's colour and reversed-Z depth: moons in front and the star's glow.
-        // PlanetKit 0.8 composites its finished (tone-mapped) frame and leaves the host's depth alone, so the moons in
-        // front get a fresh reversed-Z depth of their own: they are in front of the planet, its air and the star.
+                          camera: camera, toStar: toStar, spin: spin, starLight: starNow.factor, drawSun: drawSun)
+        // Third pass: moons that sit in front of the planet or block the star, and (when needed) the host corona.
         pass.colorAttachments[0].loadAction = .load
         pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.clearDepth = 0
@@ -167,10 +194,13 @@ extension WorldRenderer {
         let g = WorldFrame(encoder: encoder, size: f.size, scale: f.scale, time: f.time)
         var u = uniforms(g)
         setWorld(g, &u)
+        if !drawSun {
+            drawStarCorona(g, system: system, planet: planet, light: light, flux: flux, starNow: starNow,
+                           camera: camera, depth: pipelines.reversedRead)
+        }
         encoder.setDepthStencilState(pipelines.reversedOn)
         encoder.setCullMode(.back)
-        for m in front { drawMoon(g, m.moon, index: m.index, occluder: SIMD4(0, 0, 0, 1)) }
-        // The star's glow is PlanetKit's bloom (0.8), hidden by the planet in front of it.
+        for m in afterKit { drawMoon(g, m.moon, index: m.index, occluder: planetOccluder) }
         encoder.endEncoding()
         return true
     }

@@ -126,7 +126,9 @@ struct WorldOverlay: View {
     private var helpText: String {
         switch model.world.level {
         case .system: "Dra: rotera · Skift-dra: panorera · Rulla: zooma · Klicka: välj planet eller stjärna · Dubbelklicka: åk dit · Esc: tillbaka"
-        case .star: "Dra: rotera · Rulla: zooma (ut: tillbaka till systemet) · Esc: tillbaka"
+        case .star: model.world.realisticStar
+            ? "Dra: rotera · Rulla: zooma (ut: tillbaka till systemet) · Esc: tillbaka\nPlanetKit, realistisk stil: randfördunkling, granulation och fläckar som en teleskopliknande bild. Mönstret är typiskt för temperatur och storlek, inte observerat; fläckar och utbrott slumpas ur stjärnans namn. Rotation och utbrott är kraftigt uppsnabbade."
+            : "Dra: rotera · Rulla: zooma (ut: tillbaka till systemet) · Esc: tillbaka\nPlanetKit, filmisk stil: plasma och utbrott är överdrivna för dramatik. Välj Realistisk för en mer fysikalisk bild. Ljusstyrkan följer stjärnans variation; rotation och utbrott är kraftigt uppsnabbade."
         case .planet: "Dra: rotera · Rulla: zooma (in till ytan) · Klicka på en stjärna: info · Dubbelklicka: landa där · Esc: tillbaka"
         case .surface: "Dra: titta runt · Rulla: synfält (ut: lämna ytan) · Klicka på en stjärna: info · Esc: tillbaka"
         case .galaxy: ""
@@ -161,11 +163,6 @@ struct WorldOverlay: View {
                     let center = schematicPlanetPosition(planet, innermost: system.innermostAu, days: world.days)
                     guard let point = world.camera.project(center, size: size) else { continue }
                     let r = world.camera.projectedRadius(center, radius: SchematicScale.planetRadius(earthRadii: planet.radiusEarth), size: size)
-                    if world.showHabitableZone, case let h = habitability(planet, star: system.star), h > 0 {
-                        let ring = r + 4
-                        context.stroke(Path(ellipseIn: CGRect(x: point.x - ring, y: point.y - ring, width: ring * 2, height: ring * 2)),
-                                       with: .color(Color.green.opacity(h >= 1 ? 0.85 : 0.45)), lineWidth: 1.2)
-                    }
                     let highlighted = planet.id == world.selectedPlanet || planet.id == world.hoveredPlanet
                     let text = Text(planet.name).font(.system(size: 12, weight: highlighted ? .semibold : .regular))
                         .foregroundStyle(highlighted ? Color.yellow : Color.white.opacity(0.8))

@@ -195,8 +195,15 @@ extension WorldRenderer {
                     lens: SurfaceLens(view: matrices.view, fovY: Float(matrices.fovY), limit: sky.limitingMagnitude))
         f.encoder.endEncoding()
         world.planetOrientation = PlanetKitBridge.orientation(spec: Float(planet.axialTiltDeg ?? 0), spin: spin)
+        let frame = surfaceFrame(planet, days: world.days)
+        let sun = frame * starDirectionICRS(system, planet: planet)
+        let sunAngular = stellarAngularRadius(radiusSolar: system.star.radiusSolar, distanceAu: planet.semiMajorAxisAu)
+        let moons = localSkyBodies(system: system, planet: planet, days: world.days).filter(\.isMoon)
+        let drawSun = !moons.contains {
+            moonOccludesStarOnSky(sunDir: sun, sunAngular: sunAngular, moonDir: frame * $0.direction, moonAngular: $0.angularRadius)
+        }
         return bridge.encode(view, command: command, pass: pass, planet: planet, system: system,
                              camera: camera, surface: observer, toStar: toStar, spin: spin,
-                             starLight: world.starLight(system).factor)
+                             starLight: world.starLight(system).factor, drawSun: drawSun)
     }
 }

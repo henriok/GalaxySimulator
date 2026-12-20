@@ -67,7 +67,8 @@ final class PlanetKitBridge {
     }
 
     func encode(_ view: MTKView, command: MTLCommandBuffer, pass: MTLRenderPassDescriptor, planet: Planet, system: StarSystem,
-                camera: WorldCamera, surface: SurfaceCamera? = nil, toStar: SIMD3<Double>, spin: Double, starLight: Double = 1) -> Bool {
+                camera: WorldCamera, surface: SurfaceCamera? = nil, toStar: SIMD3<Double>, spin: Double, starLight: Double = 1,
+                drawSun: Bool = true) -> Bool {
         guard let renderer = configure(planet, system: system, camera: camera, surface: surface, toStar: toStar, spin: spin,
                                        starLight: starLight) else { return false }
         pass.colorAttachments[0].loadAction = .load
@@ -75,7 +76,7 @@ final class PlanetKitBridge {
         do {
             // Surface: PlanetKit dims the app's sky (drawn before) through the air, then adds its own sky light.
             try renderer.encode(into: command, pass: pass, size: view.drawableSize,
-                                options: HostFrameOptions(drawStars: false, drawSun: true, skyTransmittance: true))
+                                options: HostFrameOptions(drawStars: false, drawSun: drawSun, skyTransmittance: true))
             return true
         } catch {
             NSLog("PlanetKit: encode failed: %@", String(describing: error))

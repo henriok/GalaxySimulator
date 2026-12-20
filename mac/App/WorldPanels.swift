@@ -139,13 +139,28 @@ struct SystemInfoPanel: View {
                     Text("Inga planeter").font(.callout.bold())
                     Text("PlanetForge gav den här stjärnan inga planeter.").font(.caption).foregroundStyle(.secondary)
                 }
+            } else if model.world.showHabitableZone {
+                let hz = system.planets.filter { habitability($0, star: system.star) > 0 }
+                if hz.isEmpty {
+                    Text("Inga planeter i livszonen.").font(.callout)
+                } else {
+                    Text("Planeter i livszonen (\(hz.count)). Klicka för information, dubbelklicka för att åka dit.").font(.callout)
+                }
             } else {
                 Text("\(system.planets.count) planeter. Klicka på en planet för information, dubbelklicka för att åka dit.").font(.callout)
             }
-            ForEach(system.planets) { planet in
+            let listed = model.world.showHabitableZone
+                ? system.planets.filter { habitability($0, star: system.star) > 0 }
+                : system.planets
+            ForEach(listed) { planet in
                 Button { model.world.selectedPlanet = planet.id } label: {
                     HStack {
-                        Text(planet.name); Spacer()
+                        Text(planet.name)
+                        Spacer()
+                        if model.world.showHabitableZone {
+                            let h = habitability(planet, star: system.star)
+                            Text(h >= 1 ? "Livszon" : "Livszon (marginal)").font(.caption).foregroundStyle(.green)
+                        }
                         Text(planet.fab.map { "FAB \($0)" } ?? kindTitle(planet.type)).font(.caption.monospaced()).foregroundStyle(.secondary)
                     }
                         .contentShape(Rectangle())
@@ -199,10 +214,6 @@ struct StarInfoPanel: View {
                         Text(note).font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Text(model.world.realisticStar
-                     ? "Renderat av PlanetKit i realistisk stil: randfördunkling, granulation och fläckar som en teleskopbild. Ytans mönster är typiska för stjärnans temperatur och storlek, inte observerade; fläckar och utbrott är slumpade ur stjärnans namn, så de blir desamma varje gång. Rotation och utbrott är kraftigt uppsnabbade."
-                     : "Renderat av PlanetKit i filmisk stil: plasma, flammor och utbrott är kraftigt överdrivna för dramatikens skull. Välj Realistisk för en mer fysikalisk bild. Ljusstyrkan följer ändå stjärnans variation, och rotation och utbrott är kraftigt uppsnabbade.")
-                    .font(.caption2).foregroundStyle(.secondary)
             }.padding(16)
         }
         .frame(maxHeight: 560)
