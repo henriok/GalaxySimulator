@@ -4,9 +4,9 @@ import simd
 
 /// A star system described like a passing survey ship would (bundled `.planetsystem` files, see `StarSystemCatalog`).
 /// Planet geography is a list of procedural features, never a texture; see docs/views-architecture.md.
-struct StarSystem: Sendable, Decodable, Identifiable {
-    struct Pole: Sendable, Decodable { let raDeg: Double; let decDeg: Double }
-    struct Star: Sendable, Decodable {
+struct StarSystem: Sendable, Identifiable {
+    struct Pole: Sendable { let raDeg: Double; let decDeg: Double }
+    struct Star: Sendable {
         let name: String
         var renderIndex: Int?
         let catalogId: String?
@@ -43,27 +43,25 @@ struct StarSystem: Sendable, Decodable, Identifiable {
     /// Known variable star (PlanetKit 0.13) and debris disks or belts (0.12), from the catalog aliases.
     var variability: StarVariability?
     var belts: [AsteroidBelt] = []
-    private enum CodingKeys: String, CodingKey { case id, name, star, planets }
 }
 
-struct Planet: Sendable, Decodable, Identifiable {
-    enum Kind: String, Sendable, Decodable { case rocky, gasGiant = "gas_giant", iceGiant = "ice_giant", dwarf }
-    struct Atmosphere: Sendable, Decodable {
+struct Planet: Sendable, Identifiable {
+    enum Kind: String, Sendable { case rocky, gasGiant = "gas_giant", iceGiant = "ice_giant", dwarf }
+    struct Atmosphere: Sendable {
         let color: [Float]
         let thickness: Float
         let cloudCover: Float
         let cloudColor: [Float]?
     }
-    struct Storm: Sendable, Decodable { let name: String; let lat: Double; let lon: Double; let sizeDeg: Double; let color: [Float]; let note: String? }
-    struct Bands: Sendable, Decodable { let count: Int; let colors: [[Float]]; let turbulence: Float; let storms: [Storm] }
-    struct Rings: Sendable, Decodable {
+    struct Storm: Sendable { let name: String; let lat: Double; let lon: Double; let sizeDeg: Double; let color: [Float]; let note: String? }
+    struct Bands: Sendable { let count: Int; let colors: [[Float]]; let turbulence: Float; let storms: [Storm] }
+    struct Rings: Sendable {
         let innerRadius: Float; let outerRadius: Float; let color: [Float]; let opacity: Float; let gaps: [[Float]]; let note: String?
     }
-    struct Moon: Sendable, Decodable {
+    struct Moon: Sendable {
         let name: String; let radiusKm: Double; let distanceKm: Double; let color: [Float]?
         /// Stored PlanetKit spec of a moon from a `.planetsystem`, kept so a round trip changes nothing.
         var spec: PlanetSpec? = nil
-        private enum CodingKeys: String, CodingKey { case name, radiusKm, distanceKm, color }
     }
     let id: String
     let name: String
@@ -86,30 +84,26 @@ struct Planet: Sendable, Decodable, Identifiable {
     let surface: Surface?
     /// Equilibrium temperature for generated exoplanets (drives their generic look).
     var eqTempK: Double? = nil
-    /// FAB code (physical, atmosphere, biology): forged planets, curated exoplanets and survey files (`fab`).
+    /// FAB code (physical, atmosphere, biology), from the stored spec or the forge.
     var fab: String? = nil
     /// PlanetKit seed: PlanetForge's for forged planets; nil means a stable hash of the planet id.
     var seed: UInt64? = nil
-    /// The body's stored PlanetKit spec (a `.planetsystem` opened or edited in PlanetGen): rendered as is,
-    /// never re-derived from the facts above (henriok/GalaxySimulator#34).
+    /// The body's PlanetKit spec: what renders, as is. From its `.planetsystem` file, or built once when the app
+    /// invents the planet (`withSpec`); never re-derived from the facts above (#34).
     var storedSpec: PlanetSpec? = nil
 
-    private enum CodingKeys: String, CodingKey {
-        case id, name, type, semiMajorAxisAu, eccentricity, inclinationDeg, periodDays, meanAnomalyDeg, radiusEarth, massEarth
-        case axialTiltDeg, rotationHours, northPole, description, atmosphere, bands, rings, moons, surface, fab, seed
-    }
     var hasSolidSurface: Bool { surface != nil || storedSpec.map { !$0.fab.isGiant } == true }
 }
 
 /// The survey description of a solid surface: a seed plus continents, ranges and biome regions.
-struct Surface: Sendable, Decodable {
-    struct Palette: Sendable, Decodable { let oceanDeep: [Float]?; let oceanShallow: [Float]?; let low: [Float]; let high: [Float] }
-    struct IceCaps: Sendable, Decodable { let lat: Double; let color: [Float]; let note: String? }
+struct Surface: Sendable {
+    struct Palette: Sendable { let oceanDeep: [Float]?; let oceanShallow: [Float]?; let low: [Float]; let high: [Float] }
+    struct IceCaps: Sendable { let lat: Double; let color: [Float]; let note: String? }
     /// A landmass made of overlapping blobs [lat, lon, extent_deg].
-    struct Continent: Sendable, Decodable { let name: String; let elevation: Double; let note: String; let blobs: [[Double]] }
+    struct Continent: Sendable { let name: String; let elevation: Double; let note: String; let blobs: [[Double]] }
     /// A mountain range (positive height) or a trench/canyon (negative) along a lat/lon polyline.
-    struct Range: Sendable, Decodable { let name: String; let height: Double; let widthDeg: Double; let note: String; let points: [[Double]] }
-    struct Region: Sendable, Decodable { let name: String; let biome: String; let lat: Double; let lon: Double; let extentDeg: Double; let note: String? }
+    struct Range: Sendable { let name: String; let height: Double; let widthDeg: Double; let note: String; let points: [[Double]] }
+    struct Region: Sendable { let name: String; let biome: String; let lat: Double; let lon: Double; let extentDeg: Double; let note: String? }
     let seed: Int
     let seaLevel: Double
     let oceanFraction: Double?
