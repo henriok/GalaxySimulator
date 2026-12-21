@@ -33,7 +33,7 @@
   A00000000000000000000063 = {isa = PBXBuildFile; fileRef = A00000000000000000000062;};
   A00000000000000000000065 = {isa = PBXBuildFile; fileRef = A00000000000000000000064;};
   A00000000000000000000019 = {isa = PBXBuildFile; fileRef = A00000000000000000000008;};
-  A00000000000000000000040 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/henriok/PlanetKit.git"; requirement = {kind = exactVersion; version = 0.15.1;};};
+  A00000000000000000000040 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/henriok/PlanetKit.git"; requirement = {kind = exactVersion; version = 0.18.0;};};
   A00000000000000000000041 = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000040; productName = PlanetCore;};
   A00000000000000000000042 = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000040; productName = PlanetRender;};
   A00000000000000000000045 = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000040; productName = PlanetForge;};
