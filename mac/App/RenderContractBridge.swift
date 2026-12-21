@@ -42,12 +42,32 @@ enum RenderContractBridge {
                      starMassSolar: star.massSolar ?? 1, spectralClass: star.spectralClass, bodies: [])
     }
 
-    /// The planet's render spec: its stored spec when it has one (only the star's light applied), else built by
-    /// PlanetKit's render contract from the facts.
+    /// The planet's render spec: its stored spec (only the star's light applied). Every planet carries one: from its
+    /// file, or built when the app invents it (`Planet.withSpec`). The facts path remains for planets made elsewhere.
     static func spec(for planet: Planet, star: StarSystem.Star) -> PlanetSpec? {
         if let stored = planet.storedSpec {
             return contractSystem(star).spec(of: SystemBody(id: planet.id, spec: stored, orbitAU: planet.semiMajorAxisAu))
         }
         return facts(for: planet, star: star).map { RenderContract.spec($0, in: contractSystem(star)) }
+    }
+}
+
+extension Planet {
+    /// This invented planet (archive or forged) with a stored PlanetKit spec: the render contract's spec for its
+    /// facts, with its own look (atmosphere, bands, rings, surface geography) written in as PlanetKit fields and
+    /// features. PlanetKit then draws the same continents the surface view shows, and an export carries them.
+    func withSpec(starId: String) -> Planet {
+        guard storedSpec == nil, let text = fab, let code = FABCode(text) else { return self }
+        let facts = BodyFacts(id: id, name: name, fab: code, orbitAU: semiMajorAxisAu, radiusKm: radiusEarth * 6371,
+                              axialTiltDeg: axialTiltDeg ?? 0,
+                              rings: rings.map { .radii(inner: $0.innerRadius, outer: $0.outerRadius) } ?? .none,
+                              seed: seed, civilisation: nil, phase: (meanAnomalyDeg ?? 0) * .pi / 180,
+                              inclinationDeg: inclinationDeg, eccentricity: eccentricity)
+        var spec = RenderContract.bodySpec(facts, starId: starId)
+        var ext: [String: JSONValue] = [:]
+        SpecSurvey.write(atmosphere: atmosphere, bands: bands, rings: rings, surface: surface, to: &spec, extensions: &ext)
+        var planet = self
+        planet.storedSpec = spec
+        return planet
     }
 }

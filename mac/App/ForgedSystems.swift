@@ -12,7 +12,7 @@ extension StarSystem {
                               massSolar: stellar.massSolar ?? estimatedMass(stellar), spectralClass: stellar.spectralClass)
         let forged = PlanetForge.forge(input)
         guard !forged.planets.isEmpty else { return base }
-        let planets = forged.planets.map { Planet.forged($0, host: name) }
+        let planets = forged.planets.map { Planet.forged($0, host: name).withSpec(starId: catalogId) }
         base = StarSystem(id: id, name: "\(name)-systemet", star: base.star, planets: planets)
         base.generated = true
         base.forged = true

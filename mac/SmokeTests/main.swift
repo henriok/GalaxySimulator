@@ -330,6 +330,12 @@ func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) t
     let first = StarSystem.generated(from: planetSystems[0], stellar: .derive(teffK: nil, spectralClass: nil, luminositySolar: nil, massSolar: nil, absoluteMagnitude: nil))
     try require(first.planets.map(\.radiusEarth) == generated[0].planets.map(\.radiusEarth), "Generated systems deterministic")
     try require(!generated.flatMap(\.planets).contains { $0.description?.contains("mininepunus") == true }, "mini-Neptunus spelling")
+    // Invented planets carry a stored spec whose features are the surface view's geography (#34).
+    for planet in generated.flatMap(\.planets) where planet.fab != nil {
+        guard let spec = planet.storedSpec else { try require(false, "\(planet.id) has no stored spec"); continue }
+        try require(spec.features.filter { $0.kind == .landmass }.count == planet.surface?.continents.count ?? 0,
+                    "\(planet.id): PlanetKit draws the surface view's continents")
+    }
     for name in ["planetVertex", "planetFragment", "cloudFragment", "atmosphereFragment", "ringVertex", "ringFragment",
                  "skyVertex", "skyFragment", "skyStarVertex", "skyStarFragment", "lineVertex", "glowVertex",
                  "skyNebulaVertex", "skyNebulaFragment"] {

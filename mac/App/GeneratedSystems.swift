@@ -59,7 +59,7 @@ extension StarSystem {
             planet.eqTempK = temperature
             planet.fab = curatedFAB(radius: radius, mass: source.massEarth, teq: temperature, axisAu: axis,
                                     stellar: stellar, seed: stableHash(source.name))
-            planets.append(planet)
+            planets.append(planet.withSpec(starId: system.starId))
         }
         let star = Star(name: system.host, renderIndex: system.renderIndex, catalogId: system.starId, spectralClass: stellar.spectralClass,
                         teffK: stellar.teffK, radiusSolar: stellar.radiusSolar, luminositySolar: luminosity, color: nil,
