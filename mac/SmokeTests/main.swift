@@ -284,6 +284,7 @@ func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) t
         try require(diff.isEmpty, "render contract \(planet.id): \(diff.joined(separator: ", "))")
     }
     try require(sol.star.name == "Solen" && sol.planets.filter { $0.type != .dwarf }.count == 8, "Solen with eight planets")
+    try systemFileSmoke(sol)
     // Simulated time is shown from time index 0, not as a calendar date.
     try require(elapsedTimeText(days: 0) == "0 år 0 mån 0 d 00:00", "time index 0")
     try require(elapsedTimeText(days: 365.25 + 30.4375 + 2.25) == "1 år 1 mån 2 d 06:00", "elapsed years, months and days")

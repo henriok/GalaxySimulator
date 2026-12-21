@@ -1,3 +1,4 @@
+import PlanetCore
 import SwiftUI
 
 @main
@@ -11,7 +12,7 @@ struct GalaxySimulatorApp: App {
                 .preferredColorScheme(.dark)
                 .task {
                     AppDelegate.openPacks = { [model] urls in
-                        if model.loading { model.pendingOpenURLs += urls } else { urls.forEach(model.openStarPack) }
+                        if model.loading { model.pendingOpenURLs += urls } else { urls.forEach(model.openFile) }
                     }
                     AppDelegate.flush()
                     await model.load()
@@ -33,6 +34,12 @@ struct GalaxySimulatorApp: App {
                 CheckForUpdatesButton()
                 Button("Sök efter ny stjärnkatalog…") { model.catalogUpdater.check(interactive: true) }
                 Button("Stjärnbibliotek…") { model.starLibrary.open() }.keyboardShortcut("b", modifiers: [.command, .shift])
+            }
+            CommandGroup(replacing: .importExport) {
+                Button("Öppna stjärnsystem…") { model.openSystemFilePanel() }
+                Button("Exportera stjärnsystem…") { model.exportSystem() }
+                    .keyboardShortcut("e", modifiers: [.command, .shift])
+                    .disabled(model.exportableSystem == nil)
             }
             CommandGroup(after: .toolbar) {
                 Button("Återställ kamera") { model.reset() }.keyboardShortcut("0")
@@ -76,7 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        let packs = urls.filter { $0.pathExtension.lowercased() == StarPack.fileExtension }
+        let packs = urls.filter { [StarPack.fileExtension, PlanetSystemDocument.fileExtension].contains($0.pathExtension.lowercased()) }
         guard !packs.isEmpty else { return }
         Self.waiting += packs
         Self.flush()

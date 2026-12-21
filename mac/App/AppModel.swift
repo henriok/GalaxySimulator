@@ -1,4 +1,7 @@
+import AppKit
+import PlanetCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 actor CatalogService {
     private var catalog: Catalog?
@@ -174,12 +177,16 @@ final class AppModel {
         for system in planetSystems {
             if let metadata = try? await service.details(system.renderIndex) { hosts[system.renderIndex] = StellarParameters(metadata: metadata) }
         }
-        let surveyIds = (try? StarSystemCatalog.load(directory.appendingPathComponent("systems")))?.compactMap(\.star.catalogId) ?? []
+        let user = UserSystems.load()
+        if !user.errors.isEmpty { NSLog("User systems skipped: %@", user.errors.joined(separator: "; ")) }
+        let surveyIds = ((try? StarSystemCatalog.load(directory.appendingPathComponent("systems")))?.compactMap(\.star.catalogId) ?? [])
+            + user.systems.compactMap { StarSystem.catalogId(sharedStarId: $0.starId) }
         let surveyIndices = (try? await service.renderIndices(ids: surveyIds)) ?? [:]
-        world.load(directory: directory, planetSystems: planetSystems, stars: stars, hosts: hosts, catalogIndices: surveyIndices)
+        world.load(directory: directory, planetSystems: planetSystems, stars: stars, hosts: hosts, catalogIndices: surveyIndices,
+                   userSystems: user.systems)
         // Star packs are appended after the base stars, so every index resolved above stays valid.
         if error == nil, !starLibrary.loadedURLs.isEmpty { await applyStarPacks() }
-        if let pending = pendingOpenURLs.isEmpty ? nil : pendingOpenURLs { pendingOpenURLs = []; pending.forEach(openStarPack) }
+        if let pending = pendingOpenURLs.isEmpty ? nil : pendingOpenURLs { pendingOpenURLs = []; pending.forEach(openFile) }
         loading = false
         if error == nil { catalogUpdater.launched(with: resolved) }
         // Hidden launch argument for screenshots and tests: -GSInitialView system:sol | planet:sol/earth | surface:sol/earth,
@@ -187,6 +194,8 @@ final class AppModel {
         if let argument = UserDefaults.standard.string(forKey: "GSInitialView") {
             // Optional simulation clock offset in days (e.g. 0.5 for local night), for screenshots.
             world.days += UserDefaults.standard.double(forKey: "GSInitialDays")
+            // -GSPaused YES: freeze the clock so before/after screenshots compare pixel for pixel.
+            if UserDefaults.standard.bool(forKey: "GSPaused") { world.paused = true }
             if let level = await resolveLaunchLevel(argument) { jump(to: level) }
             // -GSSkyNames YES: "Visa stjärnnamn"; -GSSelectSky <render index>: open that background star's card.
             world.showSkyNames = UserDefaults.standard.bool(forKey: "GSSkyNames")
@@ -276,6 +285,50 @@ final class AppModel {
     func openSystem(_ id: String) {
         stopFlight(); hover(nil)
         world.go(to: .system(id), app: self)
+    }
+
+    /// The system shown now (any world view), or the selected star's system in the galaxy view.
+    var exportableSystem: StarSystem? { world.currentSystem }
+
+    /// "Exportera stjärnsystem…": writes the system as `.planetsystem` for PlanetGen (#34).
+    func exportSystem() {
+        guard let system = exportableSystem else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.planetSystem]
+        panel.nameFieldStringValue = SystemBody.slug(system.sharedStarId) + "." + PlanetSystemDocument.fileExtension
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do { try system.planetSystemDocument().write(to: url) }
+        catch { self.error = "Systemet kunde inte sparas: \(error.localizedDescription)" }
+    }
+
+    /// A file from Finder, the Dock or the menu: a star pack or a star system.
+    func openFile(_ url: URL) {
+        if url.pathExtension.lowercased() == PlanetSystemDocument.fileExtension { openSystemFile(url) } else { openStarPack(url) }
+    }
+
+    func openSystemFilePanel() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.planetSystem]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        openSystemFile(url)
+    }
+
+    /// A `.planetsystem` opened from Finder or the menu: installed in the user's Systems folder, then shown.
+    func openSystemFile(_ url: URL) {
+        do {
+            let kit = try UserSystems.install(url)
+            var system = StarSystem.imported(kit)
+            Task {
+                let catalogId = system.star.catalogId
+                if let catalogId, let index = try? await service.renderIndices(ids: [catalogId])[catalogId] {
+                    system.star.renderIndex = index
+                    if stars.indices.contains(index) { system.originLy = stars[index].position }
+                }
+                world.replace(system)
+                openSystem(world.systemByRenderIndex[system.star.renderIndex ?? -1] ?? system.id)
+            }
+        } catch { self.error = "\(url.lastPathComponent) kunde inte öppnas: \(error.localizedDescription)" }
     }
     var nebulaError: String?
     /// Render index -> display name for the world-view sky labels (built once from namedStars).

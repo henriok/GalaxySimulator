@@ -59,7 +59,12 @@ struct Planet: Sendable, Decodable, Identifiable {
     struct Rings: Sendable, Decodable {
         let innerRadius: Float; let outerRadius: Float; let color: [Float]; let opacity: Float; let gaps: [[Float]]; let note: String?
     }
-    struct Moon: Sendable, Decodable { let name: String; let radiusKm: Double; let distanceKm: Double; let color: [Float]? }
+    struct Moon: Sendable, Decodable {
+        let name: String; let radiusKm: Double; let distanceKm: Double; let color: [Float]?
+        /// Stored PlanetKit spec of a moon from a `.planetsystem`, kept so a round trip changes nothing.
+        var spec: PlanetSpec? = nil
+        private enum CodingKeys: String, CodingKey { case name, radiusKm, distanceKm, color }
+    }
     let id: String
     let name: String
     let type: Kind
@@ -85,12 +90,15 @@ struct Planet: Sendable, Decodable, Identifiable {
     var fab: String? = nil
     /// PlanetKit seed: PlanetForge's for forged planets; nil means a stable hash of the planet id.
     var seed: UInt64? = nil
+    /// The body's stored PlanetKit spec (a `.planetsystem` opened or edited in PlanetGen): rendered as is,
+    /// never re-derived from the facts above (henriok/GalaxySimulator#34).
+    var storedSpec: PlanetSpec? = nil
 
     private enum CodingKeys: String, CodingKey {
         case id, name, type, semiMajorAxisAu, eccentricity, inclinationDeg, periodDays, meanAnomalyDeg, radiusEarth, massEarth
         case axialTiltDeg, rotationHours, northPole, description, atmosphere, bands, rings, moons, surface, fab, seed
     }
-    var hasSolidSurface: Bool { surface != nil }
+    var hasSolidSurface: Bool { surface != nil || storedSpec.map { !$0.fab.isGiant } == true }
 }
 
 /// The survey description of a solid surface: a seed plus continents, ranges and biome regions.

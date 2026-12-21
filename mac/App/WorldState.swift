@@ -109,10 +109,17 @@ final class WorldState {
     var isTransitioning: Bool { transition != nil }
 
     func load(directory: URL, planetSystems: [PlanetSystem], stars: [RenderStar], hosts: [Int: StellarParameters],
-              catalogIndices: [String: Int] = [:]) {
+              catalogIndices: [String: Int] = [:], userSystems: [PlanetCore.PlanetSystem] = []) {
         var loaded: [StarSystem] = []
         do { loaded = try StarSystemCatalog.load(directory.appendingPathComponent("systems")) }
         catch { self.error = "Stjärnsystemen kunde inte laddas: \(error.localizedDescription)" }
+        // The user's own .planetsystem files replace the bundled system of the same star, or add one (#34).
+        for kit in userSystems {
+            let system = StarSystem.imported(kit)
+            if let index = loaded.firstIndex(where: { $0.id == system.id || ($0.star.catalogId != nil && $0.star.catalogId == system.star.catalogId) }) {
+                loaded[index] = system.keepingSurvey(of: loaded[index])
+            } else { loaded.append(system) }
+        }
         // Survey files name their star by catalog id; the render index depends on the catalog build.
         for index in loaded.indices {
             if let id = loaded[index].star.catalogId { loaded[index].star.renderIndex = catalogIndices[id] }
@@ -143,6 +150,13 @@ final class WorldState {
         guard self.system(system.id) == nil else { return }
         systems.append(system)
         if let index = system.star.renderIndex { systemByRenderIndex[index] = system.id }
+    }
+    /// An opened `.planetsystem`: replaces the system of the same star (keeping its id, so views stay valid) or adds it.
+    func replace(_ system: StarSystem) {
+        let existing = system.star.renderIndex.flatMap { systemByRenderIndex[$0] } ?? self.system(system.id)?.id
+        if let existing, let index = systems.firstIndex(where: { $0.id == existing }) {
+            systems[index] = system.keepingSurvey(of: systems[index])
+        } else { add(system) }
     }
 
     /// Advances simulated time; called once per frame by the renderer.

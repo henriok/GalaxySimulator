@@ -4,6 +4,13 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Star systems as PlanetKit `.planetsystem` files, the format PlanetGen opens and edits (first part of #34). "Arkiv > Exportera stjärnsystem…" (⇧⌘E) saves the system shown, whether it is a survey, archive or invented system. Every planet keeps the look it has here, and moons are saved as their own bodies.
+- "Arkiv > Öppna stjärnsystem…", or opening a `.planetsystem` file from Finder, installs the file in `~/Library/Application Support/Galaxy Simulator/Systems/` and shows the system. A file there replaces the app's own system for the same star, and its planets are drawn exactly as stored in the file. Rotation, poles, descriptions and surface geography still come from the app's survey until the shared format can hold them (PlanetKit#94).
+
+### Changed
+- PlanetKit 0.15.1 (was 0.14.1): ice giants and Saturn no longer look like Jupiter.
+
 ## [0.16.1] - 2026-12-20 (25)
 
 ### Fixed

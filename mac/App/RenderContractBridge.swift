@@ -6,7 +6,9 @@ enum RenderContractBridge {
     /// Whether PlanetKit renders this planet (a valid FAB code).
     /// `defaults write se.wannheden.galaxysimulator GSBuiltInPlanets -bool YES` keeps the built-in planet renderer.
     static func handles(_ planet: Planet) -> Bool {
-        guard !UserDefaults.standard.bool(forKey: "GSBuiltInPlanets"), let fab = planet.fab else { return false }
+        guard !UserDefaults.standard.bool(forKey: "GSBuiltInPlanets") else { return false }
+        if planet.storedSpec != nil { return true }
+        guard let fab = planet.fab else { return false }
         return FABCode(fab) != nil
     }
 
@@ -40,8 +42,12 @@ enum RenderContractBridge {
                      starMassSolar: star.massSolar ?? 1, spectralClass: star.spectralClass, bodies: [])
     }
 
-    /// The planet's render spec, built only by PlanetKit's render contract.
+    /// The planet's render spec: its stored spec when it has one (only the star's light applied), else built by
+    /// PlanetKit's render contract from the facts.
     static func spec(for planet: Planet, star: StarSystem.Star) -> PlanetSpec? {
-        facts(for: planet, star: star).map { RenderContract.spec($0, in: contractSystem(star)) }
+        if let stored = planet.storedSpec {
+            return contractSystem(star).spec(of: SystemBody(id: planet.id, spec: stored, orbitAU: planet.semiMajorAxisAu))
+        }
+        return facts(for: planet, star: star).map { RenderContract.spec($0, in: contractSystem(star)) }
     }
 }
