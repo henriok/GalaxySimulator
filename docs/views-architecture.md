@@ -21,31 +21,15 @@ The app has four nested views that you move between with zoom transitions instea
 
 Scrolling out past a camera's `maxRadius` (or past the widest field of view on the surface) goes up one level. Scrolling in past `minRadius` on a selected planet goes down one level.
 
-## Data: `data/systems/*.json` (schema_version 1)
+## Data: `data/systems/*.planetsystem` (PlanetKit format)
 
-There is one file per described system. `scripts/build_mac.sh` and `scripts/test_mac.sh` copy the files into `mac/Catalog/systems/`, which is bundled with the rest of `mac/Catalog`. `scripts/validate_systems.py` checks the schema (and has unit tests).
+There is one file per described system, in PlanetKit's shared `.planetsystem` format: the same file PlanetGen opens and edits (#34). `scripts/build_mac.sh` and `scripts/test_mac.sh` copy the files into `mac/Catalog/systems/`, which is bundled with the rest of `mac/Catalog`. A file in `~/Library/Application Support/Galaxy Simulator/Systems/` replaces the bundled system of the same star.
 
-```json
-{ "schema_version": 1, "id": "sol", "name": "Solsystemet",
-  "star": { "name": "Solen", "render_index": 0, "spectral_class": "G2V", "teff_k": 5772,
-            "radius_solar": 1, "luminosity_solar": 1, "color": [1, 0.93, 0.82] },
-  "planets": [ { "id": "earth", "name": "Jorden", "type": "rocky",
-      "semi_major_axis_au": 1, "eccentricity": 0.017, "inclination_deg": 0, "period_days": 365.25,
-      "radius_earth": 1, "mass_earth": 1, "axial_tilt_deg": 23.44, "rotation_hours": 23.934,
-      "north_pole": { "ra_deg": 0, "dec_deg": 90 },
-      "atmosphere": { "color": [0.35, 0.6, 1], "thickness": 0.6, "cloud_cover": 0.55 },
-      "moons": [ { "name": "Månen", "radius_km": 1737, "distance_km": 384400 } ],
-      "surface": { "seed": 42, "sea_level": 0, "roughness": 0.35, "craters": 0,
-                   "ice_caps": { "lat": 68, "note": "…" },
-                   "continents": [ { "name": "Eurasien", "elevation": 0.35, "blobs": [[52, 15, 14], …], "note": "…" } ],
-                   "ranges": [ { "name": "Himalaya", "points": [[28, 75], [29, 95]], "height": 1, "width_deg": 4, "note": "…" } ],
-                   "regions": [ { "name": "Sahara", "biome": "desert", "lat": 23, "lon": 12, "extent_deg": 16 } ] } } ] }
-```
-
-* `type` is `rocky`, `gas_giant`, `ice_giant` or `dwarf`. Gas and ice giants use `bands` (count, colours, turbulence, `storms` with lat/lon/size/colour/note) instead of `surface`. `rings` gives inner and outer radii in planet radii, colour, opacity and gaps.
-* `blobs` are `[lat, lon, radius_deg]`. A continent is a union of soft blobs. A negative `elevation` carves basins and inland seas (Medelhavet, Hudson Bay).
-* Every feature can carry a Swedish `note`. The planet panel shows these under "Rymdskeppets kartläggning".
-* `render_index` ties the system to a catalog star, so double-clicking that star in the galaxy opens it.
+* Each body renders from its stored `spec`, untouched; only the host star's light is applied.
+* Survey facts live on the body (`rotationHours`, `northPole`, `description`, `massKg`). Named geography lives in `spec.features`: landmasses (`blobs` of `[lat, lon, radius_deg]`, negative `elevation` carves basins), ranges (a lat/lon `path`, negative `height` is a trench), biome regions, storms on giants, and ice caps. Every feature can carry a Swedish `note`, which the planet panel shows under "Rymdskeppets kartläggning". `SpecSurvey` reads these into the app's view types.
+* Moons are child bodies (`parentId`, `orbitKm`).
+* Galaxy Simulator's own values are in `extensions` under `galaxySimulator.*`: the measured `periodDays`, the surface view's `terrainSeed` and `seaLevel`, the visual `atmosphereThickness`, and the star's `catalogId` (Sol's is `sun`), `renderIndex` and `starColor`.
+* `swift run --package-path mac system-convert <file.json>… --out data/systems` converts the old schema_version 1 JSON files using PlanetKit's `GalaxySimulatorLegacy`. Each file is checked to read back unchanged.
 
 ### Generated systems
 
@@ -91,7 +75,6 @@ The host star of every system gets real parameters. Solen is fixed (5772 K, 1 R�
 
 ## Testing
 
-* `scripts/test_validate_systems.py`: schema validator.
-* `mac/SmokeTests/main.swift` → `worldSmoke`: decoding (Solen, eight planets, Saturnus' rings), deterministic terrain (Siberia is land, the Pacific is ocean, 50–85 % ocean), mesh indices, the lat/lon round trip, Polaris' altitude from Göteborg at several spin angles, the Kepler perihelion, launch-argument parsing, determinism of the generated systems, and that all world shaders compile.
+* `mac/SmokeTests/main.swift` → `worldSmoke`: loading `sol.planetsystem` (every planet renders from its file spec with PlanetKit's seed; export and re-import are byte-identical), Solen, eight planets, Saturnus' rings), deterministic terrain (Siberia is land, the Pacific is ocean, 50–85 % ocean), mesh indices, the lat/lon round trip, Polaris' altitude from Göteborg at several spin angles, the Kepler perihelion, launch-argument parsing, determinism of the generated systems, and that all world shaders compile.
 * Screenshots: `-GSInitialView system:sol | planet:sol/earth | surface:sol/earth | system:star:<index> | system:koinon:<id>` (and `-GSInitialDays 0.5` to shift the clock, `-GSLookAtStar YES` to face the star in the surface view) open a level directly. `scripts/capture_view.sh` launches and captures the window. See `builds/views-*-v091.png`.
 * `mac/SmokeTests/SkySmoke.swift`: the radius from L and Teff, Solen from Jorden at 0.533°, TRAPPIST-1 from e at 2.06°, a planetless star gives an empty system with the right Teff, Sirius at −1.46 from Solen, Solen at 0.48 from α Cen, Polaris near the north celestial pole, the galactic centre direction, the Niva system, and nebula angular size against distance.

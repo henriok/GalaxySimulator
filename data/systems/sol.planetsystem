@@ -1,0 +1,3554 @@
+{
+  "format" : "planetgen.system",
+  "system" : {
+    "bodies" : [
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "description" : "Liten, grå och kraterärrad värld närmast Solen. Ingen atmosfär att tala om.",
+        "eccentricity" : 0.206,
+        "extensions" : {
+          "galaxySimulator.periodDays" : 87.97,
+          "galaxySimulator.seaLevel" : -1,
+          "galaxySimulator.terrainSeed" : 11
+        },
+        "id" : "mercury",
+        "inclinationDeg" : 7,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "massKg" : 3.2847100000000003e+23,
+        "orbitAU" : 0.387,
+        "phase" : 3.0543261909900763,
+        "rotationHours" : 1407.6,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 0.03,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.9,
+          "fab" : "ACA",
+          "features" : [
+            {
+              "color" : [
+                0.7,
+                0.7,
+                0.7
+              ],
+              "id" : "ice-caps",
+              "kind" : "iceCap",
+              "latitudeDeg" : 90,
+              "name" : "Ice caps",
+              "shape" : {
+
+              }
+            }
+          ],
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "highlandColor" : [
+            0.62,
+            0.6,
+            0.57
+          ],
+          "iceCoverage" : 0,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Merkurius",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 2440.093,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.38,
+            0.36,
+            0.34
+          ],
+          "roughness" : 0.55,
+          "seed" : 16055872752179697751,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "description" : "Helt insvept i gulvita svavelsyramoln. Under dem en het, vulkanisk slätt.",
+        "eccentricity" : 0.007,
+        "extensions" : {
+          "galaxySimulator.atmosphereThickness" : 1,
+          "galaxySimulator.periodDays" : 224.7,
+          "galaxySimulator.seaLevel" : -1,
+          "galaxySimulator.terrainSeed" : 23
+        },
+        "id" : "venus",
+        "inclinationDeg" : 3.39,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "massKg" : 4.867343e+24,
+        "orbitAU" : 0.723,
+        "phase" : 0.8726646259971648,
+        "rotationHours" : -5832.5,
+        "spec" : {
+          "atmosphereColor" : [
+            1,
+            0.85,
+            0.55
+          ],
+          "atmosphereDensity" : 2.7777777,
+          "aurora" : 0,
+          "axialTiltDeg" : 177.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            0.95,
+            0.88,
+            0.7
+          ],
+          "cloudCoverage" : 1,
+          "craterDensity" : 0.1,
+          "fab" : "EEA",
+          "features" : [
+            {
+              "elevation" : 0.6,
+              "id" : "ishtar-terra",
+              "kind" : "landmass",
+              "name" : "Ishtar Terra",
+              "note" : "En upphöjd platå i norr med ett mycket högt berg i öster.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    70,
+                    0,
+                    14
+                  ],
+                  [
+                    68,
+                    30,
+                    8
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.4,
+              "id" : "aphrodite-terra",
+              "kind" : "landmass",
+              "name" : "Aphrodite Terra",
+              "note" : "Ett långsträckt högland längs ekvatorn, som en skorpion.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    -5,
+                    80,
+                    14
+                  ],
+                  [
+                    -8,
+                    110,
+                    14
+                  ],
+                  [
+                    -10,
+                    135,
+                    10
+                  ]
+                ]
+              }
+            }
+          ],
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0.4,
+          "highlandColor" : [
+            0.7,
+            0.55,
+            0.38
+          ],
+          "iceCoverage" : 0,
+          "insolation" : 1,
+          "mountainHeightKm" : 7,
+          "name" : "Venus",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 12,
+          "population" : 0,
+          "radiusKm" : 6046.079,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.45,
+            0.32,
+            0.2
+          ],
+          "roughness" : 0.4,
+          "seed" : 7384127384447742159,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "description" : "Blå havsvärld med vita molnvirvlar, gröna och bruna kontinenter och isiga poler. Tydliga tecken på liv.",
+        "eccentricity" : 0.017,
+        "extensions" : {
+          "galaxySimulator.atmosphereThickness" : 0.6000000238418579,
+          "galaxySimulator.periodDays" : 365.25,
+          "galaxySimulator.seaLevel" : 0,
+          "galaxySimulator.terrainSeed" : 42
+        },
+        "id" : "earth",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "massKg" : 5.9722e+24,
+        "northPole" : {
+          "decDeg" : 90,
+          "raDeg" : 0
+        },
+        "orbitAU" : 1,
+        "phase" : 5.934119456780721,
+        "rotationHours" : 23.934,
+        "spec" : {
+          "atmosphereColor" : [
+            0.35,
+            0.6,
+            1
+          ],
+          "atmosphereDensity" : 1,
+          "aurora" : 0.35,
+          "axialTiltDeg" : 23.44,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0.55,
+          "craterDensity" : 0,
+          "fab" : "FAC",
+          "features" : [
+            {
+              "color" : [
+                0.95,
+                0.97,
+                1
+              ],
+              "id" : "ice-caps",
+              "kind" : "iceCap",
+              "latitudeDeg" : 68,
+              "name" : "Ice caps",
+              "note" : "Båda polerna bär vita iskappor; den södra ligger på en egen kontinent.",
+              "shape" : {
+
+              }
+            },
+            {
+              "elevation" : 0.35,
+              "id" : "eurasien",
+              "kind" : "landmass",
+              "name" : "Eurasien",
+              "note" : "En väldig nordlig landmassa som sträcker sig över en tredjedel av klotet.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    52,
+                    15,
+                    14
+                  ],
+                  [
+                    48,
+                    40,
+                    16
+                  ],
+                  [
+                    58,
+                    70,
+                    18
+                  ],
+                  [
+                    62,
+                    100,
+                    18
+                  ],
+                  [
+                    50,
+                    115,
+                    15
+                  ],
+                  [
+                    40,
+                    80,
+                    14
+                  ],
+                  [
+                    30,
+                    105,
+                    12
+                  ],
+                  [
+                    64,
+                    140,
+                    14
+                  ],
+                  [
+                    42,
+                    0,
+                    8
+                  ],
+                  [
+                    62,
+                    30,
+                    10
+                  ],
+                  [
+                    22,
+                    78,
+                    9
+                  ],
+                  [
+                    16,
+                    102,
+                    7
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.3,
+              "id" : "afrika",
+              "kind" : "landmass",
+              "name" : "Afrika",
+              "note" : "En kompakt kontinent söder om den stora nordliga massan, torr i norr, grön kring ekvatorn.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    22,
+                    10,
+                    14
+                  ],
+                  [
+                    18,
+                    30,
+                    11
+                  ],
+                  [
+                    5,
+                    20,
+                    13
+                  ],
+                  [
+                    -8,
+                    25,
+                    11
+                  ],
+                  [
+                    -22,
+                    26,
+                    9
+                  ],
+                  [
+                    12,
+                    -5,
+                    9
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.25,
+              "id" : "arabiska-halvon",
+              "kind" : "landmass",
+              "name" : "Arabiska halvön",
+              "note" : "En torr halvö mellan de två stora landmassorna.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    23,
+                    47,
+                    8
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.35,
+              "id" : "nordamerika",
+              "kind" : "landmass",
+              "name" : "Nordamerika",
+              "note" : "En bred landmassa i väster som smalnar av söderut.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    60,
+                    -110,
+                    15
+                  ],
+                  [
+                    45,
+                    -100,
+                    14
+                  ],
+                  [
+                    38,
+                    -85,
+                    10
+                  ],
+                  [
+                    55,
+                    -80,
+                    11
+                  ],
+                  [
+                    65,
+                    -150,
+                    10
+                  ],
+                  [
+                    28,
+                    -102,
+                    8
+                  ],
+                  [
+                    18,
+                    -95,
+                    5
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.5,
+              "id" : "gronland",
+              "kind" : "landmass",
+              "name" : "Grönland",
+              "note" : "En stor, istäckt ö i nordväst.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    73,
+                    -40,
+                    9
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.35,
+              "id" : "sydamerika",
+              "kind" : "landmass",
+              "name" : "Sydamerika",
+              "note" : "En triangelformad kontinent i sydväst, bred i norr och smal i söder.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    0,
+                    -62,
+                    13
+                  ],
+                  [
+                    -12,
+                    -55,
+                    12
+                  ],
+                  [
+                    -25,
+                    -62,
+                    9
+                  ],
+                  [
+                    -40,
+                    -68,
+                    6
+                  ],
+                  [
+                    6,
+                    -72,
+                    7
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.25,
+              "id" : "australien",
+              "kind" : "landmass",
+              "name" : "Australien",
+              "note" : "En platt, torr ökontinent i söder.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    -25,
+                    133,
+                    13
+                  ],
+                  [
+                    -20,
+                    122,
+                    7
+                  ],
+                  [
+                    -30,
+                    145,
+                    7
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.6,
+              "id" : "antarktis",
+              "kind" : "landmass",
+              "name" : "Antarktis",
+              "note" : "En istäckt kontinent som täcker sydpolen helt.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    -82,
+                    0,
+                    12
+                  ],
+                  [
+                    -78,
+                    90,
+                    12
+                  ],
+                  [
+                    -78,
+                    180,
+                    12
+                  ],
+                  [
+                    -78,
+                    -90,
+                    12
+                  ],
+                  [
+                    -72,
+                    -60,
+                    5
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.2,
+              "id" : "indonesiska-oarna",
+              "kind" : "landmass",
+              "name" : "Indonesiska öarna",
+              "note" : "En kedja av gröna öar mellan kontinenterna.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    0,
+                    112,
+                    4
+                  ],
+                  [
+                    -4,
+                    122,
+                    3
+                  ],
+                  [
+                    -6,
+                    140,
+                    5
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.25,
+              "id" : "japan-och-brittiska-oarna",
+              "kind" : "landmass",
+              "name" : "Japan och Brittiska öarna",
+              "note" : "Små öar vid den stora landmassans båda kuster.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    37,
+                    138,
+                    4
+                  ],
+                  [
+                    54,
+                    -3,
+                    4
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : -1,
+              "id" : "medelhavet",
+              "kind" : "landmass",
+              "name" : "Medelhavet",
+              "note" : "Ett långsmalt innanhav skiljer den nordliga massan från den södra kontinenten.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    37,
+                    2,
+                    4
+                  ],
+                  [
+                    36,
+                    15,
+                    5
+                  ],
+                  [
+                    34,
+                    25,
+                    4
+                  ],
+                  [
+                    43,
+                    34,
+                    3.5
+                  ],
+                  [
+                    42,
+                    50,
+                    3.5
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : -1,
+              "id" : "hudson-bay",
+              "kind" : "landmass",
+              "name" : "Hudson Bay",
+              "note" : "En stor, grund bukt skär in i den västra landmassans norra del.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    60,
+                    -86,
+                    6
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : -1,
+              "id" : "arabiska-havet-och-bengaliska-viken",
+              "kind" : "landmass",
+              "name" : "Arabiska havet och Bengaliska viken",
+              "note" : "Två havsvikar på var sida om en triangelformad halvö.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    15,
+                    65,
+                    7
+                  ],
+                  [
+                    14,
+                    88,
+                    5
+                  ],
+                  [
+                    20,
+                    38,
+                    2.5
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.25,
+              "id" : "madagaskar",
+              "kind" : "landmass",
+              "name" : "Madagaskar",
+              "note" : "En långsmal ö öster om den södra kontinenten.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    -19,
+                    47,
+                    4
+                  ]
+                ]
+              }
+            },
+            {
+              "height" : 1,
+              "id" : "himalaya",
+              "kind" : "range",
+              "name" : "Himalaya",
+              "note" : "Klotets högsta bergskedja, ett vitt band norr om den indiska halvön.",
+              "shape" : {
+                "path" : [
+                  [
+                    35,
+                    72
+                  ],
+                  [
+                    30,
+                    82
+                  ],
+                  [
+                    28,
+                    92
+                  ]
+                ]
+              },
+              "widthDeg" : 4
+            },
+            {
+              "height" : 0.8,
+              "id" : "anderna",
+              "kind" : "range",
+              "name" : "Anderna",
+              "note" : "En lång kedja längs den sydvästra kontinentens västkust.",
+              "shape" : {
+                "path" : [
+                  [
+                    8,
+                    -75
+                  ],
+                  [
+                    -10,
+                    -77
+                  ],
+                  [
+                    -25,
+                    -69
+                  ],
+                  [
+                    -45,
+                    -72
+                  ]
+                ]
+              },
+              "widthDeg" : 3
+            },
+            {
+              "height" : 0.65,
+              "id" : "klippiga-bergen",
+              "kind" : "range",
+              "name" : "Klippiga bergen",
+              "note" : "Ett brett bergsland i den västra landmassans väster.",
+              "shape" : {
+                "path" : [
+                  [
+                    62,
+                    -140
+                  ],
+                  [
+                    50,
+                    -118
+                  ],
+                  [
+                    38,
+                    -108
+                  ],
+                  [
+                    25,
+                    -103
+                  ]
+                ]
+              },
+              "widthDeg" : 4
+            },
+            {
+              "height" : 0.5,
+              "id" : "alperna",
+              "kind" : "range",
+              "name" : "Alperna",
+              "note" : "Ett kort, snöklätt bergsbälte i den nordliga massans väster.",
+              "shape" : {
+                "path" : [
+                  [
+                    44,
+                    6
+                  ],
+                  [
+                    47,
+                    14
+                  ]
+                ]
+              },
+              "widthDeg" : 2.5
+            },
+            {
+              "height" : 0.3,
+              "id" : "uralbergen",
+              "kind" : "range",
+              "name" : "Uralbergen",
+              "note" : "En låg kedja som delar den nordliga landmassan i två.",
+              "shape" : {
+                "path" : [
+                  [
+                    67,
+                    64
+                  ],
+                  [
+                    55,
+                    59
+                  ],
+                  [
+                    50,
+                    58
+                  ]
+                ]
+              },
+              "widthDeg" : 2.5
+            },
+            {
+              "height" : 0.35,
+              "id" : "skanderna",
+              "kind" : "range",
+              "name" : "Skanderna",
+              "note" : "En fjällkedja längs en nordlig halvö.",
+              "shape" : {
+                "path" : [
+                  [
+                    69,
+                    18
+                  ],
+                  [
+                    62,
+                    9
+                  ]
+                ]
+              },
+              "widthDeg" : 3
+            },
+            {
+              "height" : 0.45,
+              "id" : "ostafrikanska-hoglanderna",
+              "kind" : "range",
+              "name" : "Östafrikanska högländerna",
+              "note" : "Högland och vulkaner i den södra kontinentens öster.",
+              "shape" : {
+                "path" : [
+                  [
+                    10,
+                    38
+                  ],
+                  [
+                    -3,
+                    36
+                  ],
+                  [
+                    -10,
+                    34
+                  ]
+                ]
+              },
+              "widthDeg" : 4
+            },
+            {
+              "biome" : "desert",
+              "id" : "sahara",
+              "kind" : "region",
+              "name" : "Sahara",
+              "note" : "Ett stort, gulbrunt ökenbälte över den södra kontinentens norra halva.",
+              "shape" : {
+                "center" : [
+                  23,
+                  12
+                ],
+                "extentDeg" : 16
+              }
+            },
+            {
+              "biome" : "desert",
+              "id" : "arabiska-oknen",
+              "kind" : "region",
+              "name" : "Arabiska öknen",
+              "note" : "Sand och klippor.",
+              "shape" : {
+                "center" : [
+                  23,
+                  47
+                ],
+                "extentDeg" : 8
+              }
+            },
+            {
+              "biome" : "desert",
+              "id" : "gobi-och-centralasien",
+              "kind" : "region",
+              "name" : "Gobi och Centralasien",
+              "note" : "Torr stäpp och öken i den nordliga massans hjärta.",
+              "shape" : {
+                "center" : [
+                  42,
+                  90
+                ],
+                "extentDeg" : 12
+              }
+            },
+            {
+              "biome" : "desert",
+              "id" : "australiens-inland",
+              "kind" : "region",
+              "name" : "Australiens inland",
+              "note" : "Rödbrun torr slätt.",
+              "shape" : {
+                "center" : [
+                  -25,
+                  130
+                ],
+                "extentDeg" : 11
+              }
+            },
+            {
+              "biome" : "desert",
+              "id" : "atacama-och-patagonien",
+              "kind" : "region",
+              "name" : "Atacama och Patagonien",
+              "note" : "Torrt i skuggan av den västra bergskedjan.",
+              "shape" : {
+                "center" : [
+                  -35,
+                  -68
+                ],
+                "extentDeg" : 5
+              }
+            },
+            {
+              "biome" : "desert",
+              "id" : "nordamerikas-sydvast",
+              "kind" : "region",
+              "name" : "Nordamerikas sydväst",
+              "note" : "Rödaktiga öknar.",
+              "shape" : {
+                "center" : [
+                  32,
+                  -110
+                ],
+                "extentDeg" : 6
+              }
+            },
+            {
+              "biome" : "forest",
+              "id" : "amazonas",
+              "kind" : "region",
+              "name" : "Amazonas",
+              "note" : "En enorm, mörkgrön regnskog kring den stora floden.",
+              "shape" : {
+                "center" : [
+                  -4,
+                  -62
+                ],
+                "extentDeg" : 13
+              }
+            },
+            {
+              "biome" : "forest",
+              "id" : "kongo",
+              "kind" : "region",
+              "name" : "Kongo",
+              "note" : "Tät regnskog vid ekvatorn.",
+              "shape" : {
+                "center" : [
+                  0,
+                  22
+                ],
+                "extentDeg" : 9
+              }
+            },
+            {
+              "biome" : "forest",
+              "id" : "sydostasiens-skogar",
+              "kind" : "region",
+              "name" : "Sydostasiens skogar",
+              "note" : "Gröna, fuktiga öar och halvöar.",
+              "shape" : {
+                "center" : [
+                  5,
+                  110
+                ],
+                "extentDeg" : 10
+              }
+            },
+            {
+              "biome" : "boreal",
+              "id" : "taigan",
+              "kind" : "region",
+              "name" : "Taigan",
+              "note" : "Ett mörkt barrskogsbälte över nordliga breddgrader.",
+              "shape" : {
+                "center" : [
+                  60,
+                  90
+                ],
+                "extentDeg" : 22
+              }
+            },
+            {
+              "biome" : "boreal",
+              "id" : "kanadas-skogar",
+              "kind" : "region",
+              "name" : "Kanadas skogar",
+              "note" : "Barrskog och sjöar.",
+              "shape" : {
+                "center" : [
+                  56,
+                  -100
+                ],
+                "extentDeg" : 16
+              }
+            },
+            {
+              "biome" : "tundra",
+              "id" : "sibiriska-tundran",
+              "kind" : "region",
+              "name" : "Sibiriska tundran",
+              "note" : "Kal, blek mark längs den norra kusten.",
+              "shape" : {
+                "center" : [
+                  70,
+                  110
+                ],
+                "extentDeg" : 14
+              }
+            }
+          ],
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "highlandColor" : [
+            0.45,
+            0.4,
+            0.33
+          ],
+          "iceCoverage" : 0.07281615,
+          "insolation" : 1,
+          "mountainHeightKm" : 7,
+          "name" : "Jorden",
+          "oceanColor" : [
+            0.02,
+            0.07,
+            0.22
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 12,
+          "population" : 0.45,
+          "radiusKm" : 6371,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.25,
+            0.42,
+            0.18
+          ],
+          "roughness" : 0.35,
+          "seed" : 3429852551241017134,
+          "shallowOceanColor" : [
+            0.06,
+            0.25,
+            0.45
+          ],
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0.6,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0.71
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "manen",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 384400,
+        "parentId" : "earth",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.9,
+          "fab" : "ACA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 0,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Månen",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 1737,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.7,
+            0.68,
+            0.65
+          ],
+          "seed" : 4730019203978787957,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "description" : "Roströd ökenvärld med vita polkappor, jättevulkaner och en väldig ravin.",
+        "eccentricity" : 0.093,
+        "extensions" : {
+          "galaxySimulator.atmosphereThickness" : 0.20000000298023224,
+          "galaxySimulator.periodDays" : 687,
+          "galaxySimulator.seaLevel" : -1,
+          "galaxySimulator.terrainSeed" : 4
+        },
+        "id" : "mars",
+        "inclinationDeg" : 1.85,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "massKg" : 6.390254e+23,
+        "northPole" : {
+          "decDeg" : 52.89,
+          "raDeg" : 317.68
+        },
+        "orbitAU" : 1.524,
+        "phase" : 0.3490658503988659,
+        "rotationHours" : 24.62,
+        "spec" : {
+          "atmosphereColor" : [
+            0.95,
+            0.65,
+            0.45
+          ],
+          "atmosphereDensity" : 0.1111111,
+          "aurora" : 0,
+          "axialTiltDeg" : 25.19,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            0.92,
+            0.85
+          ],
+          "cloudCoverage" : 0.05,
+          "craterDensity" : 0.6,
+          "fab" : "EBA",
+          "features" : [
+            {
+              "color" : [
+                0.95,
+                0.93,
+                0.9
+              ],
+              "id" : "ice-caps",
+              "kind" : "iceCap",
+              "latitudeDeg" : 78,
+              "name" : "Ice caps",
+              "note" : "Små vita kappor av is och koldioxidfrost vid polerna.",
+              "shape" : {
+
+              }
+            },
+            {
+              "elevation" : -0.5,
+              "id" : "norra-lagslatterna",
+              "kind" : "landmass",
+              "name" : "Norra lågslätterna",
+              "note" : "Hela norra halvklotet ligger lägre och är slätare än det södra.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    60,
+                    0,
+                    30
+                  ],
+                  [
+                    55,
+                    150,
+                    30
+                  ],
+                  [
+                    50,
+                    -100,
+                    25
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.7,
+              "id" : "tharsis",
+              "kind" : "landmass",
+              "name" : "Tharsis",
+              "note" : "En väldig vulkanisk ansvällning med fyra jättevulkaner.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    5,
+                    -110,
+                    14
+                  ],
+                  [
+                    18,
+                    -133,
+                    4
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : -0.9,
+              "id" : "hellas",
+              "kind" : "landmass",
+              "name" : "Hellas",
+              "note" : "Ett djupt, runt nedslagsbäcken på södra halvklotet.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    -42,
+                    70,
+                    10
+                  ]
+                ]
+              }
+            },
+            {
+              "height" : -0.8,
+              "id" : "valles-marineris",
+              "kind" : "range",
+              "name" : "Valles Marineris",
+              "note" : "En ravin lång som en kontinent öster om de stora vulkanerna.",
+              "shape" : {
+                "path" : [
+                  [
+                    -8,
+                    -95
+                  ],
+                  [
+                    -10,
+                    -75
+                  ],
+                  [
+                    -6,
+                    -55
+                  ]
+                ]
+              },
+              "widthDeg" : 2.5
+            }
+          ],
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "highlandColor" : [
+            0.75,
+            0.45,
+            0.28
+          ],
+          "iceCoverage" : 0.0218524,
+          "insolation" : 1,
+          "mountainHeightKm" : 21,
+          "name" : "Mars",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 7,
+          "population" : 0,
+          "radiusKm" : 3389.3720000000003,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.45,
+            0.2,
+            0.1
+          ],
+          "roughness" : 0.5,
+          "seed" : 527319989477484043,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "phobos",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 9376,
+        "parentId" : "mars",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.9,
+          "fab" : "MCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 0,
+          "insolation" : 1,
+          "mountainHeightKm" : 1,
+          "name" : "Phobos",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 11,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.45,
+            0.4,
+            0.37
+          ],
+          "seed" : 64866534424335385,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "deimos",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 23460,
+        "parentId" : "mars",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.9,
+          "fab" : "ACA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 0,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Deimos",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 6,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.5,
+            0.45,
+            0.4
+          ],
+          "seed" : 6085751064607303765,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "description" : "Den största planeten: randig i krämvitt, beige och rödbrunt, med en enorm röd storm.",
+        "eccentricity" : 0.048,
+        "extensions" : {
+          "galaxySimulator.atmosphereThickness" : 0.4000000059604645,
+          "galaxySimulator.periodDays" : 4332.6
+        },
+        "id" : "jupiter",
+        "inclinationDeg" : 1.3,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "massKg" : 1.8979651600000002e+27,
+        "orbitAU" : 5.203,
+        "phase" : 2.0943951023931953,
+        "rotationHours" : 9.93,
+        "spec" : {
+          "atmosphereColor" : [
+            0.9,
+            0.8,
+            0.65
+          ],
+          "atmosphereDensity" : 0.4444444,
+          "aurora" : 0.5,
+          "axialTiltDeg" : 3.13,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "bandColors" : [
+            [
+              0.92,
+              0.88,
+              0.8
+            ],
+            [
+              0.72,
+              0.55,
+              0.4
+            ],
+            [
+              0.95,
+              0.92,
+              0.85
+            ],
+            [
+              0.62,
+              0.45,
+              0.33
+            ],
+            [
+              0.85,
+              0.78,
+              0.66
+            ]
+          ],
+          "bandCount" : 14,
+          "bandTurbulence" : 0.6,
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0,
+          "fab" : "TFA",
+          "features" : [
+            {
+              "color" : [
+                0.75,
+                0.35,
+                0.22
+              ],
+              "id" : "stora-roda-flacken",
+              "kind" : "storm",
+              "name" : "Stora röda fläcken",
+              "note" : "En virvelstorm större än Jorden, som har rasat i århundraden.",
+              "shape" : {
+                "center" : [
+                  -22,
+                  40
+                ],
+                "extentDeg" : 14
+              }
+            }
+          ],
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 0,
+          "insolation" : 1,
+          "mountainHeightKm" : 7,
+          "name" : "Jupiter",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 12,
+          "population" : 0,
+          "radiusKm" : 71418.91,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.3,
+            0.26,
+            0.21
+          ],
+          "seed" : 372722631076277215,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "io",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 421700,
+        "parentId" : "jupiter",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0.01,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0,
+          "fab" : "ACA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 0,
+          "insolation" : 1,
+          "mountainHeightKm" : 10,
+          "name" : "Io",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 1822,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.95,
+            0.85,
+            0.4
+          ],
+          "seed" : 14608207168121600738,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0.85,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "europa",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 671000,
+        "parentId" : "jupiter",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.06,
+          "fab" : "CCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 2.5,
+          "name" : "Europa",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 12,
+          "population" : 0,
+          "radiusKm" : 1561,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.9,
+            0.85,
+            0.78
+          ],
+          "seed" : 3938421260573069432,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "ganymedes",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 1070400,
+        "parentId" : "jupiter",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "DCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Ganymedes",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 2634,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.6,
+            0.57,
+            0.52
+          ],
+          "seed" : 7449986665140886759,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "callisto",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 1882700,
+        "parentId" : "jupiter",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "DCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Callisto",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 2410,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.45,
+            0.42,
+            0.38
+          ],
+          "seed" : 314299434645450295,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "description" : "Blekt gyllene gasjätte med ett brett, ljust ringsystem av is.",
+        "eccentricity" : 0.054,
+        "extensions" : {
+          "galaxySimulator.atmosphereThickness" : 0.4000000059604645,
+          "galaxySimulator.periodDays" : 10759
+        },
+        "id" : "saturn",
+        "inclinationDeg" : 2.49,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "massKg" : 5.6855344000000006e+26,
+        "orbitAU" : 9.537,
+        "phase" : 5.585053606381854,
+        "rotationHours" : 10.66,
+        "spec" : {
+          "atmosphereColor" : [
+            0.95,
+            0.85,
+            0.6
+          ],
+          "atmosphereDensity" : 0.4444444,
+          "aurora" : 0.5,
+          "axialTiltDeg" : 26.73,
+          "bandColorA" : [
+            0.88,
+            0.8,
+            0.62
+          ],
+          "bandColorB" : [
+            0.74,
+            0.62,
+            0.42
+          ],
+          "bandColors" : [
+            [
+              0.92,
+              0.84,
+              0.62
+            ],
+            [
+              0.82,
+              0.72,
+              0.5
+            ],
+            [
+              0.95,
+              0.88,
+              0.7
+            ],
+            [
+              0.78,
+              0.66,
+              0.46
+            ]
+          ],
+          "bandCount" : 10,
+          "bandTurbulence" : 0.25,
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0,
+          "fab" : "SFA",
+          "hasGreatStorm" : true,
+          "hasRings" : true,
+          "haze" : 0,
+          "iceCoverage" : 0,
+          "insolation" : 1,
+          "mountainHeightKm" : 7,
+          "name" : "Saturnus",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.98,
+            0.96,
+            0.92
+          ],
+          "plateCount" : 12,
+          "population" : 0,
+          "radiusKm" : 60205.95,
+          "ringColor" : [
+            0.88,
+            0.8,
+            0.66
+          ],
+          "ringGaps" : [
+            [
+              1.95,
+              2.03
+            ]
+          ],
+          "ringInnerRadii" : 1.24,
+          "ringNote" : "Ringarna är tunna som papper i förhållande till sin bredd. Cassinidelningen syns som en mörk springa.",
+          "ringOpacity" : 0.85,
+          "ringOuterRadii" : 2.27,
+          "rockColor" : [
+            0.3,
+            0.26,
+            0.21
+          ],
+          "seed" : 1881949044285437349,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.92,
+            0.88,
+            0.82
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "titan",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 1221870,
+        "parentId" : "saturn",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.9,
+            0.5,
+            0.2
+          ],
+          "atmosphereDensity" : 1.5,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            0.88,
+            0.46,
+            0.16
+          ],
+          "cloudCoverage" : 0.3,
+          "craterDensity" : 0.02,
+          "fab" : "BGA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0.9,
+          "iceCoverage" : 0.12,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Titan",
+          "oceanColor" : [
+            0.04,
+            0.03,
+            0.02
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 2575,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.85,
+            0.65,
+            0.35
+          ],
+          "seed" : 12265423875298106612,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0.05
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "rhea",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 527108,
+        "parentId" : "saturn",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.85,
+            0.6,
+            0.3
+          ],
+          "atmosphereDensity" : 1.5,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            0.95,
+            0.62,
+            0.3
+          ],
+          "cloudCoverage" : 0.4,
+          "craterDensity" : 0.02,
+          "fab" : "BGA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0.85,
+          "iceCoverage" : 0.12,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Rhea",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 764,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.8,
+            0.8,
+            0.78
+          ],
+          "seed" : 10641262973351312090,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0.68
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "enceladus",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 238020,
+        "parentId" : "saturn",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "DCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Enceladus",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 252,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.97,
+            0.97,
+            1
+          ],
+          "seed" : 17988053602556902530,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "description" : "Blekt turkos isjätte som ligger på sidan, med svaga mörka ringar.",
+        "eccentricity" : 0.047,
+        "extensions" : {
+          "galaxySimulator.atmosphereThickness" : 0.5,
+          "galaxySimulator.periodDays" : 30687
+        },
+        "id" : "uranus",
+        "inclinationDeg" : 0.77,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "massKg" : 8.65969e+25,
+        "orbitAU" : 19.19,
+        "phase" : 2.443460952792061,
+        "rotationHours" : -17.24,
+        "spec" : {
+          "atmosphereColor" : [
+            0.6,
+            0.9,
+            0.95
+          ],
+          "atmosphereDensity" : 0.6944444,
+          "aurora" : 0.5,
+          "axialTiltDeg" : 97.77,
+          "bandColorA" : [
+            0.66,
+            0.86,
+            0.89
+          ],
+          "bandColorB" : [
+            0.58,
+            0.8,
+            0.85
+          ],
+          "bandColors" : [
+            [
+              0.62,
+              0.85,
+              0.88
+            ],
+            [
+              0.58,
+              0.82,
+              0.86
+            ]
+          ],
+          "bandCount" : 4,
+          "bandTurbulence" : 0.08,
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0,
+          "fab" : "QFA",
+          "hasGreatStorm" : true,
+          "hasRings" : true,
+          "haze" : 0,
+          "iceCoverage" : 0.12,
+          "insolation" : 1,
+          "mountainHeightKm" : 7,
+          "name" : "Uranus",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.95,
+            0.97,
+            1
+          ],
+          "plateCount" : 12,
+          "population" : 0,
+          "radiusKm" : 25547.71,
+          "ringColor" : [
+            0.35,
+            0.37,
+            0.4
+          ],
+          "ringGaps" : [
+
+          ],
+          "ringInnerRadii" : 1.64,
+          "ringNote" : "Smala, mörka ringar som knappt syns.",
+          "ringOpacity" : 0.3,
+          "ringOuterRadii" : 2,
+          "rockColor" : [
+            0.3,
+            0.26,
+            0.21
+          ],
+          "seed" : 3738032423740268806,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.12,
+            0.22,
+            0.42
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "titania",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 435910,
+        "parentId" : "uranus",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "DCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Titania",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 789,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.7,
+            0.68,
+            0.66
+          ],
+          "seed" : 5014306072826123282,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "oberon",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 583520,
+        "parentId" : "uranus",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "CCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Oberon",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 761,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.62,
+            0.6,
+            0.58
+          ],
+          "seed" : 7414360846599737349,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "description" : "Djupblå isjätte längst ut. Snabba vindar och mörka stormfläckar.",
+        "eccentricity" : 0.009,
+        "extensions" : {
+          "galaxySimulator.atmosphereThickness" : 0.5,
+          "galaxySimulator.periodDays" : 60190
+        },
+        "id" : "neptune",
+        "inclinationDeg" : 1.77,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "massKg" : 1.0212462000000002e+26,
+        "orbitAU" : 30.07,
+        "phase" : 4.537856055185257,
+        "rotationHours" : 16.1,
+        "spec" : {
+          "atmosphereColor" : [
+            0.35,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0.6944444,
+          "aurora" : 0.5,
+          "axialTiltDeg" : 28.3,
+          "bandColorA" : [
+            0.55,
+            0.78,
+            0.86
+          ],
+          "bandColorB" : [
+            0.38,
+            0.6,
+            0.8
+          ],
+          "bandColors" : [
+            [
+              0.22,
+              0.38,
+              0.85
+            ],
+            [
+              0.3,
+              0.48,
+              0.92
+            ],
+            [
+              0.26,
+              0.42,
+              0.88
+            ]
+          ],
+          "bandCount" : 6,
+          "bandTurbulence" : 0.25,
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0.1,
+          "craterDensity" : 0,
+          "fab" : "QFA",
+          "features" : [
+            {
+              "color" : [
+                0.12,
+                0.2,
+                0.5
+              ],
+              "id" : "stora-morka-flacken",
+              "kind" : "storm",
+              "name" : "Stora mörka fläcken",
+              "note" : "En mörk, oval virvel på södra halvklotet; den kommer och går.",
+              "shape" : {
+                "center" : [
+                  -22,
+                  60
+                ],
+                "extentDeg" : 12
+              }
+            }
+          ],
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 0.12,
+          "insolation" : 1,
+          "mountainHeightKm" : 7,
+          "name" : "Neptunus",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.95,
+            0.97,
+            1
+          ],
+          "plateCount" : 12,
+          "population" : 0,
+          "radiusKm" : 24719.48,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.3,
+            0.26,
+            0.21
+          ],
+          "seed" : 17770614713096184767,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.12,
+            0.22,
+            0.42
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "triton",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 354760,
+        "parentId" : "neptune",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "DCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Triton",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 1353,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.85,
+            0.8,
+            0.78
+          ],
+          "seed" : 14528399073260678880,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "description" : "Dvärgplanet i Kuiperbältet med ett ljust hjärta av kväveis. Charon är så stor att de två kretsar kring en punkt mellan sig.",
+        "eccentricity" : 0.2488,
+        "extensions" : {
+          "galaxySimulator.atmosphereThickness" : 0.05000000074505806,
+          "galaxySimulator.periodDays" : 90560,
+          "galaxySimulator.seaLevel" : -1,
+          "galaxySimulator.terrainSeed" : 39
+        },
+        "id" : "pluto",
+        "inclinationDeg" : 17.16,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "massKg" : 1.3019396e+22,
+        "northPole" : {
+          "decDeg" : -6.163,
+          "raDeg" : 132.993
+        },
+        "orbitAU" : 39.482,
+        "phase" : 0.25359634031477607,
+        "rotationHours" : -153.29,
+        "spec" : {
+          "atmosphereColor" : [
+            0.45,
+            0.6,
+            0.95
+          ],
+          "atmosphereDensity" : 0.0069444436,
+          "aurora" : 0,
+          "axialTiltDeg" : 122.53,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "DCA",
+          "features" : [
+            {
+              "elevation" : -0.35,
+              "id" : "sputnik-planitia",
+              "kind" : "landmass",
+              "name" : "Sputnik Planitia",
+              "note" : "Den västra loben av hjärtat: en slät, flera kilometer djup bassäng av långsamt kokande kväveis.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    25,
+                    175,
+                    12
+                  ],
+                  [
+                    15,
+                    180,
+                    9
+                  ]
+                ]
+              }
+            },
+            {
+              "elevation" : 0.2,
+              "id" : "cthulhu-macula",
+              "kind" : "landmass",
+              "name" : "Cthulhu Macula",
+              "note" : "Ett långt, mörkt rödbrunt bälte längs ekvatorn, färgat av tholiner.",
+              "shape" : {
+                "blobs" : [
+                  [
+                    -5,
+                    100,
+                    14
+                  ],
+                  [
+                    -10,
+                    70,
+                    12
+                  ],
+                  [
+                    -8,
+                    130,
+                    10
+                  ]
+                ]
+              }
+            },
+            {
+              "height" : 0.6,
+              "id" : "tenzing-montes",
+              "kind" : "range",
+              "name" : "Tenzing Montes",
+              "note" : "Berg av vattenis, upp till sex kilometer höga, längs hjärtats sydvästra kant.",
+              "shape" : {
+                "path" : [
+                  [
+                    -12,
+                    175
+                  ],
+                  [
+                    -8,
+                    165
+                  ],
+                  [
+                    -2,
+                    160
+                  ]
+                ]
+              },
+              "widthDeg" : 3
+            }
+          ],
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "highlandColor" : [
+            0.9,
+            0.86,
+            0.8
+          ],
+          "iceCoverage" : 0,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Pluto",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 1188.31892,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.55,
+            0.38,
+            0.28
+          ],
+          "roughness" : 0.45,
+          "seed" : 4639795446029153656,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "charon",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 19596,
+        "parentId" : "pluto",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "CCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Charon",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 606,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.62,
+            0.6,
+            0.58
+          ],
+          "seed" : 6558068303241400967,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "styx",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 42656,
+        "parentId" : "pluto",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "DCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Styx",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 8,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.7,
+            0.7,
+            0.7
+          ],
+          "seed" : 16590611569799278396,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "nix",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 48694,
+        "parentId" : "pluto",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "DCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Nix",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 19,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "seed" : 13378500680451449381,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "kerberos",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 57783,
+        "parentId" : "pluto",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "DCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Kerberos",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 6,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.6,
+            0.6,
+            0.6
+          ],
+          "seed" : 2304515426169419963,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      },
+      {
+        "argumentOfPeriapsisDeg" : 0,
+        "eccentricity" : 0,
+        "id" : "hydra",
+        "inclinationDeg" : 0,
+        "longitudeOfAscendingNodeDeg" : 0,
+        "orbitKm" : 64738,
+        "parentId" : "pluto",
+        "phase" : 0,
+        "spec" : {
+          "atmosphereColor" : [
+            0.3,
+            0.55,
+            1
+          ],
+          "atmosphereDensity" : 0,
+          "aurora" : 0,
+          "axialTiltDeg" : 23.4,
+          "bandColorA" : [
+            0.85,
+            0.78,
+            0.65
+          ],
+          "bandColorB" : [
+            0.62,
+            0.4,
+            0.25
+          ],
+          "cloudColor" : [
+            1,
+            1,
+            1
+          ],
+          "cloudCoverage" : 0,
+          "craterDensity" : 0.4,
+          "fab" : "DCA",
+          "hasGreatStorm" : true,
+          "hasRings" : false,
+          "haze" : 0,
+          "iceCoverage" : 1,
+          "insolation" : 1,
+          "mountainHeightKm" : 4,
+          "name" : "Hydra",
+          "oceanColor" : [
+            0.01,
+            0.05,
+            0.13
+          ],
+          "ovalColor" : [
+            0.96,
+            0.93,
+            0.88
+          ],
+          "plateCount" : 0,
+          "population" : 0,
+          "radiusKm" : 19,
+          "ringInnerRadii" : 1.3,
+          "ringOuterRadii" : 2.3,
+          "rockColor" : [
+            0.78,
+            0.78,
+            0.78
+          ],
+          "seed" : 11424956524867700782,
+          "starAngularDiameterDeg" : 0.53,
+          "starTemperatureK" : 5778,
+          "stormColor" : [
+            0.62,
+            0.28,
+            0.18
+          ],
+          "stormCount" : null,
+          "techLevel" : 1,
+          "vegetation" : 0,
+          "vegetationColor" : [
+            0.06,
+            0.1,
+            0.035
+          ],
+          "volcanism" : 0,
+          "waterCoverage" : 0
+        }
+      }
+    ],
+    "extensions" : {
+      "galaxySimulator.catalogId" : "sun",
+      "galaxySimulator.renderIndex" : 0,
+      "galaxySimulator.starColor" : [
+        1,
+        0.93,
+        0.82
+      ]
+    },
+    "id" : "sol",
+    "name" : "Solsystemet",
+    "spectralClass" : "G2V",
+    "starId" : "Sol",
+    "starLuminositySolar" : 1,
+    "starMassSolar" : 1,
+    "starName" : "Solen",
+    "starNorthPole" : {
+      "decDeg" : 63.87,
+      "raDeg" : 286.13
+    },
+    "starRadiusSolar" : 1,
+    "starTemperatureK" : 5772
+  },
+  "version" : 2
+}

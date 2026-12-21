@@ -120,7 +120,7 @@ Koïnon leaks through more than `koinon.json`, so a public build needs:
 | Brightness and visibility from homeworlds | `metadata.sqlite`: `apparent_mag_niva`, `apparent_mag_talashan`, `apparent_mag_kargavagga`, `visible_from` | Drop the columns (keep `apparent_mag_sun`) |
 | Catalog shape that reveals the homeworlds | layers `gaia_dr4_homeworld` (14 k), `gaia_dr4_corridor` (84 k), the 1000 pc sphere around Niva, and `layer`/`selection` values naming them | Decide: drop these stars, or keep them but rename layers to neutral names (the dense regions still hint at the locations) |
 | Code paths | `Koinon.swift`, homeworld bubbles, Koïnon labels and toggles | Hidden when no private Koïnon data is installed |
-| Narrative systems | `data/systems/` (only `sol.json` today) | Only Sol and Solborna colonies ship |
+| Narrative systems | `data/systems/` (only `sol.planetsystem` today) | Only Sol and Solborna colonies ship |
 | PlanetKit / PlanetGen | `PlanetCore/Catalogue.swift` lists Koïnon bodies (Tharam, Ak'dor, Niva, Vitas, Karga Vagga, Selyx 3, Tal'Ashan); both repos are **public** | Already public today; move the Koïnon catalogue out of PlanetKit if it should stay private |
 
 Private Koïnon data then becomes an optional overlay: a separate, non-public

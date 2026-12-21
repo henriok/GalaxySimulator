@@ -7,7 +7,7 @@ full catalog is downloaded separately. Same schema and format as the full catalo
 
 Kept: the Sun, every star within STARTER_LY, every labelable (named) star, every
 star brighter than STARTER_MAG from Earth, the hosts of data/exoplanets/systems.json,
-and the catalog stars linked from the Koinon layer and data/systems/*.json.
+and the catalog stars linked from the Koinon layer and data/systems/*.planetsystem.
 Rows keep their catalog id; render indices are renumbered (the app resolves links by id).
 Only the short aliases are kept (MAX_ALIAS_PRIORITY).
 """
@@ -39,10 +39,12 @@ def linked_ids(koinon: Path, planets: Path, systems: Path) -> set[str]:
         ids |= {s["catalog_link"]["id"] for s in json.loads(koinon.read_text())["stars"] if s.get("catalog_link")}
     if planets.exists():
         ids |= {s["star_id"] for s in json.loads(planets.read_text())["systems"]}
-    for path in sorted(systems.glob("*.json")) if systems.exists() else ():
-        star = json.loads(path.read_text()).get("star", {})
-        if star.get("catalog_id"):
-            ids.add(star["catalog_id"])
+    # .planetsystem: the catalogue id is the star id, except Sol ("Sol"), whose catalogue id is in extensions.
+    for path in sorted(systems.glob("*.planetsystem")) if systems.exists() else ():
+        system = json.loads(path.read_text()).get("system", {})
+        cid = system.get("extensions", {}).get("galaxySimulator.catalogId") or system.get("starId")
+        if cid:
+            ids.add(cid)
     return ids
 
 

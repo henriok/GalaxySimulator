@@ -2,7 +2,7 @@ import Foundation
 import PlanetCore
 import simd
 
-/// A star system described like a passing survey ship would (data/systems/*.json, schema_version 1).
+/// A star system described like a passing survey ship would (bundled `.planetsystem` files, see `StarSystemCatalog`).
 /// Planet geography is a list of procedural features, never a texture; see docs/views-architecture.md.
 struct StarSystem: Sendable, Decodable, Identifiable {
     struct Pole: Sendable, Decodable { let raDeg: Double; let decDeg: Double }
@@ -123,24 +123,13 @@ struct Surface: Sendable, Decodable {
     var hasOcean: Bool { seaLevel > -0.99 }
 }
 
-private struct SystemFileHeader: Decodable { let schemaVersion: Int }
-
+/// The bundled systems: PlanetKit `.planetsystem` files in Catalog/systems (#34), the same format PlanetGen edits.
 enum StarSystemCatalog {
-    static func decoder() -> JSONDecoder {
-        let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        return decoder
-    }
-    static func decode(_ data: Data) throws -> StarSystem {
-        let header = try decoder().decode(SystemFileHeader.self, from: data)
-        guard header.schemaVersion == 1 else { throw CatalogError.invalid("Okänd systemschemaversion \(header.schemaVersion)") }
-        return try decoder().decode(StarSystem.self, from: data)
-    }
-    /// Every *.json file in the bundled Catalog/systems folder, sorted by id.
+    /// Every *.planetsystem file in the folder, sorted by id.
     static func load(_ directory: URL) throws -> [StarSystem] {
         let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "json" }
-        return try files.map { try decode(Data(contentsOf: $0)) }.sorted { $0.id < $1.id }
+            .filter { $0.pathExtension == PlanetSystemDocument.fileExtension }
+        return try files.map { StarSystem.imported(try PlanetSystemDocument.read(from: $0).system) }.sorted { $0.id < $1.id }
     }
 }
 

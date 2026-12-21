@@ -272,16 +272,13 @@ func focusSmoke(root: URL, catalog: Catalog) throws {
 func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) throws {
     let systems = try StarSystemCatalog.load(root.appendingPathComponent("mac/Catalog/systems"))
     guard let sol = systems.first(where: { $0.id == "sol" }) else { try require(false, "Solsystemet missing"); return }
-    // Render contract: Solsystemet's planets give PlanetKit's golden specs (same seed, FAB, star light as PlanetGen).
-    let fixtures = try RenderContractFixtures.bundled
+    // Solsystemet is a PlanetKit .planetsystem (#34): every planet renders from the spec in the file, untouched.
     try require(RenderContractBridge.contractStarId(sol.star) == "Sol", "Solen is PlanetKit's \"Sol\"")
-    for planet in sol.planets where planet.type != .dwarf {
-        guard let spec = RenderContractBridge.spec(for: planet, star: sol.star),
-              let golden = fixtures.bodies.first(where: { $0.star.id == PlanetCore.PlanetSystem.solStarId && $0.facts.id == planet.id }) else {
-            try require(false, "render contract: \(planet.id) has no spec or fixture"); continue
-        }
-        let diff = RenderContractFixtures.Expected(spec).differences(from: golden.expected)
-        try require(diff.isEmpty, "render contract \(planet.id): \(diff.joined(separator: ", "))")
+    let solFile = try PlanetSystemDocument.read(from: root.appendingPathComponent("mac/Catalog/systems/sol.planetsystem")).system
+    for planet in sol.planets {
+        guard let body = solFile.bodies.first(where: { $0.id == planet.id }) else { try require(false, "\(planet.id) not in sol.planetsystem"); continue }
+        try require(RenderContractBridge.spec(for: planet, star: sol.star) == solFile.spec(of: body), "\(planet.id) renders from its file spec")
+        try require(body.spec.seed == PlanetSeed.derive(starId: "Sol", bodyId: planet.id), "\(planet.id) keeps PlanetKit's seed")
     }
     try require(sol.star.name == "Solen" && sol.planets.filter { $0.type != .dwarf }.count == 8, "Solen with eight planets")
     try systemFileSmoke(sol)

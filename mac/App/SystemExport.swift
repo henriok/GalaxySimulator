@@ -9,7 +9,11 @@ extension StarSystem {
 
     func planetSystem() -> PlanetCore.PlanetSystem {
         var kit = RenderContractBridge.contractSystem(star)
+        kit.id = id
         kit.name = name
+        kit.starName = star.name
+        if let c = star.color { kit.extensions["galaxySimulator.starColor"] = .array(c.map { .double(Double($0)) }) }
+        if star.catalogId != nil, star.catalogId != sharedStarId { kit.extensions["galaxySimulator.catalogId"] = .string(star.catalogId!) }
         kit.variability = variability
         kit.belts = belts
         for planet in planets {
@@ -17,6 +21,15 @@ extension StarSystem {
             var body = SystemBody(id: planet.id, spec: spec, orbitAU: planet.semiMajorAxisAu,
                                   phase: (planet.meanAnomalyDeg ?? 0) * .pi / 180, inclinationDeg: planet.inclinationDeg,
                                   eccentricity: planet.eccentricity)
+            body.rotationHours = planet.rotationHours
+            body.northPole = planet.northPole.map { CelestialPole(raDeg: $0.raDeg, decDeg: $0.decDeg) }
+            body.description = planet.description
+            body.extensions["galaxySimulator.periodDays"] = .double(planet.periodDays)
+            if let a = planet.atmosphere { body.extensions["galaxySimulator.atmosphereThickness"] = .double(Double(a.thickness)) }
+            if let s = planet.surface {
+                body.extensions["galaxySimulator.seaLevel"] = .double(s.seaLevel)
+                body.extensions["galaxySimulator.terrainSeed"] = .int(Int64(s.seed))
+            }
             let moons = planet.moons ?? []
             // Moons orbit their planet in km, which needs the host's mass.
             if !moons.isEmpty || planet.massEarth != nil {

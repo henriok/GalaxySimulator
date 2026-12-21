@@ -9,9 +9,9 @@ rm -f "$ROOT/mac/Catalog/koinon.json"
 # Nebulae are star packs in the library now (tools/galaxy-pack/nebulae.py), not part of the bundle.
 rm -f "$ROOT/mac/Catalog/nebulae.json"
 cp "$ROOT/data/exoplanets/systems.json" "$ROOT/mac/Catalog/planets.json"
-# Star-system descriptions (data/systems/*.json) for the system, planet and surface views.
+# Star systems (data/systems/*.planetsystem, PlanetKit format) for the system, planet and surface views.
 rm -rf "$ROOT/mac/Catalog/systems" && mkdir -p "$ROOT/mac/Catalog/systems"
-cp "$ROOT"/data/systems/*.json "$ROOT/mac/Catalog/systems/"
+cp "$ROOT"/data/systems/*.planetsystem "$ROOT/mac/Catalog/systems/"
 python3 -m unittest discover -s "$ROOT/scripts" -p 'test_fetch_nebulae.py'
 swift test --package-path "$ROOT/mac" --scratch-path "$BUILD_ROOT/SwiftPackage"
 # Compile the app's shader source ahead of time, exactly as Xcode does for the app.
@@ -60,6 +60,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/StarPackType.swift" \
     "$ROOT/mac/App/SystemExport.swift" \
     "$ROOT/mac/App/SystemImport.swift" \
+    "$ROOT/mac/App/SpecSurvey.swift" \
     "$ROOT/mac/SmokeTests/SystemFileSmoke.swift" \
     "$ROOT/mac/SmokeTests/SkySmoke.swift" \
     "$ROOT/mac/SmokeTests/main.swift" -o "$SMOKE/metal-smoke"

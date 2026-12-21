@@ -12,9 +12,9 @@ rm -f "$ROOT/mac/Catalog/koinon.json"
 # Nebulae are star packs in the library now (tools/galaxy-pack/nebulae.py), not part of the bundle.
 rm -f "$ROOT/mac/Catalog/nebulae.json"
 cp "$ROOT/data/exoplanets/systems.json" "$ROOT/mac/Catalog/planets.json"
-# Star-system descriptions (data/systems/*.json) for the system, planet and surface views.
+# Star systems (data/systems/*.planetsystem, PlanetKit format) for the system, planet and surface views.
 rm -rf "$ROOT/mac/Catalog/systems" && mkdir -p "$ROOT/mac/Catalog/systems"
-cp "$ROOT"/data/systems/*.json "$ROOT/mac/Catalog/systems/"
+cp "$ROOT"/data/systems/*.planetsystem "$ROOT/mac/Catalog/systems/"
 xcodebuild -project "$ROOT/mac/GalaxySimulator.xcodeproj" -scheme GalaxySimulator \
     -configuration "$CONFIGURATION" -destination 'platform=macOS,arch=arm64' \
     -derivedDataPath "$BUILD_ROOT/DerivedData" build

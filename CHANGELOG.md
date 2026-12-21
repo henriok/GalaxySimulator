@@ -6,9 +6,10 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ### Added
 - Star systems as PlanetKit `.planetsystem` files, the format PlanetGen opens and edits (first part of #34). "Arkiv > Exportera stjärnsystem…" (⇧⌘E) saves the system shown, whether it is a survey, archive or invented system. Every planet keeps the look it has here, and moons are saved as their own bodies.
-- "Arkiv > Öppna stjärnsystem…", or opening a `.planetsystem` file from Finder, installs the file in `~/Library/Application Support/Galaxy Simulator/Systems/` and shows the system. A file there replaces the app's own system for the same star, and its planets are drawn exactly as stored in the file. Rotation, poles, descriptions and surface geography still come from the app's survey until the shared format can hold them (PlanetKit#94).
+- "Arkiv > Öppna stjärnsystem…", or opening a `.planetsystem` file from Finder, installs the file in `~/Library/Application Support/Galaxy Simulator/Systems/` and shows the system. A file there replaces the app's own system for the same star. Everything about its bodies comes from the file: how they look, rotation, poles, descriptions and named geography.
 
 ### Changed
+- Solsystemet is now a PlanetKit `.planetsystem` file (`data/systems/sol.planetsystem`), the same format PlanetGen edits, and the old JSON format is gone (#34). Planets now draw their surveyed look: the authored continents and ranges on Jorden, Mars, Venus and Pluto, Jupiter's and Saturn's own band colours and Saturn's ring colour. Orbits, periods and moons are unchanged.
 - PlanetKit 0.18.0 (was 0.14.1): ice giants and Saturn no longer look like Jupiter. Giant storms now come from a shared list, and Pluto is brighter with its nitrogen heart.
 - `swift run --package-path mac system-convert <file.json>… --out <folder>` converts the old system files (`data/systems/*.json`) to `.planetsystem` using PlanetKit's `GalaxySimulatorLegacy`. Every converted file is checked to read back unchanged.
 

@@ -117,7 +117,7 @@ final class WorldState {
         for kit in userSystems {
             let system = StarSystem.imported(kit)
             if let index = loaded.firstIndex(where: { $0.id == system.id || ($0.star.catalogId != nil && $0.star.catalogId == system.star.catalogId) }) {
-                loaded[index] = system.keepingSurvey(of: loaded[index])
+                loaded[index] = system.replacing(loaded[index])
             } else { loaded.append(system) }
         }
         // Survey files name their star by catalog id; the render index depends on the catalog build.
@@ -155,7 +155,7 @@ final class WorldState {
     func replace(_ system: StarSystem) {
         let existing = system.star.renderIndex.flatMap { systemByRenderIndex[$0] } ?? self.system(system.id)?.id
         if let existing, let index = systems.firstIndex(where: { $0.id == existing }) {
-            systems[index] = system.keepingSurvey(of: systems[index])
+            systems[index] = system.replacing(systems[index])
         } else { add(system) }
     }
 
