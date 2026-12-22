@@ -12,6 +12,8 @@ rm -f "$ROOT/mac/Catalog/koinon.json"
 # Nebulae are star packs in the library now (tools/galaxy-pack/nebulae.py), not part of the bundle.
 rm -f "$ROOT/mac/Catalog/nebulae.json"
 cp "$ROOT/data/exoplanets/systems.json" "$ROOT/mac/Catalog/planets.json"
+# Inspector notes for nebulae (keyed by id, so they cover the nebula packs too).
+cp "$ROOT/data/nebula_notes.json" "$ROOT/mac/Catalog/nebula_notes.json"
 # Star systems (data/systems/*.planetsystem, PlanetKit format) for the system, planet and surface views.
 rm -rf "$ROOT/mac/Catalog/systems" && mkdir -p "$ROOT/mac/Catalog/systems"
 cp "$ROOT"/data/systems/*.planetsystem "$ROOT/mac/Catalog/systems/"

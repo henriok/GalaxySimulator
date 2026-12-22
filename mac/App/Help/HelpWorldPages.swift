@@ -22,6 +22,7 @@ struct HelpSystemPage: View {
         HelpImage(id: "system-hz", caption: "TRAPPIST-1 med livszonen påslagen: fyra av sju planeter ligger i eller vid zonen.")
         HelpSubheading(text: "Bälten och stoftskivor")
         HelpParagraph("Solsystemet har asteroidbältet och Kuiperbältet. Ett antal andra stjärnor har uppmätta stoftskivor, till exempel Epsilon Eridani, Fomalhaut, Vega och Beta Pictoris. **Visa bälten och stoftskivor** slår av och på dem.")
+        HelpParagraph("Påhittade system får bälten och månar efter samma regler som astronomerna tror styr dem: ett asteroidbälte innanför den första gasjätten bortom snölinjen, ett Kuiperbälte utanför den yttersta planeten och ibland en stoftskiva kring unga, heta stjärnor. Jättarna får en handfull stora månar, och en stenplanet eller dvärgplanet kan ha en stor måne från en jättekollision, som Månen eller Charon. Planeter nära sin stjärna har inga månar, eftersom tidvattnet har tagit dem.")
         HelpImage(id: "system-belts", caption: "Epsilon Eridani med sitt inre asteroidbälte och sitt yttre isbälte.")
         HelpSubheading(text: "Tre sorters system")
         VStack(alignment: .leading, spacing: 10) {

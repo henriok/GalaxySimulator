@@ -79,6 +79,8 @@ final class AppModel {
     var planetByIndex: [Int: PlanetSystem] = [:]
     /// Stars with known planets outside the curated list: shown planetless rather than with invented planets.
     var knownPlanetHosts: Set<String> = []
+    /// Hand-written nebula notes by nebula id (Catalog/nebula_notes.json); NebulaNotes fills in the rest.
+    var nebulaNotes: [String: String] = [:]
     var showPlanets = true
     var hoverPoint = CGPoint.zero
     private var hoverIndex: SceneHit?
@@ -161,6 +163,7 @@ final class AppModel {
                 planetByIndex = Dictionary(planetSystems.map { ($0.renderIndex, $0) }, uniquingKeysWith: { first, _ in first })
             }
             knownPlanetHosts = PlanetCatalog.knownHosts(directory.appendingPathComponent("planets.json"))
+            nebulaNotes = NebulaNotes.load(directory.appendingPathComponent("nebula_notes.json"))
             catalogMaxDistance = max(100, ceil(stars.map(\.distance).max() ?? 100))
             catalogMaxMagnitude = max(25, ceil(stars.compactMap(\.magnitude).max() ?? 25))
             filter.maxDistance = catalogMaxDistance

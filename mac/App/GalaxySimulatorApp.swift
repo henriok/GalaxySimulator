@@ -508,6 +508,9 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack { Text(nebula.name).font(.title3.bold()); Spacer(); Button { model.selectedNebula = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain) }
                 Button("Flyg till nebulosan") { model.focus(nebula) }
+                let note = NebulaNotes.text(for: nebula, notes: model.nebulaNotes)
+                Text(note.text).font(.callout).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                    .help(note.curated ? "" : "Beräknad utifrån typ, storlek och avstånd")
                 if !model.focusPoint.isSun {
                     focusRow("Avstånd \(model.focusPoint.fromText) (ly)", model.focusDistance(nebula).formatted(.number.precision(.fractionLength(0))))
                 }

@@ -88,6 +88,10 @@ struct SkyObjectCard: View {
                 Button { world.selectedSky = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain)
             }
             if let subtitle { Text(subtitle).foregroundStyle(.secondary) }
+            if case .nebula(let index) = pick {
+                Text(NebulaNotes.text(for: model.nebulae[index], notes: model.nebulaNotes).text)
+                    .font(.callout).lineLimit(8).fixedSize(horizontal: false, vertical: true)
+            }
             Divider()
             ForEach(rows, id: \.0) { title, value in
                 VStack(alignment: .leading, spacing: 2) {

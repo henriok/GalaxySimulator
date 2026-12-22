@@ -10,6 +10,7 @@ struct HelpNebulaePage: View {
                 HelpTerm(title: kind.pluralTitle, text: Self.text(kind), color: kind.labelColor)
             }
         }
+        HelpParagraph("Informationspanelen berättar vad nebulosan är. Ett hundratal kända nebulosor har en egen text, och för de övriga räknar appen fram en utifrån typ, storlek, katalog och avstånd, till exempel hur gammalt en planetarisk nebulosas skal är och när ljuset vi ser lämnade den.")
         HelpParagraph("Rutorna för de olika typerna slår av och på var och en. **Förstärkning** styr hur starkt nebulosorna lyser. De är kraftigt förstärkta, för i verkligheten är de alldeles för ljussvaga för att synas så här.")
         HelpParagraph("Nebulosorna syns också på himlen i system-, planet- och ytvyerna (**Visa nebulosor**), sedda därifrån. Klicka på en för att se vad det är och hur stor den ser ut.")
         HelpNote("Läge, avstånd och storlek i ljusår är uppmätta. Djupet längs siktlinjen, orienteringen och den inre strukturen är okända och därför modellerade.")

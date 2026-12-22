@@ -8,6 +8,16 @@ import simd
 func nebulaSmoke(root: URL, device: MTLDevice, library: MTLLibrary, queue: MTLCommandQueue, stars: [RenderStar]) throws {
     let nebulae = try NebulaCatalog.load(root.appendingPathComponent("data/nebulae.json"))
     try require(nebulae.count > 50, "Expected nebula catalog")
+    // Every nebula gets a description: a hand-written note (ids must exist) or one built from its data.
+    let notes = NebulaNotes.load(root.appendingPathComponent("data/nebula_notes.json"))
+    try require(notes.count > 100, "nebula notes (\(notes.count))")
+    try require(notes.keys.filter { id in nebulae.contains { $0.id == id } }.count > 80, "nebula notes match catalogue ids")
+    for nebula in nebulae {
+        let text = NebulaNotes.text(for: nebula, notes: notes).text
+        try require(text.count > 80 && !text.contains(" nan ") && !text.contains(" inf "), "description of \(nebula.id): \(text)")
+    }
+    print("SAMPLE: \(NebulaNotes.text(for: nebulae.first { $0.name.hasPrefix("Sh 2-") }!, notes: notes).text)")
+    print("SAMPLE: \(NebulaNotes.text(for: nebulae.first { $0.type == .planetary && notes[$0.id] == nil }!, notes: notes).text)")
     // The library pack (tools/galaxy-pack/nebulae.py) must carry the same nebulae as the JSON source.
     let packURL = root.appendingPathComponent("builds/Library/packs/nebulae.gspack")
     if FileManager.default.fileExists(atPath: packURL.path) {
