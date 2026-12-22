@@ -46,7 +46,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
     // Opt-in profiling: GALAXY_LOG_FPS=1 prints frames per second and the longest frame gap once a second.
-    private static let logFPS = ProcessInfo.processInfo.environment["GALAXY_LOG_FPS"] == "1"
+    static let logFPS = ProcessInfo.processInfo.environment["GALAXY_LOG_FPS"] == "1"
     private var fpsWindow = (start: Date(), last: Date(), frames: 0, worst: 0.0)
     private func logFrame() {
         guard Self.logFPS else { return }

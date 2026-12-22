@@ -15,9 +15,17 @@ cp "$ROOT/data/exoplanets/systems.json" "$ROOT/mac/Catalog/planets.json"
 # Star systems (data/systems/*.planetsystem, PlanetKit format) for the system, planet and surface views.
 rm -rf "$ROOT/mac/Catalog/systems" && mkdir -p "$ROOT/mac/Catalog/systems"
 cp "$ROOT"/data/systems/*.planetsystem "$ROOT/mac/Catalog/systems/"
+# Debug builds are optimized too (app and Swift packages): unoptimized PlanetKit builds planet maps
+# 15-30x slower (Jorden 1.8 s instead of 60 ms), which made the first seconds of every view stutter.
+# DEBUG stays defined, so Debug behaviour (no move-to-Applications prompt etc.) is unchanged.
+# GALAXY_UNOPTIMIZED=1 gives a plain -Onone build for stepping in the debugger.
+OPTIMIZE=()
+if [[ "$CONFIGURATION" == Debug && "${GALAXY_UNOPTIMIZED:-}" != 1 ]]; then
+    OPTIMIZE=(SWIFT_OPTIMIZATION_LEVEL=-O GCC_OPTIMIZATION_LEVEL=s)
+fi
 xcodebuild -project "$ROOT/mac/GalaxySimulator.xcodeproj" -scheme GalaxySimulator \
     -configuration "$CONFIGURATION" -destination 'platform=macOS,arch=arm64' \
-    -derivedDataPath "$BUILD_ROOT/DerivedData" build
+    -derivedDataPath "$BUILD_ROOT/DerivedData" ${OPTIMIZE[@]+"${OPTIMIZE[@]}"} build
 # The app bundles the public starter catalog. On a machine with the private Koinon data the app
 # reads the full private catalog instead (a user default; remove it with
 # `defaults delete se.wannheden.galaxysimulator GSCatalogDirectory`).

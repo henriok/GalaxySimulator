@@ -149,7 +149,11 @@ final class PlanetKitBridge {
         let (id, spec) = queued.removeFirst()
         building = true
         Task { [weak self] in
+            let started = Date()
             let summary = await Task.detached(priority: .utility) { builder.buildSync(spec: spec, options: .standard) }.value
+            if WorldRenderer.logFPS {
+                FileHandle.standardError.write(Data("summary \(id) \(Int(Date().timeIntervalSince(started) * 1000)) ms\n".utf8))
+            }
             guard let self else { return }
             self.pending.remove(id)
             if let texture = self.texture(summary) {

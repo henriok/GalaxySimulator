@@ -14,6 +14,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - PlanetKit 0.18.0 (was 0.14.1): ice giants and Saturn no longer look like Jupiter. Giant storms now come from a shared list, and Pluto is brighter with its nitrogen heart.
 - `swift run --package-path mac system-convert <file.json>… --out <folder>` converts the old system files (`data/systems/*.json`) to `.planetsystem` using PlanetKit's `GalaxySimulatorLegacy`. Every converted file is checked to read back unchanged.
 
+### Fixed
+- The development build (`scripts/build_mac.sh`, Debug) no longer stutters for the first seconds of the system and planet views. It is now compiled with optimization, so PlanetKit builds Solsystemet's planet maps in about 0.2 s instead of 5 s. `GALAXY_UNOPTIMIZED=1` gives an unoptimized build for the debugger, and `GALAXY_LOG_FPS=1` also logs how long each planet map takes.
 ## [0.16.1] - 2026-12-20 (25)
 
 ### Fixed
