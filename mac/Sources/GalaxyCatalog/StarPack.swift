@@ -211,17 +211,22 @@ public final class StarPack: @unchecked Sendable {
             .first?["fields_json"], let data = json.data(using: .utf8),
               let values = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return metadata }
         var fields = metadata.fields
+        let proper = fields["common_name"].flatMap { $0.isEmpty ? nil : $0 }
         for (key, value) in values {
             if value is NSNull { fields.removeValue(forKey: key) }
             else { fields[key] = String(describing: value) }
         }
+        // A pack's own name for a star that already has a proper (IAU) name is kept as its pack name (rank 2).
+        if let proper, let given = fields["common_name"], !given.isEmpty, given != proper {
+            fields["pack_name"] = given
+            fields["common_name"] = proper
+        }
         let aliases = try query("SELECT alias FROM metadata_aliases WHERE star_id = ? ORDER BY priority, alias", [metadata.id])
             .compactMap { $0["alias"] }
-        let names = [fields["common_name"], fields["constellation_name"]].compactMap { $0 }.filter { !$0.isEmpty }
-        let name = Array(NSOrderedSet(array: names)).compactMap { $0 as? String }.joined(separator: " / ")
+        let merged = Array(NSOrderedSet(array: aliases + metadata.aliases)).compactMap { $0 as? String }
         return StarMetadata(index: metadata.index, id: metadata.id,
-                            name: name.isEmpty ? fields["catalog_name"] ?? metadata.id : name,
-                            fields: fields, aliases: Array(NSOrderedSet(array: aliases + metadata.aliases)).compactMap { $0 as? String })
+                            name: StarMetadata.displayName(fields: fields, aliases: merged, id: metadata.id),
+                            fields: fields, aliases: merged)
     }
 
     /// Inspector metadata in the base catalogue's field names, so the existing UI shows pack stars unchanged.
@@ -236,7 +241,7 @@ public final class StarPack: @unchecked Sendable {
         row["source_type"] = row["source"].map { $0 == "gaia_dr4" ? "Gaia DR4" : $0 } ?? "Stjärnpaket"
         row["layer"] = info.title
         if let pc = row["distance_ly"].flatMap(Double.init) { row["distance_pc"] = String(pc / 3.261563777) }
-        let name = row["name"].flatMap { $0.isEmpty ? nil : $0 } ?? row["catalog_name"] ?? id
+        let name = StarMetadata.displayName(fields: row, aliases: aliases, id: id)
         return try annotate(StarMetadata(index: index, id: id, name: name, fields: row, aliases: aliases))
     }
 

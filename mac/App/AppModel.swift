@@ -248,7 +248,8 @@ final class AppModel {
         if let id = world.systemByRenderIndex[index] { return id }
         guard stars.indices.contains(index), let metadata = try? await service.details(index) else { return nil }
         if let id = world.systemByRenderIndex[index] { return id }
-        let name = metadata.fields["common_name"].flatMap { $0.isEmpty ? nil : $0 } ?? metadata.name
+        // Display name only: the forged system's seed comes from the catalog id, so renaming never changes it.
+        let name = metadata.name
         // PlanetForge invents a deterministic FAB system from the star, except around stars with known planets
         // that the app does not list (those stay planetless rather than contradict observations).
         let stellar = StellarParameters(metadata: metadata)

@@ -128,7 +128,7 @@ struct SkyObjectCard: View {
         switch pick {
         case .nebula(let index): return model.nebulae[index].name
         case .star(let index):
-            return metadata.map { $0.fields["common_name"].flatMap { $0.isEmpty ? nil : $0 } ?? $0.name } ?? "Stjärna"
+            return metadata?.name ?? "Stjärna"
         }
     }
     private var subtitle: String? {

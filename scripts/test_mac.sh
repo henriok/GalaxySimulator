@@ -29,6 +29,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/Sources/GalaxyCatalog/CatalogDownloader.swift" \
     "$ROOT/mac/Sources/GalaxyCatalog/StarPack.swift" \
     "$ROOT/mac/Sources/GalaxyCatalog/MergedCatalog.swift" \
+    "$ROOT/mac/Sources/GalaxyCatalog/StarNames.swift" \
     "$ROOT/mac/Sources/GalaxyCatalog/StarLibrary.swift" \
     "$ROOT/mac/App/StarLibraryModel.swift" \
     "$ROOT/mac/App/SceneMath.swift" \

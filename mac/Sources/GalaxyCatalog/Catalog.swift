@@ -78,6 +78,12 @@ public struct StarMetadata: Sendable {
         }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
+
+    /// Display name from the name fields and aliases (StarNames' order); only for showing, never for seeds.
+    public static func displayName(fields: [String: String], aliases: [String], id: String) -> String {
+        StarNames.display(properName: fields["common_name"], packName: fields["pack_name"], designation: fields["constellation_name"],
+                          catalogName: fields["catalog_name"], aliases: aliases, id: id)
+    }
 }
 
 private struct Manifest: Decodable {
@@ -169,9 +175,8 @@ public final class Catalog {
         guard let fields = try query("SELECT * FROM stars WHERE render_index = ?", arguments: [String(index)]).first,
               let id = fields["id"] else { return nil }
         let aliases = try query("SELECT alias FROM aliases WHERE render_index = ? ORDER BY priority, alias", arguments: [String(index)]).compactMap { $0["alias"] }
-        let names = [fields["common_name"], fields["constellation_name"]].compactMap { $0 }.filter { !$0.isEmpty }
-        let name = Array(NSOrderedSet(array: names)).compactMap { $0 as? String }.joined(separator: " / ")
-        return StarMetadata(index: index, id: id, name: name.isEmpty ? fields["catalog_name"] ?? id : name, fields: fields, aliases: aliases)
+        return StarMetadata(index: index, id: id, name: StarMetadata.displayName(fields: fields, aliases: aliases, id: id),
+                            fields: fields, aliases: aliases)
     }
 
     /// Render indices of catalog ids (the stable key across catalog builds; render indices are not).
