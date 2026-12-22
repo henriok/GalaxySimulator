@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/henriok/PlanetKit.git",
       "state" : {
-        "revision" : "45d50f0ac91d46166bfca72c7da1058ff168ac6e",
-        "version" : "0.18.0"
+        "revision" : "aaac5104ddcc814ff5107aed35f3d8f28f6d43dd",
+        "version" : "0.18.2"
       }
     },
     {
