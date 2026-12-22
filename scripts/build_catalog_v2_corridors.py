@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "builds/CatalogV2/neighbourhoods/catalog.sqlite"
 FETCH = ROOT / "builds/DR4Corridors"
 OUT = ROOT / "builds/CatalogV2/corridors"
-EXOPLANETS = ROOT / "data/exoplanets/pscomppars_100pc.csv"
+EXOPLANETS = ROOT / "data/exoplanets/pscomppars.csv"
 SYSTEMS = ROOT / "data/exoplanets/systems.json"
 FULL_LY = 30.0
 EDGE_LY = 326.156
@@ -61,6 +61,12 @@ def exoplanet_keys(path=EXOPLANETS, systems=SYSTEMS):
     dr3, hip, ids = set(), set(), set()
     if path.exists():
         for row in csv.DictReader(path.open()):
+            # The archive table now covers every distance; the catalog core only protects hosts within 100 pc.
+            try:
+                if float(row["sy_dist"]) > 100:
+                    continue
+            except ValueError:
+                continue
             if row["gaia_dr3_id"]:
                 dr3.add(row["gaia_dr3_id"].split()[-1])
             if row["hip_name"]:

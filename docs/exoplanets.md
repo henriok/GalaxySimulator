@@ -1,12 +1,13 @@
 # Planet systems
 
-The map marks 100 curated planet systems, not every known exoplanet host.
+Every host in the NASA Exoplanet Archive (`pscomppars`, any distance) that links to a catalog star gets
+its known planets: 1,120 systems with 1,642 planets (2026-12-22, public catalog). The 100 best-scoring are
+`featured`: named in the map and built at launch; the others are built when their system is opened.
 
-## Why a curated selection
-The NASA Exoplanet Archive lists about 4,800 host stars, but a third of them lie in the Kepler field
-(Cygnus/Lyra, 100-1000 pc). Showing all of them would paint one patch of sky. Within 100 pc the sample
-comes mostly from all-sky radial-velocity and TESS surveys (1,095 hosts, 64 of them Kepler/K2), so the
-selection stays inside the 100 pc core and ranks by interest.
+## Why the catalog limits the Kepler field
+The archive lists about 4,900 host stars, a third of them in the Kepler field (Cygnus/Lyra, 100-1000 pc).
+The app's catalog keeps few faint distant stars, so about 3,760 hosts have no catalog star and stay out;
+most linked systems lie within 100 pc (1,071), and only 62 are Kepler/K2. Rings mark every linked host.
 
 ## Score (`scripts/build_exoplanets.py`)
 | Criterion | Points |
@@ -18,7 +19,7 @@ selection stays inside the 100 pc core and ranks by interest.
 | Host visible to the naked eye from Earth (V <= 6.5) | +2 |
 | Nearness | +4 x exp(-d / 15 pc) |
 
-Result (2026-12-06): 100 systems, 252 planets, 5 Kepler/K2. Top: TRAPPIST-1, GJ 667 C, GJ 1061,
+Featured (2026-12-22): the same 100 systems as before, 252 planets. Top: TRAPPIST-1, GJ 667 C, GJ 1061,
 Teegarden's Star, Wolf 1061, L 98-59, Proxima Centauri, Ross 128, HD 20794, tau Ceti.
 
 ## Linking

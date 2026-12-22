@@ -395,8 +395,8 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Toggle("Planetsystem", isOn: $model.showPlanets).font(.headline)
                     let temperate = model.planetSystems.filter(\.hasTemperateRocky).count
-                    Text("\(model.planetSystems.count) system · \(temperate) med tempererad stenplanet").font(.caption).foregroundStyle(.secondary)
-                    Text("Ringar runt värdstjärnan: gröna när en tempererad stenplanet är känd, annars blå. Planetdata visas i informationspanelen även när ringarna är dolda. ⇧⌘P")
+                    Text("\(model.planetSystems.count.formatted()) kända system · \(temperate) med tempererad stenplanet").font(.caption).foregroundStyle(.secondary)
+                    Text("Ringar runt värdstjärnan: gröna när en tempererad stenplanet är känd, annars blå. De 100 intressantaste har namn när \"Visa namn\" är på. Planetdata visas i informationspanelen även när ringarna är dolda. ⇧⌘P")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Divider()
@@ -454,7 +454,8 @@ struct ContentView: View {
         HStack {
             Text("Planeter").font(.headline)
             Spacer()
-            Text("#\(system.rank) av 100").font(.caption).foregroundStyle(.secondary)
+            Text(system.featured ? "#\(system.rank) av 100 utvalda" : "#\(system.rank) av \(model.planetSystems.count.formatted()) kända")
+                .font(.caption).foregroundStyle(.secondary)
         }
         Text(system.reasons.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
         ForEach(system.planets, id: \.name) { planet in

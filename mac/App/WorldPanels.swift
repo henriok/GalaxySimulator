@@ -133,7 +133,7 @@ struct SystemInfoPanel: View {
             } else if system.planets.isEmpty {
                 if system.knownHostWithoutData {
                     Text("Kända planeter saknas i appen").font(.callout.bold())
-                    Text("Stjärnan har bekräftade exoplaneter i NASA Exoplanet Archive, men systemet är inte bland de 100 som appen visar. Inga planeter hittas på här.")
+                    Text("Stjärnan har bekräftade exoplaneter i NASA Exoplanet Archive, men arkivet länkar dem till en annan katalogstjärna i samma system. Inga planeter hittas på här.")
                         .font(.caption).foregroundStyle(.secondary)
                 } else {
                     Text("Inga planeter").font(.callout.bold())

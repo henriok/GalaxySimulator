@@ -98,7 +98,7 @@ func sceneLabels(model: AppModel, size: CGSize) -> [SceneLabel] {
                 enabled: model.labelsEnabled, filter: model.filter, camera: model.camera, size: size,
                 nebulae: model.nebulae, nebulaFilter: model.nebulaFilter, selectedNebula: model.selectedNebula?.id,
                 worldTags: model.visibleWorldTags, worldNames: model.worldNames, worldLabels: model.showWorldNames,
-                planetHosts: model.showPlanets ? model.planetSystems.map { ($0.renderIndex, $0.host) } : [])
+                planetHosts: model.showPlanets ? model.planetSystems.filter(\.featured).map { ($0.renderIndex, $0.host) } : [])
 }
 
 /// Nearest visible star within 9 px of a screen point. Runs on every hover over millions of stars, so the

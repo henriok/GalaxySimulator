@@ -47,7 +47,7 @@ struct HelpGalaxyPage: View {
         HelpSubheading(text: "Markeringar")
         VStack(alignment: .leading, spacing: 10) {
             HelpTerm(title: "Grön ring", text: "Ett planetsystem med minst en känd tempererad stenplanet.", color: Color(red: 0.45, green: 1, blue: 0.6))
-            HelpTerm(title: "Blå ring", text: "Ett av de 100 intressantaste kända planetsystemen inom 100 parsec.", color: Color(red: 0.6, green: 0.8, blue: 1))
+            HelpTerm(title: "Blå ring", text: "Ett känt planetsystem. De 100 intressantaste har namn i kartan.", color: Color(red: 0.6, green: 0.8, blue: 1))
             HelpTerm(title: "Cyan cirkel och pil", text: "Sökträffar. Träffar utanför bilden visas som pilar vid kanten.", color: .cyan)
             HelpTerm(title: "Gul text", text: "Den valda stjärnan eller nebulosan.", color: .yellow)
         }

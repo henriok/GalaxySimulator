@@ -26,11 +26,11 @@ struct HelpSystemPage: View {
         HelpSubheading(text: "Tre sorters system")
         VStack(alignment: .leading, spacing: 10) {
             HelpTerm(title: "Kartlagda system", text: "Solsystemet och system du själv har lagt till. Allt om planeterna kommer från en .planetsystem-fil: kontinenter, bergskedjor, stormar och ringar.", color: .green)
-            HelpTerm(title: "Kända exoplanetsystem", text: "De 100 intressantaste systemen inom 100 parsec ur NASA Exoplanet Archive. Banor, radier och massor är uppmätta; utseendet härleds ur radie och temperatur.", color: .blue)
+            HelpTerm(title: "Kända exoplanetsystem", text: "Alla planetsystem i NASA Exoplanet Archive vars stjärna finns i katalogen, drygt 1 100 system. Banor, radier och massor är uppmätta; utseendet härleds ur radie och temperatur.", color: .blue)
             HelpTerm(title: "Påhittade system", text: "Alla andra stjärnor. PlanetForge skapar ett system ur stjärnans temperatur, massa och luminositet, och samma stjärna ger alltid samma system. Panelen märker dem med orange text.", color: .orange)
         }
         HelpImage(id: "system-forged", caption: "Altair har inga kända planeter, så systemet är påhittat av PlanetForge.")
-        HelpParagraph("Stjärnor som har bekräftade planeter som inte finns bland de 100 visas utan planeter. Där hittar appen inte på några, för att inte motsäga observationerna.")
+        HelpParagraph("Kring en stjärna med kända planeter hittar appen aldrig på några egna, för att inte motsäga observationerna.")
     }
 }
 

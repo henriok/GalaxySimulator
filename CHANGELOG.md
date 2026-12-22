@@ -5,6 +5,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ## [Unreleased]
 
 ### Added
+- Every known planet system whose star is in the catalog, not only 100: 1,120 systems with 1,642 planets from the NASA Exoplanet Archive, at any distance. Each host has a ring in the map; the 100 most interesting are still named there. Opening any of them shows its archive planets, where the app used to show the star alone.
 - Galaxy view: the magnitude slider has a notch at magnitude 6, the faintest stars the naked eye sees under a dark sky. The slider snaps there and the label says "blotta ögat".
 
 ### Fixed

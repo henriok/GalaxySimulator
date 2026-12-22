@@ -172,9 +172,10 @@ final class AppModel {
             do { nebulae = try NebulaCatalog.load(URL(fileURLWithPath: path)) }
             catch { nebulaError = "Nebulosakatalogen kunde inte laddas: \(error.localizedDescription)" }
         }
-        // Host star parameters (Teff, luminosity, spectral class) for the generated exoplanet systems.
+        // Host star parameters (Teff, luminosity, spectral class) for the featured exoplanet systems, built at launch;
+        // the other known systems are built when opened (ensureSystem).
         var hosts: [Int: StellarParameters] = [:]
-        for system in planetSystems {
+        for system in planetSystems where system.featured {
             if let metadata = try? await service.details(system.renderIndex) { hosts[system.renderIndex] = StellarParameters(metadata: metadata) }
         }
         let user = UserSystems.load()
@@ -261,6 +262,15 @@ final class AppModel {
         // that the app does not list (those stay planetless rather than contradict observations).
         let stellar = StellarParameters(metadata: metadata)
         let blackHole = worldTags.entries[index].flatMap { BlackHoleInfo(tag: $0.tag) }
+        let names = [metadata.name] + metadata.aliases
+        // A known system outside the featured 100: its archive planets, built now.
+        if blackHole == nil, let known = planetByIndex[index] {
+            var system = StarSystem.generated(from: known, stellar: stellar, positionLy: stars[index].position)
+            system.variability = StarFeatures.variability(aliases: names)
+            system.belts = StarFeatures.belts(aliases: names)
+            world.add(system)
+            return system.id
+        }
         var system = knownPlanetHosts.contains(metadata.id) || blackHole != nil
             ? StarSystem.starOnly(id: "star-\(index)", name: name, renderIndex: index, catalogId: metadata.id,
                                   stellar: stellar, positionLy: stars[index].position)
@@ -268,7 +278,6 @@ final class AppModel {
                                 stellar: stellar, positionLy: stars[index].position)
         system.knownHostWithoutData = knownPlanetHosts.contains(metadata.id)
         system.blackHole = blackHole
-        let names = [metadata.name] + metadata.aliases
         system.variability = StarFeatures.variability(aliases: names)
         system.belts = StarFeatures.belts(aliases: names)
         world.add(system)

@@ -1,6 +1,6 @@
 import Foundation
 
-/// One of the curated planet systems (data/exoplanets/systems.json), attached to a catalog star.
+/// A known planet system (data/exoplanets/systems.json, every archive host in the catalog), attached to a catalog star.
 struct PlanetSystem: Sendable, Decodable, Identifiable {
     struct Planet: Sendable, Decodable {
         let name: String
@@ -17,6 +17,8 @@ struct PlanetSystem: Sendable, Decodable, Identifiable {
         let periodDays: Double?
     }
     let rank: Int
+    /// One of the 100 best-scoring systems: named in the map and built at launch. The rest are built when opened.
+    var featured: Bool = true
     let host: String
     var renderIndex: Int
     let starId: String
@@ -26,6 +28,20 @@ struct PlanetSystem: Sendable, Decodable, Identifiable {
     let planets: [Planet]
 
     var id: String { starId }
+
+    private enum CodingKeys: String, CodingKey { case rank, featured, host, renderIndex, starId, distanceLy, score, reasons, planets }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        rank = try c.decode(Int.self, forKey: .rank)
+        featured = try c.decodeIfPresent(Bool.self, forKey: .featured) ?? true
+        host = try c.decode(String.self, forKey: .host)
+        renderIndex = try c.decode(Int.self, forKey: .renderIndex)
+        starId = try c.decode(String.self, forKey: .starId)
+        distanceLy = try c.decode(Double.self, forKey: .distanceLy)
+        score = try c.decode(Double.self, forKey: .score)
+        reasons = try c.decode([String].self, forKey: .reasons)
+        planets = try c.decode([Planet].self, forKey: .planets)
+    }
     /// With the render index of its host in the loaded catalog, or nil when the host is absent.
     func resolving(_ indices: [String: Int]) -> PlanetSystem? {
         guard let index = indices[starId] else { return nil }

@@ -129,9 +129,9 @@ final class WorldState {
             if let p = loaded[index].star.positionLy, p.count == 3 { loaded[index].originLy = SIMD3(p[0], p[1], p[2]) }
             else if let r = loaded[index].star.renderIndex, stars.indices.contains(r) { loaded[index].originLy = stars[r].position }
         }
-        // Schematic systems for the curated exoplanet hosts that have no survey file.
+        // Schematic systems for the featured exoplanet hosts that have no survey file (others are built when opened).
         let surveyed = Set(loaded.compactMap(\.star.renderIndex))
-        for system in planetSystems where !surveyed.contains(system.renderIndex) && stars.indices.contains(system.renderIndex) {
+        for system in planetSystems where system.featured && !surveyed.contains(system.renderIndex) && stars.indices.contains(system.renderIndex) {
             let stellar = hosts[system.renderIndex] ?? .derive(teffK: nil, spectralClass: nil, luminositySolar: nil, massSolar: nil, absoluteMagnitude: nil)
             loaded.append(.generated(from: system, stellar: stellar, positionLy: stars[system.renderIndex].position))
         }
