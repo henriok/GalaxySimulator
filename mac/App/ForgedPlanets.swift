@@ -3,7 +3,7 @@ import PlanetForge
 
 /// Look and Swedish description of a forged planet, derived only from its FAB code, size and temperature.
 extension Planet {
-    static func forged(_ p: ForgedPlanet, host: String) -> Planet {
+    static func forged(_ p: ForgedPlanet, host: String, starMassSolar: Double = 1) -> Planet {
         var rng = SplitMix64(p.seed)
         let code = Array(p.fab)
         let f = code[0], a = code[1], b = code[2]
@@ -19,7 +19,7 @@ extension Planet {
             atmosphere: forgedAtmosphere(f: f, a: a, teq: p.equilibriumK, rng: &rng),
             bands: giant ? forgedBands(f: f, teq: p.equilibriumK, rng: &rng) : nil,
             rings: giant && rng.chance(f == "S" ? 0.6 : 0.2) && p.equilibriumK < 250 ? forgedRings(rng: &rng) : nil,
-            moons: nil,
+            moons: { let list = ForgedMoons.moons(planet: p, starMassSolar: starMassSolar, name: "\(host) \(letter)"); return list.isEmpty ? nil : list }(),
             surface: giant ? nil : forgedSurface(f: f, b: b, teq: p.equilibriumK, rng: &rng))
         planet.eqTempK = p.equilibriumK
         planet.fab = p.fab

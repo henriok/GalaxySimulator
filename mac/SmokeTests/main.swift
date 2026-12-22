@@ -336,6 +336,7 @@ func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) t
         try require(spec.features.filter { $0.kind == .landmass }.count == planet.surface?.continents.count ?? 0,
                     "\(planet.id): PlanetKit draws the surface view's continents")
     }
+    try forgedMoonSmoke()
     for name in ["planetVertex", "planetFragment", "cloudFragment", "atmosphereFragment", "ringVertex", "ringFragment",
                  "skyVertex", "skyFragment", "skyStarVertex", "skyStarFragment", "lineVertex", "glowVertex",
                  "skyNebulaVertex", "skyNebulaFragment"] {
@@ -344,10 +345,47 @@ func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) t
     print("PASS: world views (\(systems.count) system files, Jorden \(Int(fraction * 100)) % ocean, \(generated.count) generated systems)")
 }
 
-/// Planet systems: 100 linked hosts at the archive distance, few Kepler/K2 systems, labels for hosts.
+/// Invented systems: moons stay few, inside the Hill sphere and outside the Roche zone; belts avoid planets;
+/// all of it deterministic.
+func forgedMoonSmoke() throws {
+    var moons = 0, giantsWithMoons = 0, giants = 0, belts = 0
+    for i in 0..<300 {
+        let teff = [3400.0, 5200, 5800, 6500, 9000][i % 5]
+        let stellar = StellarParameters.derive(teffK: teff, spectralClass: nil, luminositySolar: nil, massSolar: nil, absoluteMagnitude: nil)
+        let make = { StarSystem.forged(id: "t\(i)", name: "T\(i)", renderIndex: nil, catalogId: "gaia-dr4-\(900_000 + i)",
+                                       stellar: stellar, positionLy: .zero) }
+        let system = make(), again = make()
+        try require(system.planets.map { $0.moons?.map(\.distanceKm) ?? [] } == again.planets.map { $0.moons?.map(\.distanceKm) ?? [] }
+                    && system.belts == again.belts, "forged moons and belts are deterministic")
+        belts += system.belts.count
+        for belt in system.belts {
+            try require(!system.planets.contains { $0.semiMajorAxisAu > belt.innerAU && $0.semiMajorAxisAu < belt.outerAU },
+                        "\(belt.id) of T\(i) contains no planet")
+        }
+        for planet in system.planets {
+            let list = planet.moons ?? []
+            moons += list.count
+            if planet.type == .gasGiant { giants += 1; if !list.isEmpty { giantsWithMoons += 1 } }
+            try require(list.count <= 5, "\(planet.name): at most a handful of moons")
+            let radiusKm = planet.radiusEarth * 6371
+            for moon in list {
+                try require(moon.distanceKm >= 2.5 * radiusKm, "\(moon.name) outside the Roche zone")
+                try require(moon.radiusKm < radiusKm * 0.55 && moon.radiusKm <= 3500, "\(moon.name) smaller than its planet")
+            }
+            try require(list.map(\.distanceKm) == list.map(\.distanceKm).sorted(), "\(planet.name) moons inner to outer")
+        }
+    }
+    try require(giants == 0 || Double(giantsWithMoons) / Double(giants) > 0.7, "most forged gas giants have moons")
+    try require(moons > 0 && belts > 0, "forged moons (\(moons)) and belts (\(belts))")
+}
+
+/// Planet systems: every linked host (the starter catalog holds a few hundred), 100 featured, few Kepler/K2 among
+/// the featured, labels for hosts.
 func planetSmoke(root: URL, catalog: Catalog) throws {
-    let systems = try loadPlanets(root, catalog)
-    try require(systems.count == 100 && Set(systems.map(\.renderIndex)).count == 100, "100 distinct planet hosts")
+    let all = try loadPlanets(root, catalog)
+    try require(all.count > 100 && Set(all.map(\.renderIndex)).count == all.count, "distinct planet hosts beyond the featured 100")
+    let systems = all.filter(\.featured)
+    try require(systems.count <= 100 && systems.count > 50, "featured systems (\(systems.count))")
     for system in systems {
         let star = catalog.stars[system.renderIndex]
         try require(abs(Double(star.distance) - system.distanceLy) < 0.01, "\(system.host) uses the catalog distance")
@@ -363,7 +401,7 @@ func planetSmoke(root: URL, catalog: Catalog) throws {
     let labels = sceneLabels(stars: catalog.stars, namedStars: [], selectedIndex: nil, enabled: true, filter: filter, camera: camera,
                              size: CGSize(width: 512, height: 512), planetHosts: systems.map { ($0.renderIndex, $0.host) })
     try require(labels.contains { $0.index == trappist.renderIndex && $0.name == "TRAPPIST-1" }, "Planet host label")
-    print("PASS: planet systems (\(systems.count) hosts, \(systems.reduce(0) { $0 + $1.planets.count }) planets, \(kepler) Kepler/K2)")
+    print("PASS: planet systems (\(all.count) hosts, \(systems.count) featured, \(systems.reduce(0) { $0 + $1.planets.count }) planets, \(kepler) Kepler/K2)")
 }
 
 /// Thinned core: CPU counts, smooth density at the 100 pc seam, and GPU agreement on a vertex-only pass.

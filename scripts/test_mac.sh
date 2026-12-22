@@ -47,6 +47,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/GeneratedSystems.swift" \
     "$ROOT/mac/App/ForgedSystems.swift" \
     "$ROOT/mac/App/ForgedPlanets.swift" \
+    "$ROOT/mac/App/ForgedMoons.swift" \
     "$ROOT/mac/App/ForgedLook.swift" \
     "$ROOT/mac/App/ForgedSurface.swift" \
     "$ROOT/mac/App/PlanetNoise.swift" \

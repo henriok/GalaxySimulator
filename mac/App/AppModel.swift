@@ -279,7 +279,9 @@ final class AppModel {
         system.knownHostWithoutData = knownPlanetHosts.contains(metadata.id)
         system.blackHole = blackHole
         system.variability = StarFeatures.variability(aliases: names)
-        system.belts = StarFeatures.belts(aliases: names)
+        // Observed belts (ε Eri, Vega ...) win over invented ones.
+        let known = StarFeatures.belts(aliases: names)
+        if !known.isEmpty || system.blackHole != nil { system.belts = known }
         world.add(system)
         return system.id
     }

@@ -12,8 +12,11 @@ extension StarSystem {
                               massSolar: stellar.massSolar ?? estimatedMass(stellar), spectralClass: stellar.spectralClass)
         let forged = PlanetForge.forge(input)
         guard !forged.planets.isEmpty else { return base }
-        let planets = forged.planets.map { Planet.forged($0, host: name).withSpec(starId: catalogId) }
-        base = StarSystem(id: id, name: "\(name)-systemet", star: base.star, planets: planets)
+        let planets = forged.planets.map { Planet.forged($0, host: name, starMassSolar: input.massSolar).withSpec(starId: catalogId) }
+        let star = base.star
+        base = StarSystem(id: id, name: "\(name)-systemet", star: star, planets: planets)
+        // Belts and debris disks the forge itself does not make (ForgedMoons); known belts by name replace them later.
+        base.belts = ForgedMoons.belts(planets: planets, star: star, seed: stableHash(catalogId))
         base.generated = true
         base.forged = true
         base.originLy = positionLy
