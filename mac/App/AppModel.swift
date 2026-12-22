@@ -202,7 +202,23 @@ final class AppModel {
             if let index = UserDefaults.standard.object(forKey: "GSSelectSky") as? String, let value = Int(index) { world.selectedSky = .star(value) }
             if let yaw = UserDefaults.standard.object(forKey: "GSLookYaw") as? String, let value = Double(yaw) { world.lookYaw = value * .pi / 180 }
             world.lookAtStarOnce = UserDefaults.standard.bool(forKey: "GSLookAtStar")
+            await applyScreenshotArguments()
         }
+    }
+
+    /// Hidden launch arguments for the Help illustrations (scripts/help_images.sh): -GSLabels YES, -GSSearch <text>,
+    /// -GSFocus <star or nebula> (fly there and select it), -GSSelectPlanet <planet id> (info panel in the system view),
+    /// -GSStarLibrary YES (open the library sheet).
+    private func applyScreenshotArguments() async {
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "GSLabels") { labelsEnabled = true }
+        if let text = defaults.string(forKey: "GSSearch") { query = text; search() }
+        if let name = defaults.string(forKey: "GSFocus") {
+            if let nebula = NebulaCatalog.search(nebulae, name, limit: 1).first { focus(nebula) }
+            else if let hit = try? await service.search(name).first { focus(hit) }
+        }
+        if let planet = defaults.string(forKey: "GSSelectPlanet") { world.selectedPlanet = planet }
+        if defaults.bool(forKey: "GSStarLibrary") { starLibrary.open() }
     }
 
     /// Launch argument -> level, generating on-demand systems for `system:star:<index>` and `system:named:<name>`.

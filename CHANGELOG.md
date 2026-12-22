@@ -5,6 +5,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ## [Unreleased]
 
 ### Added
+- A Help window ("Hjälp > Galaxy Simulator-hjälp", ⌘?) with 17 illustrated pages on every view and object: galaxy, search and focus point, filters, nebulae, star packs and the library, star systems and habitable zones, planets and FAB codes, planet and surface views, star close-ups, variable stars, black holes, time, system files, shortcuts and data sources. `scripts/help_images.sh` re-renders its 18 screenshots from the public catalog and packs, and restores your own settings afterwards.
 - Star systems as PlanetKit `.planetsystem` files, the format PlanetGen opens and edits (first part of #34). "Arkiv > Exportera stjärnsystem…" (⇧⌘E) saves the system shown, whether it is a survey, archive or invented system. Every planet keeps the look it has here, and moons are saved as their own bodies.
 - "Arkiv > Öppna stjärnsystem…", or opening a `.planetsystem` file from Finder, installs the file in `~/Library/Application Support/Galaxy Simulator/Systems/` and shows the system. A file there replaces the app's own system for the same star. Everything about its bodies comes from the file: how they look, rotation, poles, descriptions and named geography.
 

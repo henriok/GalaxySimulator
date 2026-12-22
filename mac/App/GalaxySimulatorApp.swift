@@ -55,7 +55,16 @@ struct GalaxySimulatorApp: App {
                 Button("Visa Solsystemet") { model.openSystem("sol") }
                 Button("Upp en nivå") { model.world.goUp(app: model) }.keyboardShortcut(.upArrow, modifiers: [.command])
             }
+            CommandGroup(replacing: .help) {
+                OpenWindowButton(title: "Galaxy Simulator-hjälp", id: "help").keyboardShortcut("?", modifiers: .command)
+            }
         }
+        Window("Galaxy Simulator-hjälp", id: "help") {
+            HelpView().preferredColorScheme(.dark)
+        }
+        .defaultSize(width: 1040, height: 760)
+        .restorationBehavior(.disabled)
+        .defaultLaunchBehavior(.suppressed)
         Window("Om data och källor", id: "data-sources") {
             DataSourcesView(source: model.catalogSource, starCount: model.stars.count).preferredColorScheme(.dark)
         }
@@ -100,6 +109,7 @@ private struct OpenWindowButton: View {
 
 struct ContentView: View {
     @Bindable var model: AppModel
+    @Environment(\.openWindow) private var openWindow
     var body: some View {
         HStack(spacing: 0) {
             sidebar.frame(width: 275)
@@ -141,6 +151,8 @@ struct ContentView: View {
         .onChange(of: model.labelsEnabled) { model.hover(nil) }
         .onChange(of: model.nebulaFilter) { model.hover(nil) }
         .onChange(of: model.showWorldNames) { model.hover(nil) }
+        // Hidden launch argument for screenshots of the Help window: -GSHelp <page id>.
+        .task { if UserDefaults.standard.string(forKey: "GSHelp") != nil { openWindow(id: "help") } }
     }
 
 
