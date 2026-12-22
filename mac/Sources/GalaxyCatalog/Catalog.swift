@@ -213,10 +213,13 @@ public final class Catalog {
               OR catalog_name LIKE ? ESCAPE '\\' OR source_id = ? OR 'Gaia DR3 ' || source_id = ? COLLATE NOCASE
               OR EXISTS (SELECT 1 FROM aliases a WHERE a.render_index = s.render_index AND a.alias LIKE ? ESCAPE '\\')
             ORDER BY CASE WHEN common_name = ? COLLATE NOCASE OR constellation_name = ? COLLATE NOCASE THEN 0
-                          WHEN catalog_name = ? COLLATE NOCASE OR source_id = ? THEN 1 ELSE 2 END,
+                          WHEN catalog_name = ? COLLATE NOCASE OR source_id = ? THEN 1
+                          WHEN EXISTS (SELECT 1 FROM aliases a WHERE a.render_index = s.render_index
+                                       AND (a.alias = ? COLLATE NOCASE OR a.alias = '* ' || ? COLLATE NOCASE
+                                            OR a.alias = 'V* ' || ? COLLATE NOCASE)) THEN 2 ELSE 3 END,
                      distance_ly, render_index LIMIT ?
             """, arguments: ["%" + escaped + "%", "%" + escaped + "%", "%" + escaped + "%", text, text, "%" + escaped + "%",
-                              text, text, text, text, String(min(limit, 100))])
+                              text, text, text, text, text, text, text, String(min(limit, 100))])
         return try matches.compactMap { row in
             guard let raw = row["render_index"], let index = Int(raw) else { return nil }
             return try metadata(at: index)

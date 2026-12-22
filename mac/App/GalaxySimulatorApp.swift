@@ -319,8 +319,9 @@ struct ContentView: View {
                 VStack(alignment: .leading) {
                     Text("Max avstånd: \(Int(model.filter.maxDistance).formatted()) ly")
                     Slider(value: $model.filter.maxDistance, in: 0...model.catalogMaxDistance)
-                    Text("Max magnitud: \(model.filter.maxMagnitude.formatted(.number.precision(.fractionLength(1))))")
-                    Slider(value: $model.filter.maxMagnitude, in: -3...model.catalogMaxMagnitude)
+                    Text("Max magnitud: \(model.filter.maxMagnitude.formatted(.number.precision(.fractionLength(1))))"
+                         + (model.filter.maxMagnitude == nakedEyeMagnitude ? " (blotta ögat)" : ""))
+                    MagnitudeSlider(value: $model.filter.maxMagnitude, range: -3...model.catalogMaxMagnitude)
                 }
                 VStack(alignment: .leading, spacing: 14) {
                     Toggle("Jämn täthet (extra gles kärna)", isOn: $model.filter.thinCore)
@@ -568,4 +569,33 @@ func planetDetails(_ planet: PlanetSystem.Planet) -> String {
     if let t = planet.eqTempK { parts.append("\(Int(t)) K") }
     parts.append("\(planet.method)\(planet.year.map { ", \($0)" } ?? "")")
     return parts.joined(separator: " · ")
+}
+
+/// Faintest stars a human eye sees under a dark sky (V ≈ 6).
+let nakedEyeMagnitude: Float = 6
+
+/// The magnitude slider with a notch at the naked-eye limit: values near 6 snap to it, and a tick marks the spot.
+struct MagnitudeSlider: View {
+    @Binding var value: Float
+    let range: ClosedRange<Float>
+
+    var body: some View {
+        Slider(value: Binding(get: { value }, set: { value = abs($0 - nakedEyeMagnitude) < snap ? nakedEyeMagnitude : $0 }),
+               in: range)
+            .overlay(alignment: .topLeading) {
+                GeometryReader { geometry in
+                    // The track runs inside the knob's half-width on either side.
+                    let inset: CGFloat = 10
+                    let fraction = CGFloat((nakedEyeMagnitude - range.lowerBound) / max(range.upperBound - range.lowerBound, 0.01))
+                    Image(systemName: "eye").font(.system(size: 8)).foregroundStyle(.secondary)
+                        .position(x: inset + fraction * (geometry.size.width - 2 * inset), y: geometry.size.height + 5)
+                        .help("Blotta ögats gräns (magnitud 6)")
+                }
+            }
+            .padding(.bottom, 8)
+            .accessibilityHint("Magnitud 6 är gränsen för blotta ögat")
+    }
+
+    /// About 1.5 % of the range, so the notch is easy to hit without blocking nearby values.
+    private var snap: Float { (range.upperBound - range.lowerBound) * 0.015 }
 }

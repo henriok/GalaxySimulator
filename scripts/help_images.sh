@@ -72,4 +72,5 @@ shot star             -GSInitialView star:sol
 shot star-realistic   -GSInitialView star:sol -GSRealisticStar YES
 shot star-variable    -GSInitialView "star:named:del Cep"
 shot blackhole        -GSInitialView "system:named:Cyg X-1"
-shot blackhole-dormant -GSInitialView "system:named:Gaia-BH3"
+# Close and against the Milky Way, so the shadow and the lensed arcs show (a dormant hole has no disk).
+shot blackhole-dormant -GSInitialView "system:named:Gaia-BH3" -GSCameraRadius 26 -GSCameraYaw 0 -GSCameraPitch 5

@@ -218,6 +218,13 @@ final class AppModel {
             else if let hit = try? await service.search(name).first { focus(hit) }
         }
         if let planet = defaults.string(forKey: "GSSelectPlanet") { world.selectedPlanet = planet }
+        // -GSCameraRadius <r>: camera distance in the view's own units (e.g. Schwarzschild radii for a black hole).
+        if let raw = defaults.string(forKey: "GSCameraRadius"), let radius = Double(raw) {
+            world.camera.radius = min(max(radius, world.camera.minRadius), world.camera.maxRadius)
+        }
+        // -GSCameraYaw / -GSCameraPitch <degrees>: point the camera (e.g. so a black hole is seen against the Milky Way).
+        if let raw = defaults.string(forKey: "GSCameraYaw"), let yaw = Double(raw) { world.camera.yaw = yaw * .pi / 180 }
+        if let raw = defaults.string(forKey: "GSCameraPitch"), let pitch = Double(raw) { world.camera.pitch = pitch * .pi / 180 }
         if defaults.bool(forKey: "GSStarLibrary") { starLibrary.open() }
     }
 

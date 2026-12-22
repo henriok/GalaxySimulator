@@ -55,6 +55,8 @@ final class CatalogTests: XCTestCase {
         let proxima = try XCTUnwrap(catalog.search("Proxima Centauri").first)
         let id = try XCTUnwrap(proxima.fields["source_id"])
         XCTAssertEqual(try catalog.search("Gaia DR3 " + id).first?.id, proxima.id)
+        // An exact SIMBAD designation ("* del Cep") ranks before a component that only contains it ("* del Cep B").
+        XCTAssertEqual(try catalog.search("del Cep").first?.fields["constellation_name"], "Delta Cephei")
     }
 
     func testDenebIdentityAndDistanceQuality() throws {

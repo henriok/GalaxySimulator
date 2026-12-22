@@ -204,8 +204,10 @@ final class WorldState {
     func systemCamera(_ system: StarSystem) -> WorldCamera {
         // Black hole: radius in Schwarzschild radii (PlanetKit's BlackHoleRenderer clamps to 4.5...200).
         if let hole = system.blackHole {
-            // Accreting: from above the disk, so its far side is lensed up over the shadow. Dormant: low, near the plane.
-            return WorldCamera(target: .zero, radius: 70, yaw: 0.3, pitch: hole.accreting ? 0.42 : 0.22, minRadius: 4.5, maxRadius: 200)
+            // Accreting: from above the disk, so its far side is lensed up over the shadow. Dormant: low, near the plane,
+            // and closer, since without a disk only the shadow and its lensed ring show the hole.
+            return WorldCamera(target: .zero, radius: hole.accreting ? 70 : 48, yaw: 0.3, pitch: hole.accreting ? 0.42 : 0.22,
+                               minRadius: 4.5, maxRadius: 200)
         }
         let orbits = system.planets.map(\.semiMajorAxisAu) + system.belts.map(\.outerAU)
         let outer = orbits.map { SchematicScale.orbitRadius(au: $0, innermost: system.innermostAu) }.max() ?? 10

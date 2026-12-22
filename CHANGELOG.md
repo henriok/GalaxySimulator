@@ -4,6 +4,13 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Galaxy view: the magnitude slider has a notch at magnitude 6, the faintest stars the naked eye sees under a dark sky. The slider snaps there and the label says "blotta ögat".
+
+### Fixed
+- Search ranks a star whose designation matches exactly before its companions, so "del Cep" finds δ Cephei itself and not δ Cephei B. The Help page on variable stars now shows the cepheid.
+- Help: the picture of Gaia BH3 is taken close up against the Milky Way, so the black hole's shadow and the lensed light around it are visible. A dormant black hole's system view also starts closer.
+
 ## [0.17.0] - 2026-12-22 (26)
 
 ### Added
