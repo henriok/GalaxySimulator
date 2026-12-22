@@ -4,6 +4,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-22 (28)
+
 ### Fixed
 - Nebula descriptions, fact-checked: the Crab supernova of 1054 was recorded by Chinese and Japanese astronomers (not Arabic), and planetary nebulae come from stars of 1–8 solar masses, not only Sun-like ones. Notes on Antares, NGC 246, the Rosette, IC 4628 and HB9 no longer claim more than is known. Very large planetary nebulae no longer get an age of hundreds of thousands of years; the text says the size is unusual or uncertain instead. Names like "Pa 30" credit Dana Patchick only for his own Pa numbers.
 
@@ -302,7 +304,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.18.1...HEAD
+[0.18.1]: https://github.com/henriok/GalaxySimulator/compare/v0.18.0...v0.18.1
 [0.18.0]: https://github.com/henriok/GalaxySimulator/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/henriok/GalaxySimulator/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/henriok/GalaxySimulator/compare/v0.16.0...v0.16.1
