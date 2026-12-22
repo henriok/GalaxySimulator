@@ -4,6 +4,9 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Fixed
+- Nebula descriptions, fact-checked: the Crab supernova of 1054 was recorded by Chinese and Japanese astronomers (not Arabic), and planetary nebulae come from stars of 1–8 solar masses, not only Sun-like ones. Notes on Antares, NGC 246, the Rosette, IC 4628 and HB9 no longer claim more than is known. Very large planetary nebulae no longer get an age of hundreds of thousands of years; the text says the size is unusual or uncertain instead. Names like "Pa 30" credit Dana Patchick only for his own Pa numbers.
+
 ## [0.18.0] - 2026-12-22 (27)
 
 ### Added

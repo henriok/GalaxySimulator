@@ -34,10 +34,14 @@ enum NebulaNotes {
             return "Ett kallt och tätt moln av molekylär vätgas och stoft, bara 10–20 grader över absoluta nollpunkten. Stoftet skymmer stjärnorna bakom, och i molnets täta kärnor kan gravitationen få gasen att falla ihop till nya stjärnor."
         case .planetary:
             // Expansion of about 20 km/s (6.7e-5 c): radius in light-years over that speed gives the age in years.
+            // Planetary nebulae fade within some 50,000 years; a larger figure means a very old, slowed shell or an
+            // uncertain size, so no age is quoted then.
             let age = (size / 2) / 6.7e-5
-            let stage = size > 3 ? " Den är stor, så den är gammal och har tunnats ut; snart blandas gasen med den interstellära."
+            let ageText = age <= 60_000 ? " Med en typisk expansion på 20 km/s är skalet omkring \(age.formatted(years)) år gammalt."
+                : " Den är ovanligt stor för en planetarisk nebulosa: antingen mycket gammal och utbromsad, eller så är storleken osäker."
+            let stage = age > 60_000 ? "" : size > 3 ? " Den är stor, så den är gammal och har tunnats ut; snart blandas gasen med den interstellära."
                 : size < 0.3 ? " Den är liten och tät, alltså ung." : ""
-            return "Gasskal som en döende stjärna med ungefär Solens massa har stött bort när den slutade som röd jätte. Den blottade kärnan, snart en vit dvärg, är över 30 000 kelvin het och får gasen att lysa. Med en typisk expansion på 20 km/s är skalet omkring \(age.formatted(years)) år gammalt." + stage
+            return "Gasskal som en döende stjärna, med en till omkring åtta gånger Solens massa, har stött bort när den slutade som röd jätte. Den blottade kärnan, snart en vit dvärg, är över 30 000 kelvin het och får gasen att lysa." + ageText + stage
         case .snr:
             let stage = size < 30 ? " Den är liten, så explosionen ligger troligen bara några tusen år bakåt i tiden."
                 : size > 100 ? " Den är stor, så den är gammal, kanske hundratusen år, och chockvågen har bromsats upp." : ""
@@ -58,10 +62,14 @@ enum NebulaNotes {
             ("IPHAS", "Den hittades i IPHAS, en kartläggning av norra Vintergatan i Hα-ljus med Isaac Newton-teleskopet."),
             ("PHR", "Den hittades i MASH-katalogen, Macquarie/AAO/Strasbourgs kartläggning av södra Vintergatan i Hα-ljus."),
             ("LDN", "Den finns i Beverly Lynds katalog över mörka nebulosor (1962)."),
-            ("Fr ", "Den hittades av David Frew, ofta i djupa Hα-bilder."),
+            ("Fr ", "Den finns i David Frews kataloger, ofta hittad i djupa Hα-bilder."),
             ("Kn ", "Den hittades av amatörastronomen Matthias Kronberger; många nya planetariska nebulosor hittas i dag av amatörer."),
             ("StDr", "Den hittades av amatörastronomerna Strottner och Drechsler i djupa amatörbilder."),
-            ("Pa", "Den hittades av amatörastronomen Dana Patchick."),
+            ("Pa1", "Den hittades av amatörastronomen Dana Patchick."), ("Pa2", "Den hittades av amatörastronomen Dana Patchick."),
+            ("Pa3", "Den hittades av amatörastronomen Dana Patchick."), ("Pa4", "Den hittades av amatörastronomen Dana Patchick."),
+            ("Pa5", "Den hittades av amatörastronomen Dana Patchick."), ("Pa6", "Den hittades av amatörastronomen Dana Patchick."),
+            ("Pa7", "Den hittades av amatörastronomen Dana Patchick."), ("Pa8", "Den hittades av amatörastronomen Dana Patchick."),
+            ("Pa9", "Den hittades av amatörastronomen Dana Patchick."),
             ("M 1-", "Den finns i Rudolph Minkowskis kataloger från 1940-talet."), ("M1-", "Den finns i Rudolph Minkowskis kataloger från 1940-talet."),
             ("M 2-", "Den finns i Rudolph Minkowskis kataloger från 1940-talet."), ("M2-", "Den finns i Rudolph Minkowskis kataloger från 1940-talet."),
             ("Hen", "Den finns i Karl Henizes katalog över emissionsobjekt på södra himlen."),
