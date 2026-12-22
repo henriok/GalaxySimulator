@@ -4,6 +4,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-22 (26)
+
 ### Added
 - A Help window ("Hjälp > Galaxy Simulator-hjälp", ⌘?) with 17 illustrated pages on every view and object: galaxy, search and focus point, filters, nebulae, star packs and the library, star systems and habitable zones, planets and FAB codes, planet and surface views, star close-ups, variable stars, black holes, time, system files, shortcuts and data sources. `scripts/help_images.sh` re-renders its 18 screenshots from the public catalog and packs, and restores your own settings afterwards.
 - Star systems as PlanetKit `.planetsystem` files, the format PlanetGen opens and edits (first part of #34). "Arkiv > Exportera stjärnsystem…" (⇧⌘E) saves the system shown, whether it is a survey, archive or invented system. Every planet keeps the look it has here, and moons are saved as their own bodies.
@@ -18,6 +20,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ### Fixed
 - The development build (`scripts/build_mac.sh`, Debug) no longer stutters for the first seconds of the system and planet views. It is now compiled with optimization, so PlanetKit builds Solsystemet's planet maps in about 0.2 s instead of 5 s. `GALAXY_UNOPTIMIZED=1` gives an unoptimized build for the debugger, and `GALAXY_LOG_FPS=1` also logs how long each planet map takes.
+
 ## [0.16.1] - 2026-12-20 (25)
 
 ### Fixed
@@ -284,7 +287,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.16.1...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/henriok/GalaxySimulator/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/henriok/GalaxySimulator/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/henriok/GalaxySimulator/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/henriok/GalaxySimulator/compare/v0.14.0...v0.15.0
