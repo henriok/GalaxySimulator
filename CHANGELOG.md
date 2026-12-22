@@ -4,6 +4,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-22 (27)
+
 ### Added
 - Every known planet system whose star is in the catalog, not only 100: 1,120 systems with 1,642 planets from the NASA Exoplanet Archive, at any distance. Each host has a ring in the map; the 100 most interesting are still named there. Opening any of them shows its archive planets, where the app used to show the star alone.
 - Invented star systems now get moons and belts. Gas and ice giants have a handful of major moons, up to five, never the full swarm of small ones. Their sizes come from a circumplanetary-disk mass budget of about 1/10,000 of the planet's mass, and they orbit outside the Roche zone and inside the stable part of the Hill sphere. Planets too close to their star keep no moons, since tides strip them. Rocky planets and dwarf planets sometimes have one large moon from a giant impact, like the Moon or Charon, and dwarf planets can also have small companions. Belts follow the snow line: an asteroid belt inside the first giant beyond it (with Kirkwood gaps), a Kuiper belt beyond the outermost planet, and dust disks around young A stars. Everything is seeded from the star, so a system looks the same every time, and its planets are unchanged.
@@ -297,7 +299,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/henriok/GalaxySimulator/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/henriok/GalaxySimulator/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/henriok/GalaxySimulator/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/henriok/GalaxySimulator/compare/v0.15.0...v0.16.0
