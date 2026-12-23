@@ -4,6 +4,9 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Changed
+- Development builds (`scripts/build_mac.sh`) use the public catalog like everyone else's copy, and remove an earlier pointer to the private Koinon catalog. `GALAXY_PRIVATE_CATALOG=1` opts back in.
+
 ## [0.18.1] - 2026-12-22 (28)
 
 ### Fixed

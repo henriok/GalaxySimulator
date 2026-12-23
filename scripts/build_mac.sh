@@ -28,12 +28,14 @@ fi
 xcodebuild -project "$ROOT/mac/GalaxySimulator.xcodeproj" -scheme GalaxySimulator \
     -configuration "$CONFIGURATION" -destination 'platform=macOS,arch=arm64' \
     -derivedDataPath "$BUILD_ROOT/DerivedData" ${OPTIMIZE[@]+"${OPTIMIZE[@]}"} build
-# The app bundles the public starter catalog. On a machine with the private Koinon data the app
-# reads the full private catalog instead (a user default; remove it with
-# `defaults delete se.wannheden.galaxysimulator GSCatalogDirectory`).
-if [[ "$KOINON_PRIVATE" == 1 && -f "$KOINON_DATA/catalog/manifest.json" && "${GALAXY_PUBLIC:-}" != 1 ]]; then
+# The app bundles the public starter catalog and downloads the full public catalog, like everyone else's copy.
+# The private Koinon catalog is opt-in: GALAXY_PRIVATE_CATALOG=1 points the app at it (a user default);
+# otherwise any earlier pointer is removed so the development build shows what users see.
+if [[ "${GALAXY_PRIVATE_CATALOG:-}" == 1 && "$KOINON_PRIVATE" == 1 && -f "$KOINON_DATA/catalog/manifest.json" && "${GALAXY_PUBLIC:-}" != 1 ]]; then
     defaults write se.wannheden.galaxysimulator GSCatalogDirectory "$(cd "$KOINON_DATA/catalog" && pwd)"
     printf 'Star catalog: private (%s)\n' "$KOINON_DATA/catalog"
+else
+    defaults delete se.wannheden.galaxysimulator GSCatalogDirectory 2>/dev/null || true
 fi
 # The old Koïnon add-on is gone (Koïnon is star packs in the library now).
 defaults delete se.wannheden.galaxysimulator GSPackDirectory-koinon 2>/dev/null || true
