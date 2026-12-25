@@ -23,6 +23,7 @@ extension StarSystem {
                                 star: star, planets: planets)
         system.variability = kit.variability
         system.belts = kit.belts
+        system.takeObjects(from: kit)
         return system
     }
 
@@ -72,6 +73,13 @@ extension StarSystem {
         merged.variability = variability ?? base.variability
         merged.belts = belts.isEmpty ? base.belts : belts
         merged.blackHole = base.blackHole
+        // Objects from the file win; the catalog's fill in what the file lacks.
+        merged.neutronStar = neutronStar ?? base.neutronStar
+        merged.closeBinary = closeBinary ?? base.closeBinary
+        merged.nebulaShell = nebulaShell ?? base.nebulaShell
+        merged.starWind = starWind ?? base.starWind
+        merged.protoplanetaryDisk = protoplanetaryDisk ?? base.protoplanetaryDisk
+        merged.comets = comets.isEmpty ? base.comets : comets
         merged.generated = base.generated; merged.forged = base.forged
         return merged
     }

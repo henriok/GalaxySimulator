@@ -43,6 +43,43 @@ struct StarSystem: Sendable, Identifiable {
     /// Known variable star (PlanetKit 0.13) and debris disks or belts (0.12), from the catalog aliases.
     var variability: StarVariability?
     var belts: [AsteroidBelt] = []
+    /// PlanetKit 0.23–0.28 objects, from the `.planetsystem` file or the known-star tables (StarFeatures):
+    /// a neutron star at the centre, a Roche-distorted close pair, the gas around a dying or massive star,
+    /// a massive star's wind, a young star's planet-forming disk, and comets.
+    var neutronStar: NeutronStarSystem?
+    var closeBinary: CloseBinary?
+    var nebulaShell: PlanetCore.Nebula?
+    var starWind: StarWind?
+    var protoplanetaryDisk: ProtoplanetaryDisk?
+    var comets: [Comet] = []
+
+    /// What the star close-up shows: a neutron star, a close pair, a disk or the star's surface (with its wind).
+    enum CloseUp: Equatable { case surface, neutronStar, closeBinary, disk }
+    var closeUp: CloseUp {
+        if neutronStar != nil { return .neutronStar }
+        if closeBinary != nil { return .closeBinary }
+        if protoplanetaryDisk != nil { return .disk }
+        return .surface
+    }
+
+    /// Copies the PlanetKit objects of `kit` (import, and known stars).
+    mutating func takeObjects(from kit: PlanetCore.PlanetSystem) {
+        neutronStar = kit.neutronStar ?? neutronStar
+        closeBinary = kit.closeBinary ?? closeBinary
+        nebulaShell = kit.nebula ?? nebulaShell
+        starWind = kit.starWind ?? starWind
+        protoplanetaryDisk = kit.protoplanetaryDisk ?? protoplanetaryDisk
+        if !kit.comets.isEmpty { comets = kit.comets }
+    }
+    /// Writes them into a PlanetKit system (export, and the close-up renderers).
+    func addObjects(to kit: inout PlanetCore.PlanetSystem) {
+        kit.neutronStar = neutronStar
+        kit.closeBinary = closeBinary
+        kit.nebula = nebulaShell
+        kit.starWind = starWind
+        kit.protoplanetaryDisk = protoplanetaryDisk
+        kit.comets = comets
+    }
 }
 
 struct Planet: Sendable, Identifiable {

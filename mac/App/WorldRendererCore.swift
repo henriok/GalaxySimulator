@@ -22,6 +22,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     var planetKit: PlanetKitBridge?
     var blackHoles: BlackHoleBridge?
     var starSurface: StarSurfaceBridge?
+    var closeUps: CloseUpBridge?
     let skyCube = SkyCubeCache()
     /// Orbit line points of the displayed system (see `drawSystem`).
     var orbitCache: (id: String, points: [[SIMD4<Float>]]) = ("", [])
@@ -41,6 +42,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         planetKit = PlanetKitBridge(device: device, view: view)
         blackHoles = BlackHoleBridge(device: device, view: view)
         starSurface = StarSurfaceBridge(device: device, view: view)
+        closeUps = CloseUpBridge(device: device, view: view)
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
@@ -183,16 +185,23 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
             case .star:
                 // PlanetKit's close-up star fills the frame (corona to the edges); no app sky behind it.
                 world.skyProjection = nil
-                if let starSurface {
-                    encoder.endEncoding()
+                // Neutron stars, close pairs, young disks and nebula gas have their own PlanetKit close-ups.
+                // Either way the frame's encoder ends here; the PlanetKit renderers encode their own passes.
+                encoder.endEncoding()
+                let gas = world.showNebulaGas && system.nebulaShell != nil
+                if system.closeUp != .surface || gas, let closeUps,
+                   closeUps.encode(view, command: command, pass: pass, system: system, camera: world.camera,
+                                   paused: world.paused, gas: gas) {
+                    world.receivedPulse = closeUps.receivedPulse
+                } else if let starSurface {
                     // On failure the ended pass has already cleared the frame to black.
                     _ = starSurface.encode(view, command: command, pass: pass, system: system, camera: world.camera,
                                            variabilityTime: world.variabilityTime, paused: world.paused,
                                            realistic: world.realisticStar)
-                    command.present(drawable)
-                    command.commit()
-                    return
                 }
+                command.present(drawable)
+                command.commit()
+                return
             case .galaxy: break
             }
         }
@@ -289,6 +298,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         }
         if world.showBelts { drawBelts(f, system: system) }
         f.encoder.setCullMode(.none)
+        drawComets(f, system: system)
         // The glow follows the observed light (an eclipse dims it).
         let glow = Float(state?.luminosity ?? 1)
         var glows = [GlowInstance(center: SIMD4(0, 0, 0, 4.2 * starRadius), color: SIMD4(starTint, 0.9 * glow))]

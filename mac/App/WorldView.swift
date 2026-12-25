@@ -135,7 +135,7 @@ final class WorldMetalView: MTKView {
                 return
             }
             world.camera.radius = min(world.camera.maxRadius, max(world.camera.minRadius, next))
-        case .star:
+        case .star where world.currentSystem?.closeUp == .surface && !world.showNebulaGas:
             // Same exponential approach as on a planet, towards the photosphere (radius 1).
             let next = 1 + (world.camera.radius - 1) * exp(amount)
             if next > world.camera.maxRadius && amount > 0 { world.goUp(app: model); return }

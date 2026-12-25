@@ -115,7 +115,14 @@ struct SystemInfoPanel: View {
                 Button("Zooma in till \(system.star.name)") { model.world.go(to: .star(system.id), app: model) }
                     .disabled(model.world.isTransitioning)
             }
+            if let kind = ObjectNotes.kind(system) { Text(kind).font(.callout.bold()) }
             if let variable = system.variability { VariableStarSection(model: model, variable: variable) }
+            if let gas = system.nebulaShell {
+                Text("Omges av \(gas.name) – zooma in och välj Visa gasen.").font(.caption).foregroundStyle(.secondary)
+            }
+            if !system.comets.isEmpty {
+                Text("Kometer: " + system.comets.map(\.name).joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
+            }
             if !system.belts.isEmpty {
                 Text(system.belts.map { "\(beltTitle($0)) \($0.innerAU.formatted(.number.precision(.significantDigits(1...3))))–\($0.outerAU.formatted(.number.precision(.significantDigits(1...3)))) AE" }
                         .joined(separator: " · "))
@@ -206,9 +213,11 @@ struct StarInfoPanel: View {
                 Text([system.star.spectralClass, "\(Int(system.star.teffK.rounded())) K",
                       "\(system.star.radiusSolar.formatted(short)) solradier"].compactMap { $0 }.joined(separator: " · "))
                     .foregroundStyle(.secondary)
+                if let kind = ObjectNotes.kind(system) { Text(kind).font(.callout.bold()) }
                 if let variable = system.variability { VariableStarSection(model: model, variable: variable) }
                 Divider()
-                ForEach(StarFeatures.surfaceNotes(surface, radiusSolar: system.star.radiusSolar), id: \.0) { title, note in
+                ForEach(ObjectNotes.notes(system) + (system.closeUp == .surface ? StarFeatures.surfaceNotes(surface, radiusSolar: system.star.radiusSolar) : []),
+                        id: \.0) { title, note in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).font(.callout.bold())
                         Text(note).font(.caption).foregroundStyle(.secondary)

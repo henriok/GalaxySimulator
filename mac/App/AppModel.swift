@@ -2,6 +2,7 @@ import AppKit
 import PlanetCore
 import SwiftUI
 import UniformTypeIdentifiers
+import simd
 
 actor CatalogService {
     private var catalog: Catalog?
@@ -202,7 +203,7 @@ final class AppModel {
             if UserDefaults.standard.bool(forKey: "GSPaused") { world.paused = true }
             if let level = await resolveLaunchLevel(argument) { jump(to: level) }
             // -GSSkyNames YES: "Visa stjärnnamn"; -GSSelectSky <render index>: open that background star's card.
-            world.showSkyNames = UserDefaults.standard.bool(forKey: "GSSkyNames")
+            if UserDefaults.standard.bool(forKey: "GSSkyNames") { labelsEnabled = true }
             if let index = UserDefaults.standard.object(forKey: "GSSelectSky") as? String, let value = Int(index) { world.selectedSky = .star(value) }
             if let yaw = UserDefaults.standard.object(forKey: "GSLookYaw") as? String, let value = Double(yaw) { world.lookYaw = value * .pi / 180 }
             world.lookAtStarOnce = UserDefaults.standard.bool(forKey: "GSLookAtStar")
@@ -265,12 +266,21 @@ final class AppModel {
         // that the app does not list (those stay planetless rather than contradict observations).
         let stellar = StellarParameters(metadata: metadata)
         let blackHole = worldTags.entries[index].flatMap { BlackHoleInfo(tag: $0.tag) }
-        let names = [metadata.name] + metadata.aliases
+        let names = [metadata.name, metadata.id] + metadata.aliases
         // A known system outside the featured 100: its archive planets, built now.
         if blackHole == nil, let known = planetByIndex[index] {
             var system = StarSystem.generated(from: known, stellar: stellar, positionLy: stars[index].position)
             system.variability = StarFeatures.variability(aliases: names)
             system.belts = StarFeatures.belts(aliases: names)
+            system.applyKnownObjects(aliases: names)
+            world.add(system)
+            return system.id
+        }
+        // Stars whose whole system PlanetKit knows (PSR B1257+12 and its pulsar planets).
+        if blackHole == nil, let kit = KnownObjects.kitSystem(aliases: names) {
+            var system = StarSystem.imported(kit).placed(id: "star-\(index)", name: name, renderIndex: index,
+                                                         catalogId: metadata.id, positionLy: stars[index].position)
+            system.applyKnownObjects(aliases: names)
             world.add(system)
             return system.id
         }
@@ -285,6 +295,7 @@ final class AppModel {
         // Observed belts (ε Eri, Vega ...) win over invented ones.
         let known = StarFeatures.belts(aliases: names)
         if !known.isEmpty || system.blackHole != nil { system.belts = known }
+        system.applyKnownObjects(aliases: names)
         world.add(system)
         return system.id
     }
@@ -428,6 +439,12 @@ final class AppModel {
     }
     func focus(_ metadata: StarMetadata) {
         guard stars.indices.contains(metadata.index) else { return }
+        // World views: turn towards the star on this system's sky instead of leaving for the galaxy.
+        if world.displayed != .galaxy, let system = world.system(world.displayed.systemID) {
+            let offset = stars[metadata.index].position - system.originLy
+            if simd_length(offset) > 0.01 { lookAtSky(direction: simd_normalize(offset), pick: .star(metadata.index)) }
+            return
+        }
         hover(nil)
         selected = metadata
         selectedNebula = nil
@@ -441,6 +458,13 @@ final class AppModel {
         fly(to: scenePosition(star), radius: max(2.5, min(18, Double(star.distance) * 0.18)))
     }
     func focus(_ nebula: Nebula) {
+        if world.displayed != .galaxy, let system = world.system(world.displayed.systemID),
+           let index = nebulae.firstIndex(where: { $0.id == nebula.id }) {
+            let offset = SIMD3(nebula.positionLy[0], nebula.positionLy[1], nebula.positionLy[2]) - system.originLy
+            nebulaFilter.enabled = true; nebulaFilter.kinds.insert(nebula.type); world.showSkyNebulae = true
+            if simd_length(offset) > 1e-6 { lookAtSky(direction: simd_normalize(offset), pick: .nebula(index)) }
+            return
+        }
         hover(nil)
         selectedNebula = nebula; selected = nil
         nebulaFilter.enabled = true

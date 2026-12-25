@@ -1,0 +1,299 @@
+{
+ "pack": {
+  "id": "exotic-objects",
+  "title": "Exotiska objekt",
+  "summary": "Pulsarer, Wolf–Rayet-stjärnor, unga stjärnor med skivor och nebulosornas centralstjärnor.",
+  "description": "Stjärnor som PlanetKit ritar i närbild men som saknas i Gaia-urvalen: neutronstjärnor, massiva stjärnor med vindar, unga stjärnor med protoplanetära skivor, en kontaktdubbelstjärna och centralstjärnorna i kända planetariska nebulosor och supernovarester. Positioner och avstånd från SIMBAD och litteraturen.",
+  "category": "Exotiska objekt",
+  "author": "Galaxy Simulator",
+  "version": "2026.12.25",
+  "license": "CC-BY-4.0"
+ },
+ "stars": [
+  {
+   "id": "eta-car",
+   "name": "Eta Carinae",
+   "ra_deg": 161.2648,
+   "dec_deg": -59.6844,
+   "distance_ly": 7500,
+   "apparent_magnitude": 4.3,
+   "temperature_k": 35000,
+   "spectral_class": "LBV",
+   "aliases": [
+    "V* eta Car",
+    "* eta Car",
+    "exotic:eta-car"
+   ],
+   "notes": "Ljusstark blå variabel i Homunculusnebulosan, rester av det stora utbrottet 1843.",
+   "distance_reliable": 1,
+   "luminosity_solar": 4600000.0,
+   "mass_solar": 100
+  },
+  {
+   "id": "wr-124",
+   "name": "WR 124",
+   "ra_deg": 287.9886,
+   "dec_deg": 16.8516,
+   "distance_ly": 10900,
+   "apparent_magnitude": 11.5,
+   "temperature_k": 44000,
+   "spectral_class": "WN8h",
+   "aliases": [
+    "WR 124",
+    "V* QR Sge",
+    "exotic:wr-124"
+   ],
+   "notes": "Wolf–Rayet-stjärna i nebulosan M1-67 (Marchenko m.fl. 2010).",
+   "distance_reliable": 1,
+   "luminosity_solar": 1000000.0,
+   "mass_solar": 33
+  },
+  {
+   "id": "wr-104",
+   "name": "WR 104",
+   "ra_deg": 271.765,
+   "dec_deg": -23.6375,
+   "distance_ly": 8400,
+   "apparent_magnitude": 13.5,
+   "temperature_k": 45000,
+   "spectral_class": "WC9d",
+   "aliases": [
+    "WR 104",
+    "V* V5097 Sgr",
+    "exotic:wr-104"
+   ],
+   "notes": "Wolf–Rayet-dubbelstjärna med en roterande stoftspiral (Tuthill m.fl. 1999).",
+   "distance_reliable": 1,
+   "luminosity_solar": 50000.0,
+   "mass_solar": 10
+  },
+  {
+   "id": "hl-tau",
+   "name": "HL Tauri",
+   "ra_deg": 67.9102,
+   "dec_deg": 18.2136,
+   "distance_ly": 457,
+   "apparent_magnitude": 15.1,
+   "temperature_k": 4000,
+   "spectral_class": "K5",
+   "aliases": [
+    "V* HL Tau",
+    "exotic:hl-tau"
+   ],
+   "notes": "Ung T Tauri-stjärna; ALMA-bilden 2014 visade ringar och luckor i skivan.",
+   "distance_reliable": 1,
+   "luminosity_solar": 11,
+   "mass_solar": 1.7
+  },
+  {
+   "id": "tw-hya",
+   "name": "TW Hydrae",
+   "ra_deg": 165.4658,
+   "dec_deg": -34.7047,
+   "distance_ly": 196,
+   "apparent_magnitude": 11.1,
+   "temperature_k": 4000,
+   "spectral_class": "K6Ve",
+   "aliases": [
+    "V* TW Hya",
+    "exotic:tw-hya"
+   ],
+   "notes": "Den närmaste unga stjärnan med protoplanetär skiva, nästan rakt uppifrån.",
+   "distance_reliable": 1,
+   "luminosity_solar": 0.28,
+   "mass_solar": 0.8
+  },
+  {
+   "id": "w-uma",
+   "name": "W Ursae Majoris",
+   "ra_deg": 145.997,
+   "dec_deg": 55.9535,
+   "distance_ly": 169,
+   "apparent_magnitude": 7.9,
+   "temperature_k": 6100,
+   "spectral_class": "F8V",
+   "aliases": [
+    "V* W UMa",
+    "exotic:w-uma"
+   ],
+   "notes": "Prototyp för kontaktdubbelstjärnor: två stjärnor i ett gemensamt hölje, 8 timmars period.",
+   "distance_reliable": 1,
+   "luminosity_solar": 1.6,
+   "mass_solar": 1.19
+  },
+  {
+   "id": "vela-pulsar",
+   "name": "Vela Pulsar",
+   "ra_deg": 128.8359,
+   "dec_deg": -45.1764,
+   "distance_ly": 936,
+   "apparent_magnitude": 23.6,
+   "temperature_k": 700000.0,
+   "spectral_class": "pulsar",
+   "aliases": [
+    "PSR B0833-45",
+    "PSR J0835-4510",
+    "exotic:vela-pulsar"
+   ],
+   "notes": "Ung pulsar i Vela-supernovaresten, 11 varv i sekunden.",
+   "distance_reliable": 1,
+   "mass_solar": 1.4
+  },
+  {
+   "id": "crab-pulsar",
+   "name": "Crab Pulsar",
+   "ra_deg": 83.6332,
+   "dec_deg": 22.0145,
+   "distance_ly": 6500,
+   "apparent_magnitude": 16.5,
+   "temperature_k": 1500000.0,
+   "spectral_class": "pulsar",
+   "aliases": [
+    "PSR B0531+21",
+    "PSR J0534+2200",
+    "exotic:crab-pulsar"
+   ],
+   "notes": "Pulsaren i Krabbnebulosan, resten efter supernovan år 1054.",
+   "distance_reliable": 1,
+   "mass_solar": 1.4
+  },
+  {
+   "id": "sgr-1806-20",
+   "name": "SGR 1806−20",
+   "ra_deg": 272.1638,
+   "dec_deg": -20.411,
+   "distance_ly": 28000,
+   "apparent_magnitude": 30,
+   "temperature_k": 4000000.0,
+   "spectral_class": "magnetar",
+   "aliases": [
+    "SGR 1806-20",
+    "exotic:sgr-1806-20"
+   ],
+   "notes": "Magnetar; jätteutbrottet 2004 var det ljusaste från utanför Solsystemet som uppmätts.",
+   "distance_reliable": 1,
+   "mass_solar": 1.4
+  },
+  {
+   "id": "psr-j0437",
+   "name": "PSR J0437−4715",
+   "ra_deg": 69.3158,
+   "dec_deg": -47.2525,
+   "distance_ly": 511,
+   "apparent_magnitude": 20.8,
+   "temperature_k": 150000.0,
+   "spectral_class": "pulsar",
+   "aliases": [
+    "PSR J0437-4715",
+    "exotic:psr-j0437"
+   ],
+   "notes": "Närmaste millisekundpulsar, med en vit dvärg som följeslagare.",
+   "distance_reliable": 1,
+   "mass_solar": 1.44
+  },
+  {
+   "id": "psr-b1257",
+   "name": "PSR B1257+12",
+   "ra_deg": 195.0149,
+   "dec_deg": 12.6827,
+   "distance_ly": 2300,
+   "apparent_magnitude": 30,
+   "temperature_k": 100000.0,
+   "spectral_class": "pulsar",
+   "aliases": [
+    "PSR B1257+12",
+    "Lich",
+    "exotic:psr-b1257"
+   ],
+   "notes": "Millisekundpulsar med de första bekräftade exoplaneterna (Wolszczan & Frail 1992).",
+   "distance_reliable": 1,
+   "mass_solar": 1.4
+  },
+  {
+   "id": "helix-cs",
+   "name": "Helixnebulosans centralstjärna",
+   "ra_deg": 337.4106,
+   "dec_deg": -20.8372,
+   "distance_ly": 649,
+   "apparent_magnitude": 13.5,
+   "temperature_k": 104000,
+   "spectral_class": "DAO",
+   "aliases": [
+    "NGC 7293 central star",
+    "exotic:helix-cs"
+   ],
+   "notes": "Het kärna som blir en vit dvärg, i Helixnebulosan.",
+   "distance_reliable": 1,
+   "mass_solar": 0.6
+  },
+  {
+   "id": "ring-cs",
+   "name": "Ringnebulosans centralstjärna",
+   "ra_deg": 283.3962,
+   "dec_deg": 33.0292,
+   "distance_ly": 2554,
+   "apparent_magnitude": 15.8,
+   "temperature_k": 125000,
+   "spectral_class": "DA",
+   "aliases": [
+    "NGC 6720 central star",
+    "exotic:ring-cs"
+   ],
+   "notes": "Het kärna i Ringnebulosan (M57).",
+   "distance_reliable": 1,
+   "mass_solar": 0.6
+  },
+  {
+   "id": "cats-eye-cs",
+   "name": "Kattögonnebulosans centralstjärna",
+   "ra_deg": 269.6392,
+   "dec_deg": 66.6331,
+   "distance_ly": 4295,
+   "apparent_magnitude": 11.3,
+   "temperature_k": 80000,
+   "spectral_class": "O7+[WR]",
+   "aliases": [
+    "NGC 6543 central star",
+    "exotic:cats-eye-cs"
+   ],
+   "notes": "Centralstjärnan i Kattögonnebulosan (NGC 6543).",
+   "distance_reliable": 1,
+   "mass_solar": 0.6
+  },
+  {
+   "id": "butterfly-cs",
+   "name": "Fjärilsnebulosans centralstjärna",
+   "ra_deg": 258.4349,
+   "dec_deg": -37.1031,
+   "distance_ly": 3400,
+   "apparent_magnitude": 21,
+   "temperature_k": 220000,
+   "spectral_class": "DA",
+   "aliases": [
+    "NGC 6302 central star",
+    "exotic:butterfly-cs"
+   ],
+   "notes": "En av de hetaste kända centralstjärnorna, gömd bakom stoft.",
+   "distance_reliable": 1,
+   "mass_solar": 0.6
+  },
+  {
+   "id": "cas-a-cco",
+   "name": "Cassiopeia A:s kompakta objekt",
+   "ra_deg": 350.8664,
+   "dec_deg": 58.8117,
+   "distance_ly": 11000,
+   "apparent_magnitude": 30,
+   "temperature_k": 2000000.0,
+   "spectral_class": "neutron star",
+   "aliases": [
+    "Cas A central object",
+    "CXOU J232327.9+584842",
+    "exotic:cas-a-cco"
+   ],
+   "notes": "Neutronstjärnan i den unga supernovaresten Cassiopeia A.",
+   "distance_reliable": 1,
+   "mass_solar": 1.4
+  }
+ ]
+}

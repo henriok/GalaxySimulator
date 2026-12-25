@@ -30,6 +30,10 @@ final class WorldState {
     var showHabitableZone = UserDefaults.standard.bool(forKey: "GSShowHabitableZone") {
         didSet { UserDefaults.standard.set(showHabitableZone, forKey: "GSShowHabitableZone") }
     }
+    /// Star close-up of a system with a nebula (PlanetKit 0.25): the gas instead of the central star.
+    var showNebulaGas = false
+    /// Neutron star close-up: the beam the camera receives now (written by the renderer).
+    @ObservationIgnored var receivedPulse = 0.0
     /// Star close-up: PlanetKit 0.14's cinematic look (default) or the physical, realistic one.
     var realisticStar = UserDefaults.standard.bool(forKey: "GSRealisticStar") {
         didSet { UserDefaults.standard.set(realisticStar, forKey: "GSRealisticStar") }
@@ -59,8 +63,6 @@ final class WorldState {
     var sky: [SkyStar] = []
     var skyNebulae: [SkyNebula] = []
     var skyGalacticCentre = galacticCentre
-    /// "Visa stjärnnamn" in the world views.
-    var showSkyNames = false
     /// "Visa nebulosor" in the world views (also needs the galaxy view's nebula layer on).
     var showSkyNebulae = true
     /// The background object under the pointer and the clicked one (its card is shown).
@@ -141,6 +143,7 @@ final class WorldState {
             if loaded[index].id == "sol" { loaded[index].belts = [.mainBelt, .kuiperBelt] }
             else if loaded[index].belts.isEmpty { loaded[index].belts = StarFeatures.belts(aliases: names) }
             loaded[index].variability = loaded[index].variability ?? StarFeatures.variability(aliases: names)
+            loaded[index].applyKnownObjects(aliases: names)
         }
         systems = loaded
         systemByRenderIndex = Dictionary(loaded.compactMap { s in s.star.renderIndex.map { ($0, s.id) } }, uniquingKeysWith: { a, _ in a })
@@ -198,6 +201,16 @@ final class WorldState {
     func starCamera(_ system: StarSystem) -> WorldCamera {
         var distance = 4.5
         if let v = system.variability, v.hasCompanion { distance = max(distance, v.separationRadii * 3) }
+        // A star wind (PlanetKit 0.26) is framed whole, as PlanetKit's own apply(_:) does.
+        if let wind = system.starWind { distance = max(distance, min(wind.extentRadii * 2.2, 40)) }
+        // The other close-ups have their own units: Schwarzschild radii (neutron star), the orbit's separation
+        // (close pair) and the disk's outer radius (young star).
+        switch system.closeUp {
+        case .neutronStar: return WorldCamera(target: .zero, radius: 24, yaw: 0.3, pitch: 0.15, minRadius: 6, maxRadius: 400)
+        case .closeBinary: return WorldCamera(target: .zero, radius: 3.6, yaw: 0.3, pitch: 0.35, minRadius: 1.2, maxRadius: 20)
+        case .disk: return WorldCamera(target: .zero, radius: 2.6, yaw: 0, pitch: 0, minRadius: 0.6, maxRadius: 12)
+        case .surface: break
+        }
         return WorldCamera(target: .zero, radius: distance, yaw: 0.3, pitch: 0.2, minRadius: 1.15, maxRadius: 200)
     }
 
@@ -255,6 +268,36 @@ final class WorldState {
         }
     }
     func goUp(app: AppModel) { if level != .galaxy { go(to: level.parent, app: app) } }
+
+    /// Turns the orbit camera (system and planet views) to a new direction in about half a second, the shortest way round.
+    func turnCamera(yaw: Double, pitch: Double) {
+        let start = camera
+        let dyaw = remainder(yaw - start.yaw, 2 * .pi)
+        turn = Task { [weak self] in
+            for step in 1...30 {
+                guard let self, !Task.isCancelled else { return }
+                let t = Double(step) / 30, s = t * t * (3 - 2 * t)
+                self.camera.yaw = start.yaw + dyaw * s
+                self.camera.pitch = start.pitch + (pitch - start.pitch) * s
+                try? await Task.sleep(for: .milliseconds(16))
+            }
+        }
+    }
+    /// Turns the observer's gaze on the surface.
+    func turnLook(yaw: Double, pitch: Double) {
+        let startYaw = lookYaw, startPitch = lookPitch
+        let dyaw = remainder(yaw - startYaw, 2 * .pi)
+        turn = Task { [weak self] in
+            for step in 1...30 {
+                guard let self, !Task.isCancelled else { return }
+                let t = Double(step) / 30, s = t * t * (3 - 2 * t)
+                self.lookYaw = startYaw + dyaw * s
+                self.lookPitch = startPitch + (pitch - startPitch) * s
+                try? await Task.sleep(for: .milliseconds(16))
+            }
+        }
+    }
+    private var turn: Task<Void, Never>? { didSet { oldValue?.cancel() } }
 
     private func animateOutgoing(from: WorldLevel, to target: WorldLevel, deeper: Bool, app: AppModel) async {
         let steps = 28

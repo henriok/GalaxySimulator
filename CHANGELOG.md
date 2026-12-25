@@ -4,6 +4,15 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- PlanetKit 0.28: new objects in the star close-up. Neutron stars and pulsars are ray-traced with light bending and sweeping beams (Vela, the Crab pulsar, SGR 1806−20, PSR J0437−4715, and PSR B1257+12 with its three pulsar planets). Close binaries are drawn on their Roche shapes with a mass-transfer stream (Algol, Spica, Sheliak, W UMa, AW UMa). Young stars show their planet-forming disks with gaps and jets (HL Tauri, TW Hydrae). Massive stars have their winds and dust envelopes (Betelgeuse, Antares, Rigel, Eta Carinae, WR 124, and WR 104 with its pinwheel). The gas around Eta Carinae, WR 124, the Crab pulsar and the central stars of the Ring, Helix, Cat's Eye and Butterfly nebulae and Cassiopeia A can be shown with "Visa gasen". The star panel explains each object.
+- Comets in the Solar System: Halley, Hale–Bopp and a Kreutz sungrazer, with orbits and with ion and dust tails that grow near the Sun.
+- A star pack, "Exotiska objekt" (16 stars), for the objects that no Gaia selection holds: the pulsars, Wolf–Rayet stars, Eta Carinae, HL Tau, TW Hya, W UMa and the nebulae's central stars.
+
+### Fixed
+- System view: search hits are marked on the sky (rings, dashed below the visibility limit, and arrows at the edge for hits outside the view). Clicking a hit turns the camera towards it, where it used to leave for the galaxy view.
+- System, planet and surface views: "Visa namn" (⌘L) shows the star names on the sky.
+
 ### Changed
 - Development builds (`scripts/build_mac.sh`) use the public catalog like everyone else's copy, and remove an earlier pointer to the private Koinon catalog. `GALAXY_PRIVATE_CATALOG=1` opts back in.
 

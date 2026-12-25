@@ -23,6 +23,7 @@ final class StarSurfaceBridge {
     static func kitSystem(_ system: StarSystem) -> PlanetCore.PlanetSystem {
         var kit = RenderContractBridge.contractSystem(system.star)
         kit.variability = system.variability
+        system.addObjects(to: &kit)
         return kit
     }
 

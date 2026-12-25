@@ -16,6 +16,7 @@ extension StarSystem {
         if star.catalogId != nil, star.catalogId != sharedStarId { kit.extensions["galaxySimulator.catalogId"] = .string(star.catalogId!) }
         kit.variability = variability
         kit.belts = belts
+        addObjects(to: &kit)
         for planet in planets {
             guard let spec = RenderContractBridge.spec(for: planet, star: star) else { continue }
             var body = SystemBody(id: planet.id, spec: spec, orbitAU: planet.semiMajorAxisAu,

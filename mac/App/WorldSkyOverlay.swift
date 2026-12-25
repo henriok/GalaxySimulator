@@ -13,8 +13,8 @@ struct WorldSkyLabels: View {
                 let world = model.world
                 guard let projection = world.skyProjection else { return }
                 let showsWorld = model.showWorldNames && !model.worldTags.isEmpty
-                if world.showSkyNames || showsWorld {
-                    let names = world.showSkyNames ? model.skyStarNames : [:]
+                if model.labelsEnabled || showsWorld {
+                    let names = model.labelsEnabled ? model.skyStarNames : [:]
                     let worldNames = showsWorld ? model.skyWorldNames : [:]
                     let candidates = model.skyLabelCandidates(names: names, world: worldNames)
                     for label in skyLabels(candidates: candidates, names: names, worldNames: worldNames, projection: projection) {
@@ -29,12 +29,73 @@ struct WorldSkyLabels: View {
                     let ring = Path(ellipseIn: CGRect(x: point.x - r, y: point.y - r, width: 2 * r, height: 2 * r))
                     context.stroke(ring, with: .color(pick == world.selectedSky ? .yellow : .white.opacity(0.6)), lineWidth: 1.2)
                 }
+                // Search hits, as in the galaxy view: rings where they are on this sky, edge arrows towards the others.
+                for hit in model.skySearchHits() {
+                    guard let marker = projection.marker(hit.direction) else { continue }
+                    let emphasised = hit.id == model.hoveredResult
+                    let color: Color = hit.nebula ? .pink : .cyan
+                    let radius: CGFloat = emphasised ? 13 : 9
+                    let shading = GraphicsContext.Shading.color(color.opacity(emphasised ? 1 : 0.75))
+                    if marker.onScreen {
+                        let ring = Path(ellipseIn: CGRect(x: marker.point.x - radius, y: marker.point.y - radius, width: 2 * radius, height: 2 * radius))
+                        // Dashed: too faint to see from here.
+                        context.stroke(ring, with: shading, style: StrokeStyle(lineWidth: emphasised ? 2.5 : 1.5, dash: hit.visible ? [] : [3, 3]))
+                        context.draw(context.resolve(Text(hit.name).font(.system(size: 11)).foregroundStyle(color)),
+                                     at: CGPoint(x: marker.point.x + radius + 4, y: marker.point.y), anchor: .leading)
+                    } else {
+                        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                        let angle = atan2(marker.point.y - center.y, marker.point.x - center.x)
+                        var arrow = Path()
+                        arrow.move(to: CGPoint(x: radius, y: 0))
+                        arrow.addLine(to: CGPoint(x: -radius * 0.6, y: radius * 0.6))
+                        arrow.addLine(to: CGPoint(x: -radius * 0.6, y: -radius * 0.6))
+                        arrow.closeSubpath()
+                        context.fill(arrow.applying(CGAffineTransform(translationX: marker.point.x, y: marker.point.y).rotated(by: angle)), with: shading)
+                    }
+                }
             }
         }
     }
 }
 
 extension AppModel {
+    /// A search hit (sidebar) as seen from the displayed system: direction, and whether it shows on this sky.
+    struct SkySearchHit { let id: String; let name: String; let direction: SIMD3<Double>; let nebula: Bool; let visible: Bool }
+    func skySearchHits() -> [SkySearchHit] {
+        guard let system = world.system(world.displayed.systemID) else { return [] }
+        let origin = system.originLy
+        var hits: [SkySearchHit] = []
+        for result in results where stars.indices.contains(result.index) {
+            let offset = stars[result.index].position - origin
+            let distance = simd_length(offset)
+            guard distance > 0.01 else { continue }  // the system's own star
+            let visible = world.sky.contains { $0.renderIndex == result.index && $0.magnitude <= world.skyProjection?.magnitudeLimit ?? 6.5 }
+            hits.append(SkySearchHit(id: result.id, name: result.name, direction: offset / distance, nebula: false, visible: visible))
+        }
+        for nebula in nebulaResults {
+            let offset = SIMD3(nebula.positionLy[0], nebula.positionLy[1], nebula.positionLy[2]) - origin
+            let distance = simd_length(offset)
+            guard distance > 1e-6 else { continue }
+            hits.append(SkySearchHit(id: nebula.id, name: nebula.name, direction: offset / distance, nebula: true,
+                                     visible: world.showSkyNebulae && nebulaFilter.enabled))
+        }
+        return hits
+    }
+
+    /// Search in a world view: turn the view towards the object on this sky and open its card (the galaxy view flies there).
+    func lookAtSky(direction: SIMD3<Double>, pick: SkyPick) {
+        world.selectedSky = pick
+        guard let projection = world.skyProjection else { return }
+        let d = simd_normalize(projection.frame * direction)
+        if case .surface = world.level {
+            // Surface: yaw 0 = north (+z), towards east (-x); the horizon limits how far down one looks.
+            world.turnLook(yaw: atan2(-d.x, d.z), pitch: min(1.4, max(-0.5, asin(max(-1, min(1, d.y))))))
+        } else {
+            // Orbit camera: the view looks along -position, so put the camera on the opposite side of the target.
+            world.turnCamera(yaw: atan2(-d.x, -d.z), pitch: min(1.52, max(-1.52, asin(max(-1, min(1, -d.y))))))
+        }
+    }
+
     /// Named sky stars, brightest first, rebuilt only when the sky or the names change (not on every overlay tick).
     func skyLabelCandidates(names: [Int: String], world worldNames: [Int: String]) -> [SkyStar] {
         let key = SkyLabelKey(system: world.displayed.systemID, sky: world.sky.count, names: names.count,

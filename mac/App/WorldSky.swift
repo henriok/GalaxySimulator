@@ -94,6 +94,21 @@ struct SkyProjection: Sendable {
         guard abs(x) <= 1.05, abs(y) <= 1.05 else { return nil }
         return CGPoint(x: (x + 1) / 2 * size.width, y: (1 - y) / 2 * size.height)
     }
+    /// Screen point of a direction, pinned to the view edge when it is outside (or behind the camera);
+    /// `onScreen` is false for pinned points. Directions below the horizon count as off screen.
+    func marker(_ icrs: SIMD3<Double>, inset: Double = 14) -> (point: CGPoint, onScreen: Bool)? {
+        let d = frame * icrs
+        if let p = project(icrs), abs(p.x - size.width / 2) <= size.width / 2, abs(p.y - size.height / 2) <= size.height / 2 {
+            return (p, true)
+        }
+        let clip = viewProjection * SIMD4(d, 1)
+        // Dividing by |w| keeps the side right for directions behind the camera.
+        let w = max(abs(clip.w), 1e-6)
+        let x = clip.x / w * size.width / 2, y = -clip.y / w * size.height / 2
+        guard hypot(x, y) > 1e-9 else { return nil }
+        let scale = min((size.width / 2 - inset) / max(abs(x), 1e-9), (size.height / 2 - inset) / max(abs(y), 1e-9))
+        return (CGPoint(x: size.width / 2 + x * scale, y: size.height / 2 + y * scale), false)
+    }
     /// Points per radian at the screen centre (for nebula angular sizes).
     var pointsPerRadian: Double { viewProjection.columns.1.y * Double(size.height) / 2 }
 }

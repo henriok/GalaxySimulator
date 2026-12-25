@@ -58,6 +58,13 @@ struct WorldOverlay: View {
                             Text("Realistisk").tag(true)
                         }
                         .pickerStyle(.segmented).labelsHidden().frame(width: 200).font(.caption)
+                        .disabled(world.currentSystem?.closeUp != .surface || world.showNebulaGas)
+                        if world.currentSystem?.nebulaShell != nil {
+                            Toggle("Visa gasen", isOn: Binding(get: { world.showNebulaGas }, set: { world.showNebulaGas = $0 }))
+                                .toggleStyle(.checkbox).font(.caption)
+                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .background(.ultraThinMaterial, in: Capsule())
+                        }
                     }
                     skyToggles
                 }.padding(16)
@@ -111,7 +118,7 @@ struct WorldOverlay: View {
     private var skyToggles: some View {
         let world = model.world
         return HStack(spacing: 12) {
-            Toggle("Visa stjärnnamn", isOn: Binding(get: { world.showSkyNames }, set: { world.showSkyNames = $0 }))
+            Toggle("Visa namn", isOn: $model.labelsEnabled).help("Stjärnnamn på himlen (⌘L), som i galaxvyn")
             if !model.worldTags.isEmpty { Toggle("Visa världsnamn", isOn: $model.showWorldNames) }
             if model.hasActiveNebulae {
                 Toggle("Visa nebulosor", isOn: Binding(get: { world.showSkyNebulae && model.nebulaFilter.enabled },
