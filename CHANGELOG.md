@@ -9,7 +9,10 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - Comets in the Solar System: Halley, Hale–Bopp and a Kreutz sungrazer, with orbits and with ion and dust tails that grow near the Sun.
 - A star pack, "Exotiska objekt" (16 stars), for the objects that no Gaia selection holds: the pulsars, Wolf–Rayet stars, Eta Carinae, HL Tau, TW Hya, W UMa and the nebulae's central stars.
 
+- PlanetKit 0.29: Earth-like planets render faster from orbit, with no difference you can see up close. Ocean sun glint follows the wind, and clouds and cyclones move over the days. The nebula gas renders at a cheaper quality that looks almost the same.
+
 ### Fixed
+- Close binaries (PlanetKit 0.29): the background stars no longer turn with the orbit. AW UMa lost its stray arcs. In β Lyrae the gas stream ends in a hot spot on the disk's rim. The light curve is computed in the background, so opening a close binary no longer stutters.
 - System view: search hits are marked on the sky (rings, dashed below the visibility limit, and arrows at the edge for hits outside the view). Clicking a hit turns the camera towards it, where it used to leave for the galaxy view.
 - System, planet and surface views: "Visa namn" (⌘L) shows the star names on the sky.
 

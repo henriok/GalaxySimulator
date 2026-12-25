@@ -3,7 +3,7 @@ import PlanetCore
 import PlanetRender
 import simd
 
-/// The star close-up for PlanetKit 0.23–0.28 objects that are not a single star's surface: a neutron star
+/// The star close-up for PlanetKit 0.23–0.29 objects that are not a single star's surface: a neutron star
 /// (lensed surface and sweeping beams), a Roche-distorted close pair, a young star's protoplanetary disk,
 /// and the gas of a nebula round a dying or massive star. Host mode, like `StarSurfaceBridge`.
 /// The app camera (sin yaw cos pitch, sin pitch, cos yaw cos pitch) is the convention all four use.
@@ -44,7 +44,11 @@ final class CloseUpBridge {
         pass.colorAttachments[0].loadAction = .clear
         do {
             if gas, system.nebulaShell != nil {
-                if nebula == nil { nebula = prepared({ try NebulaRenderer(device: device) }, { try $0.prepareHost(format: format) }) }
+                if nebula == nil {
+                    // Balanced (PlanetKit 0.29): 3/4 resolution and 120 steps, much cheaper with almost no visible change.
+                    nebula = prepared({ let r = try NebulaRenderer(device: device); r.quality = .balanced; return r },
+                                      { try $0.prepareHost(format: format) })
+                }
                 guard let r = nebula else { return false }
                 if fresh { r.apply(kit) }
                 r.yaw = camera.yaw; r.pitch = camera.pitch; r.distance = camera.radius

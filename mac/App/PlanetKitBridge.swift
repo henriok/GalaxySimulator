@@ -31,6 +31,8 @@ final class PlanetKitBridge {
             // Non-blocking (PlanetKit 0.5.0): draws at once, refines when the global layer lands.
             let made = try PlanetRenderer(device: device, spec: spec, globalLayerSynchronous: false)
             made.spinSpeed = 1
+            // PlanetKit 0.29: far patches skip per-pixel roads and city lights (faster from orbit, close views unchanged).
+            made.surfaceDetail = .low
             try made.prepareHost(format: format)
             renderer = made; key = id
             return made
