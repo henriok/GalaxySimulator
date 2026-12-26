@@ -319,8 +319,8 @@ struct ContentView: View {
                 VStack(alignment: .leading) {
                     Text("Max avstånd: \(Int(model.filter.maxDistance).formatted()) ly")
                     Slider(value: $model.filter.maxDistance, in: 0...model.catalogMaxDistance)
-                    Text("Max magnitud: \(model.filter.maxMagnitude.formatted(.number.precision(.fractionLength(1))))"
-                         + (model.filter.maxMagnitude == nakedEyeMagnitude ? " (blotta ögat)" : ""))
+                    Text(String(localized: "Max magnitud: \(model.filter.maxMagnitude.formatted(.number.precision(.fractionLength(1))))")
+                         + (model.filter.maxMagnitude == nakedEyeMagnitude ? String(localized: " (blotta ögat)") : ""))
                     MagnitudeSlider(value: $model.filter.maxMagnitude, range: -3...model.catalogMaxMagnitude)
                 }
                 VStack(alignment: .leading, spacing: 14) {
@@ -427,7 +427,10 @@ struct ContentView: View {
                          ("spectral_class_source", "Spektralkälla")], id: \.0) { key, title in
                     VStack(alignment: .leading, spacing: 3) {
                         Text(localized(title)).font(.caption).foregroundStyle(.secondary)
-                        Text(metadata.fields[key] ?? "Okänd").font(.callout).textSelection(.enabled)
+                        Text(metadata.fields[key].map { value in
+                            ["distance_quality", "distance_source", "mass_source", "luminosity_source", "spectral_class_source"].contains(key)
+                                ? localized(value) : value
+                        } ?? String(localized: "Okänd")).font(.callout).textSelection(.enabled)
                     }
                 }
                 if let visible = metadata.visibleFromDescription {
@@ -493,8 +496,8 @@ struct ContentView: View {
     /// World-building fields from a star pack (affiliation, colony type, homeworld, description).
     @ViewBuilder private func worldRows(_ tag: StarPack.WorldTag) -> some View {
         let rows: [(String, String?)] = [
-            ("Hemvärld", tag.homeworld ? "Ja" : nil), ("Tillhörighet", tag.affiliation),
-            ("Kolonityp", tag.colonyClass.map(worldColonyTitle)), ("Beskrivning", tag.description)]
+            ("Hemvärld", tag.homeworld ? String(localized: "Ja") : nil), ("Tillhörighet", tag.affiliation),
+            ("Kolonityp", tag.colonyClass.map(worldColonyTitle)), ("Beskrivning", tag.description.map { localized($0) })]
         ForEach(rows.compactMap { row in row.1.map { (row.0, $0) } }, id: \.0) { title, value in
             VStack(alignment: .leading, spacing: 3) {
                 Text(localized(title)).font(.caption).foregroundStyle(.secondary)
@@ -512,13 +515,13 @@ struct ContentView: View {
                 Text(note.text).font(.callout).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                     .help(note.curated ? "" : "Beräknad utifrån typ, storlek och avstånd")
                 if !model.focusPoint.isSun {
-                    focusRow("Avstånd \(model.focusPoint.fromText) (ly)", model.focusDistance(nebula).formatted(.number.precision(.fractionLength(0))))
+                    focusRow(String(localized: "Avstånd \(model.focusPoint.fromText) (ly)"), model.focusDistance(nebula).formatted(.number.precision(.fractionLength(0))))
                 }
                 let rows: [(String, String)] = [
-                    ("Typ", nebula.type.title + (nebula.shell ? " (sfäriskt skal)" : "")),
+                    ("Typ", nebula.type.title + (nebula.shell ? String(localized: " (sfäriskt skal)") : "")),
                     ("Avstånd från Solen (ly)", "\(nebula.distanceLy.formatted(.number.precision(.fractionLength(0)))) ± \(nebula.distanceErrLy.formatted(.number.precision(.fractionLength(0))))"),
                     ("Avståndskälla", nebula.distanceSource),
-                ] + (model.nearestHomeworld(nebula).map { [("Närmaste hemvärld", "\($0.name), \($0.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår")] } ?? []) + [
+                ] + (model.nearestHomeworld(nebula).map { [("Närmaste hemvärld", String(localized: "\($0.name), \($0.distanceLy.formatted(.number.precision(.fractionLength(0)))) ljusår"))] } ?? []) + [
                     ("Storlek (ly)", nebula.sizeDescription),
                     ("Storlekskälla", nebula.sizeSource),
                     ("Rektascension / deklination", "\(nebula.raDeg.formatted(.number.precision(.fractionLength(3))))° / \(nebula.decDeg.formatted(.number.precision(.fractionLength(3))))°"),

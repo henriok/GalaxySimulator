@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sqlite3
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "mac/App/Localizable.xcstrings"
@@ -19,6 +20,8 @@ def save(catalog):
     for key, item in catalog["strings"].items():
         english = item.get("localizations", {}).get("en", {}).get("stringUnit")
         if english:
+            if not any(character.isalnum() for character in key):
+                english["value"] = key
             leading = key[:len(key) - len(key.lstrip())]
             trailing = key[len(key.rstrip()):] if key != key.rstrip() else ""
             english["value"] = leading + english["value"].strip() + trailing if key.strip() else key
@@ -34,6 +37,8 @@ def main():
     parser.add_argument("--batch-size", type=int, default=12)
     parser.add_argument("--validate", action="store_true")
     parser.add_argument("--library-index", type=Path, help="Collect public pack prose from a downloaded library.json")
+    parser.add_argument("--public-pack", type=Path, action="append", default=[],
+                        help="Collect descriptions from an explicitly selected public .gspack (read-only)")
     args = parser.parse_args()
     catalog = json.loads(CATALOG.read_text()) if CATALOG.exists() else {
         "sourceLanguage": "sv", "strings": {}, "version": "1.0"}
@@ -75,6 +80,11 @@ def main():
                 for field in ("title", "summary", "description", "category"):
                     if isinstance(pack.get(field), str):
                         catalog["strings"].setdefault(pack[field], {})
+        for path in args.public_pack:
+            with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as database:
+                for (description,) in database.execute("SELECT DISTINCT description FROM stars WHERE description IS NOT NULL"):
+                    if description:
+                        catalog["strings"].setdefault(description, {})
         save(catalog)
     if args.translate:
         keys = [key for key, item in catalog["strings"].items()

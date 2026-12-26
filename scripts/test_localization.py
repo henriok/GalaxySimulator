@@ -38,6 +38,38 @@ class LocalizationTests(unittest.TestCase):
         sky = (ROOT / "mac/App/WorldSkyOverlay.swift").read_text()
         self.assertIn('String(localized: "Avstånd från \\(here)")', sky)
 
+    def test_reviewed_astronomy_terminology(self):
+        catalog = json.loads((ROOT / "mac/App/Localizable.xcstrings").read_text())
+        english = {key: value["localizations"]["en"]["stringUnit"]["value"] for key, value in catalog["strings"].items()}
+        self.assertEqual(english["Massakälla"], "Mass source")
+        self.assertEqual(english["Luminositetskälla"], "Luminosity source")
+        for key, text in english.items():
+            with self.subTest(key=key):
+                if "Södra kron" in key:
+                    self.assertIn("Corona Australis", text)
+                if "Ett stjärnbildningsområde i Enhörningen" in key:
+                    self.assertIn("Monoceros", text)
+                    self.assertIn("Cone Nebula", text)
+                if "Ett stort molekylmoln i Passaren" in key:
+                    self.assertIn("Circinus", text)
+                if not any(character.isalnum() for character in key):
+                    self.assertEqual(text, key)
+
+    def test_english_help_images(self):
+        images = ROOT / "mac/App/Help/Images"
+        for image in images.glob("help-*.jpg"):
+            if not image.stem.endswith("-en"):
+                with self.subTest(image=image.name):
+                    english = image.with_name(image.stem + "-en.jpg")
+                    self.assertTrue(english.is_file())
+                    self.assertGreater(english.stat().st_size, 1000)
+
+    def test_public_pack_prose_is_presentation_only(self):
+        source = (ROOT / "mac/App/GalaxySimulatorApp.swift").read_text()
+        self.assertIn('tag.description.map { localized($0) }', source)
+        self.assertNotIn('localized(metadata.name)', source)
+        self.assertNotIn('localized(nebula.id)', source)
+
     def test_identity_is_not_localized(self):
         source = (ROOT / "mac/App/Localization.swift").read_text()
         self.assertNotIn("PlanetSeed", source)

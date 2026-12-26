@@ -5,7 +5,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ## [Unreleased]
 
 ### Added
-- Swedish and English language resources for menus, help text, astronomical object descriptions, dynamic information panels, catalogue download messages and public star-library descriptions. Localization is being completed ahead of 1.0; English help screenshots and a final terminology review remain.
+- Swedish and English language resources for menus, help text, astronomical object descriptions, dynamic information panels, catalogue download messages, public star-library descriptions and black-hole pack descriptions. Reviewed English terms keep constellation names and astronomical source labels accurate. Help screenshots can now be captured through macOS Launch Services. Localization is being completed ahead of 1.0; full visual verification and a final content review remain.
 
 ### Fixed
 - Exporting a system opened from a `.planetsystem` file no longer drops things the app doesn't show, such as a moon's rotation and description, the star's pole, double-star bodies, or notes other apps saved in the file.

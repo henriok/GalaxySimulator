@@ -61,7 +61,7 @@ public struct StarMetadata: Sendable {
     public var visibleFromDescription: String? {
         var parts: [String] = []
         if (fields["visible_from"] ?? "").split(separator: ",").contains("sun") {
-            parts.append(Double(fields["apparent_mag_sun"] ?? "").map { "Solen/Jorden (\(String(format: "%.1f", $0)) mag)" } ?? "Solen/Jorden")
+            parts.append(Double(fields["apparent_mag_sun"] ?? "").map { String(localized: "Solen/Jorden (\(String(format: "%.1f", $0)) mag)") } ?? String(localized: "Solen/Jorden"))
         }
         // Observer names come from optional catalogue data, never from the public app binary.
         let visibleObservers = (fields["visible_from"] ?? "").split(separator: ",").map(String.init)

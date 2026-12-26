@@ -476,7 +476,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ %@–%@ AE"
+            "value": "%@ %@–%@ AU"
           }
         }
       }
@@ -909,6 +909,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@%lld year %lld month %lld day "
+          }
+        }
+      }
+    },
+    "%@, %@ ljusår": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@ ljusår"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@ light-years"
           }
         }
       }
@@ -3484,7 +3500,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A small reflection nebula in the Southern Cross cloud, one of the nearest star-forming regions. Here are young stars R and T Coronae Australis, and Herbig–Haro objects where jets from newborn stars strike the gas."
+            "value": "A small reflection nebula in the Corona Australis cloud, one of the closest star-forming regions. There are young stars such as R and T Coronae Australis, and Herbig–Haro objects where jets from newborn stars strike the gas."
           }
         }
       }
@@ -3980,7 +3996,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A star-forming region in Pegasus with the Christmas Cluster, the Lagoon Nebula, and the Furry Tail Nebula. The cone is a dark pillar of gas and dust heated and eroded by the radiation from the bright star S Monocerotis."
+            "value": "A star-forming region in Monoceros with the Christmas Tree Cluster, the Cone Nebula, and the Fox Fur Nebula. The cone is a dark pillar of gas and dust heated and eroded by the radiation from the bright star S Monocerotis."
           }
         }
       }
@@ -4012,7 +4028,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A large molecular cloud in the Centaurus on the southern sky with several star-forming regions. It is less studied than Orion but has many young stars and jets."
+            "value": "A large molecular cloud in Circinus in the southern sky with several star-forming regions. It is less studied than Orion but has many young stars and jets."
           }
         }
       }
@@ -4541,6 +4557,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gaia DR4:s 26 dormant black holes and nearby X-ray binaries – annotated companions."
+          }
+        }
+      }
+    },
+    "Galax": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galax"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galaxy"
           }
         }
       }
@@ -7116,7 +7148,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brightness source"
+            "value": "Luminosity source"
           }
         }
       }
@@ -7324,7 +7356,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Massive star-forming region"
+            "value": "Mass source"
           }
         }
       }
@@ -7373,6 +7405,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maximum magnitude"
+          }
+        }
+      }
+    },
+    "Max magnitud: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max magnitud: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum magnitude: %@"
           }
         }
       }
@@ -7532,7 +7580,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The cloud in Southern Chariot is one of the nearest star-forming regions. The dense core around R Coronae Australis is one of the most active sites for new stars within 500 light-years."
+            "value": "The cloud in Corona Australis is one of the nearest star-forming regions. The dense core around R Coronae Australis is one of the most active places for new stars within 500 light-years."
           }
         }
       }
@@ -10145,6 +10193,38 @@
         }
       }
     },
+    "Solen/Jorden": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solen/Jorden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sun/Earth"
+          }
+        }
+      }
+    },
+    "Solen/Jorden (%@ mag)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solen/Jorden (%@ mag)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sun/Earth (%@ mag)"
+          }
+        }
+      }
+    },
     "Solfläckar": {
       "localizations": {
         "sv": {
@@ -10605,6 +10685,182 @@
           "stringUnit": {
             "state": "translated",
             "value": "Star catalogs that can be loaded into the map, individually or multiple at once."
+          }
+        }
+      }
+    },
+    "Stjärnmasse-svart hål (~21.2 M☉) i röntgendubbelstjärna med HDE 226868 (O9.7 Iab). Omloppsperiod 5.600 dygn. Första kända stjärnmasse-svarta hålet; persistent HMXB med accretionsskiva.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnmasse-svart hål (~21.2 M☉) i röntgendubbelstjärna med HDE 226868 (O9.7 Iab). Omloppsperiod 5.600 dygn. Första kända stjärnmasse-svarta hålet; persistent HMXB med accretionsskiva."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star mass-black hole (~21.2 solar masses) in X-ray binary with HDE 226868 (O9.7 Iab). Orbital period 5,600 days. First known star mass-black hole; persistent X-ray binary with accretion disk."
+          }
+        }
+      }
+    },
+    "Stjärnmasse-svart hål (~4 M☉) i röntgendubbelstjärna med sentrinje. Omloppsperiod 0.212 dygn. Troligen en av de lättaste dynamiskt bekräftade stjärnmasse-svarta hålen.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnmasse-svart hål (~4 M☉) i röntgendubbelstjärna med sentrinje. Omloppsperiod 0.212 dygn. Troligen en av de lättaste dynamiskt bekräftade stjärnmasse-svarta hålen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star-mass black hole (~4 solar masses) in X-ray binary with eccentric orbit. Orbital period 0.212 days. Likely one of the lightest dynamically confirmed star-mass black holes."
+          }
+        }
+      }
+    },
+    "Stjärnmasse-svart hål (~5.7 M☉) i röntgendubbelstjärna med sentrinje. Omloppsperiod 0.321 dygn. Ultrakompakt bana; en av de minsta kända skiv-transienterna.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnmasse-svart hål (~5.7 M☉) i röntgendubbelstjärna med sentrinje. Omloppsperiod 0.321 dygn. Ultrakompakt bana; en av de minsta kända skiv-transienterna."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star-mass black hole (~5.7 solar masses) in X-ray binary with eccentric orbit. Orbital period 0.321 days. Ultra-compact orbit; one of the smallest known disk transients."
+          }
+        }
+      }
+    },
+    "Stjärnmasse-svart hål (~6 M☉) i röntgendubbelstjärna med okänd donor. Transient LMXB; avstånd från dynamik och absorption.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnmasse-svart hål (~6 M☉) i röntgendubbelstjärna med okänd donor. Transient LMXB; avstånd från dynamik och absorption."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star-mass black hole (~6 solar masses) in X-ray binary with unknown donor. Transient LMXB; distance from dynamics and absorption."
+          }
+        }
+      }
+    },
+    "Stjärnmasse-svart hål (~6.6 M☉) i röntgendubbelstjärna med F/G-stjärna. Omloppsperiod 2.620 dygn. \"Den lilla gula skatan\"; superluminala jetar vid utbrott.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnmasse-svart hål (~6.6 M☉) i röntgendubbelstjärna med F/G-stjärna. Omloppsperiod 2.620 dygn. \"Den lilla gula skatan\"; superluminala jetar vid utbrott."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star-mass black hole (~6.6 solar masses) in X-ray binary with F/G star. Orbital period 2.620 days. \"The little yellow cat\"; superluminal jets during outbursts."
+          }
+        }
+      }
+    },
+    "Stjärnmasse-svart hål (~6.6 M☉) i röntgendubbelstjärna med K-dvärg (donor). Omloppsperiod 0.323 dygn. Klassisk mjuk röntgendubbelstjärna; massfunktion från spektroskopi.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnmasse-svart hål (~6.6 M☉) i röntgendubbelstjärna med K-dvärg (donor). Omloppsperiod 0.323 dygn. Klassisk mjuk röntgendubbelstjärna; massfunktion från spektroskopi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star mass black hole (~6.6 M☉) in X-ray binary with K-dwarf (donor). Orbital period 0.323 days. Classical soft X-ray binary; mass function from spectroscopy."
+          }
+        }
+      }
+    },
+    "Stjärnmasse-svart hål (~7 M☉) i röntgendubbelstjärna med sentrinje. Omloppsperiod 0.685 dygn. Bright 2018-utbrott; jet och precessing skiva, benchmark för relativitetstester.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnmasse-svart hål (~7 M☉) i röntgendubbelstjärna med sentrinje. Omloppsperiod 0.685 dygn. Bright 2018-utbrott; jet och precessing skiva, benchmark för relativitetstester."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star mass black hole (~7 M☉) in X-ray binary with late giant. Orbital period 0.685 days. Bright 2018 outburst; jet and precessing disk, benchmark for relativity tests."
+          }
+        }
+      }
+    },
+    "Stjärnmasse-svart hål (~7.2 M☉) i röntgendubbelstjärna med K-dvärg. Omloppsperiod 0.344 dygn. Nova Muscae 1991; välstuderad skiva under utbrott.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnmasse-svart hål (~7.2 M☉) i röntgendubbelstjärna med K-dvärg. Omloppsperiod 0.344 dygn. Nova Muscae 1991; välstuderad skiva under utbrott."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star mass black hole (~7.2 M☉) in X-ray binary with K-dwarf. Orbital period 0.344 days. Nova Muscae 1991; well-studied disk during outburst."
+          }
+        }
+      }
+    },
+    "Stjärnmasse-svart hål (~7.6 M☉) i röntgendubbelstjärna med sentrinje med låg massa. Omloppsperiod 0.170 dygn. Mikrokvasar i hög galaktisk latitud; transient i mjuka röntgen.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnmasse-svart hål (~7.6 M☉) i röntgendubbelstjärna med sentrinje med låg massa. Omloppsperiod 0.170 dygn. Mikrokvasar i hög galaktisk latitud; transient i mjuka röntgen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star mass black hole (~7.6 M☉) in X-ray binary with late giant with low mass. Orbital period 0.170 days. Microquasar at high galactic latitude; transient in soft X-rays."
+          }
+        }
+      }
+    },
+    "Stjärnmasse-svart hål (~9 M☉) i röntgendubbelstjärna med K-underjätte. Omloppsperiod 6.470 dygn. Berömd återkommande jettransient; radio och röntgen vid utbrott.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnmasse-svart hål (~9 M☉) i röntgendubbelstjärna med K-underjätte. Omloppsperiod 6.470 dygn. Berömd återkommande jettransient; radio och röntgen vid utbrott."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star mass black hole (~9 M☉) in X-ray binary with K giant. Orbital period 6,470 days. Famous recurrent jet transient; radio and X-ray during outbursts."
+          }
+        }
+      }
+    },
+    "Stjärnmasse-svart hål (~9.1 M☉) i röntgendubbelstjärna med sentrinje. Omloppsperiod 1.540 dygn. Första tydliga skev supernova-efterglöd associerad till BH-system.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnmasse-svart hål (~9.1 M☉) i röntgendubbelstjärna med sentrinje. Omloppsperiod 1.540 dygn. Första tydliga skev supernova-efterglöd associerad till BH-system."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star mass black hole (~9.1 M☉) in X-ray binary with subdwarf. Orbital period 1,540 days. First clear asymmetric supernova remnant associated with BH system."
           }
         }
       }
@@ -12157,6 +12413,422 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vela Junior (RX J0852.0-4622) is located in front of the larger Vela remnant. It was discovered in X-rays in 1998 and is young, perhaps only a few thousand years old, and it glows in gamma rays with very high energy."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (10.2 M☉) med Elliptical (0.92 M☉) P = 1333.26 d e = 0.644 Upptäckt med Gaia DR4 (Gaia-BH9).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (10.2 M☉) med Elliptical (0.92 M☉) P = 1333.26 d e = 0.644 Upptäckt med Gaia DR4 (Gaia-BH9)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resting star mass black hole (10.2 M☉) with Elliptical (0.92 M☉) P = 1333.26 d e = 0.644 Detected with Gaia DR4 (Gaia-BH9)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (10.2 M☉) med vit dvärg (0.37 M☉) P = 172.78 d e = 0.030 Upptäckt med Gaia DR4 (Gaia-BH21).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (10.2 M☉) med vit dvärg (0.37 M☉) P = 172.78 d e = 0.030 Upptäckt med Gaia DR4 (Gaia-BH21)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resting star mass black hole (10.2 M☉) with white dwarf (0.37 M☉) P = 172.78 d e = 0.030 Detected with Gaia DR4 (Gaia-BH21)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (11.0 M☉) med Elliptical (1.31 M☉) P = 1828.48 d e = 0.480 Upptäckt med Gaia DR4 (Gaia-BH8).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (11.0 M☉) med Elliptical (1.31 M☉) P = 1828.48 d e = 0.480 Upptäckt med Gaia DR4 (Gaia-BH8)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (11.0 M☉) with Elliptical (1.31 M☉) P = 1828.48 d e = 0.480 Detected with Gaia DR4 (Gaia-BH8)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (12.1 M☉) med Elliptical (0.93 M☉) P = 104.20 d e = 0.709 Upptäckt med Gaia DR4 (Gaia-BH22).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (12.1 M☉) med Elliptical (0.93 M☉) P = 104.20 d e = 0.709 Upptäckt med Gaia DR4 (Gaia-BH22)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (12.1 M☉) with Elliptical (0.93 M☉) P = 104.20 d e = 0.709 Detected with Gaia DR4 (Gaia-BH22)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (12.8 M☉) med Elliptical (0.71 M☉) P = 1174.46 d e = 0.786 Upptäckt med Gaia DR4 (Gaia-BH5).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (12.8 M☉) med Elliptical (0.71 M☉) P = 1174.46 d e = 0.786 Upptäckt med Gaia DR4 (Gaia-BH5)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (12.8 M☉) with Elliptical (0.71 M☉) P = 1174.46 d e = 0.786 Detected with Gaia DR4 (Gaia-BH5)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (14.3 M☉) med Elliptical (1.11 M☉) P = 1821.13 d e = 0.194 Upptäckt med Gaia DR4 (Gaia-BH7).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (14.3 M☉) med Elliptical (1.11 M☉) P = 1821.13 d e = 0.194 Upptäckt med Gaia DR4 (Gaia-BH7)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (14.3 M☉) with Elliptical (1.11 M☉) P = 1821.13 d e = 0.194 Detected with Gaia DR4 (Gaia-BH7)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (17.2 M☉) med Elliptical (1.01 M☉) P = 1901.82 d e = 0.064 Upptäckt med Gaia DR4 (Gaia-BH18).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (17.2 M☉) med Elliptical (1.01 M☉) P = 1901.82 d e = 0.064 Upptäckt med Gaia DR4 (Gaia-BH18)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (17.2 M☉) with Elliptical (1.01 M☉) P = 1901.82 d e = 0.064 Detected with Gaia DR4 (Gaia-BH18)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (31.1 M☉) med Elliptical (0.81 M☉) P = 4399.63 d e = 0.739 Upptäckt med Gaia DR4 (Gaia-BH3).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (31.1 M☉) med Elliptical (0.81 M☉) P = 4399.63 d e = 0.739 Upptäckt med Gaia DR4 (Gaia-BH3)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (31.1 M☉) with Elliptical (0.81 M☉) P = 4399.63 d e = 0.739 Detected with Gaia DR4 (Gaia-BH3)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (37.4 M☉) med röd jätte (LPV) (0.80 M☉) P = 2620.75 d e = 0.490 Upptäckt med Gaia DR4 (Gaia-BH15).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (37.4 M☉) med röd jätte (LPV) (0.80 M☉) P = 2620.75 d e = 0.490 Upptäckt med Gaia DR4 (Gaia-BH15)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (37.4 M☉) with red giant (LPV) (0.80 M☉) P = 2620.75 d e = 0.490 Detected with Gaia DR4 (Gaia-BH15)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (6.0 M☉) med Elliptical (1.42 M☉) P = 1147.35 d e = 0.192 Upptäckt med Gaia DR4 (Gaia-BH13).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (6.0 M☉) med Elliptical (1.42 M☉) P = 1147.35 d e = 0.192 Upptäckt med Gaia DR4 (Gaia-BH13)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (6.0 M☉) with Elliptical (1.42 M☉) P = 1147.35 d e = 0.192 Detected with Gaia DR4 (Gaia-BH13)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (7.0 M☉) med Elliptical (0.86 M☉) P = 621.99 d e = 0.036 Upptäckt med Gaia DR4 (Gaia-BH19).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (7.0 M☉) med Elliptical (0.86 M☉) P = 621.99 d e = 0.036 Upptäckt med Gaia DR4 (Gaia-BH19)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (7.0 M☉) with Elliptical (0.86 M☉) P = 621.99 d e = 0.036 Detected with Gaia DR4 (Gaia-BH19)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (7.4 M☉) med Elliptical (0.92 M☉) P = 1396.83 d e = 0.324 Upptäckt med Gaia DR4 (Gaia-BH25).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (7.4 M☉) med Elliptical (0.92 M☉) P = 1396.83 d e = 0.324 Upptäckt med Gaia DR4 (Gaia-BH25)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (7.4 M☉) with Elliptical (0.92 M☉) P = 1396.83 d e = 0.324 Detected with Gaia DR4 (Gaia-BH25)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (7.5 M☉) med Elliptical (0.83 M☉) P = 2143.75 d e = 0.854 Upptäckt med Gaia DR4 (Gaia-BH23).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (7.5 M☉) med Elliptical (0.83 M☉) P = 2143.75 d e = 0.854 Upptäckt med Gaia DR4 (Gaia-BH23)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (7.5 M☉) with Elliptical (0.83 M☉) P = 2143.75 d e = 0.854 Detected with Gaia DR4 (Gaia-BH23)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (7.6 M☉) med Elliptical (0.91 M☉) P = 925.48 d e = 0.905 Upptäckt med Gaia DR4 (Gaia-BH16).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (7.6 M☉) med Elliptical (0.91 M☉) P = 925.48 d e = 0.905 Upptäckt med Gaia DR4 (Gaia-BH16)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (7.6 M☉) with Elliptical (0.91 M☉) P = 925.48 d e = 0.905 Detected with Gaia DR4 (Gaia-BH16)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (7.8 M☉) med Elliptical (0.71 M☉) P = 585.95 d e = 0.432 Upptäckt med Gaia DR4 (Gaia-BH20).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (7.8 M☉) med Elliptical (0.71 M☉) P = 585.95 d e = 0.432 Upptäckt med Gaia DR4 (Gaia-BH20)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (7.8 M☉) with Elliptical (0.71 M☉) P = 585.95 d e = 0.432 Detected with Gaia DR4 (Gaia-BH20)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (7.8 M☉) med massiv följeslagare (2.18 M☉) P = 21.65 d e = 0.002 Upptäckt med Gaia DR4 (Gaia-BH17).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (7.8 M☉) med massiv följeslagare (2.18 M☉) P = 21.65 d e = 0.002 Upptäckt med Gaia DR4 (Gaia-BH17)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (7.8 M☉) with massive companion (2.18 M☉) P = 21.65 d e = 0.002 Detected with Gaia DR4 (Gaia-BH17)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (7.9 M☉) med Elliptical (0.94 M☉) P = 164.13 d e = 0.661 Upptäckt med Gaia DR4 (Gaia-BH11).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (7.9 M☉) med Elliptical (0.94 M☉) P = 164.13 d e = 0.661 Upptäckt med Gaia DR4 (Gaia-BH11)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (7.9 M☉) with Elliptical (0.94 M☉) P = 164.13 d e = 0.661 Detected with Gaia DR4 (Gaia-BH11)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (8.1 M☉) med Elliptical (0.83 M☉) P = 1984.44 d e = 0.340 Upptäckt med Gaia DR4 (Gaia-BH26).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (8.1 M☉) med Elliptical (0.83 M☉) P = 1984.44 d e = 0.340 Upptäckt med Gaia DR4 (Gaia-BH26)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (8.1 M☉) with Elliptical (0.83 M☉) P = 1984.44 d e = 0.340 Detected with Gaia DR4 (Gaia-BH26)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (8.3 M☉) med Elliptical (1.12 M☉) P = 1.88 d e = 0.031 Upptäckt med Gaia DR4 (Gaia-BH4).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (8.3 M☉) med Elliptical (1.12 M☉) P = 1.88 d e = 0.031 Upptäckt med Gaia DR4 (Gaia-BH4)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (8.3 M☉) with elliptical (1.12 M☉) P = 1.88 d e = 0.031 Detected with Gaia DR4 (Gaia-BH4)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (8.7 M☉) med Elliptical (0.93 M☉) P = 185.42 d e = 0.432 Upptäckt med Gaia DR4 (Gaia-BH1).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (8.7 M☉) med Elliptical (0.93 M☉) P = 185.42 d e = 0.432 Upptäckt med Gaia DR4 (Gaia-BH1)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (8.7 M☉) with elliptical (0.93 M☉) P = 185.42 d e = 0.432 Detected with Gaia DR4 (Gaia-BH1)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (8.9 M☉) med Elliptical (0.97 M☉) P = 1276.85 d e = 0.517 Upptäckt med Gaia DR4 (Gaia-BH2).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (8.9 M☉) med Elliptical (0.97 M☉) P = 1276.85 d e = 0.517 Upptäckt med Gaia DR4 (Gaia-BH2)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (8.9 M☉) with elliptical (0.97 M☉) P = 1276.85 d e = 0.517 Detected with Gaia DR4 (Gaia-BH2)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (8.9 M☉) med heliumstjärna (sdB) (0.45 M☉) P = 1820.08 d e = 0.146 Upptäckt med Gaia DR4 (Gaia-BH10).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (8.9 M☉) med heliumstjärna (sdB) (0.45 M☉) P = 1820.08 d e = 0.146 Upptäckt med Gaia DR4 (Gaia-BH10)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (8.9 M☉) with helium star (sdB) (0.45 M☉) P = 1820.08 d e = 0.146 Detected with Gaia DR4 (Gaia-BH10)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (9.2 M☉) med Elliptical (0.86 M☉) P = 2116.83 d e = 0.763 Upptäckt med Gaia DR4 (Gaia-BH24).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (9.2 M☉) med Elliptical (0.86 M☉) P = 2116.83 d e = 0.763 Upptäckt med Gaia DR4 (Gaia-BH24)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (9.2 M☉) with elliptical (0.86 M☉) P = 2116.83 d e = 0.763 Detected with Gaia DR4 (Gaia-BH24)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (9.4 M☉) med Elliptical (1.15 M☉) P = 1790.25 d e = 0.426 Upptäckt med Gaia DR4 (Gaia-BH12).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (9.4 M☉) med Elliptical (1.15 M☉) P = 1790.25 d e = 0.426 Upptäckt med Gaia DR4 (Gaia-BH12)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (9.4 M☉) with elliptical (1.15 M☉) P = 1790.25 d e = 0.426 Detected with Gaia DR4 (Gaia-BH12)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (9.7 M☉) med massiv följeslagare (2.03 M☉) P = 1236.98 d e = 0.206 Upptäckt med Gaia DR4 (Gaia-BH14).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (9.7 M☉) med massiv följeslagare (2.03 M☉) P = 1236.98 d e = 0.206 Upptäckt med Gaia DR4 (Gaia-BH14)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (9.7 M☉) with massive companion (2.03 M☉) P = 1236.98 d e = 0.206 Detected with Gaia DR4 (Gaia-BH14)."
+          }
+        }
+      }
+    },
+    "Vilande stjärnmasse-svart hål (9.8 M☉) med heliumstjärna (sdB) (0.45 M☉) P = 2950.68 d e = 0.490 Upptäckt med Gaia DR4 (Gaia-BH6).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilande stjärnmasse-svart hål (9.8 M☉) med heliumstjärna (sdB) (0.45 M☉) P = 2950.68 d e = 0.490 Upptäckt med Gaia DR4 (Gaia-BH6)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest mass stellar-mass black hole (9.8 M☉) with helium star (sdB) (0.45 M☉) P = 2950.68 d e = 0.490 Detected with Gaia DR4 (Gaia-BH6)."
           }
         }
       }

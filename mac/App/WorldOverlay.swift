@@ -20,7 +20,7 @@ struct WorldBreadcrumb: View {
         .background(.ultraThinMaterial, in: Capsule())
     }
     private func crumbs(_ world: WorldState) -> [(title: String, level: WorldLevel)] {
-        var result: [(String, WorldLevel)] = [("Galax", .galaxy)]
+        var result: [(String, WorldLevel)] = [(String(localized: "Galax"), .galaxy)]
         guard let system = world.currentSystem else { return result }
         result.append((system.name, .system(system.id)))
         if case .star = world.level { result.append((system.star.name, world.level)) }
