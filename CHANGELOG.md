@@ -4,11 +4,12 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-26 (29)
+
 ### Added
 - PlanetKit 0.28: new objects in the star close-up. Neutron stars and pulsars are ray-traced with light bending and sweeping beams (Vela, the Crab pulsar, SGR 1806−20, PSR J0437−4715, and PSR B1257+12 with its three pulsar planets). Close binaries are drawn on their Roche shapes with a mass-transfer stream (Algol, Spica, Sheliak, W UMa, AW UMa). Young stars show their planet-forming disks with gaps and jets (HL Tauri, TW Hydrae). Massive stars have their winds and dust envelopes (Betelgeuse, Antares, Rigel, Eta Carinae, WR 124, and WR 104 with its pinwheel). The gas around Eta Carinae, WR 124, the Crab pulsar and the central stars of the Ring, Helix, Cat's Eye and Butterfly nebulae and Cassiopeia A can be shown with "Visa gasen". The star panel explains each object.
 - Comets in the Solar System: Halley, Hale–Bopp and a Kreutz sungrazer, with orbits and with ion and dust tails that grow near the Sun.
 - A star pack, "Exotiska objekt" (16 stars), for the objects that no Gaia selection holds: the pulsars, Wolf–Rayet stars, Eta Carinae, HL Tau, TW Hya, W UMa and the nebulae's central stars.
-
 - PlanetKit 0.29: Earth-like planets render faster from orbit, with no difference you can see up close. Ocean sun glint follows the wind, and clouds and cyclones move over the days. The nebula gas renders at a cheaper quality that looks almost the same.
 
 ### Fixed
@@ -319,7 +320,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.18.1...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/henriok/GalaxySimulator/compare/v0.18.1...v0.19.0
 [0.18.1]: https://github.com/henriok/GalaxySimulator/compare/v0.18.0...v0.18.1
 [0.18.0]: https://github.com/henriok/GalaxySimulator/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/henriok/GalaxySimulator/compare/v0.16.1...v0.17.0
