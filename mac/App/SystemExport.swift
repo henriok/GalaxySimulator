@@ -9,6 +9,15 @@ extension StarSystem {
 
     func planetSystem() -> PlanetCore.PlanetSystem {
         var kit = RenderContractBridge.contractSystem(star)
+        // Keep what the file had and the app does not model; everything shown is written from the app below.
+        if let source {
+            kit.starProvenance = source.starProvenance
+            kit.starNorthPole = source.starNorthPole
+            kit.barycentres = source.barycentres
+            kit.blackHole = source.blackHole
+            kit.extensions = source.extensions
+            kit.starId = source.starId
+        }
         kit.id = id
         kit.name = name
         kit.starName = star.name
@@ -19,17 +28,23 @@ extension StarSystem {
         addObjects(to: &kit)
         for planet in planets {
             guard let spec = RenderContractBridge.spec(for: planet, star: star) else { continue }
-            var body = SystemBody(id: planet.id, spec: spec, orbitAU: planet.semiMajorAxisAu,
-                                  phase: (planet.meanAnomalyDeg ?? 0) * .pi / 180, inclinationDeg: planet.inclinationDeg,
-                                  eccentricity: planet.eccentricity)
+            var body = planet.sourceBody ?? SystemBody(id: planet.id, spec: spec, orbitAU: planet.semiMajorAxisAu)
+            body.spec = spec
+            body.orbitAU = planet.semiMajorAxisAu
+            body.phase = (planet.meanAnomalyDeg ?? 0) * .pi / 180
+            body.inclinationDeg = planet.inclinationDeg
+            body.eccentricity = min(max(planet.eccentricity, 0), 0.99)
             body.rotationHours = planet.rotationHours
             body.northPole = planet.northPole.map { CelestialPole(raDeg: $0.raDeg, decDeg: $0.decDeg) }
             body.description = planet.description
-            body.extensions["galaxySimulator.periodDays"] = .double(planet.periodDays)
-            if let a = planet.atmosphere { body.extensions["galaxySimulator.atmosphereThickness"] = .double(Double(a.thickness)) }
-            if let s = planet.surface {
-                body.extensions["galaxySimulator.seaLevel"] = .double(s.seaLevel)
-                body.extensions["galaxySimulator.terrainSeed"] = .int(Int64(s.seed))
+            // The app's survey facts; a body read from a file keeps its own (the app never edits them).
+            if planet.sourceBody == nil {
+                body.extensions["galaxySimulator.periodDays"] = .double(planet.periodDays)
+                if let a = planet.atmosphere { body.extensions["galaxySimulator.atmosphereThickness"] = .double(Double(a.thickness)) }
+                if let s = planet.surface {
+                    body.extensions["galaxySimulator.seaLevel"] = .double(s.seaLevel)
+                    body.extensions["galaxySimulator.terrainSeed"] = .int(Int64(s.seed))
+                }
             }
             let moons = planet.moons ?? []
             // Moons orbit their planet in km, which needs the host's mass.
@@ -39,6 +54,9 @@ extension StarSystem {
             kit.bodies.append(body)
             for moon in moons { kit.bodies.append(Self.moonBody(moon, host: planet, starId: sharedStarId)) }
         }
+        // Bodies the app does not show (pair components and what orbits them) go back as they were.
+        let written = Set(kit.bodies.map(\.id))
+        kit.bodies += (source?.bodies ?? []).filter { !written.contains($0.id) }
         return kit
     }
 
@@ -62,7 +80,8 @@ extension StarSystem {
             spec.radiusKm = moon.radiusKm
             if let c = moon.color, c.count == 3 { spec.rockColor = SIMD3(c[0], c[1], c[2]) }
         }
-        var body = SystemBody(id: id, spec: spec, orbitAU: 0)
+        var body = moon.body ?? SystemBody(id: id, spec: spec, orbitAU: 0)
+        body.spec = spec
         body.parentId = host.id
         body.orbitKm = moon.distanceKm
         return body

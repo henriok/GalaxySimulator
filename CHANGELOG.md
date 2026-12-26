@@ -4,6 +4,12 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Fixed
+- Exporting a system opened from a `.planetsystem` file no longer drops things the app doesn't show, such as a moon's rotation and description, the star's pole, double-star bodies, or notes other apps saved in the file.
+
+### Changed
+- The star pack (`.gspack`) and system (`.planetsystem`) formats are documented in `docs/file-formats.md`, with sample files the tests must keep reading.
+
 ## [0.19.0] - 2026-12-26 (29)
 
 ### Added

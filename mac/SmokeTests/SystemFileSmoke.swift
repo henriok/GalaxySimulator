@@ -35,6 +35,27 @@ func systemFileSmoke(_ sol: StarSystem) throws {
         let same = RenderContractBridge.spec(for: a, star: imported.star) == RenderContractBridge.spec(for: b, star: after.star)
         try require(same == (a.id != "mars"), "edit to Mars changes only Mars (\(a.id))")
     }
+    // Format lock (#38): what another app stores and Galaxy Simulator does not show comes back unchanged.
+    var foreign = decoded.system
+    foreign.starNorthPole = CelestialPole(raDeg: 286.13, decDeg: 63.87)
+    foreign.extensions["planetGen.note"] = .string("kept")
+    if let moon = foreign.bodies.firstIndex(where: { $0.id == "manen" }) {
+        foreign.bodies[moon].rotationHours = 655.7
+        foreign.bodies[moon].description = "Tidvattenlåst."
+        foreign.bodies[moon].extensions["planetGen.note"] = .string("kept")
+    }
+    if let mars = foreign.bodies.firstIndex(where: { $0.id == "mars" }) { foreign.bodies[mars].extensions["planetGen.note"] = .string("kept") }
+    let back = StarSystem.imported(foreign).planetSystem()
+    try require(back == foreign, "Fields the app does not model survive import and export")
+    // The frozen fixture (#38) goes through the app unchanged too.
+    let root = URL(fileURLWithPath: CommandLine.arguments[1])
+    let fixture = try PlanetSystemDocument.read(from: root.appendingPathComponent("mac/Tests/Fixtures/format-v4.planetsystem"))
+    let fixtureBack = StarSystem.imported(fixture.system).planetSystemDocument()
+    if fixtureBack != fixture, let dir = ProcessInfo.processInfo.environment["GS_DUMP_FIXTURE"] {
+        try fixtureBack.write(to: URL(fileURLWithPath: dir + "/back.planetsystem"))
+        try fixture.write(to: URL(fileURLWithPath: dir + "/orig.planetsystem"))
+    }
+    try require(fixtureBack == fixture, "Fixture survives the app's import and export")
     print("PASS: .planetsystem round trip (\(decoded.system.bodies.count) bodies, \(data.count) bytes)")
     // GS_EXPORT_SOL=<path>: write the file, for the parity screenshots with it in the user's Systems folder.
     if let path = ProcessInfo.processInfo.environment["GS_EXPORT_SOL"] { try data.write(to: URL(fileURLWithPath: path)) }

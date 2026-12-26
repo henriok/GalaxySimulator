@@ -91,6 +91,7 @@ extension StarSystem {
         copy.neutronStar = neutronStar; copy.closeBinary = closeBinary; copy.nebulaShell = nebulaShell
         copy.starWind = starWind; copy.protoplanetaryDisk = protoplanetaryDisk; copy.comets = comets
         copy.originLy = positionLy
+        copy.source = source
         return copy
     }
 }

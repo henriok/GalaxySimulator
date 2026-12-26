@@ -52,6 +52,9 @@ struct StarSystem: Sendable, Identifiable {
     var starWind: StarWind?
     var protoplanetaryDisk: ProtoplanetaryDisk?
     var comets: [Comet] = []
+    /// The `.planetsystem` this system was read from: export starts from it, so whatever the app does not show
+    /// (pair bodies, barycentres, the star's pole, other apps' extensions) is written back unchanged.
+    var source: PlanetCore.PlanetSystem?
 
     /// What the star close-up shows: a neutron star, a close pair, a disk or the star's surface (with its wind).
     enum CloseUp: Equatable { case surface, neutronStar, closeBinary, disk }
@@ -99,6 +102,9 @@ struct Planet: Sendable, Identifiable {
         let name: String; let radiusKm: Double; let distanceKm: Double; let color: [Float]?
         /// Stored PlanetKit spec of a moon from a `.planetsystem`, kept so a round trip changes nothing.
         var spec: PlanetSpec? = nil
+        /// The whole child body as read (id, orbit, rotation, prose, extensions): written back with only `spec`
+        /// and `orbitKm` refreshed, so what PlanetGen stores on a moon is never dropped.
+        var body: SystemBody? = nil
     }
     let id: String
     let name: String
@@ -128,6 +134,8 @@ struct Planet: Sendable, Identifiable {
     /// The body's PlanetKit spec: what renders, as is. From its `.planetsystem` file, or built once when the app
     /// invents the planet (`withSpec`); never re-derived from the facts above (#34).
     var storedSpec: PlanetSpec? = nil
+    /// The body as read from a `.planetsystem`, so export keeps its fields the app does not model.
+    var sourceBody: SystemBody? = nil
 
     var hasSolidSurface: Bool { surface != nil || storedSpec.map { !$0.fab.isGiant } == true }
 }

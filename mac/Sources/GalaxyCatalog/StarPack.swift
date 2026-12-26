@@ -6,7 +6,7 @@ import SQLite3
 #endif
 
 /// A star catalogue pack (.gspack, format version 1): one read-only SQLite file with `info`, `stars` and `aliases`.
-/// See docs/gspack-format.md. Star ids are global ("gaia-dr4-<source_id>" for Gaia stars), so overlapping packs merge.
+/// See docs/file-formats.md. Star ids are global ("gaia-dr4-<source_id>" for Gaia stars), so overlapping packs merge.
 public final class StarPack: @unchecked Sendable {
     public static let fileExtension = "gspack"
     public static let formatVersion = 1

@@ -24,6 +24,7 @@ extension StarSystem {
         system.variability = kit.variability
         system.belts = kit.belts
         system.takeObjects(from: kit)
+        system.source = kit
         return system
     }
 
@@ -54,12 +55,14 @@ extension StarSystem {
             bands: SpecSurvey.bands(spec), rings: SpecSurvey.rings(spec),
             moons: moons.isEmpty ? nil : moons.map { moon in
                 Planet.Moon(name: moon.spec.name, radiusKm: moon.spec.radiusKm, distanceKm: moon.orbitKm ?? 0,
-                            color: [moon.spec.rockColor.x, moon.spec.rockColor.y, moon.spec.rockColor.z], spec: moon.spec)
+                            color: [moon.spec.rockColor.x, moon.spec.rockColor.y, moon.spec.rockColor.z], spec: moon.spec,
+                            body: moon)
             },
             surface: SpecSurvey.surface(spec, body.extensions))
         planet.fab = spec.fab.description
         planet.seed = spec.seed
         planet.storedSpec = spec
+        planet.sourceBody = body
         return planet
     }
 
@@ -81,6 +84,7 @@ extension StarSystem {
         merged.protoplanetaryDisk = protoplanetaryDisk ?? base.protoplanetaryDisk
         merged.comets = comets.isEmpty ? base.comets : comets
         merged.generated = base.generated; merged.forged = base.forged
+        merged.source = source
         return merged
     }
 }
