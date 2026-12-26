@@ -97,9 +97,12 @@ struct HelpDataPage: View {
         HelpParagraph("**Om data och källor…** i appmenyn visar den aktiva katalogen, licenserna och de tillskrivningar som källorna kräver. Programkoden är licensierad under MIT och den härledda katalogen under CC BY-SA 4.0.")
         HelpSubheading(text: "Vad är verkligt?")
         VStack(alignment: .leading, spacing: 10) {
-            HelpTerm(title: "Uppmätt", text: "Stjärnornas läge, avstånd, ljusstyrka och färg; kända exoplaneters banor, radier och massor; nebulosornas läge och storlek; svarta hålens massor och banor; variabla stjärnors perioder.", color: .green)
-            HelpTerm(title: "Härlett", text: "Massa och luminositet när de saknas, livszonens gränser, jämviktstemperaturer och exoplaneternas utseende.", color: .yellow)
-            HelpTerm(title: "Påhittat eller modellerat", text: "Planeter runt stjärnor utan kända planeter, stjärnytornas detaljer, nebulosornas inre struktur och djup, samt alla skalor i systemvyn.", color: .orange)
+            ProvenanceLabel(provenance: .observed)
+            HelpParagraph("Observerat betyder att objektet finns i en observationskatalog, till exempel Gaia, SIMBAD eller NASA Exoplanet Archive. Det betyder inte att varje storhet är direkt uppmätt: massa, avstånd och temperatur kan vara härledda. Panelen visar tillgängliga källor.")
+            ProvenanceLabel(provenance: .modeled)
+            HelpParagraph("Modellerat betyder en beräknad eller författad visualisering. PlanetKit ritar stjärnytor, nebulosor och kända specialobjekt med fysikaliska modeller och förinställningar. Planeternas ytor och moln är inte fotografier. En .planetsystem-fil kan innehålla både verkliga och påhittade objekt; filformatet bevisar inte deras ursprung.")
+            ProvenanceLabel(provenance: .invented)
+            HelpParagraph("Påhittat betyder att PlanetForge har skapat världar utan observationsdata för planeterna. Värdstjärnan kan ändå vara verklig. Märkningen av planetdata och visualisering hålls därför åtskild, och samma stjärna ger alltid samma genererade system.")
         }
     }
 }

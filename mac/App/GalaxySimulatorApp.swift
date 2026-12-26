@@ -412,6 +412,8 @@ struct ContentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack { Text(metadata.name).font(.title3.bold()); Spacer(); Button { model.selected = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain) }
+                ProvenanceLabel(provenance: .catalog(source: metadata.fields["source_type"]))
+                Text("Katalogdata kan vara uppmätta eller härledda. Se källan för varje storhet.").font(.caption).foregroundStyle(.secondary)
                 Button("Flyg till stjärnan") { model.focus(metadata) }
                 Button("Visa stjärnsystemet") { model.openSystem(renderIndex: metadata.index) }.buttonStyle(.borderedProminent)
                 if model.systemID(forRenderIndex: metadata.index) == nil && model.planetByIndex[metadata.index] == nil {
@@ -510,6 +512,8 @@ struct ContentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack { Text(nebula.name).font(.title3.bold()); Spacer(); Button { model.selectedNebula = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain) }
+                ProvenanceLabel(provenance: .modeled)
+                Text("Läge och storlek: källkatalogen nedan. Inre struktur, djup och orientering är modellerade.").font(.caption)
                 Button("Flyg till nebulosan") { model.focus(nebula) }
                 let note = NebulaNotes.text(for: nebula, notes: model.nebulaNotes)
                 Text(note.text).font(.callout).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)

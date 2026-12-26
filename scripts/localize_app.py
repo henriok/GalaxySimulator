@@ -107,8 +107,10 @@ def main():
                 text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
             # The on-device model may emit literal line breaks inside JSON strings.
             translated = json.loads(text, strict=False)
+            if isinstance(translated, str) and len(batch) == 1:
+                translated = [translated]
             if not isinstance(translated, list) or len(translated) != len(batch):
-                raise SystemExit(f"Translation count mismatch at batch {start}")
+                raise SystemExit(f"Translation count mismatch at batch {start}: {translated!r}")
             for key, value, original_placeholders in zip(batch, translated, placeholders):
                 if isinstance(value, str):
                     for index, placeholder in enumerate(original_placeholders):

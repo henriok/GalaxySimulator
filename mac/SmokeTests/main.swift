@@ -280,6 +280,12 @@ func focusSmoke(root: URL, catalog: Catalog) throws {
 
 /// World views: system files decode, terrain is deterministic and recognisable, coordinate frames are sane.
 func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) throws {
+    try require(ObjectProvenance.system(generated: true, forged: false) == .observed, "Archive planet provenance")
+    try require(ObjectProvenance.system(generated: true, forged: true) == .invented, "Forge takes precedence")
+    try require(ObjectProvenance.system(generated: false, forged: false) == .modeled, "Authored file is not observation proof")
+    try require(ObjectProvenance.catalog(source: "fictional") == .invented, "Fictional catalogue")
+    try require(ObjectProvenance.catalog(source: "Gaia DR4") == .observed, "Gaia catalogue")
+    try require(ObjectProvenance.catalog(source: nil) == .modeled, "Unknown provenance is conservative")
     let systems = try StarSystemCatalog.load(root.appendingPathComponent("mac/Catalog/systems"))
     guard let sol = systems.first(where: { $0.id == "sol" }) else { try require(false, "Solsystemet missing"); return }
     // Solsystemet is a PlanetKit .planetsystem (#34): every planet renders from the spec in the file, untouched.

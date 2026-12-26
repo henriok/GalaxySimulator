@@ -2,6 +2,25 @@ import PlanetCore
 import PlanetRender
 import SwiftUI
 
+struct SystemProvenance: View {
+    let system: StarSystem
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ProvenanceLabel(provenance: system.planetProvenance)
+            if system.forged {
+                Text("Planeter: PlanetForge. Världarna är påhittade, även när värdstjärnan är observerad.")
+            } else if system.generated {
+                Text("Planetdata: NASA Exoplanet Archive. Ytor, moln och färger är modellerade, inte observerade.")
+            } else {
+                Text("Källa: .planetsystem-fil. Innehållet är författat eller modellerat; filen är inte i sig ett observationsbevis.")
+            }
+            ProvenanceLabel(provenance: .modeled)
+            Text("Visualisering: PlanetKit. Detaljer och skalor är modellerade; katalogdata kan vara uppmätta eller härledda.")
+            Link("PlanetKit: modeller och källor", destination: URL(string: "https://github.com/henriok/PlanetKit/tree/v0.29.0/Sources/PlanetCore")!)
+        }.font(.caption)
+    }
+}
+
 /// Localized info panel for a planet in the system and planet views.
 struct PlanetInfoPanel: View {
     let model: AppModel
@@ -19,6 +38,7 @@ struct PlanetInfoPanel: View {
                     }
                 }
                 Text(kindTitle(planet.type)).foregroundStyle(.secondary)
+                SystemProvenance(system: system)
                 if let fab = planet.fab { fabRow(fab) }
                 if let description = planet.displayDescription(forged: system.forged) { Text(description).font(.callout) }
                 HStack {
@@ -109,6 +129,7 @@ struct SystemInfoPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(system.name).font(.title3.bold())
+            SystemProvenance(system: system)
             Text([system.star.name, system.star.spectralClass].compactMap { $0 }.joined(separator: " · ")).foregroundStyle(.secondary)
             Text(starSummary).font(.caption).foregroundStyle(.secondary)
             if system.blackHole == nil {
@@ -162,7 +183,10 @@ struct SystemInfoPanel: View {
             ForEach(listed) { planet in
                 Button { model.world.selectedPlanet = planet.id } label: {
                     HStack {
-                        Text(planet.name)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(planet.name)
+                            ProvenanceLabel(provenance: system.planetProvenance).font(.caption2)
+                        }
                         Spacer()
                         if model.world.showHabitableZone {
                             let h = habitability(planet, star: system.star)
@@ -210,6 +234,9 @@ struct StarInfoPanel: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text(system.star.name).font(.title3.bold())
+                ProvenanceLabel(provenance: .modeled)
+                Text("Visualisering: PlanetKit. Detaljer och skalor är modellerade; katalogdata kan vara uppmätta eller härledda.").font(.caption)
+                Link("PlanetKit: modeller och källor", destination: URL(string: "https://github.com/henriok/PlanetKit/tree/v0.29.0/Sources/PlanetCore")!).font(.caption)
                 Text([system.star.spectralClass, "\(Int(system.star.teffK.rounded())) K",
                       String(localized: "\(system.star.radiusSolar.formatted(short)) solradier")].compactMap { $0 }.joined(separator: " · "))
                     .foregroundStyle(.secondary)

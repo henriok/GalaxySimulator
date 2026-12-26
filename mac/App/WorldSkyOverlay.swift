@@ -1,4 +1,19 @@
 import SwiftUI
+
+/// Shared text and icon; color is supplementary, including for VoiceOver.
+struct ProvenanceLabel: View {
+    let provenance: ObjectProvenance
+    var body: some View {
+        switch provenance {
+        case .observed:
+            Label("Observerat", systemImage: "binoculars").foregroundStyle(.green)
+        case .modeled:
+            Label("Modellerat", systemImage: "function").foregroundStyle(.yellow)
+        case .invented:
+            Label("Påhittat", systemImage: "sparkles").foregroundStyle(.orange)
+        }
+    }
+}
 import simd
 
 /// Background star names and the hover ring in the system, planet and surface views.
@@ -148,6 +163,7 @@ struct SkyObjectCard: View {
                 Spacer()
                 Button { world.selectedSky = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain)
             }
+            ProvenanceLabel(provenance: provenance)
             if let subtitle { Text(subtitle).foregroundStyle(.secondary) }
             if case .nebula(let index) = pick {
                 Text(NebulaNotes.text(for: model.nebulae[index], notes: model.nebulaNotes).text)
@@ -189,6 +205,13 @@ struct SkyObjectCard: View {
         guard case .star(let index) = pick else { return nil }
         return model.world.sky.first { $0.renderIndex == index }
     }
+    private var provenance: ObjectProvenance {
+        switch pick {
+        case .nebula: .modeled
+        case .star: .catalog(source: metadata?.fields["source_type"])
+        }
+    }
+
     private var title: String {
         switch pick {
         case .nebula(let index): return model.nebulae[index].name

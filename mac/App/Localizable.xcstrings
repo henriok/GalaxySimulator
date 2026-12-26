@@ -6065,6 +6065,22 @@
         }
       }
     },
+    "Katalogdata kan vara uppmätta eller härledda. Se källan för varje storhet.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katalogdata kan vara uppmätta eller härledda. Se källan för varje storhet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catalog data may be measured or derived. See the source for each property."
+          }
+        }
+      }
+    },
     "Katalogen %@ har ett format som appen inte läser": {
       "localizations": {
         "sv": {
@@ -6737,6 +6753,22 @@
         }
       }
     },
+    "Källa: .planetsystem-fil. Innehållet är författat eller modellerat; filen är inte i sig ett observationsbevis.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Källa: .planetsystem-fil. Innehållet är författat eller modellerat; filen är inte i sig ett observationsbevis."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source: .planetsystem-file. The content is authored or modeled; the file is not in itself evidence of observation."
+          }
+        }
+      }
+    },
     "Källa: NASA Exoplanet Archive. Urval: de 100 intressantaste systemen inom 100 pc.": {
       "localizations": {
         "sv": {
@@ -7153,6 +7185,22 @@
         }
       }
     },
+    "Läge och storlek: källkatalogen nedan. Inre struktur, djup och orientering är modellerade.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läge och storlek: källkatalogen nedan. Inre struktur, djup och orientering är modellerade."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position and size: the source catalog below. Internal structure, depth, and orientation are modeled."
+          }
+        }
+      }
+    },
     "Läge, avstånd och storlek i ljusår är uppmätta. Djupet längs siktlinjen, orienteringen och den inre strukturen är okända och därför modellerade.": {
       "localizations": {
         "sv": {
@@ -7549,6 +7597,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mira variable (long-period)"
+          }
+        }
+      }
+    },
+    "Modellerat": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modellerat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modeled"
+          }
+        }
+      }
+    },
+    "Modellerat betyder en beräknad eller författad visualisering. PlanetKit ritar stjärnytor, nebulosor och kända specialobjekt med fysikaliska modeller och förinställningar. Planeternas ytor och moln är inte fotografier. En .planetsystem-fil kan innehålla både verkliga och påhittade objekt; filformatet bevisar inte deras ursprung.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modellerat betyder en beräknad eller författad visualisering. PlanetKit ritar stjärnytor, nebulosor och kända specialobjekt med fysikaliska modeller och förinställningar. Planeternas ytor och moln är inte fotografier. En .planetsystem-fil kan innehålla både verkliga och påhittade objekt; filformatet bevisar inte deras ursprung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modeled means a calculated or authored visualization. PlanetKit draws star surfaces, nebulae, and well-known special objects with physical models and presets. The surfaces and clouds of planets are not photographs. A .planetsystem file can contain both real and imaginary objects; the file format does not prove their origin."
           }
         }
       }
@@ -8561,6 +8641,38 @@
         }
       }
     },
+    "Observerat": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observerat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observed"
+          }
+        }
+      }
+    },
+    "Observerat betyder att objektet finns i en observationskatalog, till exempel Gaia, SIMBAD eller NASA Exoplanet Archive. Det betyder inte att varje storhet är direkt uppmätt: massa, avstånd och temperatur kan vara härledda. Panelen visar tillgängliga källor.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observerat betyder att objektet finns i en observationskatalog, till exempel Gaia, SIMBAD eller NASA Exoplanet Archive. Det betyder inte att varje storhet är direkt uppmätt: massa, avstånd och temperatur kan vara härledda. Panelen visar tillgängliga källor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observed means that the object is in an observational catalog, such as Gaia, SIMBAD, or NASA Exoplanet Archive. It does not mean that every property is directly measured: mass, distance, and temperature may be inferred. The panel shows available sources."
+          }
+        }
+      }
+    },
     "Oceanvärld": {
       "localizations": {
         "sv": {
@@ -8961,6 +9073,22 @@
         }
       }
     },
+    "PlanetKit: modeller och källor": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PlanetKit: modeller och källor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PlanetKit: models and sources"
+          }
+        }
+      }
+    },
     "Planetarisk nebulosa": {
       "localizations": {
         "sv": {
@@ -8989,6 +9117,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planetary Nebulae"
+          }
+        }
+      }
+    },
+    "Planetdata: NASA Exoplanet Archive. Ytor, moln och färger är modellerade, inte observerade.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planetdata: NASA Exoplanet Archive. Ytor, moln och färger är modellerade, inte observerade."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planet data: NASA Exoplanet Archive. Surfaces, clouds, and colors are modeled, not observed."
           }
         }
       }
@@ -9085,6 +9229,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planets without known data are generated procedurally from the star's properties and are fictional. The nebula internal structure and orientation are also modeled."
+          }
+        }
+      }
+    },
+    "Planeter: PlanetForge. Världarna är påhittade, även när värdstjärnan är observerad.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planeter: PlanetForge. Världarna är påhittade, även när värdstjärnan är observerad."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planets: PlanetForge. Worlds are fictional, even when the host star is observed."
           }
         }
       }
@@ -9341,6 +9501,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hypothetical systems assign belts and moons following the same rules that astronomers believe govern them: an asteroid belt inside the first gas giant beyond the snow line, a Kuiper belt outside the outermost planet, and sometimes a dust disk around young, hot stars. The giants get a handful of large moons, and a rocky planet or dwarf planet may have a large moon from a giant collision, like the Moon or Charon. Planets close to their star have no moons, as the tides have taken them."
+          }
+        }
+      }
+    },
+    "Påhittat": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Påhittat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fictional"
+          }
+        }
+      }
+    },
+    "Påhittat betyder att PlanetForge har skapat världar utan observationsdata för planeterna. Värdstjärnan kan ändå vara verklig. Märkningen av planetdata och visualisering hålls därför åtskild, och samma stjärna ger alltid samma genererade system.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Påhittat betyder att PlanetForge har skapat världar utan observationsdata för planeterna. Värdstjärnan kan ändå vara verklig. Märkningen av planetdata och visualisering hålls därför åtskild, och samma stjärna ger alltid samma genererade system."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fictional means that PlanetForge has created worlds without observational data for the planets. The host star can still be real. The labeling of planet data and visualization is kept separate, and the same star always produces the same generated system."
           }
         }
       }
@@ -13181,6 +13373,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shows the names (⌘L). The selection chooses all stars, only named ones, or only those with trivial names like Vega and Rigel."
+          }
+        }
+      }
+    },
+    "Visualisering: PlanetKit. Detaljer och skalor är modellerade; katalogdata kan vara uppmätta eller härledda.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualisering: PlanetKit. Detaljer och skalor är modellerade; katalogdata kan vara uppmätta eller härledda."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualization: PlanetKit. Details and scales are modeled; catalog data may be measured or derived."
           }
         }
       }

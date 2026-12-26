@@ -2,6 +2,24 @@ import Foundation
 import PlanetCore
 import simd
 
+/// Presentation provenance, not an assertion that every quantity is directly measured.
+enum ObjectProvenance: Sendable, Equatable {
+    case observed, modeled, invented
+
+    static func catalog(source: String?) -> Self {
+        let source = source?.lowercased() ?? ""
+        if ["fictional", "invented", "planetforge"].contains(source) { return .invented }
+        if ["gaia", "simbad", "hipparcos", "hyg"].contains(where: { source.contains($0) }) { return .observed }
+        // Unknown or authored pack data must not be presented as verified observations.
+        return .modeled
+    }
+
+    static func system(generated: Bool, forged: Bool) -> Self {
+        if forged { return .invented }
+        return generated ? .observed : .modeled
+    }
+}
+
 /// A star system described like a passing survey ship would (bundled `.planetsystem` files, see `StarSystemCatalog`).
 /// Planet geography is a list of procedural features, never a texture; see docs/views-architecture.md.
 struct StarSystem: Sendable, Identifiable {
@@ -55,6 +73,9 @@ struct StarSystem: Sendable, Identifiable {
     /// The `.planetsystem` this system was read from: export starts from it, so whatever the app does not show
     /// (pair bodies, barycentres, the star's pole, other apps' extensions) is written back unchanged.
     var source: PlanetCore.PlanetSystem?
+
+    /// Classifies the planets, separately from the observed host star and rendered appearance.
+    var planetProvenance: ObjectProvenance { .system(generated: generated, forged: forged) }
 
     /// What the star close-up shows: a neutron star, a close pair, a disk or the star's surface (with its wind).
     enum CloseUp: Equatable { case surface, neutronStar, closeBinary, disk }

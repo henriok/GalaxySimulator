@@ -5,6 +5,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ## [Unreleased]
 
 ### Added
+- Shared observation, model and invention labels in object panels, sky cards and Help. Archive planet data is distinguished from modeled surfaces, and invented planets are distinguished from their real host stars. Unknown catalogue sources and authored system files are not labeled as verified observations.
 - Swedish and English language resources for menus, help text, astronomical object descriptions, dynamic information panels, catalogue download messages, public star-library descriptions and black-hole pack descriptions. Reviewed English terms keep constellation names and astronomical source labels accurate. Help screenshots can now be captured through macOS Launch Services. Localization is being completed ahead of 1.0; full visual verification and a final content review remain.
 
 ### Fixed

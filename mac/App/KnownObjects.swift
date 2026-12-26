@@ -87,6 +87,7 @@ extension StarSystem {
                                                               positionLy: [positionLy.x, positionLy.y, positionLy.z],
                                                               massSolar: s.massSolar),
                               planets: planets)
+        copy.generated = generated; copy.forged = forged; copy.knownHostWithoutData = knownHostWithoutData
         copy.variability = variability; copy.belts = belts
         copy.neutronStar = neutronStar; copy.closeBinary = closeBinary; copy.nebulaShell = nebulaShell
         copy.starWind = starWind; copy.protoplanetaryDisk = protoplanetaryDisk; copy.comets = comets
