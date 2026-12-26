@@ -92,9 +92,11 @@ Licences: MIT for code, CC BY-SA 4.0 for the derived catalog.
 - Choose and state a licence for the app code and for the derived catalog (to decide).
 
 ### 7. Tests
-- Unit tests for `CatalogStore` (resolution order, version selection, atomic switch, corrupt archive rejected).
+- `CatalogStoreTests` covers resolution order, version selection, verified archive installation, corrupt archive rejection, failed upgrades preserving the previous catalogue, invalid same-version replacements, retention until pruning, and offline fallback from incomplete installs.
+- Resume-file tests cover version-specific availability and persistence across downloader instances. They do **not** prove a real interrupted HTTP transfer resumes; that integration check remains open.
 - `scripts/test_mac.sh` runs against the starter catalog and against the full catalog via `-GSCatalogDirectory`.
-- Manual check on a clean user account: install, first launch offline (starter), download, relaunch, update path.
+- Still required on a clean user account: install the notarized zip, first launch offline (starter), download, relaunch, and Sparkle update. Automated catalogue tests do not replace this check.
+- Minimum supported platform: macOS 27 and Apple silicon (also stated in README).
 
 ## Open questions
 

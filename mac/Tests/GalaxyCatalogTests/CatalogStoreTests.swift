@@ -134,6 +134,86 @@ final class CatalogStoreTests: XCTestCase {
         XCTAssertTrue(store.installedVersions().isEmpty)
     }
 
+    func testFailedUpgradeKeepsPreviousCatalog() throws {
+        let root = temporary.appendingPathComponent("installed")
+        let store = CatalogStore(bundled: starter, installRoot: root, arguments: [], configuredDirectory: nil)
+        let downloader = CatalogDownloader(store: store)
+        let (oldArchive, oldManifest) = try release(version: "2026.12.14")
+        let previous = try downloader.installArchive(at: oldArchive, manifest: oldManifest)
+        let (newArchive, newManifest) = try release(version: "2026.12.15")
+        var bytes = try Data(contentsOf: newArchive)
+        bytes[bytes.count / 2] ^= 0xff
+        try bytes.write(to: newArchive)
+
+        XCTAssertThrowsError(try downloader.installArchive(at: newArchive, manifest: newManifest))
+        XCTAssertEqual(store.resolve()?.version, oldManifest.catalogVersion)
+        XCTAssertNoThrow(try Catalog(directory: previous))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(newManifest.catalogVersion).path))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path), [oldManifest.catalogVersion])
+    }
+
+    func testInvalidReplacementKeepsSameVersion() throws {
+        let root = temporary.appendingPathComponent("installed")
+        let store = CatalogStore(bundled: starter, installRoot: root, arguments: [], configuredDirectory: nil)
+        let downloader = CatalogDownloader(store: store)
+        let (archive, manifest) = try release(version: "2026.12.14")
+        let previous = try downloader.installArchive(at: archive, manifest: manifest)
+        let invalid = temporary.appendingPathComponent("invalid")
+        try copyStarter(to: invalid)
+        let binary = invalid.appendingPathComponent("stars.bin")
+        var bytes = try Data(contentsOf: binary)
+        bytes[bytes.count - 1] ^= 0xff
+        try bytes.write(to: binary)
+
+        XCTAssertThrowsError(try store.install(extracted: invalid, version: manifest.catalogVersion))
+        XCTAssertEqual(store.resolve()?.version, manifest.catalogVersion)
+        XCTAssertNoThrow(try Catalog(directory: previous))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: previous.appendingPathComponent(CatalogStore.completeMarker).path))
+    }
+
+    func testSuccessfulUpgradeRetainsPreviousUntilPruned() throws {
+        let root = temporary.appendingPathComponent("installed")
+        let store = CatalogStore(bundled: starter, installRoot: root, arguments: [], configuredDirectory: nil)
+        let downloader = CatalogDownloader(store: store)
+        for version in ["2026.12.14", "2026.12.15"] {
+            let (archive, manifest) = try release(version: version)
+            _ = try downloader.installArchive(at: archive, manifest: manifest)
+        }
+        XCTAssertEqual(store.resolve()?.version, "2026.12.15")
+        XCTAssertEqual(store.installedVersions().map(\.version), ["2026.12.15", "2026.12.14"])
+        XCTAssertNoThrow(try Catalog(directory: root.appendingPathComponent("2026.12.15")))
+        store.prune(keeping: "2026.12.15")
+        XCTAssertEqual(store.installedVersions().map(\.version), ["2026.12.15"])
+    }
+
+    func testIncompleteInstallFallsBackOffline() throws {
+        let root = temporary.appendingPathComponent("installed")
+        let partial = root.appendingPathComponent("2026.12.15")
+        try copyStarter(to: partial)
+        try Data().write(to: partial.appendingPathComponent(CatalogStore.completeMarker))
+        try FileManager.default.removeItem(at: partial.appendingPathComponent("stars.bin"))
+        let store = CatalogStore(bundled: starter, installRoot: root, arguments: [], configuredDirectory: nil)
+        let resolved = try XCTUnwrap(store.resolve())
+        XCTAssertEqual(resolved.source, .bundled)
+        XCTAssertNoThrow(try Catalog(directory: resolved.directory))
+    }
+
+    func testResumeAvailabilityIsVersionSpecificAcrossInstances() throws {
+        let root = temporary.appendingPathComponent("installed")
+        let store = CatalogStore(bundled: starter, installRoot: root, arguments: [], configuredDirectory: nil)
+        let downloader = CatalogDownloader(store: store)
+        let (_, first) = try release(version: "2026.12.14")
+        let (_, second) = try release(version: "2026.12.15")
+        XCTAssertFalse(downloader.canResume(first))
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        // Opaque fixture tests persistence only, not URLSession's resume-data format.
+        try Data([1, 2, 3]).write(to: downloader.resumeFile(for: first))
+        let relaunched = CatalogDownloader(store: store)
+        XCTAssertTrue(relaunched.canResume(first))
+        XCTAssertFalse(relaunched.canResume(second))
+        XCTAssertEqual(try Data(contentsOf: relaunched.resumeFile(for: first)), Data([1, 2, 3]))
+    }
+
     func testCompatibility() throws {
         let (_, current) = try release(version: "2026.12.14", minApp: "0.10.0")
         XCTAssertNil(current.incompatibility(appVersion: "0.10.0"))

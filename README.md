@@ -2,7 +2,9 @@
 
 ## Native Mac migration
 
-The native application targets macOS 27 and Apple silicon. Its name is Galaxy Simulator and its bundle identifier is `se.wannheden.galaxysimulator`. Developer ID signing and notarization are planned for distribution; no signing identity has been configured yet.
+Galaxy Simulator requires **macOS 27 or later and Apple silicon**. Its bundle identifier is `se.wannheden.galaxysimulator`. Published release builds are Developer ID signed and notarized; local development builds use ad-hoc signing.
+
+The app includes a starter star catalogue, so first launch works without an internet connection. The full catalogue is downloaded separately. Downloads are checked for size and SHA-256 before installation, and each extracted catalogue file is verified. A failed verification leaves the previous catalogue in place; older versions are kept until the new catalogue has loaded successfully. Interrupted catalogue downloads can resume when the server supplies valid resume data.
 
 The native app is an Xcode project at `mac/GalaxySimulator.xcodeproj`, with a SwiftUI window and an instanced Metal star renderer. It includes orbit/pan/zoom, animated flights to search results, click selection, star details, magnitude/distance/name/quality filters, Earth-magnitude brightness and collision-limited labels. Catalog loading and SQLite search run on a background actor. The existing web application remains a reference during migration.
 
