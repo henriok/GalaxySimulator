@@ -3,8 +3,8 @@ import PlanetForge
 
 /// Swedish FAB descriptions and the procedural look (atmosphere, bands, rings, surface) per FAB letter.
 extension Planet {
-    static func fabPhysicalTitle(_ f: Character) -> String {
-        switch f {
+    static func fabPhysicalTitle(_ f: Character, translated: Bool = true) -> String {
+        let title = switch f {
         case "A": "Luftlös stenkropp (mini)"
         case "B": "Sten och is med ytvätska (mini)"
         case "C": "Isskorpa över underhav (mini)"
@@ -26,10 +26,11 @@ extension Planet {
         case "W": "Brun dvärg"
         default: "Okänd typ"
         }
+        return translated ? localized(title) : title
     }
 
-    static func fabAtmosphereTitle(_ a: Character) -> String {
-        switch a {
+    static func fabAtmosphereTitle(_ a: Character, translated: Bool = true) -> String {
+        let title = switch a {
         case "A": "luftlik standardatmosfär"
         case "B": "tunn atmosfär"
         case "C": "praktiskt vakuum"
@@ -39,10 +40,11 @@ extension Planet {
         case "G": "exotisk men stabil atmosfär (metan, ammoniak)"
         default: "okänd atmosfär"
         }
+        return translated ? localized(title) : title
     }
 
-    static func fabBiologyTitle(_ b: Character) -> String {
-        switch b {
+    static func fabBiologyTitle(_ b: Character, translated: Bool = true) -> String {
+        let title = switch b {
         case "A": "steril eller nästan steril"
         case "B": "enkel biologi (mikrober, enkel flora)"
         case "C": "standardbiosfär med jordlik mångfald"
@@ -51,11 +53,22 @@ extension Planet {
         case "G": "kollapsad biosfär med spår av tidigare komplext liv"
         default: "okänd biologi"
         }
+        return translated ? localized(title) : title
     }
 
     static func forgedDescription(f: Character, a: Character, b: Character, teq: Double) -> String {
-        "\(fabPhysicalTitle(f)) med \(fabAtmosphereTitle(a)), \(fabBiologyTitle(b)). Cirka \(Int(teq)) K. "
+        "\(fabPhysicalTitle(f, translated: false)) med \(fabAtmosphereTitle(a, translated: false)), \(fabBiologyTitle(b, translated: false)). Cirka \(Int(teq)) K. "
             + "Planeten är påhittad: genererad ur stjärnans egenskaper med FAB-modellen."
+    }
+
+    /// Generated descriptions are localized only for display, so exports remain language-independent.
+    func displayDescription(forged: Bool) -> String? {
+        if forged, let fab, fab.count == 3, let teq = eqTempK {
+            let code = Array(fab)
+            return String(localized: "\(Self.fabPhysicalTitle(code[0])) med \(Self.fabAtmosphereTitle(code[1])), \(Self.fabBiologyTitle(code[2])). Cirka \(Int(teq)) K. ")
+                + String(localized: "Planeten är påhittad: genererad ur stjärnans egenskaper med FAB-modellen.")
+        }
+        return description.map(localized)
     }
 
     static func forgedAtmosphere(f: Character, a: Character, teq: Double, rng: inout SplitMix64) -> Atmosphere? {

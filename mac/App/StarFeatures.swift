@@ -96,23 +96,23 @@ enum StarFeatures {
     /// "Cepheid", "Mira-variabel", … for the info panel.
     static func title(_ kind: StarVariability.Kind) -> String {
         switch kind {
-        case .cepheid: "Cepheid (pulserande)"
-        case .rrLyrae: "RR Lyrae-variabel (pulserande)"
-        case .mira: "Mira-variabel (långperiodisk)"
-        case .semiRegular: "Halvregelbunden variabel"
-        case .eclipsing: "Förmörkelsevariabel"
+        case .cepheid: String(localized: "Cepheid (pulserande)")
+        case .rrLyrae: String(localized: "RR Lyrae-variabel (pulserande)")
+        case .mira: String(localized: "Mira-variabel (långperiodisk)")
+        case .semiRegular: String(localized: "Halvregelbunden variabel")
+        case .eclipsing: String(localized: "Förmörkelsevariabel")
         }
     }
     static func explanation(_ kind: StarVariability.Kind) -> String {
         switch kind {
         case .cepheid, .rrLyrae:
-            "Stjärnan pulserar: den sväller och krymper, blir hetare och svalare. Ljuset stiger snabbt och sjunker långsamt."
+            String(localized: "Stjärnan pulserar: den sväller och krymper, blir hetare och svalare. Ljuset stiger snabbt och sjunker långsamt.")
         case .mira:
-            "En sval jätte som långsamt pulserar med stor ljusvariation, mest i synligt ljus."
+            String(localized: "En sval jätte som långsamt pulserar med stor ljusvariation, mest i synligt ljus.")
         case .semiRegular:
-            "En jätte vars ljus varierar ojämnt: en huvudperiod och långsammare vågor ovanpå."
+            String(localized: "En jätte vars ljus varierar ojämnt: en huvudperiod och långsammare vågor ovanpå.")
         case .eclipsing:
-            "En följeslagare passerar framför stjärnan en gång per varv, så ljuset dyker regelbundet."
+            String(localized: "En följeslagare passerar framför stjärnan en gång per varv, så ljuset dyker regelbundet.")
         }
     }
 
@@ -120,26 +120,26 @@ enum StarFeatures {
     static func surfaceNotes(_ s: StarSurface, radiusSolar: Double) -> [(String, String)] {
         var notes: [(String, String)] = []
         if s.convective {
-            notes.append(("Granulation", radiusSolar > 5
-                ? "Konvektionsceller: het gas stiger i cellernas mitt och sjunker i de mörka kanterna. Hos en jätte är cellerna jättelika, bara ett fåtal över hela skivan."
-                : "Konvektionsceller, ungefär 1 000 km stora på Solen: het gas stiger i mitten och sjunker i de mörka kanterna."))
+            notes.append((String(localized: "Granulation"), radiusSolar > 5
+                ? String(localized: "Konvektionsceller: het gas stiger i cellernas mitt och sjunker i de mörka kanterna. Hos en jätte är cellerna jättelika, bara ett fåtal över hela skivan.")
+                : String(localized: "Konvektionsceller, ungefär 1 000 km stora på Solen: het gas stiger i mitten och sjunker i de mörka kanterna.")))
             if s.spotGroupCount > 0 {
                 let latitude = Int((s.spotLatitudeRadians * 180 / .pi).rounded())
-                notes.append(("Solfläckar", "\(s.spotGroupCount) fläckgrupper i bälten kring \(latitude)° latitud. Fläckarna är svalare områden där magnetfältet hindrar konvektionen. De ligger i par lutade mot ekvatorn (Joys lag) och vandrar mot ekvatorn under cykeln (Spörers lag). Vid randen syns ljusa faculae."))
+                notes.append((String(localized: "Solfläckar"), String(localized: "\(s.spotGroupCount) fläckgrupper i bälten kring \(latitude)° latitud. Fläckarna är svalare områden där magnetfältet hindrar konvektionen. De ligger i par lutade mot ekvatorn (Joys lag) och vandrar mot ekvatorn under cykeln (Spörers lag). Vid randen syns ljusa faculae.")))
             }
-            notes.append(("Differentiell rotation", "Ekvatorn roterar snabbare än polerna (\(Int((s.differentialRotation * 100).rounded())) % långsammare vid polen), så fläckarna glider isär med tiden."))
+            notes.append((String(localized: "Differentiell rotation"), String(localized: "Ekvatorn roterar snabbare än polerna (\(Int((s.differentialRotation * 100).rounded())) % långsammare vid polen), så fläckarna glider isär med tiden.")))
             if s.flareRate > 0 {
-                notes.append(("Utbrott", s.flareRate >= 2
-                    ? "En aktiv röd dvärg: korta, kraftiga utbrott nära fläckgrupperna, flera i minuten här."
-                    : "Ibland blixtrar en fläckgrupp till när magnetfältet kopplas om."))
+                notes.append((String(localized: "Utbrott"), s.flareRate >= 2
+                    ? String(localized: "En aktiv röd dvärg: korta, kraftiga utbrott nära fläckgrupperna, flera i minuten här.")
+                    : String(localized: "Ibland blixtrar en fläckgrupp till när magnetfältet kopplas om.")))
             }
             if s.prominenceCount > 0 {
-                notes.append(("Protuberanser och kromosfär", "Gasbågar i 3D längs magnetfältet, förankrade i fläckbältena och kring polerna, som följer stjärnans rotation. Vid randen lyser de i H-alfa; framför skivan syns de som mörka filament. Precis utanför fotosfären ligger en tunn röd kromosfär."))
+                notes.append((String(localized: "Protuberanser och kromosfär"), String(localized: "Gasbågar i 3D längs magnetfältet, förankrade i fläckbältena och kring polerna, som följer stjärnans rotation. Vid randen lyser de i H-alfa; framför skivan syns de som mörka filament. Precis utanför fotosfären ligger en tunn röd kromosfär.")))
             }
         } else {
-            notes.append(("Strålningszon ända ut", "Heta stjärnor saknar yttre konvektionszon, så ytan är jämn: ingen granulation, inga fläckar eller utbrott. De roterar ofta snabbt."))
+            notes.append((String(localized: "Strålningszon ända ut"), String(localized: "Heta stjärnor saknar yttre konvektionszon, så ytan är jämn: ingen granulation, inga fläckar eller utbrott. De roterar ofta snabbt.")))
         }
-        notes.append(("Korona", "Den heta, tunna yttre atmosfären, med strålar längs ekvatorn och plymer vid polerna."))
+        notes.append((String(localized: "Korona"), String(localized: "Den heta, tunna yttre atmosfären, med strålar längs ekvatorn och plymer vid polerna.")))
         return notes
     }
 }

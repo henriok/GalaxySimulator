@@ -11,6 +11,10 @@ TMP="$(mktemp -d)"
 DOMAIN=se.wannheden.galaxysimulator
 BACKUP="$TMP/defaults-backup.plist"
 WAIT="${HELP_WAIT:-14}"
+LANGUAGE="${HELP_LANGUAGE:-sv}"
+[[ "$LANGUAGE" == sv || "$LANGUAGE" == en ]] || { printf 'HELP_LANGUAGE must be sv or en\n' >&2; exit 1; }
+SUFFIX=""
+[[ "$LANGUAGE" == en ]] && SUFFIX="-en"
 
 CATALOG="$ROOT/builds/CatalogPublic"
 [[ -f "$CATALOG/manifest.json" ]] || CATALOG="$ROOT/mac/Catalog"
@@ -39,7 +43,7 @@ EOF
 trap restore EXIT
 
 # Public packs only. Every view toggle is passed explicitly, so no shot inherits state from the previous one.
-BASE=(-GSCatalogDirectory "$CATALOG" -GSCatalogNoCheck YES
+BASE=(-AppleLanguages "($LANGUAGE)" -AppleLocale "$LANGUAGE" -GSCatalogDirectory "$CATALOG" -GSCatalogNoCheck YES
       -GSLoadedStarPacks '(nebulae, "black-holes", "naked-eye")' -GSHiddenStarLayers '()'
       -GSShowOrbits YES -GSShowBelts YES -GSShowHabitableZone NO -GSRealisticStar NO -GSPaused YES)
 
@@ -50,8 +54,8 @@ shot() {
     while pgrep -x "Galaxy Simulator" >/dev/null; do sleep 0.5; done
     [[ -s "$TMP/$id.png" ]] || { echo "no image for $id" >&2; return; }
     mkdir -p "$OUT"
-    sips -s format jpeg -s formatOptions 82 --resampleWidth 1600 "$TMP/$id.png" --out "$OUT/help-$id.jpg" >/dev/null
-    echo "help-$id.jpg"
+    sips -s format jpeg -s formatOptions 82 --resampleWidth 1600 "$TMP/$id.png" --out "$OUT/help-$id$SUFFIX.jpg" >/dev/null
+    echo "help-$id$SUFFIX.jpg"
 }
 
 SELECTED=("$@")

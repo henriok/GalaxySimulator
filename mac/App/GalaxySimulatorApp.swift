@@ -104,7 +104,7 @@ private struct OpenWindowButton: View {
     @Environment(\.openWindow) private var openWindow
     let title: String
     let id: String
-    var body: some View { Button(title) { openWindow(id: id) } }
+    var body: some View { Button(localized(title)) { openWindow(id: id) } }
 }
 
 struct ContentView: View {
@@ -426,7 +426,7 @@ struct ContentView: View {
                          ("luminosity_solar", "Luminositet (solluminositeter)"), ("luminosity_source", "Luminositetskälla"),
                          ("spectral_class_source", "Spektralkälla")], id: \.0) { key, title in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(title).font(.caption).foregroundStyle(.secondary)
+                        Text(localized(title)).font(.caption).foregroundStyle(.secondary)
                         Text(metadata.fields[key] ?? "Okänd").font(.callout).textSelection(.enabled)
                     }
                 }
@@ -485,7 +485,7 @@ struct ContentView: View {
 
     private func focusRow(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.caption).foregroundStyle(.orange)
+            Text(localized(title)).font(.caption).foregroundStyle(.orange)
             Text(value).font(.callout).textSelection(.enabled)
         }
     }
@@ -497,7 +497,7 @@ struct ContentView: View {
             ("Kolonityp", tag.colonyClass.map(worldColonyTitle)), ("Beskrivning", tag.description)]
         ForEach(rows.compactMap { row in row.1.map { (row.0, $0) } }, id: \.0) { title, value in
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.caption).foregroundStyle(.secondary)
+                Text(localized(title)).font(.caption).foregroundStyle(.secondary)
                 Text(value).font(.callout).textSelection(.enabled)
             }
         }
@@ -525,7 +525,7 @@ struct ContentView: View {
                     ("Katalog-id", nebula.id)]
                 ForEach(rows, id: \.0) { title, value in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(title).font(.caption).foregroundStyle(.secondary)
+                        Text(localized(title)).font(.caption).foregroundStyle(.secondary)
                         Text(value).font(.callout).textSelection(.enabled)
                     }
                 }

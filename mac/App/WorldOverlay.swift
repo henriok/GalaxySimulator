@@ -9,7 +9,7 @@ struct WorldBreadcrumb: View {
         HStack(spacing: 6) {
             ForEach(Array(crumbs(world).enumerated()), id: \.offset) { index, crumb in
                 if index > 0 { Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.secondary) }
-                Button(crumb.title) { world.go(to: crumb.level, app: model) }
+                Button(localized(crumb.title)) { world.go(to: crumb.level, app: model) }
                     .buttonStyle(.plain)
                     .foregroundStyle(crumb.level == world.level ? Color.primary : Color.accentColor)
                     .disabled(crumb.level == world.level || world.isTransitioning)
@@ -70,7 +70,7 @@ struct WorldOverlay: View {
                 }.padding(16)
                 VStack(alignment: .leading, spacing: 6) {
                     timeControls
-                    Text(helpText).font(.caption).foregroundStyle(.secondary)
+                    Text(localized(helpText)).font(.caption).foregroundStyle(.secondary)
                 }
                 .font(.caption).padding(12)
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))

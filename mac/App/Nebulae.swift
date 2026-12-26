@@ -8,20 +8,20 @@ enum NebulaKind: String, CaseIterable, Sendable, Decodable {
     var index: UInt32 { UInt32(Self.allCases.firstIndex(of: self)!) }
     var title: String {
         switch self {
-        case .emission: "Emissionsnebulosa"
-        case .reflection: "Reflexionsnebulosa"
-        case .dark: "Mörk nebulosa"
-        case .planetary: "Planetarisk nebulosa"
-        case .snr: "Supernovarest"
+        case .emission: String(localized: "Emissionsnebulosa")
+        case .reflection: String(localized: "Reflexionsnebulosa")
+        case .dark: String(localized: "Mörk nebulosa")
+        case .planetary: String(localized: "Planetarisk nebulosa")
+        case .snr: String(localized: "Supernovarest")
         }
     }
     var pluralTitle: String {
         switch self {
-        case .emission: "Emissionsnebulosor"
-        case .reflection: "Reflexionsnebulosor"
-        case .dark: "Mörka nebulosor"
-        case .planetary: "Planetariska nebulosor"
-        case .snr: "Supernovarester"
+        case .emission: String(localized: "Emissionsnebulosor")
+        case .reflection: String(localized: "Reflexionsnebulosor")
+        case .dark: String(localized: "Mörka nebulosor")
+        case .planetary: String(localized: "Planetariska nebulosor")
+        case .snr: String(localized: "Supernovarester")
         }
     }
 }

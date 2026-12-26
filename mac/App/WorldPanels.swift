@@ -20,7 +20,7 @@ struct PlanetInfoPanel: View {
                 }
                 Text(kindTitle(planet.type)).foregroundStyle(.secondary)
                 if let fab = planet.fab { fabRow(fab) }
-                if let description = planet.description { Text(description).font(.callout) }
+                if let description = planet.displayDescription(forged: system.forged) { Text(description).font(.callout) }
                 HStack {
                     if case .system = world.level {
                         Button("Zooma in till \(planet.name)") { world.go(to: .planet(system.id, planet.id), app: model) }
@@ -32,7 +32,7 @@ struct PlanetInfoPanel: View {
                 Divider()
                 ForEach(rows, id: \.0) { title, value in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(.caption).foregroundStyle(.secondary)
+                        Text(localized(title)).font(.caption).foregroundStyle(.secondary)
                         Text(value).font(.callout).textSelection(.enabled)
                     }
                 }
@@ -73,7 +73,7 @@ struct PlanetInfoPanel: View {
 
     private func surveyRow(_ title: String, _ note: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.callout.bold())
+            Text(localized(title)).font(.callout.bold())
             Text(note).font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -81,21 +81,21 @@ struct PlanetInfoPanel: View {
     private var rows: [(String, String)] {
         let short = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...4))
         var rows: [(String, String)] = [
-            ("Avstånd till \(system.star.name)", "\(planet.semiMajorAxisAu.formatted(short)) AE"),
-            ("Omloppstid", planet.periodDays < 1000 ? "\(planet.periodDays.formatted(short)) dygn" : "\((planet.periodDays / 365.25).formatted(short)) år"),
-            ("Radie", "\(planet.radiusEarth.formatted(short)) jordradier (\(Int(planet.radiusEarth * 6371).formatted()) km)"),
+            (String(localized: "Avstånd till \(system.star.name)"), String(localized: "\(planet.semiMajorAxisAu.formatted(short)) AE")),
+            ("Omloppstid", planet.periodDays < 1000 ? String(localized: "\(planet.periodDays.formatted(short)) dygn") : String(localized: "\((planet.periodDays / 365.25).formatted(short)) år")),
+            ("Radie", String(localized: "\(planet.radiusEarth.formatted(short)) jordradier (\(Int(planet.radiusEarth * 6371).formatted()) km)")),
         ]
-        if let mass = planet.massEarth { rows.append(("Massa", "\(mass.formatted(short)) jordmassor")) }
+        if let mass = planet.massEarth { rows.append(("Massa", String(localized: "\(mass.formatted(short)) jordmassor"))) }
         if planet.eccentricity > 0 { rows.append(("Excentricitet", planet.eccentricity.formatted(short))) }
         if let tilt = planet.axialTiltDeg { rows.append(("Axellutning", "\(tilt.formatted(short))°")) }
         if let hours = planet.rotationHours {
-            let text = abs(hours) < 48 ? "\(abs(hours).formatted(short)) timmar" : "\((abs(hours) / 24).formatted(short)) dygn"
-            rows.append(("Rotation", hours < 0 ? "\(text) (baklänges)" : text))
+            let text = abs(hours) < 48 ? String(localized: "\(abs(hours).formatted(short)) timmar") : String(localized: "\((abs(hours) / 24).formatted(short)) dygn")
+            rows.append(("Rotation", hours < 0 ? String(localized: "\(text) (baklänges)") : text))
         }
         if let temperature = planet.eqTempK { rows.append(("Jämviktstemperatur", "\(Int(temperature)) K")) }
         switch habitability(planet, star: system.star) {
-        case 1: rows.append(("Livszon", "Inom den konservativa livszonen"))
-        case 0.5: rows.append(("Livszon", "I livszonens optimistiska marginal"))
+        case 1: rows.append(("Livszon", String(localized: "Inom den konservativa livszonen")))
+        case 0.5: rows.append(("Livszon", String(localized: "I livszonens optimistiska marginal")))
         default: break
         }
         if let moons = planet.moons, !moons.isEmpty { rows.append(("Månar (urval)", moons.map(\.name).joined(separator: ", "))) }
@@ -121,7 +121,7 @@ struct SystemInfoPanel: View {
                 Text("Omges av \(gas.name) – zooma in och välj Visa gasen.").font(.caption).foregroundStyle(.secondary)
             }
             if !system.comets.isEmpty {
-                Text("Kometer: " + system.comets.map(\.name).joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
+                Text(String(localized: "Kometer: \(system.comets.map(\.name).joined(separator: ", "))")).font(.caption).foregroundStyle(.secondary)
             }
             if !system.belts.isEmpty {
                 Text(system.belts.map { "\(beltTitle($0)) \($0.innerAU.formatted(.number.precision(.significantDigits(1...3))))–\($0.outerAU.formatted(.number.precision(.significantDigits(1...3)))) AE" }
@@ -187,7 +187,7 @@ struct SystemInfoPanel: View {
     private func blackHoleSummary(_ hole: BlackHoleInfo) -> String {
         let short = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...3))
         var parts = ["\(hole.massSolar.formatted(short)) M☉",
-                     "Schwarzschildradie \(BlackHolePhysics.schwarzschildRadiusKm(massSolar: hole.massSolar).formatted(short)) km"]
+                     String(localized: "Schwarzschildradie \(BlackHolePhysics.schwarzschildRadiusKm(massSolar: hole.massSolar).formatted(short)) km")]
         if let period = hole.periodDays { parts.append("P = \(period.formatted(short)) d") }
         if let e = hole.eccentricity { parts.append("e = \(e.formatted(short))") }
         if let a = hole.separationAu(companionMassSolar: system.star.massSolar ?? 1) { parts.append("a ≈ \(a.formatted(short)) AU") }
@@ -196,7 +196,7 @@ struct SystemInfoPanel: View {
     /// "5772 K · 1 solradie · 1 solluminositet".
     private var starSummary: String {
         let short = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...3))
-        return "\(Int(system.star.teffK.rounded())) K · \(system.star.radiusSolar.formatted(short)) solradier · \(system.star.luminositySolar.formatted(short)) solluminositeter"
+        return String(localized: "\(Int(system.star.teffK.rounded())) K · \(system.star.radiusSolar.formatted(short)) solradier · \(system.star.luminositySolar.formatted(short)) solluminositeter")
     }
 }
 
@@ -219,7 +219,7 @@ struct StarInfoPanel: View {
                 ForEach(ObjectNotes.notes(system) + (system.closeUp == .surface ? StarFeatures.surfaceNotes(surface, radiusSolar: system.star.radiusSolar) : []),
                         id: \.0) { title, note in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(.callout.bold())
+                        Text(localized(title)).font(.callout.bold())
                         Text(note).font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -236,14 +236,14 @@ struct VariableStarSection: View {
     let variable: StarVariability
     var body: some View {
         let short = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...4))
-        let period = variable.periodDays < 2 ? "\((variable.periodDays * 24).formatted(short)) timmar"
-            : variable.periodDays < 1000 ? "\(variable.periodDays.formatted(short)) dygn"
-            : "\((variable.periodDays / 365.25).formatted(short)) år"
+        let period = variable.periodDays < 2 ? String(localized: "\((variable.periodDays * 24).formatted(short)) timmar")
+            : variable.periodDays < 1000 ? String(localized: "\(variable.periodDays.formatted(short)) dygn")
+            : String(localized: "\((variable.periodDays / 365.25).formatted(short)) år")
         VStack(alignment: .leading, spacing: 4) {
             Text(StarFeatures.title(variable.kind)).font(.callout.bold())
             Text("Period \(period) · amplitud \(variable.amplitudeMag.formatted(short)) mag (bolometrisk)").font(.caption)
             LightCurve(model: model, variable: variable).frame(height: 44)
-            Text(StarFeatures.explanation(variable.kind) + " En period visas på \(Int(variable.displayCycleSeconds)) sekunder.")
+            Text(StarFeatures.explanation(variable.kind) + String(localized: " En period visas på \(Int(variable.displayCycleSeconds)) sekunder."))
                 .font(.caption2).foregroundStyle(.secondary)
         }
     }
@@ -284,10 +284,10 @@ func beltTitle(_ belt: AsteroidBelt) -> String {
 
 func kindTitle(_ kind: Planet.Kind) -> String {
     switch kind {
-    case .rocky: "Stenplanet"
-    case .gasGiant: "Gasjätte"
-    case .iceGiant: "Isjätte"
-    case .dwarf: "Dvärgplanet"
+    case .rocky: String(localized: "Stenplanet")
+    case .gasGiant: String(localized: "Gasjätte")
+    case .iceGiant: String(localized: "Isjätte")
+    case .dwarf: String(localized: "Dvärgplanet")
     }
 }
 

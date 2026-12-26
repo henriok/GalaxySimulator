@@ -145,7 +145,7 @@ final class AppModel {
         // JSON layers ship in the bundle; the star data may be an installed (downloaded) catalog.
         let directory = Bundle.main.resourceURL?.appendingPathComponent("Catalog") ?? URL(fileURLWithPath: "/nonexistent")
         guard let resolved = CatalogStore(bundled: directory).resolve() else {
-            error = "Stjärnkatalogen saknas i appen."; loading = false; return
+            error = String(localized: "Stjärnkatalogen saknas i appen."); loading = false; return
         }
         catalogSource = resolved
         do {
@@ -347,7 +347,7 @@ final class AppModel {
         panel.nameFieldStringValue = SystemBody.slug(system.sharedStarId) + "." + PlanetSystemDocument.fileExtension
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { try system.planetSystemDocument().write(to: url) }
-        catch { self.error = "Systemet kunde inte sparas: \(error.localizedDescription)" }
+        catch { self.error = String(localized: "Systemet kunde inte sparas: \(error.localizedDescription)") }
     }
 
     /// A file from Finder, the Dock or the menu: a star pack or a star system.
@@ -377,7 +377,7 @@ final class AppModel {
                 world.replace(system)
                 openSystem(world.systemByRenderIndex[system.star.renderIndex ?? -1] ?? system.id)
             }
-        } catch { self.error = "\(url.lastPathComponent) kunde inte öppnas: \(error.localizedDescription)" }
+        } catch { self.error = String(localized: "\(url.lastPathComponent) kunde inte öppnas: \(error.localizedDescription)") }
     }
     var nebulaError: String?
     /// Render index -> display name for the world-view sky labels (built once from namedStars).

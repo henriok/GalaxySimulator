@@ -15,6 +15,7 @@ cp "$ROOT/data/nebula_notes.json" "$ROOT/mac/Catalog/nebula_notes.json"
 rm -rf "$ROOT/mac/Catalog/systems" && mkdir -p "$ROOT/mac/Catalog/systems"
 cp "$ROOT"/data/systems/*.planetsystem "$ROOT/mac/Catalog/systems/"
 python3 -m unittest discover -s "$ROOT/scripts" -p 'test_fetch_nebulae.py'
+python3 -m unittest discover -s "$ROOT/scripts" -p 'test_localization.py'
 swift test --package-path "$ROOT/mac" --scratch-path "$BUILD_ROOT/SwiftPackage"
 # Compile the app's shader source ahead of time, exactly as Xcode does for the app.
 xcrun metal -c -target air64-apple-macos27.0 "$ROOT/mac/App/Stars.metal" -o "$SMOKE/Stars.air"
@@ -42,6 +43,7 @@ xcrun swiftc -O -swift-version 6 -target arm64-apple-macos27.0 \
     "$ROOT/mac/App/Planets.swift" \
     "$ROOT/mac/App/NebulaRenderer.swift" \
     "$ROOT/mac/App/NebulaNotes.swift" \
+    "$ROOT/mac/App/Localization.swift" \
     "$ROOT/mac/App/AppModel.swift" \
     "$ROOT/mac/App/CatalogUpdates.swift" \
     "$ROOT/mac/App/StarPhysics.swift" \

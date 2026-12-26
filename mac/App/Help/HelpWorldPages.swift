@@ -40,11 +40,11 @@ struct HelpPlanetsPage: View {
         HelpHeading(text: "Planeter och FAB-koder")
         HelpParagraph("Varje planet har en typ (stenplanet, gasjätte, isjätte eller dvärgplanet) och en **FAB-kod** på tre bokstäver som sammanfattar vad det är för värld. Jorden är **FAC**: en terran med land och hav (F), en luftlik atmosfär (A) och en jordlik biosfär (C).")
         HelpSubheading(text: "F – fysisk typ")
-        letterGrid("ABCDEFGHIJKLQRSTUVW", Planet.fabPhysicalTitle)
+        letterGrid("ABCDEFGHIJKLQRSTUVW") { Planet.fabPhysicalTitle($0) }
         HelpSubheading(text: "A – atmosfär")
-        letterGrid("ABCDEFG", Planet.fabAtmosphereTitle)
+        letterGrid("ABCDEFG") { Planet.fabAtmosphereTitle($0) }
         HelpSubheading(text: "B – biologi")
-        letterGrid("ABCDEG", Planet.fabBiologyTitle)
+        letterGrid("ABCDEG") { Planet.fabBiologyTitle($0) }
         HelpSubheading(text: "Planetpanelen")
         HelpParagraph("Panelen visar avståndet till stjärnan i astronomiska enheter (AE), omloppstid, radie och massa jämfört med Jorden, excentricitet, axellutning, rotation (baklänges när den är negativ), jämviktstemperatur, om planeten ligger i livszonen och ett urval av månarna. För kartlagda planeter finns också **Rymdskeppets kartläggning**: namngivna kontinenter, bergskedjor, biomer, polarisar, stormar och ringar.")
         HelpNote("Jämviktstemperaturen är den temperatur planeten får av stjärnljuset utan växthuseffekt. En brun dvärg eller ung gasjätte kan vara mycket varmare än så tack vare egen inre värme.")

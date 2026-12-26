@@ -11,7 +11,7 @@ func elapsedTimeText(days: Double) -> String {
     let months = totalMinutes % yearMinutes / monthMinutes
     let rest = totalMinutes % yearMinutes % monthMinutes
     let dayCount = rest / 1440, hours = rest % 1440 / 60, minutes = rest % 60
-    return "\(sign)\(years) år \(months) mån \(dayCount) d " + String(format: "%02d:%02d", hours, minutes)
+    return String(localized: "\(sign)\(years) år \(months) mån \(dayCount) d ") + String(format: "%02d:%02d", hours, minutes)
 }
 
 /// The view hierarchy: Galax › Stjärnsystem › Planet › Ytan, and Galax › Stjärnsystem › Stjärnan (close-up of the star).

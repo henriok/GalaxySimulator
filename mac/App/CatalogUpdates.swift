@@ -62,14 +62,14 @@ final class CatalogUpdater {
                 let declined = UserDefaults.standard.string(forKey: Self.declinedKey) == manifest.catalogVersion
                 if interactive || starter || !declined { presented = true }
             } catch {
-                state = .failed("Kunde inte nå katalogservern: \(error.localizedDescription)")
+                state = .failed(String(localized: "Kunde inte nå katalogservern: \(error.localizedDescription)"))
             }
         }
     }
 
     func download(_ manifest: CatalogReleaseManifest) {
         guard downloader.hasSpace(for: manifest) else {
-            state = .failed("Det behövs ungefär \(Self.size(manifest.requiredBytes)) ledigt utrymme för att installera katalogen.")
+            state = .failed(String(localized: "Det behövs ungefär \(Self.size(manifest.requiredBytes)) ledigt utrymme för att installera katalogen."))
             return
         }
         state = .downloading(manifest, 0)
@@ -87,7 +87,7 @@ final class CatalogUpdater {
             } catch let error as URLError where error.code == .cancelled {
                 state = .available(manifest)
             } catch let error as URLError where downloader.canResume(manifest) {
-                state = .failed("Hämtningen avbröts (\(error.localizedDescription)). Den fortsätter där den slutade nästa gång.")
+                state = .failed(String(localized: "Hämtningen avbröts (\(error.localizedDescription)). Den fortsätter där den slutade nästa gång."))
             } catch {
                 state = .failed(error.localizedDescription)
             }

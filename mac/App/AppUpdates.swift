@@ -35,10 +35,10 @@ final class AppUpdates {
     func checkForUpdates() {
         guard started else {
             let alert = NSAlert()
-            alert.messageText = "Uppdateringar är inte tillgängliga"
+            alert.messageText = String(localized: "Uppdateringar är inte tillgängliga")
             alert.informativeText = Self.isDevelopment
-                ? "Utvecklingsbyggen uppdateras inte automatiskt."
-                : "Flytta Galaxy Simulator till mappen Program och öppna appen igen för att kunna uppdatera den."
+                ? String(localized: "Utvecklingsbyggen uppdateras inte automatiskt.")
+                : String(localized: "Flytta Galaxy Simulator till mappen Program och öppna appen igen för att kunna uppdatera den.")
             alert.runModal()
             return
         }

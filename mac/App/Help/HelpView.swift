@@ -64,8 +64,8 @@ struct HelpView: View {
         NavigationSplitView {
             List(selection: $page) {
                 ForEach(Page.sections, id: \.0) { title, pages in
-                    Section(title) {
-                        ForEach(pages) { page in Label(page.title, systemImage: page.symbol).tag(page) }
+                    Section(localized(title)) {
+                        ForEach(pages) { page in Label(localized(page.title), systemImage: page.symbol).tag(page) }
                     }
                 }
             }
