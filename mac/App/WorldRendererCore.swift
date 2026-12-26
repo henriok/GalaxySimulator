@@ -12,23 +12,74 @@ final class FrameProbe {
     private var last = 0.0
     private var finished = false
     private var stages: [String: Double] = [:]
+    private static var preparation: [String: Double] = [:]
+    static func recordPreparation(_ name: String, since start: Double) {
+        guard UserDefaults.standard.string(forKey: "GSFrameProbe") != nil else { return }
+        preparation[name] = (CACurrentMediaTime() - start) * 1000
+    }
     func stage(_ name: String, since start: Double) {
         guard path != nil, !finished, start > 0 else { return }
         stages[name] = (CACurrentMediaTime() - start) * 1000
     }
 
-    func begin() -> Double { path == nil ? 0 : CACurrentMediaTime() }
+    private struct GPUEvent: Sendable {
+        var gpuMS = 0.0
+        var completed = false
+        var presented = 0.0
+        var presentationReported = false
+    }
+    private let events = OSAllocatedUnfairLock(initialState: [Double: GPUEvent]())
+
+    func begin() -> Double { path == nil || finished ? 0 : CACurrentMediaTime() }
+
+    /// Callbacks only touch locked values; never wait for the GPU on the main thread.
+    func track(_ drawable: CAMetalDrawable, command: MTLCommandBuffer, start: Double) {
+        guard path != nil, !finished, start > 0 else { return }
+        let events = events
+        command.addCompletedHandler { command in
+            events.withLock { values in
+                var event = values[start] ?? GPUEvent()
+                event.gpuMS = max(0, command.gpuEndTime - command.gpuStartTime) * 1000
+                event.completed = true
+                values[start] = event
+            }
+        }
+        drawable.addPresentedHandler { drawable in
+            events.withLock { values in
+                var event = values[start] ?? GPUEvent()
+                event.presented = drawable.presentedTime
+                event.presentationReported = true
+                values[start] = event
+            }
+        }
+    }
     func end(_ start: Double, view: String) {
         guard let path, !finished, start > 0 else { return }
         let end = CACurrentMediaTime()
         if first == 0 { first = start }
-        samples.append(["view": view, "elapsed_ms": (start - first) * 1000,
+        samples.append(["start": start, "view": view, "elapsed_ms": (start - first) * 1000,
                         "cpu_ms": (end - start) * 1000,
-                        "gap_ms": last == 0 ? 0 : (start - last) * 1000, "stages_ms": stages])
+                        "gap_ms": last == 0 ? 0 : (start - last) * 1000, "stages_ms": stages,
+                        "preparation_ms": Self.preparation])
+        Self.preparation.removeAll(keepingCapacity: true)
         stages.removeAll(keepingCapacity: true)
         last = start
         guard end - first >= 8 else { return }
         finished = true
+        let captured = events.withLock { $0 }
+        var previousPresentation = 0.0
+        for index in samples.indices {
+            guard let start = samples[index]["start"] as? Double, let event = captured[start] else { continue }
+            samples[index]["gpu_ms"] = event.gpuMS
+            samples[index]["gpu_completed"] = event.completed
+            samples[index]["presentation_reported"] = event.presentationReported
+            samples[index]["presented"] = event.presented > 0
+            if event.presented > 0 {
+                samples[index]["presentation_latency_ms"] = (event.presented - start) * 1000
+                samples[index]["presentation_gap_ms"] = previousPresentation == 0 ? 0 : (event.presented - previousPresentation) * 1000
+                previousPresentation = event.presented
+            }
+        }
         do {
             let data = try JSONSerialization.data(withJSONObject: samples, options: [.prettyPrinted, .sortedKeys])
             try data.write(to: URL(fileURLWithPath: path), options: .atomic)
@@ -67,6 +118,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
             throw CatalogError.invalid("Metal-biblioteket kunde inte laddas.")
         }
         self.model = model; self.world = world; self.queue = queue
+        let preparationStart = CACurrentMediaTime()
         pipelines = try WorldPipelines(device: device, library: library, pixelFormat: view.colorPixelFormat, depthFormat: view.depthStencilPixelFormat)
         meshes = PlanetMeshCache(device: device)
         let ring = ringMesh()
@@ -76,6 +128,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         blackHoles = BlackHoleBridge(device: device, view: view)
         starSurface = StarSurfaceBridge(device: device, view: view)
         closeUps = CloseUpBridge(device: device, view: view)
+        FrameProbe.recordPreparation("world_renderer", since: preparationStart)
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
@@ -163,6 +216,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         logFrame()
         guard let device = view.device, let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
               let command = queue.makeCommandBuffer() else { return }
+        frameProbe.track(drawable, command: command, start: probeStart)
         if Self.logFPS { trackPresentation(drawable, command: command) }
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }

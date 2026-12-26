@@ -163,6 +163,7 @@ final class StarRenderer: NSObject, MTKViewDelegate {
                                 options: SIMD4(model.filter.reliableOnly ? 1 : 0, UInt32(model.filter.names), model.filter.earthBrightness ? 1 : 0,
                                                model.selected.map { UInt32($0.index) } ?? UInt32.max),
                                 layers: SIMD4(model.filter.layerMask, 0, 0, 0))
+        frameProbe.track(drawable, command: command, start: probeStart)
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)

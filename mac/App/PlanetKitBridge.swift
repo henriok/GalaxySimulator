@@ -27,6 +27,8 @@ final class PlanetKitBridge {
         let id = "\(system.id)/\(planet.id)"
         if id == key, let renderer { return renderer }
         guard let spec = Self.spec(for: planet, star: system.star) else { return nil }
+        let preparationStart = CACurrentMediaTime()
+        defer { FrameProbe.recordPreparation("planet_renderer", since: preparationStart) }
         do {
             // Non-blocking (PlanetKit 0.5.0): draws at once, refines when the global layer lands.
             let made = try PlanetRenderer(device: device, spec: spec, globalLayerSynchronous: false)
