@@ -32,7 +32,7 @@ final class PlanetKitBridge {
             let made = try PlanetRenderer(device: device, spec: spec, globalLayerSynchronous: false)
             made.spinSpeed = 1
             // PlanetKit 0.29: far patches skip per-pixel roads and city lights (faster from orbit, close views unchanged).
-            made.surfaceDetail = .low
+            made.quality = .balanced
             try made.prepareHost(format: format)
             renderer = made; key = id
             return made

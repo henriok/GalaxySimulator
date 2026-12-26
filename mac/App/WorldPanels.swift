@@ -16,7 +16,7 @@ struct SystemProvenance: View {
             }
             ProvenanceLabel(provenance: .modeled)
             Text("Visualisering: PlanetKit. Detaljer och skalor är modellerade; katalogdata kan vara uppmätta eller härledda.")
-            Link("PlanetKit: modeller och källor", destination: URL(string: "https://github.com/henriok/PlanetKit/tree/v0.29.0/Sources/PlanetCore")!)
+            Link("PlanetKit: modeller och källor", destination: URL(string: "https://github.com/henriok/PlanetKit/tree/v0.30.0/Sources/PlanetCore")!)
         }.font(.caption)
     }
 }
@@ -236,7 +236,7 @@ struct StarInfoPanel: View {
                 Text(system.star.name).font(.title3.bold())
                 ProvenanceLabel(provenance: .modeled)
                 Text("Visualisering: PlanetKit. Detaljer och skalor är modellerade; katalogdata kan vara uppmätta eller härledda.").font(.caption)
-                Link("PlanetKit: modeller och källor", destination: URL(string: "https://github.com/henriok/PlanetKit/tree/v0.29.0/Sources/PlanetCore")!).font(.caption)
+                Link("PlanetKit: modeller och källor", destination: URL(string: "https://github.com/henriok/PlanetKit/tree/v0.30.0/Sources/PlanetCore")!).font(.caption)
                 Text([system.star.spectralClass, "\(Int(system.star.teffK.rounded())) K",
                       String(localized: "\(system.star.radiusSolar.formatted(short)) solradier")].compactMap { $0 }.joined(separator: " · "))
                     .foregroundStyle(.secondary)
