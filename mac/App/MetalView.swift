@@ -134,7 +134,10 @@ final class StarRenderer: NSObject, MTKViewDelegate {
         model.gpuName = device.name
     }
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+    private let frameProbe = FrameProbe()
     func draw(in view: MTKView) {
+        let probeStart = frameProbe.begin()
+        defer { frameProbe.end(probeStart, view: "galaxy") }
         // Covered by the system, planet or surface view: MTKView can still draw on layout while paused,
         // and rebuilding the star buffer then (e.g. after packs load) stalled the visible view.
         guard !model.stars.isEmpty, model.world.displayed == .galaxy else { return }

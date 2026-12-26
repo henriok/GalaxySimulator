@@ -20,6 +20,8 @@ final class AppUpdates {
 
     /// Called once from `applicationDidFinishLaunching`.
     func start() async {
+        // Release profiling in DerivedData must not block on an installation prompt.
+        guard !Self.isDevelopment else { return }
         let outcome = await AppMover.moveIfNecessary()
         // The installed copy has been launched and this process is quitting.
         guard outcome != .installed else { return }

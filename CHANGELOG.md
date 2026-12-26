@@ -4,6 +4,9 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Fixed
+- Development builds no longer show an installation prompt before the updater's development-location check, including Release profiling builds.
+
 ### Changed
 - Updated PlanetKit to 0.30 and migrated planet rendering to its unified quality setting, retaining balanced surface detail.
 

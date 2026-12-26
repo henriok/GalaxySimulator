@@ -3,6 +3,39 @@ import os
 import PlanetCore
 import simd
 
+/// Opt-in per-frame evidence; no file IO or GPU waits during normal rendering.
+@MainActor
+final class FrameProbe {
+    private let path = UserDefaults.standard.string(forKey: "GSFrameProbe")
+    private var samples: [[String: Any]] = []
+    private var first = 0.0
+    private var last = 0.0
+    private var finished = false
+    private var stages: [String: Double] = [:]
+    func stage(_ name: String, since start: Double) {
+        guard path != nil, !finished, start > 0 else { return }
+        stages[name] = (CACurrentMediaTime() - start) * 1000
+    }
+
+    func begin() -> Double { path == nil ? 0 : CACurrentMediaTime() }
+    func end(_ start: Double, view: String) {
+        guard let path, !finished, start > 0 else { return }
+        let end = CACurrentMediaTime()
+        if first == 0 { first = start }
+        samples.append(["view": view, "elapsed_ms": (start - first) * 1000,
+                        "cpu_ms": (end - start) * 1000,
+                        "gap_ms": last == 0 ? 0 : (start - last) * 1000, "stages_ms": stages])
+        stages.removeAll(keepingCapacity: true)
+        last = start
+        guard end - first >= 8 else { return }
+        finished = true
+        do {
+            let data = try JSONSerialization.data(withJSONObject: samples, options: [.prettyPrinted, .sortedKeys])
+            try data.write(to: URL(fileURLWithPath: path), options: .atomic)
+        } catch { NSLog("Frame probe failed: %@", String(describing: error)) }
+    }
+}
+
 /// Renderer for the system, planet and surface views. The galaxy keeps its own StarRenderer.
 @MainActor
 final class WorldRenderer: NSObject, MTKViewDelegate {
@@ -122,7 +155,10 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         nebulaBuffer = sprites.isEmpty ? nil : sprites.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
     }
 
+    private let frameProbe = FrameProbe()
     func draw(in view: MTKView) {
+        let probeStart = frameProbe.begin()
+        defer { frameProbe.end(probeStart, view: String(describing: world.displayed)) }
         world.tick()
         logFrame()
         guard let device = view.device, let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
@@ -132,6 +168,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }
         let system = world.system(world.displayed.systemID)
         if let system { updateSkyStars(device: device, system: system) }
+        frameProbe.stage("sky_ready", since: probeStart)
         var filter = model.nebulaFilter
         if !world.showSkyNebulae { filter.enabled = false }
         if filter != nebulaFilterKey { updateNebulaSprites(device: device) }
@@ -164,6 +201,7 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
                     return
                 }
                 drawSystem(frame, system: system)
+                frameProbe.stage("system_encoded", since: probeStart)
             case .planet(_, let id):
                 guard let planet = system.planets.first(where: { $0.id == id }) else { break }
                 if PlanetKitBridge.handles(planet), let planetKit,
