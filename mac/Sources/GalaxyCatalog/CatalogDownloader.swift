@@ -22,11 +22,11 @@ public struct CatalogReleaseManifest: Decodable, Sendable, Equatable {
     public func incompatibility(appVersion: String) -> String? {
         if schemaVersion != CatalogStore.schemaVersion {
             return schemaVersion > CatalogStore.schemaVersion
-                ? "Katalogen \(catalogVersion) kräver en nyare version av appen."
-                : "Katalogen \(catalogVersion) har ett äldre format än appen läser."
+                ? String(localized: "Katalogen \(catalogVersion) kräver en nyare version av appen.")
+                : String(localized: "Katalogen \(catalogVersion) har ett äldre format än appen läser.")
         }
         if CatalogStore.compareVersions(minAppVersion, appVersion) == .orderedDescending {
-            return "Katalogen \(catalogVersion) kräver Galaxy Simulator \(minAppVersion) eller senare."
+            return String(localized: "Katalogen \(catalogVersion) kräver Galaxy Simulator \(minAppVersion) eller senare.")
         }
         return nil
     }
@@ -52,7 +52,7 @@ public struct CatalogDownloader: Sendable {
         request.cachePolicy = .reloadIgnoringLocalCacheData
         let (data, response) = try await session.data(for: request)
         if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-            throw CatalogError.invalid("Katalogmanifestet kunde inte hämtas (HTTP \(http.statusCode))")
+            throw CatalogError.invalid(String(localized: "Katalogmanifestet kunde inte hämtas (HTTP \(http.statusCode))"))
         }
         return try JSONDecoder().decode(CatalogReleaseManifest.self, from: data)
     }
@@ -94,7 +94,7 @@ public struct CatalogDownloader: Sendable {
         defer { try? FileManager.default.removeItem(at: file) }
         // 206 Partial Content when a download was resumed; the size and SHA-256 checks cover the whole file.
         if let http = response as? HTTPURLResponse, http.statusCode != 200 && http.statusCode != 206 {
-            throw CatalogError.invalid("Katalogen kunde inte hämtas (HTTP \(http.statusCode))")
+            throw CatalogError.invalid(String(localized: "Katalogen kunde inte hämtas (HTTP \(http.statusCode))"))
         }
         return try installArchive(at: file, manifest: manifest)
     }
@@ -113,13 +113,13 @@ public struct CatalogDownloader: Sendable {
     public func installArchive(at archive: URL, manifest: CatalogReleaseManifest) throws -> URL {
         let size = (try FileManager.default.attributesOfItem(atPath: archive.path)[.size] as? NSNumber)?.int64Value ?? -1
         guard size == manifest.archive.bytes else {
-            throw CatalogError.invalid("Den hämtade katalogen har fel storlek (\(size) av \(manifest.archive.bytes) byte)")
+            throw CatalogError.invalid(String(localized: "Den hämtade katalogen har fel storlek (\(size) av \(manifest.archive.bytes) byte)"))
         }
         guard try Self.sha256(of: archive) == manifest.archive.sha256.lowercased() else {
-            throw CatalogError.invalid("Den hämtade katalogens kontrollsumma stämmer inte")
+            throw CatalogError.invalid(String(localized: "Den hämtade katalogens kontrollsumma stämmer inte"))
         }
         guard manifest.schemaVersion == CatalogStore.schemaVersion else {
-            throw CatalogError.invalid("Katalogen \(manifest.catalogVersion) har ett format som appen inte läser")
+            throw CatalogError.invalid(String(localized: "Katalogen \(manifest.catalogVersion) har ett format som appen inte läser"))
         }
         // Extract next to the install root so the final move stays on one volume.
         let fm = FileManager.default

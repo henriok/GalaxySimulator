@@ -52,7 +52,7 @@ shot() {
     if [[ ${#SELECTED[@]} -gt 0 && ! " ${SELECTED[*]} " =~ " $id " ]]; then return; fi
     CONFIGURATION="${CONFIGURATION:-Debug}" bash "$ROOT/scripts/capture_view.sh" "$TMP/$id.png" "$WAIT" "${BASE[@]}" "$@" >/dev/null
     while pgrep -x "Galaxy Simulator" >/dev/null; do sleep 0.5; done
-    [[ -s "$TMP/$id.png" ]] || { echo "no image for $id" >&2; return; }
+    [[ -s "$TMP/$id.png" ]] || { echo "no image for $id" >&2; return 1; }
     mkdir -p "$OUT"
     sips -s format jpeg -s formatOptions 82 --resampleWidth 1600 "$TMP/$id.png" --out "$OUT/help-$id$SUFFIX.jpg" >/dev/null
     echo "help-$id$SUFFIX.jpg"

@@ -156,7 +156,7 @@ struct SkyObjectCard: View {
             Divider()
             ForEach(rows, id: \.0) { title, value in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.caption).foregroundStyle(.secondary)
+                    Text(localized(title)).font(.caption).foregroundStyle(.secondary)
                     Text(value).font(.callout).textSelection(.enabled)
                 }
             }
@@ -192,8 +192,8 @@ struct SkyObjectCard: View {
     private var title: String {
         switch pick {
         case .nebula(let index): return model.nebulae[index].name
-        case .star(let index):
-            return metadata?.name ?? "Stjärna"
+        case .star:
+            return metadata?.name ?? String(localized: "Stjärna")
         }
     }
     private var subtitle: String? {
@@ -201,13 +201,13 @@ struct SkyObjectCard: View {
         case .nebula(let index): return model.nebulae[index].type.title
         case .star:
             let spectral = metadata?.fields["spectral_class"].flatMap { $0.isEmpty ? nil : $0 }
-            let parts = [spectral.map { "Spektralklass \($0)" }, worldTag?.summary].compactMap { $0 }
+            let parts = [spectral.map { String(localized: "Spektralklass \($0)") }, worldTag?.summary].compactMap { $0 }
             return parts.isEmpty ? nil : parts.joined(separator: " · ")
         }
     }
     private var rows: [(String, String)] {
         let world = model.world
-        let here = world.currentSystem?.name ?? "systemet"
+        let here = world.currentSystem?.name ?? String(localized: "systemet")
         let ly = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...4))
         let mag = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(2))
         switch pick {
@@ -215,15 +215,15 @@ struct SkyObjectCard: View {
             let nebula = model.nebulae[index]
             guard let item = world.skyNebulae.first(where: { $0.index == index }) else { return [] }
             let degrees = 2 * item.angularRadius * 180 / .pi
-            return [("Avstånd från \(here)", "\(item.distanceLy.formatted(ly)) ljusår"),
+            return [(String(localized: "Avstånd från \(here)"), String(localized: "\(item.distanceLy.formatted(ly)) ljusår")),
                     ("Skenbar storlek härifrån", "\(degrees.formatted(.number.precision(.significantDigits(1...3))))°"),
-                    ("Avstånd från Solen", "\(nebula.distanceLy.formatted(ly)) ljusår")]
+                    ("Avstånd från Solen", String(localized: "\(nebula.distanceLy.formatted(ly)) ljusår"))]
         case .star(let index):
             guard let star = skyStar else { return [] }
-            var rows = [("Avstånd från \(here)", "\(star.distanceLy.formatted(ly)) ljusår"),
+            var rows = [(String(localized: "Avstånd från \(here)"), String(localized: "\(star.distanceLy.formatted(ly)) ljusår")),
                         ("Skenbar magnitud härifrån", "\(star.magnitude.formatted(mag)) mag")]
             let fromSun: Double? = model.stars.indices.contains(index) ? Double(model.stars[index].distance) : nil
-            if let fromSun, !model.stars[index].isSun { rows.append(("Avstånd från Solen", "\(fromSun.formatted(ly)) ljusår")) }
+            if let fromSun, !model.stars[index].isSun { rows.append(("Avstånd från Solen", String(localized: "\(fromSun.formatted(ly)) ljusår"))) }
             return rows
         }
     }

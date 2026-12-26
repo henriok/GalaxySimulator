@@ -114,9 +114,9 @@ final class AppModel {
     var catalogUpdater = CatalogUpdater()
     var catalogLabel: String {
         switch catalogSource?.source {
-        case .installed: "katalog \(catalogSource?.version ?? "")"
-        case .launchArgument: catalogSource?.directory.path.contains("Koinon-data") == true ? "privat katalog" : "utvecklingskatalog"
-        default: "startkatalog"
+        case .installed: String(localized: "katalog \(catalogSource?.version ?? "")")
+        case .launchArgument: catalogSource?.directory.path.contains("Koinon-data") == true ? String(localized: "privat katalog") : String(localized: "utvecklingskatalog")
+        default: String(localized: "startkatalog")
         }
     }
     var catalogMaxDistance: Float = 70000
@@ -527,7 +527,7 @@ final class AppModel {
     var homeworlds: [(index: Int, name: String, tag: StarPack.WorldTag)] {
         let names = worldNames
         return visibleWorldTags.filter(\.value.homeworld)
-            .map { (index: $0.key, name: names[$0.key] ?? "Hemvärld", tag: $0.value) }
+            .map { (index: $0.key, name: names[$0.key] ?? String(localized: "Hemvärld"), tag: $0.value) }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
     /// Apparent magnitude of a catalog star from the focus point (M_G0 from apparent_mag_sun); nil for the focus itself.

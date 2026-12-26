@@ -48,9 +48,9 @@ struct DataSourcesView: View {
                 Divider()
                 ForEach(credits) { credit in
                     VStack(alignment: .leading, spacing: 4) {
-                        Link(credit.id, destination: credit.link).font(.headline)
-                        Text(credit.use).font(.callout).foregroundStyle(.secondary)
-                        Text(credit.text).font(.caption).textSelection(.enabled)
+                        Link(localized(credit.id), destination: credit.link).font(.headline)
+                        Text(localized(credit.use)).font(.callout).foregroundStyle(.secondary)
+                        Text(localized(credit.text)).font(.caption).textSelection(.enabled)
                     }
                 }
                 Divider()
@@ -63,12 +63,12 @@ struct DataSourcesView: View {
     }
 
     private var catalogDescription: String {
-        let count = "\(starCount.formatted()) stjärnor"
+        let count = String(localized: "\(starCount.formatted()) stjärnor")
         guard let source else { return count }
         let origin: String = switch source.source {
-        case .bundled: "medföljande startkatalog"
-        case .installed: "nedladdad katalog"
-        case .launchArgument: "lokal katalogmapp"
+        case .bundled: String(localized: "Medföljande startkatalog")
+        case .installed: String(localized: "Nedladdad katalog")
+        case .launchArgument: String(localized: "Lokal katalogmapp")
         }
         return "\(origin.prefix(1).uppercased() + origin.dropFirst()) \(source.version ?? "") · \(count)"
     }

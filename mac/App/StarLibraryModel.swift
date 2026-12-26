@@ -71,7 +71,7 @@ final class StarLibraryModel {
                 remote = .loaded(try await library.fetchIndex(url: override ?? StarLibrary.indexURL))
                 fetchedAt = Date()
             } catch {
-                if hasList { message = "Biblioteket kunde inte uppdateras: \(error.localizedDescription)" }
+                if hasList { message = String(localized: "Biblioteket kunde inte uppdateras: \(error.localizedDescription)") }
                 else { remote = .failed(error.localizedDescription) }
             }
         }
@@ -147,7 +147,7 @@ extension AppModel {
             if filter.maxDistance > catalogMaxDistance { filter.maxDistance = catalogMaxDistance }
             applyLayerMask()
             FileHandle.standardError.write(Data("Star packs: \(result.layers.count - 1) loaded, \(stars.count) stars, \(nebulae.count) nebulae in \(started.duration(to: .now))\n".utf8))
-        } catch { starLibrary.message = "Stjärnpaketen kunde inte laddas: \(error.localizedDescription)" }
+        } catch { starLibrary.message = String(localized: "Stjärnpaketen kunde inte laddas: \(error.localizedDescription)") }
     }
 
     /// Visible layers and the "Jämn täthet" centres of their homeworlds.
@@ -162,7 +162,7 @@ extension AppModel {
     func setPackLoaded(_ id: String, _ on: Bool) {
         if on, !starLibrary.loaded.contains(id) {
             guard starLibrary.loaded.count < MergedCatalog.maxPacks else {
-                starLibrary.message = "Högst \(MergedCatalog.maxPacks) paket kan vara inladdade samtidigt."; return
+                starLibrary.message = String(localized: "Högst \(MergedCatalog.maxPacks) paket kan vara inladdade samtidigt."); return
             }
             starLibrary.loaded.append(id)
         } else if !on { starLibrary.loaded.removeAll { $0 == id } }

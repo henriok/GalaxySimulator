@@ -54,10 +54,10 @@ public struct StarLibrary: Sendable {
         request.cachePolicy = .reloadIgnoringLocalCacheData
         let (data, response) = try await session.data(for: request)
         if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-            throw CatalogError.invalid("Biblioteket kunde inte hämtas (HTTP \(http.statusCode))")
+            throw CatalogError.invalid(String(localized: "Biblioteket kunde inte hämtas (HTTP \(http.statusCode))"))
         }
         let index = try JSONDecoder().decode(Index.self, from: data)
-        guard index.schemaVersion == 1 else { throw CatalogError.invalid("Biblioteket har ett format som appen inte läser") }
+        guard index.schemaVersion == 1 else { throw CatalogError.invalid(String(localized: "Biblioteket har ett format som appen inte läser")) }
         return index
     }
 
@@ -71,12 +71,12 @@ public struct StarLibrary: Sendable {
         } catch let error as ResumableDownload.Interrupted { throw error.underlying }
         defer { try? FileManager.default.removeItem(at: file) }
         if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-            throw CatalogError.invalid("Paketet kunde inte hämtas (HTTP \(http.statusCode))")
+            throw CatalogError.invalid(String(localized: "Paketet kunde inte hämtas (HTTP \(http.statusCode))"))
         }
         let size = (try FileManager.default.attributesOfItem(atPath: file.path)[.size] as? NSNumber)?.int64Value ?? -1
-        guard size == entry.bytes else { throw CatalogError.invalid("Paketet har fel storlek (\(size) av \(entry.bytes) byte)") }
+        guard size == entry.bytes else { throw CatalogError.invalid(String(localized: "Paketet har fel storlek (\(size) av \(entry.bytes) byte)")) }
         guard try CatalogDownloader.sha256(of: file) == entry.sha256.lowercased() else {
-            throw CatalogError.invalid("Paketets kontrollsumma stämmer inte")
+            throw CatalogError.invalid(String(localized: "Paketets kontrollsumma stämmer inte"))
         }
         // Published as an lzfse Apple Archive holding the single .gspack file.
         let fm = FileManager.default
@@ -88,7 +88,7 @@ public struct StarLibrary: Sendable {
             try CatalogDownloader.extract(file, to: staging)
             guard let found = try fm.contentsOfDirectory(at: staging, includingPropertiesForKeys: nil)
                 .first(where: { $0.pathExtension == StarPack.fileExtension }) else {
-                throw CatalogError.invalid("Arkivet innehåller inget stjärnpaket")
+                throw CatalogError.invalid(String(localized: "Arkivet innehåller inget stjärnpaket"))
             }
             packFile = found
         } else {
@@ -96,7 +96,7 @@ public struct StarLibrary: Sendable {
             try fm.copyItem(at: file, to: packFile)
         }
         let info = try StarPack.info(at: packFile)
-        guard info.id == entry.id else { throw CatalogError.invalid("Fel paket i arkivet (\(info.id))") }
+        guard info.id == entry.id else { throw CatalogError.invalid(String(localized: "Fel paket i arkivet (\(info.id))")) }
         return try install(packFile, replacing: true)
     }
 

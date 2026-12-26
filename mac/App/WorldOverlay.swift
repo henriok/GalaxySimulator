@@ -210,7 +210,7 @@ struct WorldOverlay: View {
         let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
         return VStack(alignment: .trailing, spacing: 4) {
             Text("Står på \(world.currentPlanet?.name ?? "planeten")").font(.callout.bold())
-            Text("\(abs(lat).formatted(format))° \(lat >= 0 ? "N" : "S") · \(abs(lon).formatted(format))° \(lon >= 0 ? "Ö" : "V")")
+            Text("\(abs(lat).formatted(format))° \(lat >= 0 ? "N" : "S") · \(abs(lon).formatted(format))° \(lon >= 0 ? String(localized: "Ö") : String(localized: "V"))")
             Text("\(world.currentSystem?.star.name ?? "Stjärnan"): höjd \(world.sunAltitudeDeg.formatted(format))°, azimut \(world.sunAzimuthDeg.formatted(.number.precision(.fractionLength(0))))°")
             Text("Tittar mot \(compass(world.lookYaw)) · synfält \(Int(world.surfaceFieldOfView))°").foregroundStyle(.secondary)
             if world.currentSystem?.id == "sol" && world.currentPlanet?.id == "earth" {
@@ -221,6 +221,6 @@ struct WorldOverlay: View {
     }
     private func compass(_ yaw: Double) -> String {
         let degrees = (yaw * 180 / .pi).truncatingRemainder(dividingBy: 360) + 360
-        return ["norr", "nordost", "öster", "sydost", "söder", "sydväst", "väster", "nordväst"][Int((degrees + 22.5) / 45) % 8]
+        return localized(["norr", "nordost", "öster", "sydost", "söder", "sydväst", "väster", "nordväst"][Int((degrees + 22.5) / 45) % 8])
     }
 }

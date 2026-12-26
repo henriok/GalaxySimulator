@@ -20,7 +20,7 @@ struct StarLayersSection: View {
                 Toggle(isOn: Binding(get: { !model.starLibrary.hidden.contains(layer.id) },
                                      set: { model.setLayerVisible(layer.id, $0) })) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(layer.id == "base" ? "Grundkatalog (\(model.catalogLabel))" : layer.title).lineLimit(2)
+                        Text(layer.id == "base" ? String(localized: "Grundkatalog (\(model.catalogLabel))") : localized(layer.title)).lineLimit(2)
                         Text(layerDetails(layer))
                             .font(.caption).foregroundStyle(.secondary)
                     }
@@ -40,10 +40,10 @@ struct StarLayersSection: View {
         var parts: [String] = []
         if layer.id == "base" || layer.starCount > 0 {
             parts.append(layer.id == "base" || layer.newStars == layer.starCount
-                         ? "\(layer.starCount.formatted()) stjärnor"
-                         : "\(layer.starCount.formatted()) stjärnor · \(layer.newStars.formatted()) nya")
+                         ? String(localized: "\(layer.starCount.formatted()) stjärnor")
+                         : String(localized: "\(layer.starCount.formatted()) stjärnor · \(layer.newStars.formatted()) nya"))
         }
-        if layer.nebulaCount > 0 { parts.append("\(layer.nebulaCount.formatted()) nebulosor") }
+        if layer.nebulaCount > 0 { parts.append(String(localized: "\(layer.nebulaCount.formatted()) nebulosor")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -63,7 +63,7 @@ struct StarLayerMembership: View {
                 }
             }
         }
-        .task(id: "\(index)-\(model.starsGeneration)") { titles = await model.layerTitles(index) }
+        .task(id: "\(index)-\(model.starsGeneration)") { titles = await model.layerTitles(index).map { localized($0) } }
     }
 }
 
@@ -160,15 +160,15 @@ struct StarLibrarySheet: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(row.title).font(.headline)
+                    Text(localized(row.title)).font(.headline)
                     Text(details(row)).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 actions(row)
             }
-            Text(row.summary)
+            Text(localized(row.summary))
             if let description = row.description, !description.isEmpty, description != row.summary {
-                Text(description).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(localized(description)).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             if let progress = library.downloads[row.id] {
                 HStack {
@@ -182,11 +182,11 @@ struct StarLibrarySheet: View {
     }
 
     private func details(_ row: Row) -> String {
-        var parts = [row.category, row.starCount > 0 ? "\(row.starCount.formatted()) stjärnor" : nil,
-                     row.nebulaCount > 0 ? "\(row.nebulaCount.formatted()) nebulosor" : nil,
-                     "ut till \(Int(row.maxDistanceLy).formatted()) ly"].compactMap { $0 }
+        var parts = [row.category.map { localized($0) }, row.starCount > 0 ? String(localized: "\(row.starCount.formatted()) stjärnor") : nil,
+                     row.nebulaCount > 0 ? String(localized: "\(row.nebulaCount.formatted()) nebulosor") : nil,
+                     String(localized: "ut till \(Int(row.maxDistanceLy).formatted()) ly")].compactMap { $0 }
         if let remote = row.remote { parts.append(ByteCountFormatter.string(fromByteCount: remote.bytes, countStyle: .file)) }
-        if let version = row.installedVersion { parts.append("installerad v\(version)") }
+        if let version = row.installedVersion { parts.append(String(localized: "installerad v\(version)")) }
         return parts.joined(separator: " · ")
     }
 
@@ -198,7 +198,7 @@ struct StarLibrarySheet: View {
                 if let minimum = remote.minAppVersion, CatalogStore.compareVersions(minimum, library.appVersion) == .orderedDescending {
                     Text("Kräver v\(minimum)").font(.caption).foregroundStyle(.secondary)
                 } else {
-                    Button(row.installedVersion == nil ? "Hämta" : "Uppdatera") {
+                    Button(row.installedVersion == nil ? String(localized: "Hämta") : String(localized: "Uppdatera")) {
                         library.download(remote) { id in if !library.loaded.contains(id) { model.setPackLoaded(id, true) } else { Task { await model.applyStarPacks() } } }
                     }
                 }

@@ -31,10 +31,10 @@ public final class StarPack: @unchecked Sendable {
 
         init(_ values: [String: String]) throws {
             guard values["format"] == "gspack", values["format_version"] == String(StarPack.formatVersion) else {
-                throw CatalogError.invalid("Filen är inte ett stjärnpaket i version \(StarPack.formatVersion)")
+                throw CatalogError.invalid(String(localized: "Filen är inte ett stjärnpaket i version \(StarPack.formatVersion)"))
             }
             guard let id = values["id"], let title = values["title"], let count = values["star_count"].flatMap(Int.init) else {
-                throw CatalogError.invalid("Stjärnpaketet saknar id, titel eller antal")
+                throw CatalogError.invalid(String(localized: "Stjärnpaketet saknar id, titel eller antal"))
             }
             self.id = id; self.title = title; starCount = count
             summary = values["summary"] ?? ""
@@ -112,7 +112,7 @@ public final class StarPack: @unchecked Sendable {
         guard sqlite3_open_v2(uri, &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX | SQLITE_OPEN_URI, nil) == SQLITE_OK,
               let handle else {
             if let handle { sqlite3_close(handle) }
-            throw CatalogError.invalid("Stjärnpaketet kunde inte öppnas")
+            throw CatalogError.invalid(String(localized: "Stjärnpaketet kunde inte öppnas"))
         }
         self.url = url
         database = handle
@@ -170,7 +170,7 @@ public final class StarPack: @unchecked Sendable {
         var statement: OpaquePointer?
         let sql = "SELECT id, x_ly, y_ly, z_ly, distance_ly, apparent_magnitude, color_hex, distance_reliable, name, extinction_ag_mag FROM stars"
         guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK, let statement else {
-            throw CatalogError.invalid("Stjärnpaketet har fel format: \(String(cString: sqlite3_errmsg(database)))")
+            throw CatalogError.invalid(String(localized: "Stjärnpaketet har fel format: \(String(cString: sqlite3_errmsg(database)))"))
         }
         defer { sqlite3_finalize(statement) }
         var result: [Star] = []
@@ -283,7 +283,7 @@ public final class StarPack: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK, let statement else {
-            throw CatalogError.invalid("Stjärnpaketet har fel format: \(String(cString: sqlite3_errmsg(database)))")
+            throw CatalogError.invalid(String(localized: "Stjärnpaketet har fel format: \(String(cString: sqlite3_errmsg(database)))"))
         }
         defer { sqlite3_finalize(statement) }
         let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)

@@ -2,7 +2,7 @@ import PlanetCore
 import PlanetRender
 import SwiftUI
 
-/// Swedish info panel for a planet in the system and planet views.
+/// Localized info panel for a planet in the system and planet views.
 struct PlanetInfoPanel: View {
     let model: AppModel
     let system: StarSystem
@@ -50,10 +50,10 @@ struct PlanetInfoPanel: View {
                 }
                 if let note = planet.rings?.note { surveyRow("Ringar", note) }
                 Text(system.forged
-                     ? "Påhittat system: PlanetForge (PlanetKit) har skapat planeterna ur stjärnans temperatur, massa och luminositet. Samma stjärna ger alltid samma system."
+                     ? String(localized: "Påhittat system: PlanetForge (PlanetKit) har skapat planeterna ur stjärnans temperatur, massa och luminositet. Samma stjärna ger alltid samma system.")
                      : system.generated
-                     ? "Genererat system: planetdata från NASA Exoplanet Archive, utseendet härlett ur radie och temperatur."
-                     : "Ytan ritas ur en beskrivning (kontinenter, bergskedjor, biomer), inte ur en bild. Höjder är överdrivna.")
+                     ? String(localized: "Genererat system: planetdata från NASA Exoplanet Archive, utseendet härlett ur radie och temperatur.")
+                     : String(localized: "Ytan ritas ur en beskrivning (kontinenter, bergskedjor, biomer), inte ur en bild. Höjder är överdrivna."))
                     .font(.caption2).foregroundStyle(.secondary)
             }.padding(16)
         }
@@ -74,7 +74,7 @@ struct PlanetInfoPanel: View {
     private func surveyRow(_ title: String, _ note: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(localized(title)).font(.callout.bold())
-            Text(note).font(.caption).foregroundStyle(.secondary)
+            Text(localized(note)).font(.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -124,16 +124,16 @@ struct SystemInfoPanel: View {
                 Text(String(localized: "Kometer: \(system.comets.map(\.name).joined(separator: ", "))")).font(.caption).foregroundStyle(.secondary)
             }
             if !system.belts.isEmpty {
-                Text(system.belts.map { "\(beltTitle($0)) \($0.innerAU.formatted(.number.precision(.significantDigits(1...3))))–\($0.outerAU.formatted(.number.precision(.significantDigits(1...3)))) AE" }
+                Text(system.belts.map { String(localized: "\(beltTitle($0)) \($0.innerAU.formatted(.number.precision(.significantDigits(1...3))))–\($0.outerAU.formatted(.number.precision(.significantDigits(1...3)))) AE") }
                         .joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let hole = system.blackHole {
-                Text(hole.accreting ? "Svart hål i röntgendubbelstjärna" : "Vilande svart hål").font(.callout.bold())
+                Text(hole.accreting ? String(localized: "Svart hål i röntgendubbelstjärna") : String(localized: "Vilande svart hål")).font(.callout.bold())
                 Text(blackHoleSummary(hole)).font(.caption)
                 Text(hole.accreting
-                     ? "Hålet drar gas från följeslagaren till en het ackretionsskiva. Skivan är ljusare och blåare på den sida som rör sig mot dig."
-                     : "Hålet sväljer nästan ingen gas och syns bara genom att det böjer ljuset bakom sig och drar följeslagaren i bana. Gaia hittade det genom stjärnans vinglande.")
+                     ? String(localized: "Hålet drar gas från följeslagaren till en het ackretionsskiva. Skivan är ljusare och blåare på den sida som rör sig mot dig.")
+                     : String(localized: "Hålet sväljer nästan ingen gas och syns bara genom att det böjer ljuset bakom sig och drar följeslagaren i bana. Gaia hittade det genom stjärnans vinglande."))
                     .font(.caption).foregroundStyle(.secondary)
                 Text("Renderat av PlanetKit: ljusstrålar följs genom Schwarzschild-metriken, så skuggan, fotonringen och linsningen är beräknade, inte målade.")
                     .font(.caption2).foregroundStyle(.secondary)
@@ -166,7 +166,7 @@ struct SystemInfoPanel: View {
                         Spacer()
                         if model.world.showHabitableZone {
                             let h = habitability(planet, star: system.star)
-                            Text(h >= 1 ? "Livszon" : "Livszon (marginal)").font(.caption).foregroundStyle(.green)
+                            Text(h >= 1 ? String(localized: "Livszon") : String(localized: "Livszon (marginal)")).font(.caption).foregroundStyle(.green)
                         }
                         Text(planet.fab.map { "FAB \($0)" } ?? kindTitle(planet.type)).font(.caption.monospaced()).foregroundStyle(.secondary)
                     }
@@ -211,7 +211,7 @@ struct StarInfoPanel: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(system.star.name).font(.title3.bold())
                 Text([system.star.spectralClass, "\(Int(system.star.teffK.rounded())) K",
-                      "\(system.star.radiusSolar.formatted(short)) solradier"].compactMap { $0 }.joined(separator: " · "))
+                      String(localized: "\(system.star.radiusSolar.formatted(short)) solradier")].compactMap { $0 }.joined(separator: " · "))
                     .foregroundStyle(.secondary)
                 if let kind = ObjectNotes.kind(system) { Text(kind).font(.callout.bold()) }
                 if let variable = system.variability { VariableStarSection(model: model, variable: variable) }
@@ -220,7 +220,7 @@ struct StarInfoPanel: View {
                         id: \.0) { title, note in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(localized(title)).font(.callout.bold())
-                        Text(note).font(.caption).foregroundStyle(.secondary)
+                        Text(localized(note)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }.padding(16)
@@ -276,9 +276,9 @@ private struct LightCurve: View {
 
 func beltTitle(_ belt: AsteroidBelt) -> String {
     switch belt.id {
-    case "main-belt": "Asteroidbältet"
-    case "kuiper-belt": "Kuiperbältet"
-    default: belt.composition == .dusty ? "Stoftskiva" : belt.composition == .icy ? "Isbälte" : "Asteroidbälte"
+    case "main-belt": String(localized: "Asteroidbältet")
+    case "kuiper-belt": String(localized: "Kuiperbältet")
+    default: belt.composition == .dusty ? String(localized: "Stoftskiva") : belt.composition == .icy ? String(localized: "Isbälte") : String(localized: "Asteroidbälte")
     }
 }
 
@@ -292,5 +292,5 @@ func kindTitle(_ kind: Planet.Kind) -> String {
 }
 
 func biomeTitle(_ biome: String) -> String {
-    ["desert": "Öken", "forest": "Regnskog", "boreal": "Barrskog", "tundra": "Tundra", "grassland": "Gräsmark", "ice": "Is"][biome] ?? biome
+    ["desert": "Öken", "forest": "Regnskog", "boreal": "Barrskog", "tundra": "Tundra", "grassland": "Gräsmark", "ice": "Is"][biome].map { localized($0) } ?? biome
 }

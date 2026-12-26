@@ -155,7 +155,7 @@ func apparentMagnitude(absolute: Double, positionLy: SIMD3<Double>, focus: Focus
 /// "4,2 mag · synlig med blotta ögat" / "9,8 mag · inte synlig med blotta ögat".
 func visibilityDescription(_ magnitude: Double) -> String {
     let value = magnitude.formatted(.number.precision(.fractionLength(1)))
-    return magnitude <= nakedEyeLimit ? "\(value) mag · synlig med blotta ögat" : "\(value) mag · inte synlig med blotta ögat"
+    return magnitude <= nakedEyeLimit ? String(localized: "\(value) mag · synlig med blotta ögat") : String(localized: "\(value) mag · inte synlig med blotta ögat")
 }
 
 /// GPU focus for the brightness option: scene xyz, w = 1 when the focus is not the Sun.

@@ -138,9 +138,9 @@ struct CatalogUpdateSheet: View {
 
     private var current: String {
         switch source?.source {
-        case .installed: "Installerad katalog \(source?.version ?? ""): \(starCount.formatted()) stjärnor."
-        case .launchArgument: "Utvecklingskatalog: \(starCount.formatted()) stjärnor."
-        default: "Appen använder startkatalogen: \(starCount.formatted()) stjärnor inom 50 ljusår, alla stjärnor synliga för blotta ögat och de namngivna."
+        case .installed: String(localized: "Installerad katalog \(source?.version ?? ""): \(starCount.formatted()) stjärnor.")
+        case .launchArgument: String(localized: "Utvecklingskatalog: \(starCount.formatted()) stjärnor.")
+        default: String(localized: "Appen använder startkatalogen: \(starCount.formatted()) stjärnor inom 50 ljusår, alla stjärnor synliga för blotta ögat och de namngivna.")
         }
     }
 

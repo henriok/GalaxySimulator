@@ -465,6 +465,22 @@
         }
       }
     },
+    "%@ %@–%@ AE": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@–%@ AE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@–%@ AE"
+          }
+        }
+      }
+    },
     "%@ (%lld)": {
       "localizations": {
         "en": {
@@ -673,6 +689,38 @@
         }
       }
     },
+    "%@ mag · inte synlig med blotta ögat": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mag · inte synlig med blotta ögat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mag · not visible to the naked eye"
+          }
+        }
+      }
+    },
+    "%@ mag · synlig med blotta ögat": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mag · synlig med blotta ögat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mag · visible to the naked eye"
+          }
+        }
+      }
+    },
     "%@ med %@, %@. Cirka %lld K. ": {
       "localizations": {
         "sv": {
@@ -685,6 +733,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ with %@, %@. About %lld K. "
+          }
+        }
+      }
+    },
+    "%@ nebulosor": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nebulosor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nebulae"
+          }
+        }
+      }
+    },
+    "%@ solradier": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ solradier"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ solar radiation"
+          }
+        }
+      }
+    },
+    "%@ stjärnor": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ stjärnor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ stars"
+          }
+        }
+      }
+    },
+    "%@ stjärnor · %@ nya": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ stjärnor · %@ nya"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ stars · %@ new"
           }
         }
       }
@@ -749,6 +861,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · %@ ljusår"
+          }
+        }
+      }
+    },
+    "%@ × %@ ljusår": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ × %@ ljusår"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ × %@ light-years"
           }
         }
       }
@@ -833,6 +961,22 @@
         }
       }
     },
+    "%@× Jordens instrålning": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@× Jordens instrålning"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@× Earth's radiation"
+          }
+        }
+      }
+    },
     "%lld K · %@ solradier · %@ solluminositeter": {
       "localizations": {
         "sv": {
@@ -877,6 +1021,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld planeter. Klicka på en planet för information, dubbelklicka för att åka dit."
+          }
+        }
+      }
+    },
+    ") : String(localized: ": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ") : String(localized: "
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ") : String(localized: "
           }
         }
       }
@@ -1004,7 +1164,23 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": " "
+            "value": ", "
+          }
+        }
+      }
+    },
+    "0,45 % slumpurval (Gaias random_index) av alla stjärnor med användbar parallax ut till 5000 parsec. Ger spiralarmarnas och den galaktiska skivans form utan att tynga datorn – runt en miljon stjärnor.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0,45 % slumpurval (Gaias random_index) av alla stjärnor med användbar parallax ut till 5000 parsec. Ger spiralarmarnas och den galaktiska skivans form utan att tynga datorn – runt en miljon stjärnor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0,45 % random sample (Gaias random_index) of all stars with usable parallax out to 5000 parsecs. Gives spiral arms and the shape of the galactic disk without taxing the computer – around one million stars."
           }
         }
       }
@@ -1137,6 +1313,22 @@
         }
       }
     },
+    "28 Monocerotis": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "28 Monocerotis"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "28 Monocerotis"
+          }
+        }
+      }
+    },
     "5772 K · 1 solradie · 1 solluminositet": {
       "localizations": {
         "sv": {
@@ -1265,6 +1457,22 @@
         }
       }
     },
+    "Alla kartlagda stjärnor ljusare än magnitud 6.5 sett från Jorden.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla kartlagda stjärnor ljusare än magnitud 6.5 sett från Jorden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All stars mapped brighter than magnitude 6.5 as seen from Earth."
+          }
+        }
+      }
+    },
     "Alla planetsystem i NASA Exoplanet Archive vars stjärna finns i katalogen, drygt 1 100 system. Banor, radier och massor är uppmätta; utseendet härleds ur radie och temperatur.": {
       "localizations": {
         "sv": {
@@ -1361,6 +1569,22 @@
         }
       }
     },
+    "Appen använder startkatalogen: %@ stjärnor inom 50 ljusår, alla stjärnor synliga för blotta ögat och de namngivna.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appen använder startkatalogen: %@ stjärnor inom 50 ljusår, alla stjärnor synliga för blotta ögat och de namngivna."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app uses the star catalog: %@ stars within 50 light-years, all stars visible to the naked eye and the named ones."
+          }
+        }
+      }
+    },
     "Appen har en **grundkatalog** och kan dessutom läsa in **stjärnpaket** (.gspack-filer). Varje paket blir ett lager i sidopanelens avsnitt Stjärnkataloger som du kan slå av och på. En stjärna som finns i flera paket ritas en gång och syns så länge något av dem är påslaget. Panelen **Ingår i** visar vilka kataloger en stjärna kommer från.": {
       "localizations": {
         "sv": {
@@ -1372,7 +1596,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app has a **base catalog** and can also read **star packages** (.gspack files). Each package becomes a layer in the side panel's section Stjärnkataloger (Star Catalogs) that you can turn on and off. A star that appears in multiple packages is drawn once and is visible as long as any of them are active. The **Ingår i** (Included in) panel shows which catalogs a star comes from."
+            "value": "The app has a **base catalog** and can also read **star packages** (.gspack files). Each package becomes a layer in the side panel's section Star Catalogs that you can turn on and off. A star that appears in multiple packages is drawn once and is visible as long as any of them are active. The **Included in** panel shows which catalogs a star comes from."
           }
         }
       }
@@ -1405,6 +1629,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "The app comes with a small starting catalog. When you start, it checks if there's a larger catalog to download. **Search for new star catalog…** in the app menu does the same when you want."
+          }
+        }
+      }
+    },
+    "Arkivet innehåller inget stjärnpaket": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkivet innehåller inget stjärnpaket"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The archive contains no star pack."
+          }
+        }
+      }
+    },
+    "Arkopol (rymdkoloni)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkopol (rymdkoloni)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkopol (space colony)."
           }
         }
       }
@@ -1469,6 +1725,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avbryt"
+          }
+        }
+      }
+    },
+    "Avstånd %@ (ly)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avstånd %@ (ly)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance %@ (light-years)."
+          }
+        }
+      }
+    },
+    "Avstånd från %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avstånd från %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance from %@."
+          }
+        }
+      }
+    },
+    "Avstånd från Solen": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avstånd från Solen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance from the Sun"
           }
         }
       }
@@ -1601,6 +1905,22 @@
         }
       }
     },
+    "Bas": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base"
+          }
+        }
+      }
+    },
     "Beräknad utifrån typ, storlek och avstånd": {
       "localizations": {
         "en": {
@@ -1633,6 +1953,38 @@
         }
       }
     },
+    "Biblioteket har ett format som appen inte läser": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteket har ett format som appen inte läser"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The library has a format that the app cannot read"
+          }
+        }
+      }
+    },
+    "Biblioteket kunde inte hämtas (HTTP %lld)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteket kunde inte hämtas (HTTP %lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The library could not be retrieved (HTTP %lld)"
+          }
+        }
+      }
+    },
     "Biblioteket kunde inte hämtas: %@": {
       "localizations": {
         "en": {
@@ -1645,6 +1997,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Biblioteket kunde inte hämtas: %@"
+          }
+        }
+      }
+    },
+    "Biblioteket kunde inte uppdateras: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteket kunde inte uppdateras: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The library could not be updated: %@"
           }
         }
       }
@@ -1869,6 +2237,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "The Chamaeleon clouds far in the southern sky are three clouds in different stages: one is forming stars actively, one has just begun, and the third is almost not at all. Together they show how a cloud complex develops."
+          }
+        }
+      }
+    },
+    "Core world": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Core world"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Core world"
           }
         }
       }
@@ -2289,6 +2673,54 @@
         }
       }
     },
+    "Den hämtade katalogen har fel storlek (%lld av %lld byte)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den hämtade katalogen har fel storlek (%lld av %lld byte)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The downloaded catalog has the wrong size (%lld of %lld bytes)"
+          }
+        }
+      }
+    },
+    "Den hämtade katalogen är ofullständig": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den hämtade katalogen är ofullständig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The downloaded catalog is incomplete"
+          }
+        }
+      }
+    },
+    "Den hämtade katalogens kontrollsumma stämmer inte": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den hämtade katalogens kontrollsumma stämmer inte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The checksum of the downloaded catalog does not match"
+          }
+        }
+      }
+    },
     "Den här hjälpen": {
       "localizations": {
         "sv": {
@@ -2461,6 +2893,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Djup och orientering är okända och modellerade; den inre strukturen är procedurell."
+          }
+        }
+      }
+    },
+    "Dormant black hole": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dormant black hole"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dormant black hole"
+          }
+        }
+      }
+    },
+    "Dr Becky och Gaia Collaboration (2 dec 2026) tillkännagav 23 nya vilande stjärnmasse-svarta hål. Gaia BH21 vid ~650 ljusår (199 pc) är det närmaste kända – med en vit dvärg som följeslagare. Paketet märker varje synlig följeslagare (Gaia-källa) med massa, bana och typ. Kompletteras med klassiska röntgendubbelstjärnor inom samma radie (Cyg X-1, V404 Cyg, A0620−00 m.fl.). Stjärnsystem-vyn visar följeslagaren tills PlanetKit kan rita accretionsskivor och gravitationslinsering.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dr Becky och Gaia Collaboration (2 dec 2026) tillkännagav 23 nya vilande stjärnmasse-svarta hål. Gaia BH21 vid ~650 ljusår (199 pc) är det närmaste kända – med en vit dvärg som följeslagare. Paketet märker varje synlig följeslagare (Gaia-källa) med massa, bana och typ. Kompletteras med klassiska röntgendubbelstjärnor inom samma radie (Cyg X-1, V404 Cyg, A0620−00 m.fl.). Stjärnsystem-vyn visar följeslagaren tills PlanetKit kan rita accretionsskivor och gravitationslinsering."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dr Becky and Gaia Collaboration (2 Dec 2026) announced 23 new dormant stellar-mass black holes. Gaia BH21 at ~650 light-years (~199 pc) is the nearest known – with a white dwarf companion. The package marks each visible companion (Gaia source) with mass, orbit, and type. Complements with classical X-ray binaries within the same radius (Cyg X-1, V404 Cyg, A0620−00, etc.). The star system view shows the companion until PlanetKit can draw accretion disks and gravitational lensing."
           }
         }
       }
@@ -2705,6 +3169,22 @@
         }
       }
     },
+    "ESA Gaia DR4": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESA Gaia DR4"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESA Gaia DR4"
+          }
+        }
+      }
+    },
     "Egna kataloger skapas med verktyget galaxy-pack (tools/galaxy-pack i källkoden), från Gaia DR4 eller från egna, påhittade stjärnor. Öppna den färdiga .gspack-filen här eller dubbelklicka på den i Finder.": {
       "localizations": {
         "en": {
@@ -2717,6 +3197,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Egna kataloger skapas med verktyget galaxy-pack (tools/galaxy-pack i källkoden), från Gaia DR4 eller från egna, påhittade stjärnor. Öppna den färdiga .gspack-filen här eller dubbelklicka på den i Finder."
+          }
+        }
+      }
+    },
+    "Egna paket": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egna paket"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My packages"
           }
         }
       }
@@ -2749,6 +3245,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "The equator rotates faster than the poles (%lld %% slower at the pole), so the spots drift apart over time."
+          }
+        }
+      }
+    },
+    "Emissions- och reflexionsnebulosor, mörka moln, planetariska nebulosor och supernovarester med uppmätta avstånd (Gaia, maserparallaxer, spektrofotometri) inom 4 500 ljusår (1,4 kpc). Samma nebulosor som tidigare följde med appen. Innehåll: 31 emissionsnebulosor, 12 reflexionsnebulosor, 20 mörka moln, 138 planetariska nebulosor, 25 supernovarester.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emissions- och reflexionsnebulosor, mörka moln, planetariska nebulosor och supernovarester med uppmätta avstånd (Gaia, maserparallaxer, spektrofotometri) inom 4 500 ljusår (1,4 kpc). Samma nebulosor som tidigare följde med appen. Innehåll: 31 emissionsnebulosor, 12 reflexionsnebulosor, 20 mörka moln, 138 planetariska nebulosor, 25 supernovarester."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emission and reflection nebulae, dark clouds, planetary nebulae, and supernova remnants with measured distances (Gaia, maser parallaxes, spectroscopy) within 4,500 light-years (1.4 kpc). The same nebulae as previously included with the app. Content: 31 emission nebulae, 12 reflection nebulae, 20 dark clouds, 138 planetary nebulae, 25 supernova remnants."
           }
         }
       }
@@ -2877,6 +3389,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "An emission nebula in the Chariot where the wind and radiation from the cluster NGC 6193 sculpt dark clouds into formations that are usually likened to two fighting dragons. The stars in the cluster are only a few million years old."
+          }
+        }
+      }
+    },
+    "En fullständig volymräkning av Solens närmaste grannskap: röda dvärgar, vita dvärgar, bruna dvärgar i gränslandet och de få ljusstarka grannarna. Bara källor med pålitlig astrometri.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En fullständig volymräkning av Solens närmaste grannskap: röda dvärgar, vita dvärgar, bruna dvärgar i gränslandet och de få ljusstarka grannarna. Bara källor med pålitlig astrometri."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A complete volume count of the Sun's nearest neighborhood: red dwarfs, white dwarfs, brown dwarfs in the transition region, and the few bright neighbors. Only sources with reliable astrometry."
           }
         }
       }
@@ -3409,6 +3937,38 @@
         }
       }
     },
+    "Ett representativt, kraftigt glesat urval av alla stjärnor ut till 5 kpc.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett representativt, kraftigt glesat urval av alla stjärnor ut till 5 kpc."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A representative, heavily sparse sample of all stars out to 5 kpc."
+          }
+        }
+      }
+    },
+    "Ett slumpurval av M-dvärgar – Vintergatans vanligaste stjärnor.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett slumpurval av M-dvärgar – Vintergatans vanligaste stjärnor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A random sample of M-dwarfs – the most common stars in the Milky Way."
+          }
+        }
+      }
+    },
     "Ett stjärnbildningsområde i Enhörningen med Julgranshopen, Konnebulosan och Rävpälsnebulosan. Konen är en mörk pelare av gas och stoft som hettas upp och eroderas av strålningen från den ljusa stjärnan S Monocerotis.": {
       "localizations": {
         "sv": {
@@ -3469,6 +4029,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "A large dark area in Cygnus near Deneb where dust obscures the light of the Milky Way. It is part of the same band of clouds that forms the rift through the Milky Way."
+          }
+        }
+      }
+    },
+    "Exotiska objekt": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exotiska objekt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exotic objects"
           }
         }
       }
@@ -3585,6 +4161,22 @@
         }
       }
     },
+    "Fel paket i arkivet (%@)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fel paket i arkivet (%@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incorrect package in archive (%@)"
+          }
+        }
+      }
+    },
     "Fem nivåer": {
       "localizations": {
         "sv": {
@@ -3597,6 +4189,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Five levels"
+          }
+        }
+      }
+    },
+    "Filen är inte ett stjärnpaket i version %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filen är inte ett stjärnpaket i version %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File is not a star package in version %lld"
           }
         }
       }
@@ -3921,6 +4529,22 @@
         }
       }
     },
+    "Gaia DR4:s 26 vilande svarta hål och närliggande röntgendubbelstjärnor – annoterade följeslagare.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaia DR4:s 26 vilande svarta hål och närliggande röntgendubbelstjärnor – annoterade följeslagare."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaia DR4:s 26 dormant black holes and nearby X-ray binaries – annotated companions."
+          }
+        }
+      }
+    },
     "Galax › Solsystemet › Jorden › Ytan": {
       "localizations": {
         "sv": {
@@ -4029,6 +4653,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Galaxy Simulator-hjälp"
+          }
+        }
+      }
+    },
+    "Galaxy Simulator/Packs/koinon": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galaxy Simulator/Packs/koinon"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galaxy Simulator/Packs/koinon"
           }
         }
       }
@@ -4177,6 +4817,38 @@
         }
       }
     },
+    "Grundkatalog (%@)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grundkatalog (%@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basic catalog (%@)"
+          }
+        }
+      }
+    },
+    "Grundpaketets nebulosor plus allt med kända avstånd ut till 5 kpc: HII-regioner från WISE-katalogen (Anderson et al. 2014), Sharpless-regioner (Foster & Brunt 2015), supernovarester (Ranasinghe & Leahy 2022) och planetariska nebulosor med Gaia-avstånd. Avstånden bortom några tusen ljusår är ofta kinematiska och osäkrare (10–35 %). Kan laddas in tillsammans med grundpaketet. Innehåll: 277 emissionsnebulosor, 12 reflexionsnebulosor, 21 mörka moln, 405 planetariska nebulosor, 110 supernovarester.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grundpaketets nebulosor plus allt med kända avstånd ut till 5 kpc: HII-regioner från WISE-katalogen (Anderson et al. 2014), Sharpless-regioner (Foster & Brunt 2015), supernovarester (Ranasinghe & Leahy 2022) och planetariska nebulosor med Gaia-avstånd. Avstånden bortom några tusen ljusår är ofta kinematiska och osäkrare (10–35 %). Kan laddas in tillsammans med grundpaketet. Innehåll: 277 emissionsnebulosor, 12 reflexionsnebulosor, 21 mörka moln, 405 planetariska nebulosor, 110 supernovarester."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basic package's nebulae plus everything with known distances up to 5 kpc: HII regions from the WISE catalog (Anderson et al. 2014), Sharpless regions (Foster & Brunt 2015), supernova remnants (Ranasinghe & Leahy 2022) and planetary nebulae with Gaia distances. Distances beyond a few thousand light-years are often kinematic and uncertain (10–35 %). Can be downloaded with the basic package. Contents: 277 emission nebulae, 12 reflection nebulae, 21 dark clouds, 405 planetary nebulae, 110 supernova remnants."
+          }
+        }
+      }
+    },
     "Gräsmark": {
       "localizations": {
         "sv": {
@@ -4273,6 +4945,38 @@
         }
       }
     },
+    "HYG Database by David Nash (astronexus), combining the Hipparcos, Yale Bright Star and Gliese catalogues; CC BY-SA 4.0.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HYG Database by David Nash (astronexus), combining the Hipparcos, Yale Bright Star and Gliese catalogues; CC BY-SA 4.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HYG Database by David Nash (astronexus), combining the Hipparcos, Yale Bright Star and Gliese catalogues; CC BY-SA 4.0."
+          }
+        }
+      }
+    },
+    "HYG Database v4.1": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HYG Database v4.1"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HYG Database v4.1"
+          }
+        }
+      }
+    },
     "Halvregelbunden variabel": {
       "localizations": {
         "sv": {
@@ -4365,6 +5069,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Home world"
+          }
+        }
+      }
+    },
+    "Hemvärld · Solborna": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hemvärld · Solborna"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hemvärld · Solborna"
           }
         }
       }
@@ -4593,6 +5313,22 @@
         }
       }
     },
+    "Högst %lld paket kan vara inladdade samtidigt.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Högst %lld paket kan vara inladdade samtidigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highest %lld package can be loaded simultaneously."
+          }
+        }
+      }
+    },
     "I **Stjärnbiblioteket** hämtar och uppdaterar du paket. Där finns bland annat solgrannskapet inom 100 parsec, alla stjärnor som syns för blotta ögat, röda och vita dvärgar, ljusstarka jättar, Vintergatan ut till 5 000 parsec, nebulosor och svarta hål. Med **Inladdad** väljer du vilka paket som läses in, och i menyn ⋯ kan du ta bort ett paket eller visa det i Finder.": {
       "localizations": {
         "sv": {
@@ -4604,7 +5340,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In **Stjärnbiblioteket** you fetch and update packages. There are, among other things, the solar neighborhood within 100 parsecs, all stars visible to the naked eye, red and white dwarfs, bright giants, the Milky Way out to 5,000 parsecs, nebulae, and black holes. With **Loaded** you select which packages are loaded, and in the menu ⋯ you can remove a package or view it in Finder."
+            "value": "In **Star Library** you fetch and update packages. There are, among other things, the solar neighborhood within 100 parsecs, all stars visible to the naked eye, red and white dwarfs, bright giants, the Milky Way out to 5,000 parsecs, nebulae, and black holes. With **Loaded** you select which packages are loaded, and in the menu ⋯ you can remove a package or view it in Finder."
           }
         }
       }
@@ -4636,7 +5372,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In the optimistic margin of the star-forming region"
+            "value": "within the optimistic marginal of the habitable zone"
           }
         }
       }
@@ -4669,6 +5405,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "In the views"
+          }
+        }
+      }
+    },
+    "I-planet (mogen koloni)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-planet (mogen koloni)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-planet (mature colony)"
+          }
+        }
+      }
+    },
+    "I-planet (mogen koloni) · Kyrosin": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-planet (mogen koloni) · Kyrosin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-planet (mature colony) · Kyrosin"
           }
         }
       }
@@ -4892,7 +5660,23 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Within the conservative life zone"
+            "value": "within the conservative habitable zone"
+          }
+        }
+      }
+    },
+    "Installerad katalog %@: %@ stjärnor.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installerad katalog %@: %@ stjärnor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed catalog %@: %@ stars."
           }
         }
       }
@@ -5121,6 +5905,22 @@
         }
       }
     },
+    "Jämn täthet": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jämn täthet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even density"
+          }
+        }
+      }
+    },
     "Jämn täthet (extra gles kärna)": {
       "localizations": {
         "en": {
@@ -5165,6 +5965,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Equilibrium temperature is the temperature the planet receives from starlight without greenhouse effect. A brown dwarf or young gas giant can be much warmer than that due to its own internal heat."
+          }
+        }
+      }
+    },
+    "Jättar och superjättar (M_G0 < −1) som ritar ut spiralarmarna.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jättar och superjättar (M_G0 < −1) som ritar ut spiralarmarna."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giant and supergiant stars (M_G0 < −1) that trace the spiral arms."
           }
         }
       }
@@ -5217,6 +6033,70 @@
         }
       }
     },
+    "Katalogen %@ har ett format som appen inte läser": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katalogen %@ har ett format som appen inte läser"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catalog %@ has a format that the app cannot read."
+          }
+        }
+      }
+    },
+    "Katalogen %@ har ett äldre format än appen läser.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katalogen %@ har ett äldre format än appen läser."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catalog %@ has an older format than the app can read."
+          }
+        }
+      }
+    },
+    "Katalogen %@ kräver Galaxy Simulator %@ eller senare.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katalogen %@ kräver Galaxy Simulator %@ eller senare."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catalog %@ requires Galaxy Simulator %@ or later."
+          }
+        }
+      }
+    },
+    "Katalogen %@ kräver en nyare version av appen.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katalogen %@ kräver en nyare version av appen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The catalog %@ requires a newer version of the app."
+          }
+        }
+      }
+    },
     "Katalogen %@ är installerad. Starta om appen för att använda den.": {
       "localizations": {
         "en": {
@@ -5229,6 +6109,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Katalogen %@ är installerad. Starta om appen för att använda den."
+          }
+        }
+      }
+    },
+    "Katalogen kunde inte hämtas (HTTP %lld)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katalogen kunde inte hämtas (HTTP %lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The catalog could not be retrieved (HTTP %lld)"
           }
         }
       }
@@ -5277,6 +6173,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "The catalog is already sparse: all stars within 30 light-years and then only the brighter ones. Here you can filter even more near the Sun. Named stars, stars visible to the naked eye, and stars with known planets are always retained."
+          }
+        }
+      }
+    },
+    "Katalogmanifestet kunde inte hämtas (HTTP %lld)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katalogmanifestet kunde inte hämtas (HTTP %lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The catalog manifest could not be retrieved (HTTP %lld)"
           }
         }
       }
@@ -5825,6 +6737,22 @@
         }
       }
     },
+    "Kända exoplaneter (pscomppars)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kända exoplaneter (pscomppars)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Known exoplanets (pscomppars)"
+          }
+        }
+      }
+    },
     "Kända exoplanetsystem": {
       "localizations": {
         "sv": {
@@ -5841,6 +6769,22 @@
         }
       }
     },
+    "Kända nebulosor inom 4 500 ljusår från Solen: Orion, Helix, Vela, Kolsäcken med flera.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kända nebulosor inom 4 500 ljusår från Solen: Orion, Helix, Vela, Kolsäcken med flera."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Known nebulae within 4,500 light-years from the Sun: Orion, Helix, Vela, The Coal Sack and more."
+          }
+        }
+      }
+    },
     "Kända planeter saknas i appen": {
       "localizations": {
         "sv": {
@@ -5853,6 +6797,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Known planets are missing from the app"
+          }
+        }
+      }
+    },
+    "Kärnvärld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kärnvärld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Core world"
           }
         }
       }
@@ -5996,7 +6956,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Habitability zone"
+            "value": "habitable zone"
           }
         }
       }
@@ -6012,7 +6972,23 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Habitability zone (marginal)"
+            "value": "habitable zone (marginal)"
+          }
+        }
+      }
+    },
+    "Ljusa Hipparcos-stjärnor i stjärnpaketet ”Synligt för blotta ögat”": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ljusa Hipparcos-stjärnor i stjärnpaketet ”Synligt för blotta ögat”"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bright Hipparcos stars in the star pack \"Visible to the naked eye\""
           }
         }
       }
@@ -6061,6 +7037,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bright blue variable"
+          }
+        }
+      }
+    },
+    "Ljusstarka jättar ut till 5000 pc": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ljusstarka jättar ut till 5000 pc"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bright giants out to 5000 pc"
+          }
+        }
+      }
+    },
+    "Lokal katalogmapp": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokal katalogmapp"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local catalog folder"
           }
         }
       }
@@ -6157,6 +7165,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "M 2-"
+          }
+        }
+      }
+    },
+    "M-dvärgar på huvudserien (BP–RP ≥ 1,8, M_G ≥ 8,5) inom 1000 parsec, ett slumpmässigt urval på 2,8 % för att hålla paketet runt en halv miljon stjärnor.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M-dvärgar på huvudserien (BP–RP ≥ 1,8, M_G ≥ 8,5) inom 1000 parsec, ett slumpmässigt urval på 2,8 % för att hålla paketet runt en halv miljon stjärnor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M-dwarfs on the main sequence (BP–RP ≥ 1.8, M_G ≥ 8.5) within 1000 parsecs, a random sample of 2.8% to keep the pack around half a million stars."
           }
         }
       }
@@ -6385,6 +7409,22 @@
         }
       }
     },
+    "Medföljande startkatalog": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medföljande startkatalog"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Included starting catalog"
+          }
+        }
+      }
+    },
     "Mer": {
       "localizations": {
         "sv": {
@@ -6605,6 +7645,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dark nebulae"
+          }
+        }
+      }
+    },
+    "NASA Exoplanet Archive": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NASA Exoplanet Archive"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NASA Exoplanet Archive"
           }
         }
       }
@@ -7137,6 +8193,22 @@
         }
       }
     },
+    "Namn, identifierare och kompletterande stjärnor": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namn, identifierare och kompletterande stjärnor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name, identifier and companion stars"
+          }
+        }
+      }
+    },
     "Namnet kommer från Rodgers, Campbell och Whiteoaks katalog (1960) över nebulosor på södra himlen.": {
       "localizations": {
         "sv": {
@@ -7185,6 +8257,22 @@
         }
       }
     },
+    "Natthimlen som den ser ut från en mörk plats på Jorden: varje katalogiserad stjärna ner till magnitud 6.5, lite under gränsen för blotta ögat. Gaia DR4 och granskade SIMBAD-data från grundkatalogen, kompletterade med Hipparcos-stjärnor (HYG v4.1) som är för ljusa för Gaia.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natthimlen som den ser ut från en mörk plats på Jorden: varje katalogiserad stjärna ner till magnitud 6.5, lite under gränsen för blotta ögat. Gaia DR4 och granskade SIMBAD-data från grundkatalogen, kompletterade med Hipparcos-stjärnor (HYG v4.1) som är för ljusa för Gaia."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The night sky as seen from a dark place on Earth: every cataloged star down to magnitude 6.5, just below the limit for the naked eye. Gaia DR4 and reviewed SIMBAD data from the basic catalog, supplemented with Hipparcos stars (HYG v4.1) that are too bright for Gaia."
+          }
+        }
+      }
+    },
     "Nebulosa: %@": {
       "localizations": {
         "sv": {
@@ -7213,6 +8301,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nebulae"
+          }
+        }
+      }
+    },
+    "Nebulosor ut till 5 kpc": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nebulosor ut till 5 kpc"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nebulae up to 5 kpc"
           }
         }
       }
@@ -7249,6 +8353,22 @@
         }
       }
     },
+    "Nebulosor: avstånd och storlekar": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nebulosor: avstånd och storlekar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nebulae: distance and sizes"
+          }
+        }
+      }
+    },
     "Nebulosorna syns också på himlen i system-, planet- och ytvyerna (**Visa nebulosor**), sedda därifrån. Klicka på en för att se vad det är och hur stor den ser ut.": {
       "localizations": {
         "sv": {
@@ -7261,6 +8381,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nebulae are also visible in the sky in system, planet, and surface views (**Show Nebulae**), viewed from there. Click on one to see what it is and how big it looks."
+          }
+        }
+      }
+    },
+    "Nedladdad katalog": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedladdad katalog"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded catalog"
           }
         }
       }
@@ -7341,6 +8477,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nearest home world"
+          }
+        }
+      }
+    },
+    "Närområdet": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Närområdet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nearby area"
           }
         }
       }
@@ -7581,6 +8733,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pa 30 is the remnant after the supernova seen by Chinese and Japanese astronomers in 1181. In the center is an unusually hot star, a merger of two white dwarfs, with jets of gas that look like fireworks."
+          }
+        }
+      }
+    },
+    "Paketet har fel storlek (%lld av %lld byte)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paketet har fel storlek (%lld av %lld byte)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The package is the wrong size (%lld of %lld bytes)"
+          }
+        }
+      }
+    },
+    "Paketet kunde inte hämtas (HTTP %lld)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paketet kunde inte hämtas (HTTP %lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The package could not be retrieved (HTTP %lld)"
+          }
+        }
+      }
+    },
+    "Paketets kontrollsumma stämmer inte": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paketets kontrollsumma stämmer inte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The package's checksum does not match"
           }
         }
       }
@@ -7905,6 +9105,22 @@
         }
       }
     },
+    "Positioner, parallaxer, fotometri och astrofysiska parametrar": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positioner, parallaxer, fotometri och astrofysiska parametrar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positions, parallaxes, photometry, and astrophysical parameters"
+          }
+        }
+      }
+    },
     "Programkoden är licensierad under MIT-licensen. Den härledda stjärnkatalogen (stjärnor, metadata, nebulosor och planeter) är licensierad under CC BY-SA 4.0, © 2026 Henrik Wannheden, med källornas villkor nedan. Den som sprider eller bearbetar katalogen ska behålla tillskrivningarna och använda samma licens.": {
       "localizations": {
         "sv": {
@@ -7981,6 +9197,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pulsar: a rotating neutron star whose two beams sweep over us like a lighthouse."
+          }
+        }
+      }
+    },
+    "Pulsarer, Wolf–Rayet-stjärnor, unga stjärnor med skivor och nebulosornas centralstjärnor.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulsarer, Wolf–Rayet-stjärnor, unga stjärnor med skivor och nebulosornas centralstjärnor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulsars, Wolf–Rayet stars, young stars with disks, and central stars of nebulae"
           }
         }
       }
@@ -8593,6 +9825,54 @@
         }
       }
     },
+    "Röda dvärgar inom 1000 pc": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Röda dvärgar inom 1000 pc"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red dwarfs within 1000 pc"
+          }
+        }
+      }
+    },
+    "Röntgenaktivt svart hål": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Röntgenaktivt svart hål"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "X-ray active black hole"
+          }
+        }
+      }
+    },
+    "SIMBAD (CDS, Strasbourg)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIMBAD (CDS, Strasbourg)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIMBAD (CDS, Strasbourg)"
+          }
+        }
+      }
+    },
     "SNR G": {
       "localizations": {
         "sv": {
@@ -8753,6 +10033,38 @@
         }
       }
     },
+    "Skenbar magnitud härifrån": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skenbar magnitud härifrån"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparent magnitude from here"
+          }
+        }
+      }
+    },
+    "Skenbar storlek härifrån": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skenbar storlek härifrån"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparent size from here"
+          }
+        }
+      }
+    },
     "Skift-dra / högerdra": {
       "localizations": {
         "sv": {
@@ -8849,6 +10161,22 @@
         }
       }
     },
+    "Solgrannskapet – allt inom 100 pc": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solgrannskapet – allt inom 100 pc"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solar neighborhood – everything within 100 pc"
+          }
+        }
+      }
+    },
     "Solsystemet har asteroidbältet och Kuiperbältet. Ett antal andra stjärnor har uppmätta stoftskivor, till exempel Epsilon Eridani, Fomalhaut, Vega och Beta Pictoris. **Visa bälten och stoftskivor** slår av och på dem.": {
       "localizations": {
         "sv": {
@@ -8909,6 +10237,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "The spiral nebula (Simeis 147) is one of the largest supernova remnants in the sky, three degrees wide, full of fine threads of gas. The explosion occurred about 40,000 years ago and left the pulsar PSR J0538+2817."
+          }
+        }
+      }
+    },
+    "Spektralklass %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spektralklass %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spectral class %@"
           }
         }
       }
@@ -9009,6 +10353,22 @@
         }
       }
     },
+    "Stjärna": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärna"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star"
+          }
+        }
+      }
+    },
     "Stjärnan": {
       "localizations": {
         "sv": {
@@ -9100,7 +10460,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Star catalog"
+            "value": "star library"
           }
         }
       }
@@ -9265,6 +10625,22 @@
         }
       }
     },
+    "Stjärnor med extinktionskorrigerad absolut magnitud ljusare än −1 ut till 5000 parsec, 60 % slumpurval. Unga, ljusstarka stjärnor samlas i spiralarmarna och gör dem synliga.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnor med extinktionskorrigerad absolut magnitud ljusare än −1 ut till 5000 parsec, 60 % slumpurval. Unga, ljusstarka stjärnor samlas i spiralarmarna och gör dem synliga."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stars with extinction-corrected absolute magnitude brighter than −1 out to 5000 parsecs, 60 % random sample. Young, bright stars gather in the spiral arms and make them visible."
+          }
+        }
+      }
+    },
     "Stjärnor med namn. Statusrutan nere till vänster visar antal stjärnor, nebulosor och bildfrekvens.": {
       "localizations": {
         "sv": {
@@ -9277,6 +10653,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stars with names. The status bar at the bottom left shows the number of stars, nebulae, and image frequency."
+          }
+        }
+      }
+    },
+    "Stjärnor som PlanetKit ritar i närbild men som saknas i Gaia-urvalen: neutronstjärnor, massiva stjärnor med vindar, unga stjärnor med protoplanetära skivor, en kontaktdubbelstjärna och centralstjärnorna i kända planetariska nebulosor och supernovarester. Positioner och avstånd från SIMBAD och litteraturen.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnor som PlanetKit ritar i närbild men som saknas i Gaia-urvalen: neutronstjärnor, massiva stjärnor med vindar, unga stjärnor med protoplanetära skivor, en kontaktdubbelstjärna och centralstjärnorna i kända planetariska nebulosor och supernovarester. Positioner och avstånd från SIMBAD och litteraturen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stars that PlanetKit draws in close-up but are missing from Gaia samples: neutron stars, massive stars with winds, young stars with protoplanetary disks, a contact binary star, and the central stars of known planetary nebulae and supernova remnants. Positions and distances from SIMBAD and the literature."
           }
         }
       }
@@ -9329,6 +10721,22 @@
         }
       }
     },
+    "Stjärnpaketen kunde inte laddas: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnpaketen kunde inte laddas: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star packages could not be loaded: %@"
+          }
+        }
+      }
+    },
     "Stjärnpaketet **Svarta hål inom 5 kpc** innehåller Gaias vilande svarta hål och ett antal klassiska röntgendubbelstjärnor. Varje system visas med den synliga följeslagaren, eftersom det svarta hålet självt inte sänder ut något ljus. Öppna systemet så ritas hålet bredvid följeslagaren.": {
       "localizations": {
         "sv": {
@@ -9345,6 +10753,54 @@
         }
       }
     },
+    "Stjärnpaketet har fel format: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnpaketet har fel format: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star package has incorrect format: %@"
+          }
+        }
+      }
+    },
+    "Stjärnpaketet kunde inte öppnas": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnpaketet kunde inte öppnas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star package could not be opened"
+          }
+        }
+      }
+    },
+    "Stjärnpaketet saknar id, titel eller antal": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnpaketet saknar id, titel eller antal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Package lacks ID, title, or number of objects"
+          }
+        }
+      }
+    },
     "Stjärnsystemet": {
       "localizations": {
         "sv": {
@@ -9357,6 +10813,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Star system"
+          }
+        }
+      }
+    },
+    "Stjärntyper": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärntyper"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star types"
           }
         }
       }
@@ -9389,6 +10861,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dust that reflects light from nearby stars and therefore glows blue, for example around the Pleiades."
+          }
+        }
+      }
+    },
+    "Stoftskiva": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoftskiva"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dust disk"
           }
         }
       }
@@ -9681,6 +11169,22 @@
         }
       }
     },
+    "Svarta hål inom 5 kpc": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svarta hål inom 5 kpc"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black holes within 5 kpc"
+          }
+        }
+      }
+    },
     "Synlig från": {
       "localizations": {
         "sv": {
@@ -9709,6 +11213,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visibility %@"
+          }
+        }
+      }
+    },
+    "Synligt för blotta ögat – ner till magnitud 6.5": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synligt för blotta ögat – ner till magnitud 6.5"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visible to the naked eye – down to magnitude 6.5"
           }
         }
       }
@@ -9949,6 +11469,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planet with land and sea"
+          }
+        }
+      }
+    },
+    "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program."
+          }
+        }
+      }
+    },
+    "This research has made use of the SIMBAD database, operated at CDS, Strasbourg, France.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This research has made use of the SIMBAD database, operated at CDS, Strasbourg, France."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This research has made use of the SIMBAD database, operated at CDS, Strasbourg, France."
+          }
+        }
+      }
+    },
+    "This work has made use of data from the European Space Agency (ESA) mission Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing and Analysis Consortium (DPAC, https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the Gaia Multilateral Agreement. Gaia data are available under CC BY-SA 3.0 IGO.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This work has made use of data from the European Space Agency (ESA) mission Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing and Analysis Consortium (DPAC, https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the Gaia Multilateral Agreement. Gaia data are available under CC BY-SA 3.0 IGO."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This work has made use of data from the European Space Agency (ESA) mission Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing and Analysis Consortium (DPAC, https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the Gaia Multilateral Agreement. Gaia data are available under CC BY-SA 3.0 IGO."
           }
         }
       }
@@ -10225,6 +11793,22 @@
         }
       }
     },
+    "U-koloni (utvinning)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U-koloni (utvinning)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U-koloni (utvinning)"
+          }
+        }
+      }
+    },
     "Ung stjärna med protoplanetär skiva": {
       "localizations": {
         "sv": {
@@ -10337,6 +11921,38 @@
         }
       }
     },
+    "Utbrända stjärnkärnor: blå, svaga och långt under huvudserien.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utbrända stjärnkärnor: blå, svaga och långt under huvudserien."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burned star cores: blue, faint, and long below the main sequence."
+          }
+        }
+      }
+    },
+    "Utpost": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utpost"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outpost"
+          }
+        }
+      }
+    },
     "Utvecklingsbyggen uppdateras inte automatiskt.": {
       "localizations": {
         "sv": {
@@ -10353,6 +11969,22 @@
         }
       }
     },
+    "Utvecklingskatalog: %@ stjärnor.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utvecklingskatalog: %@ stjärnor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Development catalog: %@ stars."
+          }
+        }
+      }
+    },
     "Utökad sökning (även avslagna paket)": {
       "localizations": {
         "sv": {
@@ -10365,6 +11997,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Expanded search (including rejected packages)"
+          }
+        }
+      }
+    },
+    "V": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V"
           }
         }
       }
@@ -10449,6 +12097,22 @@
         }
       }
     },
+    "Varje stjärna Gaia DR4 mätt inom 100 parsec (326 ljusår) från Solen.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varje stjärna Gaia DR4 mätt inom 100 parsec (326 ljusår) från Solen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every star measured by Gaia DR4 within 100 parsecs (326 light-years) from the Sun."
+          }
+        }
+      }
+    },
     "Varm isjätte": {
       "localizations": {
         "sv": {
@@ -10509,6 +12173,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sleeping black hole"
+          }
+        }
+      }
+    },
+    "Vintergatan": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vintergatan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milky Way"
+          }
+        }
+      }
+    },
+    "Vintergatan ut till 5000 pc": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vintergatan ut till 5000 pc"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milky Way out to 5000 pc"
           }
         }
       }
@@ -10817,6 +12513,54 @@
         }
       }
     },
+    "Vita dvärgar inom 500 pc": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vita dvärgar inom 500 pc"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White dwarfs within 500 pc"
+          }
+        }
+      }
+    },
+    "Vita dvärgar valda i Gaias HR-diagram (BP–RP < 0,8 och M_G > 10 + 2,5·(BP–RP)) med parallax över 2 mas och god mätprecision. Visar hur stjärnorna slutar sina liv.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vita dvärgar valda i Gaias HR-diagram (BP–RP < 0,8 och M_G > 10 + 2,5·(BP–RP)) med parallax över 2 mas och god mätprecision. Visar hur stjärnorna slutar sina liv."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White dwarfs selected in Gaia's HR diagram (BP–RP < 0.8 and M_G > 10 + 2.5·(BP–RP)) with parallax over 2 mas and good measurement precision. Shows how stars end their lives."
+          }
+        }
+      }
+    },
+    "VizieR (CDS) – nebulosakataloger": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VizieR (CDS) – nebulosakataloger"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VizieR (CDS) – nebula catalogs"
+          }
+        }
+      }
+    },
     "Vrid planeten (långsammare nära ytan)": {
       "localizations": {
         "sv": {
@@ -10909,6 +12653,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Worlds"
+          }
+        }
+      }
+    },
+    "Världsstjärna": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Världsstjärna"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "World Star"
           }
         }
       }
@@ -11041,6 +12801,22 @@
         }
       }
     },
+    "X-ray black hole": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "X-ray black hole"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "X-ray black hole"
+          }
+        }
+      }
+    },
     "Ytan ritas ur en beskrivning (kontinenter, bergskedjor, biomer), inte ur en bild. Höjder är överdrivna.": {
       "localizations": {
         "sv": {
@@ -11149,6 +12925,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zoom; zoom out beyond the boundary to go back to the galaxy"
+          }
+        }
+      }
+    },
+    "Zucker et al. 2020 (molnavstånd), González-Santamaría et al. 2021 och Chornay & Walton 2021 (planetariska nebulosor), Ranasinghe & Leahy 2022 och Green 2019 (supernovarester), Foster & Brunt 2015 och Sharpless 1959 (HII-regioner), samt maserparallaxer (VLBA/VERA) och Gaia-hopavstånd (Kuhn et al. 2019/2021). This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zucker et al. 2020 (molnavstånd), González-Santamaría et al. 2021 och Chornay & Walton 2021 (planetariska nebulosor), Ranasinghe & Leahy 2022 och Green 2019 (supernovarester), Foster & Brunt 2015 och Sharpless 1959 (HII-regioner), samt maserparallaxer (VLBA/VERA) och Gaia-hopavstånd (Kuhn et al. 2019/2021). This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zucker et al. 2020 (cloud distances), González-Santamaría et al. 2021 and Chornay & Walton 2021 (planetary nebulae), Ranasinghe & Leahy 2022 and Green 2019 (supernova remnants), Foster & Brunt 2015 and Sharpless 1959 (HII regions), as well as maser parallaxes (VLBA/VERA) and Gaia cluster distances (Kuhn et al. 2019/2021). This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France."
           }
         }
       }
@@ -11265,6 +13057,38 @@
         }
       }
     },
+    "installerad v%@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "installerad v%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "installed v%@"
+          }
+        }
+      }
+    },
+    "katalog %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "katalog %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "catalog %@"
+          }
+        }
+      }
+    },
     "kollapsad biosfär med spår av tidigare komplext liv": {
       "localizations": {
         "sv": {
@@ -11297,6 +13121,22 @@
         }
       }
     },
+    "nordost": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nordost"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "northeast"
+          }
+        }
+      }
+    },
     "nordväst": {
       "localizations": {
         "sv": {
@@ -11309,6 +13149,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "northwest"
+          }
+        }
+      }
+    },
+    "norr": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "norr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "north"
           }
         }
       }
@@ -11361,6 +13217,22 @@
         }
       }
     },
+    "privat katalog": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "privat katalog"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "private catalog"
+          }
+        }
+      }
+    },
     "standardbiosfär med jordlik mångfald": {
       "localizations": {
         "sv": {
@@ -11373,6 +13245,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "standard biosphere with Earth-like biodiversity"
+          }
+        }
+      }
+    },
+    "startkatalog": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "startkatalog"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "starter catalog"
           }
         }
       }
@@ -11393,6 +13281,22 @@
         }
       }
     },
+    "sydost": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sydost"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "southeast"
+          }
+        }
+      }
+    },
     "sydväst": {
       "localizations": {
         "sv": {
@@ -11405,6 +13309,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "southwest"
+          }
+        }
+      }
+    },
+    "systemet": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "systemet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the system"
           }
         }
       }
@@ -11485,6 +13405,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "thin atmosphere"
+          }
+        }
+      }
+    },
+    "ut till %@ ly": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ut till %@ ly"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "out to %@ sky"
+          }
+        }
+      }
+    },
+    "utvecklingskatalog": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "utvecklingskatalog"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "development catalog"
           }
         }
       }
@@ -11617,6 +13569,22 @@
         }
       }
     },
+    "Ö": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ö"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "North"
+          }
+        }
+      }
+    },
     "Öken": {
       "localizations": {
         "sv": {
@@ -11709,6 +13677,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "The Orion Nebula in Orion is home to the Pillars of Creation, the dark gas pillars that Hubble photographed in 1995. The pillars are eroded by the radiation from the cluster NGC 6611, and new stars are born within them."
+          }
+        }
+      }
+    },
+    "Över 800 nebulosor ut till 16 300 ljusår: Örnnebulosan, Omega, W3, NGC 7538 och hundratals HII-regioner.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Över 800 nebulosor ut till 16 300 ljusår: Örnnebulosan, Omega, W3, NGC 7538 och hundratals HII-regioner."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over 800 nebulae out to 16,300 light-years: the Eagle Nebula, Omega, W3, NGC 7538 and hundreds of HII regions."
           }
         }
       }

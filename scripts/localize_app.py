@@ -33,12 +33,14 @@ def main():
     parser.add_argument("--translate", action="store_true")
     parser.add_argument("--batch-size", type=int, default=12)
     parser.add_argument("--validate", action="store_true")
+    parser.add_argument("--library-index", type=Path, help="Collect public pack prose from a downloaded library.json")
     args = parser.parse_args()
     catalog = json.loads(CATALOG.read_text()) if CATALOG.exists() else {
         "sourceLanguage": "sv", "strings": {}, "version": "1.0"}
     if args.collect:
         directory = ROOT / "builds/DerivedData/Build/Intermediates.noindex/GalaxySimulator.build/Debug/GalaxySimulator.build/Objects-normal/arm64"
-        for path in sorted(directory.glob("*.stringsdata")):
+        package_directory = ROOT / "builds/DerivedData/Build/Intermediates.noindex/GalaxyCatalog.build/Debug/GalaxyCatalog.build/Objects-normal/arm64"
+        for path in sorted(directory.glob("*.stringsdata")) + sorted(package_directory.glob("*.stringsdata")):
             data = json.loads(path.read_text())
             for item in data.get("tables", {}).get("Localizable", []):
                 key = item["key"]
@@ -46,7 +48,7 @@ def main():
                     catalog["strings"].setdefault(key, {})
         # Help uses custom views whose string parameters are not compiler-extracted.
         # Collect plain literals only; image ids and symbols are not translatable.
-        for path in sorted((ROOT / "mac/App/Help").glob("*.swift")) + [ROOT / "mac/App/GalaxySimulatorApp.swift", ROOT / "mac/App/WorldPanels.swift", ROOT / "mac/App/NebulaNotes.swift", ROOT / "mac/App/ForgedLook.swift", ROOT / "mac/App/WorldOverlay.swift"]:
+        for path in sorted((ROOT / "mac/App/Help").glob("*.swift")) + [ROOT / "mac/App/GalaxySimulatorApp.swift", ROOT / "mac/App/WorldPanels.swift", ROOT / "mac/App/NebulaNotes.swift", ROOT / "mac/App/ForgedLook.swift", ROOT / "mac/App/WorldOverlay.swift", ROOT / "mac/App/DataSourcesView.swift", ROOT / "mac/App/StarLibraryViews.swift", ROOT / "mac/App/WorldSkyOverlay.swift", ROOT / "mac/App/WorldTags.swift"]:
             source = path.read_text()
             for match in re.finditer(r'"(?:[^"\\]|\\.)*"', source):
                 literal = match.group()
@@ -57,11 +59,22 @@ def main():
                 if any(char in key for char in "åäöÅÄÖ") or " " in key:
                     if "\\(" not in key:
                         catalog["strings"].setdefault(key, {})
-        for key in ("Mer", "Granulation", "Korona", "Alias", "Typ", "Massa", "Radie", "Polerna", "Ringar", "Tundra", "Is", "Hemvärld", "Beskrivning", "Ja", "Avståndskälla", "Massakälla", "Spektralkälla"):
+        for key in ("Mer", "Granulation", "Korona", "Alias", "Typ", "Massa", "Radie", "Polerna", "Ringar", "Tundra", "Is", "Hemvärld", "Beskrivning", "Ja", "Avståndskälla", "Massakälla", "Spektralkälla", "norr", "nordost", "öster", "sydost", "söder", "sydväst", "väster", "nordväst", "Egna paket", "Skenbar magnitud härifrån", "Skenbar storlek härifrån"):
             catalog["strings"].setdefault(key, {})
         notes = json.loads((ROOT / "data/nebula_notes.json").read_text())
         for key in notes.get("notes", {}).values():
             catalog["strings"].setdefault(key, {})
+        for path in sorted((ROOT / "tools/galaxy-pack/recipes").glob("*.json")):
+            recipe = json.loads(path.read_text())
+            for field in ("title", "summary", "description", "category"):
+                if isinstance(recipe.get(field), str):
+                    catalog["strings"].setdefault(recipe[field], {})
+        if args.library_index:
+            index = json.loads(args.library_index.read_text())
+            for pack in index["packs"]:
+                for field in ("title", "summary", "description", "category"):
+                    if isinstance(pack.get(field), str):
+                        catalog["strings"].setdefault(pack[field], {})
         save(catalog)
     if args.translate:
         keys = [key for key, item in catalog["strings"].items()
@@ -82,7 +95,8 @@ def main():
             text = result.stdout.strip()
             if text.startswith("```"):
                 text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
-            translated = json.loads(text)
+            # The on-device model may emit literal line breaks inside JSON strings.
+            translated = json.loads(text, strict=False)
             if not isinstance(translated, list) or len(translated) != len(batch):
                 raise SystemExit(f"Translation count mismatch at batch {start}")
             for key, value, original_placeholders in zip(batch, translated, placeholders):

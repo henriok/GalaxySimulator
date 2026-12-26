@@ -104,7 +104,7 @@ public struct CatalogStore: Sendable {
     /// Older versions are kept until `prune(keeping:)` runs after the new one has loaded once.
     public func install(extracted: URL, version: String) throws {
         let fm = FileManager.default
-        guard Self.isUsable(extracted) else { throw CatalogError.invalid("Den hämtade katalogen är ofullständig") }
+        guard Self.isUsable(extracted) else { throw CatalogError.invalid(String(localized: "Den hämtade katalogen är ofullständig")) }
         _ = try Catalog(directory: extracted)  // checksums, header and metadata schema
         try fm.createDirectory(at: installRoot, withIntermediateDirectories: true)
         let target = installRoot.appendingPathComponent(version, isDirectory: true)

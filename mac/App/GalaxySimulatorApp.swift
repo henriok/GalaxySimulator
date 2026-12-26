@@ -454,10 +454,10 @@ struct ContentView: View {
         HStack {
             Text("Planeter").font(.headline)
             Spacer()
-            Text(system.featured ? "#\(system.rank) av 100 utvalda" : "#\(system.rank) av \(model.planetSystems.count.formatted()) kända")
+            Text(system.featured ? String(localized: "#\(system.rank) av 100 utvalda") : String(localized: "#\(system.rank) av \(model.planetSystems.count.formatted()) kända"))
                 .font(.caption).foregroundStyle(.secondary)
         }
-        Text(system.reasons.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+        Text(system.reasons.map { localized($0) }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
         ForEach(system.planets, id: \.name) { planet in
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
@@ -478,8 +478,8 @@ struct ContentView: View {
     @ViewBuilder private func focusRows(_ metadata: StarMetadata) -> some View {
         let focus = model.focusPoint
         if !focus.isSun, let distance = model.focusDistance(metadata.index) {
-            focusRow("Avstånd \(focus.fromText) (ly)", distance < 0.01 ? "Fokuspunkt" : distance.formatted(.number.precision(.fractionLength(2))))
-            focusRow("Synlighet \(focus.fromText)", distance < 0.01 ? "Fokuspunkt (avstånd 0)" : model.focusMagnitude(metadata).map(visibilityDescription) ?? "Okänd")
+            focusRow(String(localized: "Avstånd \(focus.fromText) (ly)"), distance < 0.01 ? String(localized: "Fokuspunkt") : distance.formatted(.number.precision(.fractionLength(2))))
+            focusRow(String(localized: "Synlighet \(focus.fromText)"), distance < 0.01 ? String(localized: "Fokuspunkt (avstånd 0)") : model.focusMagnitude(metadata).map(visibilityDescription) ?? String(localized: "Okänd"))
         }
     }
 
@@ -554,7 +554,7 @@ extension NebulaKind {
 extension Nebula {
     var sizeDescription: String {
         let format = FloatingPointFormatStyle<Double>.number.precision(.significantDigits(1...3))
-        return "\(sizeLy[0].formatted(format)) × \(sizeLy[1].formatted(format)) ljusår"
+        return String(localized: "\(sizeLy[0].formatted(format)) × \(sizeLy[1].formatted(format)) ljusår")
     }
 }
 
@@ -567,9 +567,9 @@ func planetDetails(_ planet: PlanetSystem.Planet) -> String {
     var parts: [String] = []
     if let r = planet.radiusEarth { parts.append("\(r.formatted(short)) R⊕") }
     if let m = planet.massEarth { parts.append("\(m.formatted(short)) M⊕") }
-    if let a = planet.semiMajorAxisAu { parts.append("\(a.formatted(short)) AE") }
-    if let p = planet.periodDays { parts.append(p < 1000 ? "\(p.formatted(short)) d" : "\((p / 365.25).formatted(short)) år") }
-    if let s = planet.insolationEarth { parts.append("\(s.formatted(short))× Jordens instrålning") }
+    if let a = planet.semiMajorAxisAu { parts.append(String(localized: "\(a.formatted(short)) AE")) }
+    if let p = planet.periodDays { parts.append(p < 1000 ? "\(p.formatted(short)) d" : String(localized: "\((p / 365.25).formatted(short)) år")) }
+    if let s = planet.insolationEarth { parts.append(String(localized: "\(s.formatted(short))× Jordens instrålning")) }
     if let t = planet.eqTempK { parts.append("\(Int(t)) K") }
     parts.append("\(planet.method)\(planet.year.map { ", \($0)" } ?? "")")
     return parts.joined(separator: " · ")
