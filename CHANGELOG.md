@@ -11,7 +11,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - Development builds no longer show an installation prompt before the updater's development-location check, including Release profiling builds.
 
 ### Changed
-- Updated PlanetKit to 0.31, including faster protoplanetary disk rendering, and migrated planet rendering to its unified quality setting, retaining balanced surface detail.
+- Updated PlanetKit to 1.0.0-rc.2 with host-mode FPS accounting, including faster protoplanetary disk rendering, and migrated planet rendering to its unified quality setting, retaining balanced surface detail.
 
 ### Added
 - Shared observation, model and invention labels in object panels, sky cards and Help. Archive planet data is distinguished from modeled surfaces, and invented planets are distinguished from their real host stars. Unknown catalogue sources and authored system files are not labeled as verified observations.

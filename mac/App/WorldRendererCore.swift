@@ -235,6 +235,9 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         world.renderGPUMS = performanceGPU
         world.renderPresentedFPS = Double(stats.count) / elapsed
         world.renderFPS = activeRendererFPS
+        if UserDefaults.standard.string(forKey: "GSFrameProbe") != nil {
+            FileHandle.standardError.write(Data("performance PK \(world.renderFPS) presented \(world.renderPresentedFPS) CPU \(world.renderCPUMS) GPU \(world.renderGPUMS)\n".utf8))
+        }
         world.renderQualityLevel = governor.sample(milliseconds: max(world.renderCPUMS, performanceGPU), enabled: world.automaticQuality)
         performanceStart = start; performanceFrames = 0; performanceCPU = 0; performanceGPU = 0
     }

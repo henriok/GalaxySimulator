@@ -9,7 +9,7 @@ let package = Package(
                .executable(name: "system-convert", targets: ["SystemConvert"]),
                .executable(name: "catalog-check", targets: ["CatalogCheck"])],
     // PlanetKit owns the render contract and the system forge (PlanetForge), shared with PlanetGen.
-    dependencies: [.package(url: "https://github.com/henriok/PlanetKit.git", exact: "0.31.0")],
+    dependencies: [.package(url: "https://github.com/henriok/PlanetKit.git", exact: "1.0.0-rc.2")],
     targets: [
         .systemLibrary(name: "CSQLite"),
         .target(name: "GalaxyCatalog", dependencies: ["CSQLite"]),
