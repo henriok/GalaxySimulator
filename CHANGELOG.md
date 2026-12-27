@@ -4,6 +4,11 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-28 (30)
+
+### Known limitations
+- Cold-start performance, the full accessibility audit, final English/provenance review, special-view quality comparisons and clean-user/Sparkle upgrade verification remain open. This release does not claim those checks are complete; see README and the tracked issues.
+
 ### Added
 - Optional world-view performance overlay showing renderer and presented FPS, CPU time, peak GPU time and a 16.7 ms target. Automatic PlanetKit quality switches between balanced and battery after sustained load, with slower recovery to avoid oscillation.
 
@@ -11,7 +16,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 - Development builds no longer show an installation prompt before the updater's development-location check, including Release profiling builds.
 
 ### Changed
-- Updated PlanetKit to 1.0.0-rc.2 with host-mode FPS accounting, including faster protoplanetary disk rendering, and migrated planet rendering to its unified quality setting, retaining balanced surface detail.
+- Updated PlanetKit to 1.0.0 with host-mode FPS accounting, including faster protoplanetary disk rendering, and migrated planet rendering to its unified quality setting, retaining balanced surface detail.
 
 ### Added
 - Shared observation, model and invention labels in object panels, sky cards and Help. Archive planet data is distinguished from modeled surfaces, and invented planets are distinguished from their real host stars. Unknown catalogue sources and authored system files are not labeled as verified observations.
@@ -339,7 +344,8 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 ### Added
 - Native Mac app with Metal star rendering, search, filters, labels, hover card and information panel.
 
-[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/henriok/GalaxySimulator/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/henriok/GalaxySimulator/compare/v0.19.0...v1.0.0
 [0.19.0]: https://github.com/henriok/GalaxySimulator/compare/v0.18.1...v0.19.0
 [0.18.1]: https://github.com/henriok/GalaxySimulator/compare/v0.18.0...v0.18.1
 [0.18.0]: https://github.com/henriok/GalaxySimulator/compare/v0.17.0...v0.18.0

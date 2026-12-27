@@ -1,6 +1,18 @@
 # Galaxy Simulator
 
-## Native Mac migration
+## Galaxy Simulator 1.0
+
+The native Mac app uses PlanetKit 1.0 for planet and special-object rendering. Download signed, notarized releases from [GitHub Releases](https://github.com/henriok/GalaxySimulator/releases/latest), or use the app's update command. Open the built-in Help for illustrated controls and object descriptions. `.planetsystem` files can be exchanged with PlanetGen; `.gspack` files add star catalogues.
+
+### Known limitations in 1.0
+
+- Initial shader compilation can delay the first visit to a view; warm-run performance tests do not establish cold-cache performance.
+- VoiceOver, keyboard-only navigation and Reduce Motion support have not completed the planned accessibility audit.
+- Some authored content remains Swedish. English localization and provenance labels still need final review, including publication references for special-object models.
+- Clean-user installation and an end-to-end Sparkle upgrade from 0.19 have not been manually verified. Automated catalogue recovery, format and rendering tests cover those components but not the whole installation workflow.
+- The optional performance overlay uses a 16.7 ms target. Automatic quality is not a guarantee that every view meets that target on every Mac.
+
+## Native Mac application
 
 Galaxy Simulator requires **macOS 27 or later and Apple silicon**. Its bundle identifier is `se.wannheden.galaxysimulator`. Published release builds are Developer ID signed and notarized; local development builds use ad-hoc signing.
 
