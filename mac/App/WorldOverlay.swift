@@ -45,6 +45,19 @@ struct WorldOverlay: View {
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     WorldBreadcrumb(model: model)
+                    if world.showPerformance {
+                        VStack(alignment: .leading, spacing: 3) {
+                            if world.renderFPS > 0 {
+                                Text("PK \(Int(world.renderFPS)) fps · visat \(Int(world.renderPresentedFPS)) fps")
+                            } else {
+                                Text("Visat \(Int(world.renderPresentedFPS)) fps")
+                            }
+                            Text("CPU \(world.renderCPUMS.formatted(.number.precision(.fractionLength(1)))) ms · GPU max \(world.renderGPUMS.formatted(.number.precision(.fractionLength(1)))) ms")
+                            Text("Budget 16,7 ms · \(world.renderQualityLevel == 0 ? String(localized: "Batteri") : String(localized: "Balanserad"))")
+                        }.font(.caption.monospacedDigit())
+                        .padding(8).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
+                        .accessibilityElement(children: .combine)
+                    }
                     if case .system = world.level, let hole = world.currentSystem?.blackHole {
                         blackHoleToggles(hole)
                     } else if case .system = world.level {

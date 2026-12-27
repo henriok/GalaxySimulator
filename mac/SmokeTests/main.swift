@@ -280,6 +280,12 @@ func focusSmoke(root: URL, catalog: Catalog) throws {
 
 /// World views: system files decode, terrain is deterministic and recognisable, coordinate frames are sane.
 func worldSmoke(root: URL, library: MTLLibrary, planetSystems: [PlanetSystem]) throws {
+    var qualityGovernor = QualityGovernor()
+    for _ in 0..<2 { try require(qualityGovernor.sample(milliseconds: 30, enabled: true) == 1, "Transient load preserves quality") }
+    try require(qualityGovernor.sample(milliseconds: 30, enabled: true) == 0, "Sustained load lowers quality")
+    for _ in 0..<9 { try require(qualityGovernor.sample(milliseconds: 8, enabled: true) == 0, "Recovery hysteresis") }
+    try require(qualityGovernor.sample(milliseconds: 8, enabled: true) == 1, "Sustained recovery restores quality")
+    try require(qualityGovernor.sample(milliseconds: 30, enabled: false) == 1, "Disabled automatic quality stays balanced")
     try require(ObjectProvenance.system(generated: true, forged: false) == .observed, "Archive planet provenance")
     try require(ObjectProvenance.system(generated: true, forged: true) == .invented, "Forge takes precedence")
     try require(ObjectProvenance.system(generated: false, forged: false) == .modeled, "Authored file is not observation proof")

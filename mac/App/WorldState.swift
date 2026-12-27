@@ -5,6 +5,17 @@ import simd
 /// State of the system, planet and surface views, and the animated transitions between all four levels.
 @MainActor @Observable
 final class WorldState {
+    var showPerformance = UserDefaults.standard.bool(forKey: "GSShowPerformance") {
+        didSet { UserDefaults.standard.set(showPerformance, forKey: "GSShowPerformance") }
+    }
+    var automaticQuality = UserDefaults.standard.object(forKey: "GSAutomaticQuality") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(automaticQuality, forKey: "GSAutomaticQuality") }
+    }
+    var renderQualityLevel = 1
+    var renderFPS = 0.0
+    var renderCPUMS = 0.0
+    var renderGPUMS = 0.0
+    var renderPresentedFPS = 0.0
     var systems: [StarSystem] = []
     var systemByRenderIndex: [Int: String] = [:]
     var level: WorldLevel = .galaxy

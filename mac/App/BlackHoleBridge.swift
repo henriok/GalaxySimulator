@@ -11,6 +11,8 @@ final class BlackHoleBridge {
     private let format: RenderTargetFormat
     private var renderer: BlackHoleRenderer?
     private var key = ""
+    var quality: RenderQuality = .balanced { didSet { if quality != oldValue { renderer?.quality = quality } } }
+    var fps: Double { renderer?.fps ?? 0 }
     private var lastWall: CFTimeInterval?
     private let device: MTLDevice
 
@@ -56,7 +58,7 @@ final class BlackHoleBridge {
             made.orbitTimeScale = 0
             // Bright disks clip less with a negative bias (PlanetKit's Cygnus X-1 preset uses -1 EV).
             made.exposureBiasEV = info.accreting ? -1 : 0
-            made.quality = .balanced
+            made.quality = quality
             renderer = made; key = system.id; lastWall = nil
             return made
         } catch {

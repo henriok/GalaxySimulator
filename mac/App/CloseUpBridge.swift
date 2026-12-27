@@ -16,6 +16,14 @@ final class CloseUpBridge {
     private var disk: ProtoplanetaryDiskRenderer?
     private var nebula: NebulaRenderer?
     private var key = ""
+    var quality: RenderQuality = .balanced {
+        didSet {
+            guard quality != oldValue else { return }
+            neutron?.quality = quality; binary?.quality = quality; disk?.quality = quality; nebula?.quality = quality
+        }
+    }
+    private var activeFPS = 0.0
+    var fps: Double { activeFPS }
     private var lastWall: CFTimeInterval?
     /// Pulse the camera receives now (neutron star), 0 … 1, for the panel.
     private(set) var receivedPulse = 0.0
@@ -25,8 +33,8 @@ final class CloseUpBridge {
         format = RenderTargetFormat(color: view.colorPixelFormat, depth: view.depthStencilPixelFormat, sampleCount: view.sampleCount)
     }
 
-    private func prepared<R>(_ make: () throws -> R, _ prepare: (R) throws -> Void) -> R? {
-        do { let r = try make(); try prepare(r); return r }
+    private func prepared<R: PlanetKitRenderer>(_ make: () throws -> R, _ prepare: (R) throws -> Void) -> R? {
+        do { let r = try make(); r.quality = quality; try prepare(r); return r }
         catch { NSLog("PlanetKit close-up: %@", String(describing: error)); return nil }
     }
 
@@ -54,6 +62,7 @@ final class CloseUpBridge {
                 r.yaw = camera.yaw; r.pitch = camera.pitch; r.distance = camera.radius
                 r.advance(dt: dt)
                 try r.encode(into: command, pass: pass, size: view.drawableSize)
+                activeFPS = r.fps
                 return true
             }
             switch system.closeUp {
@@ -68,6 +77,7 @@ final class CloseUpBridge {
                 r.advance(dt: dt)
                 receivedPulse = r.receivedPulse
                 try r.encode(into: command, pass: pass, size: view.drawableSize)
+                activeFPS = r.fps
             case .closeBinary:
                 if binary == nil { binary = prepared({ try CloseBinaryRenderer(device: device) }, { try $0.prepareHost(format: format) }) }
                 guard let r = binary else { return false }
@@ -75,6 +85,7 @@ final class CloseUpBridge {
                 r.yaw = camera.yaw; r.pitch = camera.pitch; r.distance = camera.radius
                 r.advance(dt: dt)
                 try r.encode(into: command, pass: pass, size: view.drawableSize)
+                activeFPS = r.fps
             case .disk:
                 if disk == nil { disk = prepared({ try ProtoplanetaryDiskRenderer(device: device) }, { try $0.prepareHost(format: format) }) }
                 guard let r = disk else { return false }
@@ -82,6 +93,7 @@ final class CloseUpBridge {
                 r.yaw = camera.yaw; r.pitch = camera.pitch; r.distance = camera.radius
                 r.advance(dt: dt)
                 try r.encode(into: command, pass: pass, size: view.drawableSize)
+                activeFPS = r.fps
             case .surface:
                 return false
             }

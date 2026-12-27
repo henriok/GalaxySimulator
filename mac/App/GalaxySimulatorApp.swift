@@ -44,6 +44,8 @@ struct GalaxySimulatorApp: App {
             CommandGroup(after: .toolbar) {
                 Button("Återställ kamera") { model.reset() }.keyboardShortcut("0")
                 Toggle("Visa namn", isOn: $model.labelsEnabled).keyboardShortcut("l")
+                Toggle("Visa prestanda", isOn: Binding(get: { model.world.showPerformance }, set: { model.world.showPerformance = $0 }))
+                Toggle("Automatisk renderingskvalitet", isOn: Binding(get: { model.world.automaticQuality }, set: { model.world.automaticQuality = $0 }))
                 Toggle("Visa nebulosor", isOn: $model.nebulaFilter.enabled).keyboardShortcut("n", modifiers: [.command, .shift])
                 Toggle("Visa världsnamn", isOn: $model.showWorldNames).keyboardShortcut("l", modifiers: [.command, .shift])
                     .disabled(model.worldTags.isEmpty)

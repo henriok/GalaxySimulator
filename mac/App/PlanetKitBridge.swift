@@ -11,6 +11,8 @@ final class PlanetKitBridge {
     private let format: RenderTargetFormat
     private var renderer: PlanetRenderer?
     private var key = ""
+    var quality: RenderQuality = .balanced { didSet { if quality != oldValue { renderer?.quality = quality } } }
+    var fps: Double { renderer?.fps ?? 0 }
 
     init(device: MTLDevice, view: MTKView) {
         self.device = device
@@ -34,7 +36,7 @@ final class PlanetKitBridge {
             let made = try PlanetRenderer(device: device, spec: spec, globalLayerSynchronous: false)
             made.spinSpeed = 1
             // PlanetKit 0.29: far patches skip per-pixel roads and city lights (faster from orbit, close views unchanged).
-            made.quality = .balanced
+            made.quality = quality
             try made.prepareHost(format: format)
             renderer = made; key = id
             return made

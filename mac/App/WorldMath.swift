@@ -57,6 +57,22 @@ enum WorldLevel: Equatable, Sendable {
     }
 }
 
+/// One-second windows: sustained pressure lowers quality, recovery takes longer.
+struct QualityGovernor {
+    var level = 1
+    private var slow = 0
+    private var fast = 0
+    mutating func sample(milliseconds: Double, enabled: Bool) -> Int {
+        guard enabled else { level = 1; slow = 0; fast = 0; return level }
+        if milliseconds > 20 { slow += 1; fast = 0 }
+        else if milliseconds < 12 { fast += 1; slow = 0 }
+        else { slow = 0; fast = 0 }
+        if slow >= 3 { level = max(0, level - 1); slow = 0 }
+        if fast >= 10 { level = min(1, level + 1); fast = 0 }
+        return level
+    }
+}
+
 /// Schematic ("ej skalenligt") scales for the system view. World units: the star's displayed radius is 1.
 enum SchematicScale {
     /// Schematic star radius in the system view (world units): relative to the radius, compressed

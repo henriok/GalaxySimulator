@@ -4,6 +4,9 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Optional world-view performance overlay showing renderer and presented FPS, CPU time, peak GPU time and a 16.7 ms target. Automatic PlanetKit quality switches between balanced and battery after sustained load, with slower recovery to avoid oscillation.
+
 ### Fixed
 - Development builds no longer show an installation prompt before the updater's development-location check, including Release profiling builds.
 

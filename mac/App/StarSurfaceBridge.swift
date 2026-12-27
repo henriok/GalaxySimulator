@@ -12,6 +12,8 @@ final class StarSurfaceBridge {
     private let device: MTLDevice
     private var renderer: StarSurfaceRenderer?
     private var key = ""
+    var quality: RenderQuality = .balanced { didSet { if quality != oldValue { renderer?.quality = quality } } }
+    var fps: Double { renderer?.fps ?? 0 }
     private var lastWall: CFTimeInterval?
 
     init(device: MTLDevice, view: MTKView) {
@@ -39,6 +41,7 @@ final class StarSurfaceBridge {
         if key == system.id, let renderer { return renderer }
         do {
             let made = try StarSurfaceRenderer(device: device)
+            made.quality = quality
             try made.prepareHost(format: format)
             made.apply(Self.kitSystem(system), surface: Self.surface(system))
             renderer = made; key = system.id; lastWall = nil

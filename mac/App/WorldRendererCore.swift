@@ -1,6 +1,7 @@
 import MetalKit
 import os
 import PlanetCore
+import PlanetRender
 import simd
 
 /// Opt-in per-frame evidence; no file IO or GPU waits during normal rendering.
@@ -144,7 +145,6 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         let elapsed = now.timeIntervalSince(fpsWindow.start)
         guard elapsed >= 1 else { return }
         let shown = presentStats.withLock { stats -> String in
-            defer { stats = PresentStats(last: stats.last) }
             return "shown \(stats.count) worst \(Int(stats.worst * 1000)) ms dropped \(stats.dropped) gpu \(Int(stats.gpuWorst * 1000)) ms"
         }
         FileHandle.standardError.write(Data("world fps \(Int((Double(fpsWindow.frames) / elapsed).rounded())) worst \(Int(fpsWindow.worst * 1000)) ms · \(shown)\n".utf8))
@@ -209,7 +209,47 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
     }
 
     private let frameProbe = FrameProbe()
+    private var governor = QualityGovernor()
+    private var performanceLevel: WorldLevel?
+    private var performanceStart = CACurrentMediaTime()
+    private var performanceFrames = 0
+    private var performanceCPU = 0.0
+    private var performanceGPU = 0.0
+    private func updatePerformance(start: Double) {
+        if performanceLevel != world.displayed {
+            performanceLevel = world.displayed
+            performanceStart = start; performanceFrames = 0; performanceCPU = 0; performanceGPU = 0
+            governor = QualityGovernor(); world.renderQualityLevel = 1
+            return
+        }
+        performanceCPU += (CACurrentMediaTime() - start) * 1000
+        performanceFrames += 1
+        let elapsed = start - performanceStart
+        guard elapsed >= 1 else { return }
+        let stats = presentStats.withLock { value -> PresentStats in
+            defer { value = PresentStats(last: value.last) }
+            return value
+        }
+        performanceGPU = stats.gpuWorst * 1000
+        world.renderCPUMS = performanceCPU / Double(max(performanceFrames, 1))
+        world.renderGPUMS = performanceGPU
+        world.renderPresentedFPS = Double(stats.count) / elapsed
+        world.renderFPS = activeRendererFPS
+        world.renderQualityLevel = governor.sample(milliseconds: max(world.renderCPUMS, performanceGPU), enabled: world.automaticQuality)
+        performanceStart = start; performanceFrames = 0; performanceCPU = 0; performanceGPU = 0
+    }
+    private var activeRendererFPS: Double {
+        guard let system = world.currentSystem else { return 0 }
+        switch world.displayed {
+        case .planet, .surface: return planetKit?.fps ?? 0
+        case .system: return system.blackHole == nil ? world.renderPresentedFPS : blackHoles?.fps ?? 0
+        case .star: return system.closeUp != .surface || world.showNebulaGas ? closeUps?.fps ?? 0 : starSurface?.fps ?? 0
+        case .galaxy: return 0
+        }
+    }
     func draw(in view: MTKView) {
+        let performanceFrameStart = CACurrentMediaTime()
+        defer { updatePerformance(start: performanceFrameStart) }
         let probeStart = frameProbe.begin()
         defer { frameProbe.end(probeStart, view: String(describing: world.displayed)) }
         world.tick()
@@ -217,7 +257,10 @@ final class WorldRenderer: NSObject, MTKViewDelegate {
         guard let device = view.device, let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
               let command = queue.makeCommandBuffer() else { return }
         frameProbe.track(drawable, command: command, start: probeStart)
-        if Self.logFPS { trackPresentation(drawable, command: command) }
+        trackPresentation(drawable, command: command)
+        let quality: PlanetRender.RenderQuality = world.renderQualityLevel == 0 ? .battery : .balanced
+        planetKit?.quality = quality; blackHoles?.quality = quality
+        starSurface?.quality = quality; closeUps?.quality = quality
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }
         let system = world.system(world.displayed.systemID)

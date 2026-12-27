@@ -1729,6 +1729,22 @@
         }
       }
     },
+    "Automatisk renderingskvalitet": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisk renderingskvalitet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic rendering quality"
+          }
+        }
+      }
+    },
     "Avbryt": {
       "localizations": {
         "en": {
@@ -1905,6 +1921,22 @@
         }
       }
     },
+    "Balanserad": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanserad"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balancing"
+          }
+        }
+      }
+    },
     "Barnard 68 är en ensam, mörk globul i Ormbäraren, så tät att den släcker ut allt ljus bakom sig i synligt ljus. Den är nära gravitationell kollaps och kan bli en ny stjärna inom några hundratusen år.": {
       "localizations": {
         "sv": {
@@ -1933,6 +1965,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Base"
+          }
+        }
+      }
+    },
+    "Batteri": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteri"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteries"
           }
         }
       }
@@ -2129,6 +2177,22 @@
         }
       }
     },
+    "Budget 16,7 ms · %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget 16,7 ms · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget 16,7 ms · %@"
+          }
+        }
+      }
+    },
     "Bälten och stoftskivor": {
       "localizations": {
         "sv": {
@@ -2141,6 +2205,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belts and dust disks"
+          }
+        }
+      }
+    },
+    "CPU %@ ms · GPU max %@ ms": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU %@ ms · GPU max %@ ms"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU %@ ms · GPU max %@ ms"
           }
         }
       }
@@ -8865,6 +8945,22 @@
         }
       }
     },
+    "PK %lld fps · visat %lld fps": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PK %lld fps · visat %lld fps"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PK %lld fps · shown %lld fps"
+          }
+        }
+      }
+    },
     "PN G": {
       "localizations": {
         "sv": {
@@ -13297,6 +13393,22 @@
         }
       }
     },
+    "Visa prestanda": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa prestanda"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show performance"
+          }
+        }
+      }
+    },
     "Visa stjärninformation": {
       "localizations": {
         "sv": {
@@ -13373,6 +13485,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shows the names (⌘L). The selection chooses all stars, only named ones, or only those with trivial names like Vega and Rigel."
+          }
+        }
+      }
+    },
+    "Visat %lld fps": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visat %lld fps"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown %lld fps"
           }
         }
       }

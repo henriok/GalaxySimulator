@@ -45,7 +45,9 @@ def main():
     if args.collect:
         directory = ROOT / "builds/DerivedData/Build/Intermediates.noindex/GalaxySimulator.build/Debug/GalaxySimulator.build/Objects-normal/arm64"
         package_directory = ROOT / "builds/DerivedData/Build/Intermediates.noindex/GalaxyCatalog.build/Debug/GalaxyCatalog.build/Objects-normal/arm64"
-        for path in sorted(directory.glob("*.stringsdata")) + sorted(package_directory.glob("*.stringsdata")):
+        release_directory = Path(str(directory).replace("/Debug/", "/Release/"))
+        release_package_directory = Path(str(package_directory).replace("/Debug/", "/Release/"))
+        for path in sorted(directory.glob("*.stringsdata")) + sorted(package_directory.glob("*.stringsdata")) + sorted(release_directory.glob("*.stringsdata")) + sorted(release_package_directory.glob("*.stringsdata")):
             data = json.loads(path.read_text())
             for item in data.get("tables", {}).get("Localizable", []):
                 key = item["key"]
